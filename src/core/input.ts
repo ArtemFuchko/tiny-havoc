@@ -5,7 +5,7 @@ export const input = {
   turn: (): number => (keys.ArrowLeft || keys.KeyA || keys.left ? -1 : 0) + (keys.ArrowRight || keys.KeyD || keys.right ? 1 : 0),
   throttle: (): number => (keys.ArrowUp || keys.KeyW || keys.up ? 1 : 0) - (keys.ArrowDown || keys.KeyS || keys.down ? 1 : 0),
   fire: (): boolean => Boolean(keys.Space || keys.fire),
-  boost: (): boolean => Boolean(keys.ShiftLeft || keys.ShiftRight),
+  boost: (): boolean => Boolean(keys.ShiftLeft || keys.ShiftRight || keys.boost),
   /** true once per press */
   takePickup: (): boolean => {
     const v = Boolean(keys.KeyE);
