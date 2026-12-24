@@ -25,7 +25,7 @@ function angleDiff(a:number,b:number):number {
   return d;
 }
 function makeMeta(car:Car,index:number,waypoint:number,lap:number):void {
-  meta.set(car,{model:MODELS[index],waypoint,lap,speed:0,cooldown:0,boost:0,finished:false,rankProgress:lap*6+waypoint});
+  meta.set(car,{model:MODELS[index] ?? MODELS[0]!,waypoint,lap,speed:0,cooldown:0,boost:0,finished:false,rankProgress:lap*6+waypoint});
 }
 function targetFor(car:Car):{x:number;y:number} {
   const points=getTrackPoints();
