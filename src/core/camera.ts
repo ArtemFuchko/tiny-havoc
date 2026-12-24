@@ -3,10 +3,10 @@ import { angleDelta, damp } from './math';
 import { camera } from './renderer';
 import type { Racer } from './types';
 
-// Low chase camera behind the car, looking about 21 degrees down.
-const BACK = 11.5;
-const UP = 8;
-const LOOK_AHEAD = 7;
+// Low chase camera behind the car, far enough back to see who is catching up.
+const BACK = 17;
+const UP = 10;
+const LOOK_AHEAD = 6;
 const LOOK_HEIGHT = 0.8;
 const FOV = 56;
 const BOOST_FOV = 66;
@@ -38,13 +38,13 @@ export function followCar(car: Racer, dt: number, snap = false): void {
 }
 
 /** Slow orbit around the car in the menu; the car sits in the free right half of the screen. */
-export function orbit(x: number, z: number, angle: number): void {
+export function orbit(x: number, z: number, angle: number, height: number): void {
   const wide = innerWidth > innerHeight;
   if (wide) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.24, 0, innerWidth, innerHeight);
   else camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.3, innerWidth, innerHeight);
   setFov(camera, 34);
   const r = wide ? 11.5 : 17;
-  camera.position.set(x + Math.cos(angle) * r, 4.4, z + Math.sin(angle) * r);
+  camera.position.set(x + Math.cos(angle) * r, height, z + Math.sin(angle) * r);
   camera.lookAt(x, 0.7, z);
 }
 

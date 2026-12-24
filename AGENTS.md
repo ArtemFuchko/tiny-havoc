@@ -16,8 +16,9 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | `src/main.ts` | Wiring only | Any game logic |
 | `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects | Game rules |
 | `src/scenes/` | Menu, showroom, race flow, results | Physics, drawing |
-| `src/vehicles/` | `specs` (roster), `physics` (handling), `bodies` (proportions), `shapes`, `parts`, `extras`, `wheels`, `exhaust`, `livery`, `materials`, `model` (looks) | Track, weapons |
+| `src/vehicles/` | `specs` (roster), `physics` (handling), `bodies` (proportions), `shapes`, `parts`, `extras`, `wheels`, `exhaust`, `livery`, `paintwork` (texture details), `materials`, `model` (looks) | Track, weapons |
 | `src/maps/` | `track` (layout and geometry maths), `road`, `gantry`, `scenery`, `sky`, `textures` (visuals), `circuit` (assembly) | Cars |
+| `src/garage/` | `profile` (coins, saved paint and stickers), `stickers` (drawings, prices) | Car models, menu |
 | `src/weapons/`, `src/powerups/` | Projectiles, pickups, boost | Driving |
 | `src/ai/` | Rival decisions; drives through the same `vehicles/physics` as the player | Its own physics |
 | `src/ui/` | HUD, minimap, rotate screen, styles, DOM helpers | Game rules |
@@ -30,6 +31,8 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 
 - Reference: stylised low-poly toy racing, saturated colours, low chase camera behind the car, wide road.
 - Phones play in landscape only; an upright phone sees the "rotate" screen and the game pauses.
+- Each car has its own pattern and, later, its own super attack. Paint and stickers (hood and doors only) never change the car's pattern, shape or strength.
+- No power upgrades: every car is equally strong.
 - Holding a steering button must build the turn up gradually and never spin the car.
 
 ## Workflow

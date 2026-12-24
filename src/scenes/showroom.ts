@@ -1,12 +1,16 @@
 import { orbit } from '../core/camera';
+import { damp } from '../core/math';
 import { aimSun, scene } from '../core/renderer';
 import { headingAt, pointAt } from '../maps/track';
 import { createModel, type CarModel } from '../vehicles/model';
+import { lookOf, type Spot } from '../garage/profile';
 import type { CarSpec } from '../vehicles/specs';
 
 const SPOT = 26; // metres after the start line, so the arch stands in the background
 let model: CarModel | null = null;
 let angle = 0;
+let view = 0.75;
+let focus: Spot | null = null;
 
 export function closeShowroom(): void {
   if (!model) return;
@@ -16,9 +20,10 @@ export function closeShowroom(): void {
 }
 
 /** Parks the chosen car on the track for the menu. */
-export function showCar(spec: CarSpec): void {
+export function showCar(spec: CarSpec, spot: Spot | null = null): void {
+  focus = spot;
   closeShowroom();
-  model = createModel(spec);
+  model = createModel(spec, lookOf(spec.name));
   const p = pointAt(SPOT);
   model.root.position.set(p.x, 0.02, p.z);
   model.root.rotation.y = headingAt(SPOT);
@@ -30,5 +35,8 @@ export function showCar(spec: CarSpec): void {
 export function updateShowroom(dt: number): void {
   if (!model) return;
   angle += dt * 0.35;
-  orbit(model.root.position.x, model.root.position.z, 0.75 + Math.sin(angle) * 0.9);
+  // Turns to the part that is being decorated, otherwise swings around the car.
+  const wanted = focus === 'hood' ? 0.45 : focus === 'doors' ? 1.35 : 0.75 + Math.sin(angle) * 0.9;
+  view += (wanted - view) * damp(4, dt);
+  orbit(model.root.position.x, model.root.position.z, view, focus === 'hood' ? 6.4 : 4.4);
 }

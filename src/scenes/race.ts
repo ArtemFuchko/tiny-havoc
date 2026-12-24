@@ -6,6 +6,7 @@ import { aimSun, scene } from '../core/renderer';
 import { LAPS, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { GRASS, TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
+import { lookOf, payPrize } from '../garage/profile';
 import { platform } from '../platform';
 import { updateBoost } from '../powerups/boost';
 import { standings, updateCountdown, updateHud } from '../ui/hud';
@@ -23,7 +24,7 @@ function createRacer(spec: CarSpec, slot: number): Racer {
   const lane = GRID_LANES[slot % 4] ?? 0;
   const progress = -5 - Math.floor(slot / 4) * 9;
   const p = pointAt(progress);
-  const model = createModel(spec);
+  const model = createModel(spec, slot === 0 ? lookOf(spec.name) : {});
   scene.add(model.root);
   return {
     spec, model, mesh: model.root, isPlayer: slot === 0,
@@ -52,7 +53,7 @@ export function startRace(selected: number): void {
   const order = [SPECS[selected] as CarSpec, ...SPECS.filter((_, i) => i !== selected)];
   state.racers = order.slice(0, GRID_SIZE).map(createRacer);
   state.player = state.racers[0] as Racer;
-  Object.assign(state, { running: true, countdown: 3.2, elapsed: 0, finishOrder: [], weapon: 'BLASTER', ammo: 0, boost: 100, damageFlash: 0 });
+  Object.assign(state, { running: true, countdown: 3.2, elapsed: 0, finishOrder: [], weapon: 'BLASTER', ammo: 0, boost: 100, damageFlash: 0, hits: 0 });
   document.body.classList.add('racing');
   leaveOrbit();
   aimSun(state.player.x, state.player.z);
@@ -75,6 +76,10 @@ function firePlayerWeapon(player: Racer): void {
   if (state.weapon !== 'BLASTER' && --state.ammo <= 0) state.weapon = 'BLASTER';
 }
 
+function finish(place: number): void {
+  setTimeout(showResults, 900, place, state.racers.length, payPrize(place, state.hits));
+}
+
 function checkFinish(): void {
   for (const r of state.racers) {
     if (r.finished || r.progress < LAPS * TRACK_LENGTH) continue;
@@ -82,7 +87,7 @@ function checkFinish(): void {
     state.finishOrder.push(r);
     if (r.isPlayer) {
       stopRace();
-      setTimeout(showResults, 900, standings().indexOf(r) + 1, state.racers.length);
+      finish(standings().indexOf(r) + 1);
     }
   }
 }

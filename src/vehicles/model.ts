@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { clamp, damp } from '../core/math';
 import type { Racer } from '../core/types';
+import type { Look } from '../garage/profile';
 import { BODIES } from './bodies';
 import { createExhaust, type Exhaust } from './exhaust';
 import { EXTRAS } from './extras';
-import { paintLivery } from './livery';
+import { hoodSticker, paintLivery } from './livery';
+import { paintGrain } from './paintwork';
 import { SHARED, lacquer, lamp } from './materials';
 import { PartBin, addBasics, halfWidth, type Slot } from './parts';
 import { cabin, shell } from './shapes';
@@ -25,15 +27,16 @@ export interface CarModel {
 const SHADOW_SLOTS: readonly Slot[] = ['livery', 'paint', 'wing', 'trim'];
 const contactShadow = new THREE.PlaneGeometry(6, 3.6).rotateX(-Math.PI / 2);
 
-export function createModel(spec: CarSpec): CarModel {
+export function createModel(spec: CarSpec, look: Look = {}): CarModel {
   const plan = BODIES[spec.kind];
-  const livery = paintLivery(spec);
+  const livery = paintLivery(spec, look);
+  const base = look.paint ?? spec.color;
   const neon = spec.extras.includes('underglow');
   const own = {
     livery: lacquer({ map: livery }),
-    paint: lacquer({ color: spec.livery === 'military' ? '#59633a' : spec.color }),
-    accent: neon ? lamp(spec.accent, 1) : lacquer({ color: spec.accent }),
-    wing: lacquer({ color: spec.wing }),
+    paint: lacquer({ color: base, map: paintGrain }),
+    accent: neon ? lamp(spec.accent, 1) : lacquer({ color: spec.accent, map: paintGrain }),
+    wing: lacquer({ color: spec.wing === 'body' ? base : spec.wing, map: paintGrain }),
     headlight: lamp(spec.lights, 0.9),
   };
   const slots: Record<Slot, THREE.Material> = { ...SHARED, ...own };
@@ -44,7 +47,9 @@ export function createModel(spec: CarSpec): CarModel {
   bin.add('livery', frame);
   bin.add('glass', glass);
   addBasics(bin, plan, spec);
-  spec.extras.forEach((extra) => EXTRAS[extra](bin, plan, spec));
+  // A hood sticker takes the place of the air scoop, otherwise nobody would see it.
+  const covered = hoodSticker(spec, look) !== null;
+  spec.extras.filter((extra) => extra !== 'scoop' || !covered).forEach((extra) => EXTRAS[extra](bin, plan, spec));
 
   const root = new THREE.Group();
   const body = new THREE.Group();

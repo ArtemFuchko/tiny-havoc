@@ -14,4 +14,5 @@ export const state = {
   ammo: 0,
   boost: 100,
   damageFlash: 0,
+  hits: 0, // rivals the player has hit in this race
 };

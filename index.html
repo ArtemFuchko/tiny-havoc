@@ -25,27 +25,36 @@
 <div id="damage"></div>
 
 <div id="mobile">
-  <div class="steer">
+  <div class="cluster left-hand">
     <button data-key="left" aria-label="Steer left"><svg viewBox="0 0 48 48"><path d="M31 7 13 24l18 17V31l-7-7 7-7z"/></svg></button>
-    <button data-key="right" aria-label="Steer right"><svg viewBox="0 0 48 48"><path d="m17 7 18 17-18 17V31l7-7-7-7z"/></svg></button>
-  </div>
-  <div class="drive">
+    <button data-key="boost" id="boost-button" class="boost" aria-label="Boost"><svg viewBox="0 0 48 48"><path d="m24 6 17 16v9L24 16 7 31v-9zM24 21l17 16v8L24 30 7 45v-8z"/></svg></button>
     <button data-key="brake" class="small" aria-label="Brake">BRAKE</button>
+  </div>
+  <div class="cluster right-hand">
     <button data-key="fire" class="fire" aria-label="Fire">
       <svg class="icon-rocket" viewBox="0 0 48 48"><path d="M41 6c-9 0-17 4-22 12l-8 1-5 7 8 1 7 7 1 8 7-5 1-8C38 24 42 16 41 6zM12 33c-3 1-5 5-5 9 4 0 8-2 9-5z"/></svg>
       <svg class="icon-mine" viewBox="0 0 48 48"><path d="M22 4h4v7a13 13 0 0 1 6 3l5-5 3 3-5 5a13 13 0 0 1 2 5h7v4h-7a13 13 0 0 1-2 5l5 5-3 3-5-5a13 13 0 0 1-6 3v7h-4v-7a13 13 0 0 1-6-3l-5 5-3-3 5-5a13 13 0 0 1-2-5H4v-4h7a13 13 0 0 1 2-5l-5-5 3-3 5 5a13 13 0 0 1 6-3z"/></svg>
       <svg class="icon-blaster" viewBox="0 0 48 48"><path d="M24 3c5 5 7 10 7 17H17c0-7 2-12 7-17zM17 23h14v15H17zM15 41h18v4H15z"/></svg>
       <b id="ammo"></b>
     </button>
-    <button data-key="boost" id="boost-button" class="boost" aria-label="Boost"><svg viewBox="0 0 48 48"><path d="m24 6 17 16v9L24 16 7 31v-9zM24 21l17 16v8L24 30 7 45v-8z"/></svg></button>
+    <button data-key="right" aria-label="Steer right"><svg viewBox="0 0 48 48"><path d="m17 7 18 17-18 17V31l7-7-7-7z"/></svg></button>
   </div>
 </div>
 
 <section id="overlay" class="hidden">
   <div class="panel">
     <h1><span>TINY</span> HAVOC</h1>
-    <p>Race, blast your rivals, be the first after 4 laps.</p>
-    <div id="car-grid"></div>
+    <nav class="tabs">
+      <button data-tab="cars">CARS</button>
+      <button data-tab="paint">PAINT</button>
+      <button data-tab="stickers">STICKERS</button>
+      <span class="wallet"><i></i><b id="coins">0</b></span>
+    </nav>
+    <div id="spots" class="tabs small hidden">
+      <button data-spot="hood">HOOD</button>
+      <button data-spot="doors">DOORS</button>
+    </div>
+    <div id="options"></div>
     <button id="start" class="primary">START RACE</button>
     <small><span class="keys-hint">WASD or arrows drive, SPACE fires, SHIFT boosts</span><span class="touch-hint">The gas is automatic: steer, fire and boost</span></small>
   </div>

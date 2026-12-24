@@ -5,9 +5,9 @@ export function bindResults(onAgain: () => void, onMenu: () => void): void {
   el('#menu').onclick = onMenu;
 }
 
-export function showResults(place: number, total: number): void {
+export function showResults(place: number, total: number, prize: number): void {
   el('#result-title').textContent = place === 1 ? 'YOU WIN!' : 'RACE FINISHED';
-  el('#result-copy').textContent = `You finished ${place} of ${total}`;
+  el('#result-copy').textContent = `You finished ${place} of ${total} and earned ${prize} coins`;
   el('#result').classList.remove('hidden');
 }
 
