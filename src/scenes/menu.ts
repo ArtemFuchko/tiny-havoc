@@ -14,7 +14,7 @@ let tab: Tab = 'cars';
 let spot: Spot = 'hood';
 let selected = SPECS[lastCar()] ? lastCar() : 0;
 
-let map = mapFromAddress() ?? MAPS[lastMap()] ?? MAPS[0]!;
+let map = mapFromAddress() ?? MAPS.find(({ name }) => name === lastMap()) ?? MAPS[0]!;
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 
@@ -33,10 +33,10 @@ function option(label: string, active: boolean, onPick: () => void, className = 
 }
 
 function mapOptions(): HTMLElement[] {
-  return MAPS.map((plan, i) => {
+  return MAPS.map((plan) => {
     const button = option(plan.name, plan === map, () => {
       map = plan;
-      rememberMap(i);
+      rememberMap(plan.name);
     });
     button.style.setProperty('--paint', plan.color);
     button.textContent = plan.name;
@@ -138,6 +138,7 @@ export function buildMenu(onStart: (car: number) => void): void {
     spot = b.dataset.spot as Spot;
     refresh();
   }));
+  el('[data-tab=maps]').hidden = MAPS.length < 2; // nothing to choose yet
   el('#start').onclick = () => onStart(selected);
 }
 
