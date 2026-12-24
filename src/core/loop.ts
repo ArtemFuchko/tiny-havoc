@@ -1,20 +1,11 @@
-let last = 0;
-let active = false;
-
-/** Fixed-cap delta loop: dt never exceeds 33 ms so a background tab can't teleport cars. */
-export function startLoop(step: (dt: number) => void): void {
-  active = true;
-  last = performance.now();
+/** `dt` is capped at 40 ms so a slow frame can't teleport cars; `real` is for clocks such as the countdown. */
+export function startLoop(step: (dt: number, real: number) => void): void {
+  let last = performance.now();
   const tick = (t: number): void => {
-    if (!active) return;
-    const dt = Math.min((t - last) / 1000, 0.033);
+    const real = Math.min(Math.max(t - last, 0) / 1000, 0.5);
     last = t;
-    step(dt);
+    step(Math.min(real, 0.04), real);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-}
-
-export function stopLoop(): void {
-  active = false;
 }

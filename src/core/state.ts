@@ -1,19 +1,17 @@
-import type { Bullet, Car, Particle, Pickup, Weapon } from './types';
+import type { Racer, Weapon } from './types';
 
-// One mutable game state shared by all systems.
+export const LAPS = 4;
+
+// One mutable race state shared by all systems.
 export const state = {
-  w: 0,
-  h: 0,
   running: false,
-  score: 0,
-  hp: 3,
+  countdown: 0,
+  elapsed: 0,
+  player: null as Racer | null,
+  racers: [] as Racer[],
+  finishOrder: [] as Racer[],
   weapon: 'BLASTER' as Weapon,
-  player: null as Car | null,
-  enemies: [] as Car[],
-  bullets: [] as Bullet[],
-  pickups: [] as Pickup[],
-  particles: [] as Particle[],
-  spawn: 0,
-  invuln: 0,
+  ammo: 0,
+  boost: 100,
+  damageFlash: 0,
 };
-export type GameState = typeof state;

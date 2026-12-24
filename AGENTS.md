@@ -1,1 +1,36 @@
-See CLAUDE.md for the rules that apply to every AI agent in this repo.
+# Rules for every AI agent (ChatGPT, Codex, Claude) working on TINY HAVOC
+
+This is the single source of rules. `CLAUDE.md` only points here. Read it before writing code.
+
+## Hard rules (`npm run typecheck` fails when they are broken)
+
+- TypeScript strict only. No `.js` / `.jsx` / `.mjs` files in `src/`.
+- No `@ts-nocheck`, `@ts-ignore` or `any` to silence the compiler.
+- No imports from a CDN or any URL. Libraries come from npm (`three` is already installed).
+- One file, one job, 250 lines at most. Split a file before it grows past that.
+
+## Where code goes
+
+| Folder | Owns | Does not own |
+| --- | --- | --- |
+| `src/main.ts` | Wiring only | Any game logic |
+| `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects | Game rules |
+| `src/scenes/` | Menu, race flow, results | Physics, drawing |
+| `src/vehicles/` | `specs` (roster), `physics` (handling), `bodies` + `shapes` + `parts` + `livery` + `model` (looks) | Track, weapons |
+| `src/maps/` | `track` (layout and geometry maths), `circuit` (visuals) | Cars |
+| `src/weapons/`, `src/powerups/` | Projectiles, pickups, boost | Driving |
+| `src/ai/` | Rival decisions; drives through the same `vehicles/physics` as the player | Its own physics |
+| `src/ui/` | HUD, styles, DOM helpers | Game rules |
+| `src/platform/` | CrazyGames integration | |
+| `src/assets/` | Images, 3D models, sounds | Code |
+
+New system, new module in the folder that owns it. Extend existing modules; never add a second parallel version of the game.
+
+## Workflow
+
+- Never push to `main`. Work on a branch (`feat/...`, `fix/...`, `chore/...`) and open a PR into `main`.
+- Before pushing run `npm run ci` (rules check, typecheck, build, Playwright smoke test).
+- An agent may merge its PR only when the `check` job is green. Use squash merge.
+- Merge to `main` deploys to GitHub Pages automatically; don't run the deploy by hand.
+- Build output must use relative paths (Vite `base: './'`), the game also runs inside the CrazyGames iframe.
+- Delete code you replace, and update `README.md` when behaviour or structure changes.
