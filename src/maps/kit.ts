@@ -13,6 +13,10 @@ const SETS = {
   boot: ['boot'],
   bluecar: ['bluecar'],
   houses: ['redhouse', 'bluehouse', 'shop'],
+  books: ['book_red', 'book_blue', 'book_green', 'book_orange', 'book_violet', 'textbook', 'notebook'],
+  desk: ['pencil', 'pencil_red', 'eraser', 'sharpener', 'cup', 'desklamp', 'clock'],
+  school: ['globe', 'apple', 'calculator', 'glue', 'scissors', 'paperball', 'tape', 'plane'],
+  case: ['pencilcase', 'ruler', 'ink'],
 } as const;
 type SetName = keyof typeof SETS;
 export type PropName = (typeof SETS)[SetName][number];
@@ -48,11 +52,12 @@ const DEGREE = Math.PI / 180;
 export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0 }: Place): THREE.Matrix4 =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size, size, size));
 
-/** Puts copies of a prop on the map; `light` takes the version with fewer triangles. */
-export function put(props: Props, name: PropName, spots: readonly Place[], light = false): void {
+/** Puts copies of a prop on the map; `light` takes the version with fewer triangles. Returns the painted meshes. */
+export function put(props: Props, name: PropName, spots: readonly Place[], light = false): THREE.InstancedMesh[] {
   const prop = props.get(light ? `${name}_far` : name);
   const full = props.get(name);
   if (!prop || !full) throw new Error(`No such prop: ${name}`);
+  const painted: THREE.InstancedMesh[] = [];
   const show = (node: THREE.Object3D, only: 'paint' | 'glow' | 'all'): void => node.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const glows = (o.material as THREE.Material).name === 'glow';
@@ -62,7 +67,9 @@ export function put(props: Props, name: PropName, spots: readonly Place[], light
     mesh.castShadow = mesh.receiveShadow = !glows;
     mesh.userData.shared = true;
     mesh.computeBoundingSphere();
+    if (!glows) painted.push(mesh);
   });
   show(prop.node, light ? 'paint' : 'all');
   if (light) show(full.node, 'glow');
+  return painted;
 }

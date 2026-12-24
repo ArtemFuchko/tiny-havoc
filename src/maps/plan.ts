@@ -5,7 +5,7 @@ export interface TrackPlan {
   name: string;
   color: string; // of its button in the menu
   laps: number;
-  theme: 'stadium' | 'garage' | 'street'; // which surroundings to build
+  theme: 'stadium' | 'garage' | 'street' | 'desk'; // which surroundings to build
   dirt: Splash; // what flies onto the glass from under the wheels
   layout: readonly (readonly [x: number, z: number, y?: number])[]; // closed loop, the first point is the start line
   jumps: readonly Jump[];
@@ -13,7 +13,7 @@ export interface TrackPlan {
   shortcuts: readonly Shortcut[];
 }
 
-export type SurfaceKind = 'asphalt' | 'wood' | 'metal';
+export type SurfaceKind = 'asphalt' | 'wood' | 'metal' | 'mat';
 /** What the road is made of between two places, metres after the start line. */
 export interface Surface { from: number; to: number; kind: SurfaceKind }
 
@@ -27,7 +27,7 @@ export interface Jump {
 
 /** Another way between two places of the loop. */
 export interface Shortcut {
-  kind: 'planks' | 'pipe' | 'wrench' | 'boot'; // what it looks like
+  kind: 'planks' | 'pipe' | 'wrench' | 'boot' | 'case' | 'ruler'; // what it looks like
   layout: readonly (readonly [x: number, z: number, y?: number])[]; // open line that starts and ends on the main road
   half: number; // half width a car centre may use
   open: boolean; // no barriers: a car that leaves the road falls
