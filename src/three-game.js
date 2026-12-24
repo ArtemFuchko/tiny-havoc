@@ -132,7 +132,7 @@ let selected=0,running=false,elapsed=0,lapCount=4,boost=100;
 const keys={};
 let player;
 const $=(id)=>document.getElementById(id);
-const overlay=$<HTMLDivElement>('overlay'),grid=$<HTMLDivElement>('car-grid');
+const overlay=$('overlay'),grid=$('car-grid');
 SPECS.forEach((s,i)=>{const b=document.createElement('button');b.className='car-choice'+(i===0?' active':'');b.innerHTML='<span class="swatch" style="--paint:'+s.color+'"></span><strong>'+s.name+'</strong><small>'+s.kind.toUpperCase()+'</small>';b.onclick=()=>{selected=i;grid.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');};grid.appendChild(b);});
 function place(r){
  const p=track.getPointAt(r.u),t=track.getTangentAt(r.u),nx=-t.z,nz=t.x;
