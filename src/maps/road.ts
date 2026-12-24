@@ -56,20 +56,20 @@ function buildStartLine(): void {
 }
 
 /** Driving surface and curbs. `looks` paints the surfaces a map uses besides asphalt. */
-export function buildRoad(looks: Partial<Record<SurfaceKind, () => THREE.Material>> = {}): void {
+export function buildRoad(looks: Partial<Record<SurfaceKind | 'curb', () => THREE.Material>> = {}): void {
   const other = [...(plan.surfaces ?? [])].sort((a, b) => a.from - b.from);
   const flat: readonly Rib[] = [[-HALF, 0.01, 0], [HALF, 0.01, 1]];
-  const asphaltLook = new THREE.MeshStandardMaterial({ map: asphalt(), roughness: 0.86 });
+  const asphaltLook = looks.asphalt?.() ?? new THREE.MeshStandardMaterial({ map: asphalt(), roughness: 0.86 });
   let from = 0;
   for (const s of [...other, { from: TRACK_LENGTH, to: TRACK_LENGTH, kind: 'asphalt' as const }]) {
     if (s.from > from) sweep(flat, asphaltLook, { tile: 26, from, to: s.from });
     if (s.to > s.from) sweep(flat, looks[s.kind]?.() ?? asphaltLook, { tile: 26, from: s.from, to: s.to });
     from = s.to;
   }
-  const stripes = new THREE.MeshStandardMaterial({ map: curbStripes(), roughness: 0.6, side: THREE.DoubleSide });
+  const stripes = looks.curb?.() ?? new THREE.MeshStandardMaterial({ map: curbStripes(), roughness: 0.6, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const curb: readonly Rib[] = [[s * HALF, 0.01, 0], [s * (HALF + 0.3), 0.12, 0.2], [s * (HALF + CURB_WIDTH), 0.14, 0.9], [s * (HALF + CURB_WIDTH + 0.1), -0.05, 1]];
-    sweep(curb, stripes, { tile: 7, skip: (metres) => plan.theme === 'garage' && forkHere(metres, s) });
+    sweep(curb, stripes, { tile: 7, skip: (metres) => plan.theme !== 'stadium' && forkHere(metres, s) });
   }
   buildStartLine();
 }

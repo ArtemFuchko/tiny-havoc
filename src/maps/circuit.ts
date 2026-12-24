@@ -5,16 +5,19 @@ import type { TrackPlan } from './plan';
 import { GARAGE } from './plans/garage';
 import { PROVING } from './plans/proving';
 import { STADIUM } from './plans/stadium';
+import { STREET } from './plans/street';
 import { buildStadium } from './stadium';
+import { buildStreet } from './street';
 import { useTrack } from './track';
 import { clearWorld } from './world';
 
 /** Maps the player can choose, the first one is where a new player starts. The Stadium is being reworked and comes back later. */
-export const MAPS: readonly TrackPlan[] = [GARAGE];
+export const MAPS: readonly TrackPlan[] = [GARAGE, STREET];
 
 const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void | Promise<void> }> = {
   stadium: { mood: { haze: '#a9cfe0', near: 90, far: 430, sky: '#d9ecff', ground: '#77704f', ambient: 1.5, sun: '#ffe9c4', power: 3 }, build: buildStadium },
   garage: { mood: { haze: '#d2ab7c', near: 190, far: 900, sky: '#fff0da', ground: '#a07a58', ambient: 2.35, sun: '#ffe0b0', power: 3.2 }, build: buildGarage },
+  street: { mood: { haze: '#5f8bdc', near: 170, far: 880, sky: '#b4ccff', ground: '#5d74c4', ambient: 1.9, sun: '#ffe9d2', power: 2 }, build: buildStreet },
 };
 
 let current: TrackPlan | null = null;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { glowTexture } from '../textures';
+import { boxes } from '../pieces';
 import { add } from '../world';
 import { concrete, daylight, hazard, timber, wall } from './surfaces';
 
@@ -10,15 +10,6 @@ const HALL = { x: 430, z: 330, top: 190 };
 function slab(w: number, h: number, map: THREE.Texture, u: number, v: number): THREE.Mesh {
   map.repeat.set(u, v);
   const mesh = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map })));
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
-/** Boxes of one material in one draw call: [x, y, z, width, height, depth]. */
-export function boxes(material: THREE.Material, list: readonly (readonly [number, number, number, number, number, number])[], shadow = true): THREE.InstancedMesh {
-  const mesh = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, list.length));
-  list.forEach(([x, y, z, w, h, d], i) => mesh.setMatrixAt(i, new THREE.Matrix4().makeScale(w, h, d).setPosition(x, y, z)));
-  mesh.castShadow = shadow;
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -97,14 +88,6 @@ function buildFloor(): void {
     strip.rotation.y = (turned * Math.PI) / 2;
     strip.receiveShadow = true;
   }
-}
-
-/** Warm light around a bulb. */
-export function halo(x: number, y: number, z: number, size: number, color = '#ffc877', opacity = 0.7): THREE.Sprite {
-  const glow = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
-  glow.scale.setScalar(size);
-  glow.position.set(x, y, z);
-  return glow;
 }
 
 export function buildRoom(): void {

@@ -45,10 +45,13 @@ function pickLine(car: Racer, dt: number): void {
 }
 
 const DECIDES = 45; // metres before a fork where a rival makes up its mind
+const MISSED = 32; // metres after a fork where it is too late to turn
 
 /** Once per fork a rival decides whether to risk the shortcut. */
 function pickRoute(car: Racer, dt: number): void {
-  if (car.detour && !onRoute(car.progress + DECIDES, car.detour) && !car.route) car.detour = 0;
+  // Pushed onto a shortcut: stay on it. Pushed past its entrance: forget it, otherwise the car would press against the edge of the road.
+  if (car.route) car.detour = car.route;
+  else if (car.detour && (!onRoute(car.progress + DECIDES, car.detour) || onRoute(car.progress - MISSED, car.detour))) car.detour = 0;
   for (let i = 1; i < routeCount(); i++) {
     const before = routeInfo(i).from - (((car.progress % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH);
     const step = car.speed * dt;

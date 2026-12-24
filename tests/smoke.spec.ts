@@ -31,15 +31,18 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
-test('the hidden stadium still works', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('/?track=stadium');
-  await page.locator('#start').click(); // waits until the models have arrived
-  await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await snap(page)).progress, { timeout: 60000 }).toBeGreaterThan(3);
-  await page.screenshot({ path: info.outputPath('stadium.png') });
-  expect(errors).toEqual([]);
-});
+for (const [track, title] of [['snowy', 'the snowy street works'], ['stadium', 'the hidden stadium still works']] as const) {
+  test(title, async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile', 'one screen size is enough');
+    test.setTimeout(240_000); // many models, and CI draws them on the CPU
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.goto(`/?track=${track}`);
+    await page.locator('#start').click(); // waits until the models have arrived
+    await page.keyboard.down('KeyW');
+    await expect.poll(async () => (await snap(page)).progress, { timeout: 120000 }).toBeGreaterThan(3);
+    await page.screenshot({ path: info.outputPath(`${track}.png`) });
+    expect(errors).toEqual([]);
+  });
+}

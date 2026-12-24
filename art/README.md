@@ -12,6 +12,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `cars/studio.py`, `cars/look.py` | Quick preview pictures |
 | `cars/sight.py`, `cars/atlas.py`, `cars/pack.py`, `cars/export.py`, `cars/build.py` | Drop hidden faces, unwrap, pack, bake and save one car |
 | `props/tools.py`, `props/parts.py`, `props/redcar.py` | Things in the garage. One script is one paint picture, `spot(name)` starts a new prop |
+| `props/street.py`, `props/winter.py`, `props/boot.py`, `props/bluecar.py`, `props/houses.py` | Things on the snowy street; `props/frost.py` has their snow, icicles, bricks and knitting |
 | `ship.mjs` | Adds the light version for far cars and packs the shape |
 
 ## Change a car

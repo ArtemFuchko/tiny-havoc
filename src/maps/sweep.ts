@@ -11,6 +11,7 @@ export interface SweepOptions {
   route?: number;
   shadow?: boolean;
   skip?: (metres: number) => boolean;
+  wave?: (metres: number, rib: number) => readonly [offset: number, height: number]; // uneven shapes, such as snow banks
 }
 
 const CHUNK = 90; // short pieces, so the renderer can leave out what is behind the camera
@@ -19,7 +20,7 @@ const CHUNK = 90; // short pieces, so the renderer can leave out what is behind 
 export const beside = (p: TrackSample, offset: number, up = 0): THREE.Vector3 => new THREE.Vector3(p.x - p.tz * offset, p.y + up, p.z + p.tx * offset);
 
 function piece(ribs: readonly Rib[], material: THREE.Material, stops: readonly number[], options: SweepOptions): void {
-  const { tile, route = 0, shadow = false } = options;
+  const { tile, route = 0, shadow = false, wave } = options;
   const n = ribs.length;
   const position: number[] = [];
   const uv: number[] = [];
@@ -28,7 +29,8 @@ function piece(ribs: readonly Rib[], material: THREE.Material, stops: readonly n
     // The last ring before a hole keeps the height of the ramp edge.
     const p = pointAt(metres, route);
     ribs.forEach(([offset, height, u], k) => {
-      position.push(...beside(p, offset, height).toArray());
+      const [aside, up] = wave?.(metres, k) ?? [0, 0];
+      position.push(...beside(p, offset + aside, height + up).toArray());
       uv.push(u, metres / tile);
       if (i === stops.length - 1 || k === n - 1) return;
       const a = i * n + k;
