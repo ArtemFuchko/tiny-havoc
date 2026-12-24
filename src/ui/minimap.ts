@@ -1,48 +1,97 @@
+import { standings } from '../core/state';
 import type { Racer } from '../core/types';
 import { TRACK_LENGTH, pointAt } from '../maps/track';
 import { el } from './dom';
 
-const SIZE = { w: 300, h: 150 };
-const SCALE = 0.74;
-const at = (x: number, z: number): [number, number] => [SIZE.w / 2 + x * SCALE, SIZE.h / 2 + z * SCALE];
-let outline: Path2D | null = null;
+// The map is the main thing in the corner: every car is a dot in its own colour, the player is an arrow.
+const WIDTH = 720;
+const EDGE = 40; // room for the dots around the road
+const DOT = 17;
+const NUMBERS_FROM = 260; // on a narrower map the place numbers are too small to read
+const INK = '#17171d';
 
-function trackOutline(): Path2D {
-  const path = new Path2D();
-  for (let d = 0; d < TRACK_LENGTH; d += 5) {
-    const p = pointAt(d);
-    path.lineTo(...at(p.x, p.z));
-  }
-  path.closePath();
-  return path;
+interface Plan { outline: Path2D; height: number; at: (x: number, z: number) => [number, number] }
+let plan: Plan | null = null;
+
+/** Fits the whole track into the picture. */
+function makePlan(): Plan {
+  const points = Array.from({ length: Math.ceil(TRACK_LENGTH / 5) }, (_, i) => pointAt(i * 5));
+  const xs = points.map((p) => p.x);
+  const zs = points.map((p) => p.z);
+  const [left, top] = [Math.min(...xs), Math.min(...zs)];
+  const scale = (WIDTH - EDGE * 2) / (Math.max(...xs) - left);
+  const at = (x: number, z: number): [number, number] => [EDGE + (x - left) * scale, EDGE + (z - top) * scale];
+  const outline = new Path2D();
+  points.forEach((p) => outline.lineTo(...at(p.x, p.z)));
+  outline.closePath();
+  return { outline, at, height: Math.round((Math.max(...zs) - top) * scale + EDGE * 2) };
 }
 
-export function drawMinimap(racers: readonly Racer[]): void {
+function drawRoad(c: CanvasRenderingContext2D, { outline, at }: Plan): void {
+  c.lineJoin = 'round';
+  for (const [width, color] of [[34, 'rgba(20,20,28,.7)'], [22, '#c9c7d2']] as const) {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke(outline);
+  }
+  const start = pointAt(0);
+  const [x, y] = at(start.x, start.z);
+  c.fillStyle = INK;
+  c.fillRect(x - 4, y - 14, 8, 28);
+}
+
+function drawRival(c: CanvasRenderingContext2D, x: number, y: number, car: Racer, place: string): void {
+  c.beginPath();
+  c.arc(x, y, DOT, 0, Math.PI * 2);
+  c.fillStyle = car.spec.color;
+  c.fill();
+  c.lineWidth = 5;
+  c.strokeStyle = INK;
+  c.stroke();
+  if (!place) return;
+  c.font = 'italic 800 25px Kanit';
+  c.lineWidth = 6;
+  c.strokeText(place, x - 1, y + 2);
+  c.fillStyle = '#ffffff';
+  c.fillText(place, x - 1, y + 2);
+}
+
+/** White-rimmed arrow that shows where the player is heading. */
+function drawPlayer(c: CanvasRenderingContext2D, x: number, y: number, heading: number): void {
+  c.save();
+  c.translate(x, y);
+  c.rotate(-heading);
+  c.beginPath();
+  for (const [px, py] of [[31, 0], [-20, 23], [-10, 0], [-20, -23]] as const) c.lineTo(px, py);
+  c.closePath();
+  c.lineWidth = 15;
+  c.strokeStyle = INK;
+  c.stroke();
+  c.lineWidth = 7;
+  c.strokeStyle = '#ffffff';
+  c.stroke();
+  c.fillStyle = '#ffb81c';
+  c.fill();
+  c.restore();
+}
+
+export function drawMinimap(): void {
   const canvas = el<HTMLCanvasElement>('#minimap');
   const c = canvas.getContext('2d');
   if (!c) return;
-  if (canvas.width !== SIZE.w) Object.assign(canvas, { width: SIZE.w, height: SIZE.h });
-  outline ??= trackOutline();
-  c.clearRect(0, 0, SIZE.w, SIZE.h);
-  c.lineJoin = 'round';
-  c.lineWidth = 17;
-  c.strokeStyle = 'rgba(20,20,28,.65)';
-  c.stroke(outline);
-  c.lineWidth = 11;
-  c.strokeStyle = '#c9c7d2';
-  c.stroke(outline);
-  const start = pointAt(0);
-  const [sx, sy] = at(start.x, start.z);
-  c.fillStyle = '#17171d';
-  c.fillRect(sx - 2, sy - 7, 5, 14);
-  // The player is drawn last, bigger and with a white ring.
-  for (const r of [...racers].reverse()) {
-    c.beginPath();
-    c.arc(...at(r.x, r.z), r.isPlayer ? 9 : 6, 0, Math.PI * 2);
-    c.fillStyle = r.spec.color;
-    c.fill();
-    c.lineWidth = r.isPlayer ? 4 : 2;
-    c.strokeStyle = r.isPlayer ? '#ffffff' : '#17171d';
-    c.stroke();
+  plan ??= makePlan();
+  if (canvas.width !== WIDTH) Object.assign(canvas, { width: WIDTH, height: plan.height });
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  drawRoad(c, plan);
+  const order = standings();
+  const numbers = canvas.clientWidth >= NUMBERS_FROM;
+  // Leaders lie on top of the others, the player on top of everybody.
+  for (let i = order.length - 1; i >= 0; i--) {
+    const car = order[i] as Racer;
+    if (!car.isPlayer) drawRival(c, ...plan.at(car.x, car.z), car, numbers ? String(i + 1) : '');
   }
+  const player = order.find((car) => car.isPlayer);
+  if (player) drawPlayer(c, ...plan.at(player.x, player.z), player.heading);
 }

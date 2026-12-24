@@ -23,8 +23,10 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-
 .big-stat b { font-size: clamp(46px, 14vh, 88px); color: var(--yellow); }
 .big-stat i { font-size: clamp(28px, 8.5vh, 54px); }
 .hud .left { position: absolute; top: 12px; left: var(--safe-x); }
-.hud .right { position: absolute; top: 12px; right: var(--safe-x); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-#minimap { width: clamp(120px, 34vh, 220px); aspect-ratio: 2; filter: drop-shadow(0 2px 3px #0008); }
+.hud .right { position: absolute; top: 12px; right: var(--safe-x); }
+#minimap { display: block; width: clamp(190px, 46vh, 360px); height: auto; filter: drop-shadow(0 2px 3px #0008); }
+.lap { margin: 2px 0 0 8px; font-size: clamp(15px, 4vh, 24px); }
+.lap b { color: var(--yellow); }
 .dash { position: absolute; bottom: var(--safe-bottom); left: 50%; transform: translateX(-50%); width: min(230px, 28vw); text-align: center; font-size: 14px; }
 .speed b { font-size: 30px; color: var(--yellow); }
 .bar { height: 11px; margin: 2px 0 4px; border-radius: 6px; background: #15141cb0; border: 2px solid #15141c; overflow: hidden; transform: skewX(-14deg); }
