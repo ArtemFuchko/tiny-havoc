@@ -9,6 +9,7 @@ export const PROVING: TrackPlan = {
   color: '#888888',
   laps: 4,
   theme: 'stadium',
+  dirt: 'mud',
   layout: STADIUM.layout.map(([x, z], i) => [x, z, HEIGHTS[i] ?? 0]),
   jumps: [{ at: 95, gap: 20 }, { at: 455, gap: 24 }],
   shortcuts: [{ kind: 'planks', layout: [[128, 52, 3], [112, 34, 4.5], [84, 24, 6], [52, 24, 7], [22, 32, 8]], half: 4, open: true, lure: 0.4 }],

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { sound } from '../audio/sounds';
 import { explode } from '../core/fx';
 import { scene } from '../core/renderer';
+import { splash } from '../core/screen';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture } from '../maps/textures';
@@ -112,7 +113,7 @@ export function updateHazards(dt: number): void {
   hazards = hazards.filter((h) => {
     h.life -= dt;
     if (h.kind === 'oil') {
-      for (const r of state.racers) if (r !== h.owner && inside(h, r)) spin(r, h.owner);
+      for (const r of state.racers) if (r !== h.owner && inside(h, r) && spin(r, h.owner) && r.isPlayer) splash('oil', 4, 1.1);
     } else {
       h.mesh.visible = Math.sin(h.life * 26) > -0.4;
       if (h.life <= 0) land(h);

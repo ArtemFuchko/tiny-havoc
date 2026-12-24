@@ -1,9 +1,12 @@
+import type { Splash } from '../core/screen';
+
 /** Everything a map says about its road. Metres; y is the height, z grows to the right of a car that drives to +x. */
 export interface TrackPlan {
   name: string;
   color: string; // of its button in the menu
   laps: number;
   theme: 'stadium' | 'garage' | 'street'; // which surroundings to build
+  dirt: Splash; // what flies onto the glass from under the wheels
   layout: readonly (readonly [x: number, z: number, y?: number])[]; // closed loop, the first point is the start line
   jumps: readonly Jump[];
   surfaces?: readonly Surface[]; // asphalt where nothing is said

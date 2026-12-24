@@ -83,7 +83,21 @@ Free repainting in 12 colours and a sticker shop for the hood and the doors. A c
 
 Phones play in landscape: an upright phone is asked to rotate.
 
-Turbo, the ram and the pull of a harpoon blur the edges of the picture; the player's car and its neighbours stay sharp. The blur is off on the slowest devices and for people who ask their system for less motion.
+## Effects on the screen
+
+| What happens | What the player sees |
+| --- | --- |
+| Turbo, ram, pull of a harpoon | The edges blur and white speed lines fly past; the car and its neighbours stay sharp |
+| Usual top speed | A light blur at the edges, for every car |
+| A hit | Red edges, and what the road is covered with lands on the glass: snow, oil or mud. So do hard landings and driving on the edge |
+| Driving into an oil lake | Drops of oil that run down |
+| The car spins | The colours fade |
+| The player spins a rival nearby | Time slows down for 0.4 seconds, at most once in 3 seconds |
+| A swap | Violet flash and ripples |
+| A fall on the snowy map | Ice grows from the edges and melts |
+| SUPER is ready | Golden edges |
+
+None of them changes the race. Slow devices keep the blur for turbo only, the slowest ones lose the blur, the ripples and the faded colours. People who ask their system for less motion see no blur, lines, ripples or flashes.
 
 ## Where it is now
 
