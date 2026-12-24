@@ -30,9 +30,9 @@ export function explode(at: { x: number; y: number; z: number }, hex: string, po
 }
 
 /** Golden sparkle when a crate is collected. */
-export function sparkle(at: { x: number; y: number; z: number }): void {
+export function sparkle(at: { x: number; y: number; z: number }, hex = '#ffc63b'): void {
   for (let i = 0; i < 22; i++) {
-    glow.emit({ ...base, x: at.x, y: at.y, z: at.z, vx: spread(9), vy: spread(8) + 4, vz: spread(9), gravity: 9, life: 0.5, size: 0.9, color: color('#ffc63b') });
+    glow.emit({ ...base, x: at.x, y: at.y, z: at.z, vx: spread(9), vy: spread(8) + 4, vz: spread(9), gravity: 9, life: 0.5, size: 0.9, color: color(hex) });
   }
 }
 

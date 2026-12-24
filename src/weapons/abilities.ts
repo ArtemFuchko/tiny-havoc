@@ -1,0 +1,168 @@
+import { sound } from '../audio/sounds';
+import { sparkle } from '../core/fx';
+import { LAPS, standings, state } from '../core/state';
+import type { Racer } from '../core/types';
+import { TRACK_LENGTH } from '../maps/track';
+import type { ActionId, SuperId } from '../vehicles/specs';
+import { blocks, spin } from './damage';
+import { callStrike, spillOil } from './hazards';
+import { HOMING_RANGE, dropMine, shootHoming, shootStraight } from './projectiles';
+
+export const MAX_CHARGES = 3;
+const SUPER_TIME = 35; // seconds to fill the meter for the leader
+const LAST_PLACE_BONUS = 0.4; // the last car fills it this much faster
+const TURBO_TIME = 2;
+const RAM_TIME = 3;
+const CONFUSE_TIME = 2;
+const CORNER_TIME = 3; // seconds of clean cornering for one Drifter charge
+const SWAP_BAN = 100; // metres before the finish
+
+const gap = (from: Racer, to: Racer): number => to.progress - from.progress;
+const left = (car: Racer): number => LAPS * TRACK_LENGTH - car.progress;
+
+/** Closest rival in front within `range` metres. */
+export function nearestAhead(car: Racer, range: number): Racer | undefined {
+  return state.racers.filter((r) => r !== car && !r.finished && gap(car, r) > 0 && gap(car, r) < range).sort((a, b) => gap(car, a) - gap(car, b))[0];
+}
+
+function straight(car: Racer, kind: 'plasma' | 'spikes' | 'tyre' | 'ball'): boolean {
+  shootStraight(car, kind);
+  sound('shot', car);
+  return true;
+}
+
+function homing(car: Racer, kind: 'heart' | 'rocket'): boolean {
+  const target = nearestAhead(car, HOMING_RANGE);
+  if (target) shootHoming(car, kind, target);
+  else shootStraight(car, kind);
+  sound('rocket', car);
+  return true;
+}
+
+const ACTIONS: Record<ActionId, (car: Racer) => boolean> = {
+  turbo(car) {
+    car.turbo = TURBO_TIME;
+    sound('turbo', car);
+    return true;
+  },
+  plasma: (car) => straight(car, 'plasma'),
+  spikes: (car) => straight(car, 'spikes'),
+  tyre: (car) => straight(car, 'tyre'),
+  ball: (car) => straight(car, 'ball'),
+  heart: (car) => homing(car, 'heart'),
+  rocket: (car) => homing(car, 'rocket'),
+  mine(car) {
+    dropMine(car);
+    sound('oil', car);
+    return true;
+  },
+};
+
+/** Two cars trade everything about where they are and how they move. */
+function swapPlaces(target: Racer, owner: Racer): void {
+  if (owner.finished || owner.stun > 0 || target.stun > 0 || target.ram > 0 || gap(owner, target) <= 0 || blocks(target)) return;
+  const place = ({ x, z, heading, vx, vz, speed, sample, offset, progress, line }: Racer): Partial<Racer> => ({ x, z, heading, vx, vz, speed, sample, offset, progress, line });
+  const mine = place(owner);
+  Object.assign(owner, place(target), { immune: Math.max(owner.immune, 0.6) });
+  Object.assign(target, mine);
+  for (const car of [owner, target]) sparkle({ x: car.x, y: 1.2, z: car.z }, '#c06bff');
+  sound('swap', owner);
+  if (target.isPlayer) sound('swap');
+}
+
+/** Each super returns false when it cannot be used now; the meter is kept then. */
+const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
+  oil(car) {
+    spillOil(car);
+    sound('oil', car);
+    return true;
+  },
+  swap(car) {
+    const order = standings();
+    const target = order[order.indexOf(car) - 1];
+    if (!target || target.finished || left(target) < SWAP_BAN || left(car) < SWAP_BAN) return false;
+    const distance = gap(car, target);
+    const time = Math.min(3, Math.max(0.6, distance / 130));
+    shootHoming(car, 'swap', target, swapPlaces, distance / time + Math.max(0, target.speed));
+    return true;
+  },
+  harpoon(car) {
+    const target = nearestAhead(car, HOMING_RANGE);
+    if (!target) return false;
+    shootHoming(car, 'harpoon', target, (caught, owner) => {
+      if (caught.immune > 0 || caught.ram > 0 || blocks(caught)) return;
+      caught.speed *= 0.35;
+      caught.turbo = 0;
+      caught.jolt = 0.8;
+      caught.immune = 0.7;
+      owner.pulled = 1.8;
+      if (owner.isPlayer) state.hits++;
+    });
+    sound('rocket', car);
+    return true;
+  },
+  carousel(car) {
+    for (let i = 0; i < 8; i++) shootStraight(car, 'tyre', (i / 8) * Math.PI * 2 || 0.001);
+    return true;
+  },
+  hearts(car) {
+    const near = state.racers.filter((r) => r !== car && !r.finished && r.stun <= 0 && Math.abs(gap(car, r)) < 70).sort((a, b) => Math.abs(gap(car, a)) - Math.abs(gap(car, b))).slice(0, 3);
+    if (!near.length) return false;
+    for (const r of near) {
+      if (r.ram > 0 || blocks(r)) continue;
+      r.confused = CONFUSE_TIME;
+      sparkle({ x: r.x, y: 1.6, z: r.z }, '#ff5fa8');
+    }
+    return true;
+  },
+  broadside(car) {
+    for (const turn of [-0.14, 0.001, 0.14, 1.3, 1.7, -1.3, -1.7]) shootStraight(car, 'ball', turn);
+    sound('explosion', car);
+    return true;
+  },
+  airstrike(car) {
+    const target = standings().find((r) => r !== car && !r.finished);
+    if (!target) return false;
+    callStrike(car, target);
+    return true;
+  },
+  ram(car) {
+    car.ram = RAM_TIME;
+    car.confused = 0;
+    sound('turbo', car);
+    return true;
+  },
+};
+
+export function useAction(car: Racer): void {
+  if (car.charges <= 0 || car.cooldown > 0 || car.stun > 0 || !ACTIONS[car.spec.action](car)) return;
+  car.charges--;
+  car.cooldown = 0.45;
+}
+
+export function useSuper(car: Racer): void {
+  if (car.superMeter < 1 || car.stun > 0 || !SUPERS[car.spec.super](car)) return;
+  car.superMeter = 0;
+  sound('super', car);
+}
+
+/** A charging Tank throws everybody it touches. */
+export function ramContact(a: Racer, b: Racer): void {
+  if (a.ram > 0 && b.ram <= 0) spin(b, a);
+  if (b.ram > 0 && a.ram <= 0) spin(a, b);
+}
+
+const TIMERS = ['turbo', 'ram', 'pulled', 'stun', 'jolt', 'immune', 'shield', 'confused', 'cooldown'] as const;
+
+export function updateAbilities(car: Racer, place: number, dt: number): void {
+  for (const timer of TIMERS) car[timer] = Math.max(0, car[timer] - dt);
+  const before = car.superMeter;
+  car.superMeter = Math.min(1, before + (dt / SUPER_TIME) * (1 + (LAST_PLACE_BONUS * place) / Math.max(1, state.racers.length - 1)));
+  if (car.isPlayer && before < 1 && car.superMeter === 1) sound('ready');
+  if (car.spec.action !== 'tyre' || car.charges >= MAX_CHARGES) return;
+  if (Math.abs(car.steer) > 0.35 && car.speed > 28 && car.stun <= 0) car.corner += dt / CORNER_TIME;
+  if (car.corner < 1) return;
+  car.corner = 0;
+  car.charges++;
+  if (car.isPlayer) sound('crate');
+}

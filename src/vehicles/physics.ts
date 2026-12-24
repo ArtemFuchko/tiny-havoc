@@ -1,9 +1,9 @@
 import { angleDelta, clamp, damp } from '../core/math';
-import type { DriveInput, Racer } from '../core/types';
+import { isBoosting, type DriveInput, type Racer } from '../core/types';
 import { GRASS, TRACK_LENGTH, WALL, headingAt, locate } from '../maps/track';
 
-const TOP_SPEED = 44;
-const BOOST_SPEED = 60;
+const BOOST_SPEED = 13; // added to the usual top speed
+const SPIN_BRAKE = 7; // how hard a spinning car stops
 const REVERSE_SPEED = 10;
 const ACCEL = 24;
 const BOOST_ACCEL = 42;
@@ -33,10 +33,11 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
   if (input.steer === 0) car.heading -= away * damp(1.9, dt); // hands off: line up with the road
 }
 
-function accelerate(car: Racer, input: DriveInput, top: number, dt: number): void {
-  const limit = car.boosting ? BOOST_SPEED : top;
-  if (input.throttle > 0 || car.boosting) {
-    if (car.speed < limit) car.speed = Math.min(limit, car.speed + (car.boosting ? BOOST_ACCEL : ACCEL) * dt);
+function accelerate(car: Racer, input: DriveInput, dt: number): void {
+  const boosting = isBoosting(car);
+  const limit = car.top + (boosting ? BOOST_SPEED : 0);
+  if (input.throttle > 0 || boosting) {
+    if (car.speed < limit) car.speed = Math.min(limit, car.speed + (boosting ? BOOST_ACCEL : ACCEL) * dt);
     else car.speed += (limit - car.speed) * damp(1.6, dt);
   } else if (input.throttle < 0) {
     car.speed = car.speed > 0 ? Math.max(0, car.speed - BRAKE * dt) : Math.max(-REVERSE_SPEED, car.speed - ACCEL * 0.6 * dt);
@@ -66,11 +67,16 @@ function settle(car: Racer, dt: number): void {
   car.speed *= 1 - 0.9 * dt;
 }
 
-export function drive(car: Racer, input: DriveInput, dt: number, top = TOP_SPEED): void {
-  car.boosting = input.boost;
-  car.throttle = input.throttle;
-  accelerate(car, input, top, dt);
-  turn(car, input, dt);
+export function drive(car: Racer, input: DriveInput, dt: number): void {
+  const spinning = car.stun > 0;
+  car.throttle = spinning ? 0 : input.throttle;
+  if (spinning) {
+    car.speed *= 1 - damp(SPIN_BRAKE, dt);
+    car.steer = 0;
+  } else {
+    accelerate(car, input, dt);
+    turn(car, car.confused > 0 ? { ...input, steer: -input.steer } : input, dt);
+  }
   const grip = damp(GRIP, dt);
   car.vx += (Math.cos(car.heading) * car.speed - car.vx) * grip;
   car.vz += (-Math.sin(car.heading) * car.speed - car.vz) * grip;
@@ -79,7 +85,8 @@ export function drive(car: Racer, input: DriveInput, dt: number, top = TOP_SPEED
   settle(car, dt);
 }
 
-function bump(a: Racer, b: Racer, dt: number): void {
+function bump(a: Racer, b: Racer, dt: number, onTouch: (a: Racer, b: Racer) => void): void {
+  if (a.stun > 0 || b.stun > 0) return; // nobody piles up behind a spinning car
   if (Math.hypot(b.x - a.x, b.z - a.z) > (BODY + BODY_REACH) * 2) return;
   let touching = false;
   for (const i of [-BODY_REACH, BODY_REACH]) {
@@ -98,6 +105,7 @@ function bump(a: Racer, b: Racer, dt: number): void {
     }
   }
   if (!touching) return;
+  onTouch(a, b);
   const behind = a.progress < b.progress ? a : b;
   const ahead = behind === a ? b : a;
   if (behind.speed > ahead.speed) behind.speed += (ahead.speed - behind.speed) * damp(4, dt);
@@ -106,6 +114,6 @@ function bump(a: Racer, b: Racer, dt: number): void {
 }
 
 /** Cars push each other apart instead of driving through. */
-export function collide(cars: readonly Racer[], dt: number): void {
-  cars.forEach((a, i) => cars.slice(i + 1).forEach((b) => bump(a, b, dt)));
+export function collide(cars: readonly Racer[], dt: number, onTouch: (a: Racer, b: Racer) => void): void {
+  cars.forEach((a, i) => cars.slice(i + 1).forEach((b) => bump(a, b, dt, onTouch)));
 }

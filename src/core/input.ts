@@ -14,11 +14,11 @@ export function readDriver(): DriveInput {
   return {
     steer: down('ArrowRight', 'KeyD', 'right') - down('ArrowLeft', 'KeyA', 'left'),
     throttle: gas - brake,
-    boost: down('ShiftLeft', 'ShiftRight', 'boost') === 1,
   };
 }
 
-export const fireHeld = (): boolean => down('Space', 'fire') === 1;
+export const actionHeld = (): boolean => down('Space', 'action') === 1;
+export const superHeld = (): boolean => down('ShiftLeft', 'ShiftRight', 'super') === 1;
 
 export function bindInput(): void {
   addEventListener('keydown', (e) => {

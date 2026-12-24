@@ -9,6 +9,7 @@
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "node scripts/check-rules.mjs && tsc --noEmit",
     "test:e2e": "playwright test",
+    "balance": "node scripts/balance.mjs",
     "ci": "npm run typecheck && npm run build && npm run test:e2e"
   },
   "devDependencies": {

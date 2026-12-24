@@ -2,6 +2,7 @@ import '@fontsource/kanit/latin-400.css';
 import '@fontsource/kanit/latin-800.css';
 import '@fontsource/kanit/latin-800-italic.css';
 import './ui/style.css';
+import { isMuted, toggleMute, unlockAudio } from './audio/sounds';
 import { bindInput } from './core/input';
 import { startLoop } from './core/loop';
 import { watchFrameRate } from './core/quality';
@@ -12,10 +13,12 @@ import { buildMenu, closeMenu, openMenu, selectedCar } from './scenes/menu';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
+import { el } from './ui/dom';
 import { needsRotation, watchOrientation } from './ui/orientation';
 import { buildPickups } from './weapons/pickups';
 
 const play = (car: number): void => {
+  unlockAudio();
   closeMenu();
   startRace(car);
 };
@@ -26,6 +29,13 @@ watchOrientation();
 buildCircuit();
 buildPickups();
 bindInput();
+const showMute = (): boolean => document.body.classList.toggle('muted', isMuted());
+el('#mute').onclick = () => {
+  toggleMute();
+  showMute();
+  el('#mute').blur(); // SPACE must attack, not press this button again
+};
+showMute();
 addEventListener('resize', resize);
 resize();
 buildMenu(play);

@@ -1,43 +1,55 @@
 import { angleDelta, clamp, damp } from '../core/math';
 import { state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
-import { TRACK_LENGTH, WALL, pointAt } from '../maps/track';
-import { drive } from '../vehicles/physics';
-import { shoot } from '../weapons/projectiles';
+import { WALL, pointAt } from '../maps/track';
+import { activeHazards, gapTo } from '../weapons/hazards';
+import { flying } from '../weapons/projectiles';
 
-const PACE = 40.5;
 const CAR_GAP = 3.4; // sideways room a rival wants when passing
+const NOTICES = 0.6; // share of dangers on the road a rival sees in time
+
+/** The same rival always decides the same way about the same danger. */
+const notices = (car: Racer, x: number): boolean => Math.abs(Math.sin(x * 12.9898 + car.lane * 78.233) * 43758.5453) % 1 < NOTICES;
+
+/** Where to go to miss oil, mines and strike marks ahead; null when the road is clear. */
+function dodgeDanger(car: Racer): number | null {
+  for (const h of activeHazards()) {
+    const gap = gapTo(h, car);
+    if (h.owner === car || gap < 0 || gap > 48 || !notices(car, h.progress)) continue;
+    if (Math.abs(car.line - h.offset) < h.across + 1.6) return h.offset + (h.offset > 0 ? -1 : 1) * (h.across + 2.4);
+  }
+  for (const s of flying()) {
+    if (s.kind !== 'mine' || s.owner === car || !notices(car, s.x)) continue;
+    const dx = s.x - car.x;
+    const dz = s.z - car.z;
+    const ahead = dx * Math.cos(car.heading) - dz * Math.sin(car.heading);
+    const side = dx * Math.sin(car.heading) + dz * Math.cos(car.heading);
+    if (ahead > 0 && ahead < 36 && Math.abs(side) < 3.4) return car.offset - Math.sign(side || 1) * 4;
+  }
+  return null;
+}
 
 /** Moves the rival's line sideways when somebody is right in front or beside. */
 function pickLine(car: Racer, dt: number): void {
-  let dodge = 0;
+  const escape = dodgeDanger(car);
+  let push = 0;
   for (const other of state.racers) {
     if (other === car) continue;
     const ahead = other.progress - car.progress;
     const side = car.offset - other.offset;
     if (ahead < -3 || ahead > 14 || Math.abs(side) > CAR_GAP) continue;
-    dodge += (side >= 0 ? 1 : -1) * (CAR_GAP - Math.abs(side));
+    push += (side >= 0 ? 1 : -1) * (CAR_GAP - Math.abs(side));
   }
-  const wanted = dodge === 0 ? car.lane : car.offset + dodge * 2;
-  car.line += (clamp(wanted, -WALL + 4, WALL - 4) - car.line) * damp(dodge === 0 ? 0.7 : 4, dt);
+  const wanted = escape ?? (push === 0 ? car.lane : car.offset + push * 2);
+  car.line += (clamp(wanted, -WALL + 3, WALL - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : 0.7, dt);
 }
 
 /** Steers to a point ahead on the rival's own line, using the same physics as the player. */
-function steerAhead(car: Racer): DriveInput {
+export function steerRival(car: Racer, dt: number): DriveInput {
+  pickLine(car, dt);
   const p = pointAt(car.progress + 9 + car.speed * 0.3);
   const target = Math.atan2(-(p.z + p.tx * car.line - car.z), p.x - p.tz * car.line - car.x);
-  return { steer: clamp(-angleDelta(car.heading, target) * 4, -1, 1), throttle: 1, boost: false };
-}
-
-export function updateRival(car: Racer, player: Racer, dt: number): void {
-  // Light rubber band keeps the pack around the player.
-  const gap = clamp((player.progress - car.progress) / 80, -1, 1);
-  pickLine(car, dt);
-  drive(car, steerAhead(car), dt, PACE * car.pace + gap * 3);
-  car.cooldown = Math.max(0, car.cooldown - dt);
-  const near = Math.abs(player.progress - car.progress) < TRACK_LENGTH * 0.08;
-  if (car.cooldown === 0 && near && Math.random() < dt * 0.13) {
-    shoot(car, 'BLASTER');
-    car.cooldown = 1.9;
-  }
+  const steer = clamp(-angleDelta(car.heading, target) * 4, -1, 1);
+  // Swapped controls: after about a second the rival gets used to them.
+  return { steer: car.confused > 0 && car.confused < 1 ? -steer : steer, throttle: 1 };
 }
