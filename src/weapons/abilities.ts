@@ -1,5 +1,6 @@
 import { sound } from '../audio/sounds';
 import { sparkle } from '../core/fx';
+import { flashSwap } from '../core/screen';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { LAPS, TRACK_LENGTH } from '../maps/track';
@@ -68,6 +69,7 @@ function swapPlaces(target: Racer, owner: Racer): void {
   Object.assign(owner, place(target), { immune: Math.max(owner.immune, 0.6) });
   Object.assign(target, mine);
   for (const car of [owner, target]) sparkle({ x: car.x, y: car.y + 1.2, z: car.z }, '#c06bff');
+  if (owner.isPlayer || target.isPlayer) flashSwap();
   sound('swap', owner);
   if (target.isPlayer) sound('swap');
 }

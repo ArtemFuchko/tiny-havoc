@@ -1,12 +1,15 @@
 import { sound } from '../audio/sounds';
 import { shakeCamera } from '../core/camera';
 import { explode, sparkle } from '../core/fx';
+import { slowDown, splash } from '../core/screen';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
+import { plan } from '../maps/track';
 
 export const SPIN_TIME = 1.5;
 const SAFE_AFTER_SPIN = 2;
 const SAFE_AFTER_HIT = 0.7;
+const IN_SIGHT = 75; // metres ahead at which the player can enjoy a good hit
 const HIT_SLOWDOWN = 0.4; // share of the speed left after a hit that did not break the armor
 
 const untouchable = (car: Racer): boolean => car.finished || car.immune > 0 || car.stun > 0 || car.ram > 0;
@@ -36,7 +39,10 @@ export function spin(car: Racer, by: Racer): boolean {
   Object.assign(car, { turbo: 0, pulled: 0, jolt: 0, confused: 0 });
   sound('spin', car);
   feel(car, 2.4);
-  if (by.isPlayer && by !== car) state.hits++;
+  if (!by.isPlayer || by === car) return true;
+  state.hits++;
+  const ahead = car.progress - by.progress;
+  if (ahead > -8 && ahead < IN_SIGHT) slowDown();
   return true;
 }
 
@@ -46,6 +52,7 @@ export function hit(car: Racer, by: Racer): boolean {
   if (car.shield <= 0) {
     explode({ x: car.x, y: car.y + 0.8, z: car.z }, '#ff7a1f', 1);
     sound('explosion', car);
+    if (car.isPlayer) splash(plan.dirt, 2, 0.8);
   }
   if (car.armor <= 1) return spin(car, by);
   if (blocks(car)) return false;

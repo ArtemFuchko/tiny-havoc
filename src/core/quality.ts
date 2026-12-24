@@ -1,4 +1,4 @@
-import { allowBlur } from './blur';
+import { setLens } from './lens';
 import { renderer, setShadows } from './renderer';
 
 // Slow devices get a simpler picture instead of a slow game. Steps only go down, so the picture never flickers.
@@ -30,5 +30,5 @@ export function watchFrameRate(real: number): void {
   if (!next) return;
   renderer.setPixelRatio(Math.min(devicePixelRatio, next.pixels));
   setShadows(next.shadows);
-  allowBlur(next.pixels > 0.5);
+  setLens(next.pixels >= 1.5 ? 'full' : next.pixels > 0.5 ? 'boost' : 'off');
 }

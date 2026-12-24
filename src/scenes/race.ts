@@ -1,14 +1,15 @@
 import { engineSound, sound } from '../audio/sounds';
-import { setRush } from '../core/blur';
 import { followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
+import { clearScreen, freeze, raceTime, splash, updateScreen } from '../core/screen';
 import { state } from '../core/state';
-import { isBoosting, type Racer } from '../core/types';
+import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
-import { GRASS } from '../maps/track';
+import { GRASS, plan } from '../maps/track';
 import { platform } from '../platform';
+import { drawGlass, wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
 import { clearTags, updateTags } from '../ui/tags';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
@@ -36,9 +37,23 @@ function smokeTyres(car: Racer, { smoking, root }: CarModel, dt: number): void {
 function touchDown(car: Racer): void {
   for (let i = 0; i < 6 + car.bump * 10; i++) dust(car.x, car.y, car.z);
   sound('land', car);
-  if (car.isPlayer) shakeCamera(car.bump * 1.6);
+  if (car.isPlayer) {
+    shakeCamera(car.bump * 1.6);
+    if (car.bump > 0.45) splash(plan.dirt, 2, car.bump);
+  }
   car.jolt = Math.max(car.jolt, car.bump * 0.45);
   car.bump = 0;
+}
+
+const FALLEN = 3; // metres under the road
+
+/** What the player's car throws onto the glass. */
+function dirtyGlass(car: Racer, dt: number): void {
+  if (car.air) {
+    if (plan.dirt === 'snow' && car.y < car.road - FALLEN) freeze();
+  } else if (!car.route && Math.abs(car.offset) > GRASS && car.speed > 22 && Math.random() < dt) splash(plan.dirt, 1, 0.55);
+  updateScreen(car, dt);
+  drawGlass();
 }
 
 /** Everything that moves on the screen but does not change the race. */
@@ -91,8 +106,9 @@ export function stopRace(): void {
   state.running = false;
   document.body.classList.remove('racing');
   engineSound(null);
-  setRush(false);
   state.damageFlash = 0;
+  clearScreen();
+  wipeGlass();
   clearTags();
   platform.gameplayStop();
 }
@@ -123,10 +139,11 @@ export function updateRace(dt: number, real: number): void {
   }
   if (actionHeld()) useAction(player);
   if (superHeld()) useSuper(player);
-  stepRace(dt, readDriver);
-  animate(dt);
-  followCar(player, dt);
-  setRush(isBoosting(player));
+  const time = raceTime(dt, real);
+  stepRace(time, readDriver);
+  animate(time);
+  followCar(player, time);
+  dirtyGlass(player, dt);
   aimSun(player.x, player.z, player.road);
   engineSound(player.speed);
   updateHud(player);

@@ -40,7 +40,6 @@ export function updateHud(player: Racer): void {
   document.body.style.setProperty('--super', `${player.superMeter * 100}%`);
   document.body.classList.toggle('super-ready', player.superMeter >= 1);
   document.body.classList.toggle('confused', player.confused > 0);
-  el('#damage').classList.toggle('show', state.damageFlash > 0);
   drawMinimap();
 }
 
