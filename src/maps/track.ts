@@ -20,6 +20,8 @@ interface Route { samples: TrackSample[]; step: number; from: number; to: number
 /** Route 0 is the main loop, the rest are shortcuts. */
 let routes: Route[] = [];
 export let TRACK_LENGTH = 0;
+export let LAPS = 4;
+export let plan: TrackPlan = STADIUM;
 
 function sampleLine(line: readonly (readonly [number, number, number?])[], closed: boolean, jumps: TrackPlan['jumps']): { samples: TrackSample[]; length: number } {
   const curve = new CatmullRomCurve3(line.map(([x, z]) => new Vector3(x, 0, z)), closed, 'centripetal');
@@ -50,7 +52,9 @@ function nearestMain(x: number, z: number): number {
   return best * main.step;
 }
 
-export function useTrack(plan: TrackPlan): void {
+export function useTrack(next: TrackPlan): void {
+  plan = next;
+  LAPS = next.laps;
   const { samples, length } = sampleLine(plan.layout, true, plan.jumps);
   TRACK_LENGTH = length;
   routes = [{ samples, step: length / samples.length, from: 0, to: length, half: WALL, open: false, lure: 0 }];

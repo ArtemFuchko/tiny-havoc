@@ -1,8 +1,8 @@
 import { steerRival } from '../ai/rivals';
 import { useButtons } from '../ai/tactics';
-import { LAPS, standings, state } from '../core/state';
+import { standings, state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
-import { TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
+import { LAPS, TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
 import { collide, drive } from '../vehicles/physics';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { ramContact, updateAbilities } from '../weapons/abilities';

@@ -1,16 +1,20 @@
-import { PAINTS, buySticker, changeLook, coins, lastCar, lookOf, owns, rememberCar, type Spot } from '../garage/profile';
+import { PAINTS, buySticker, changeLook, coins, lastCar, lastMap, lookOf, owns, rememberCar, rememberMap, type Spot } from '../garage/profile';
 import { STICKERS, stickerImage, type Sticker } from '../garage/stickers';
 import { ABILITY_INFO, abilityIcon } from '../ui/abilityInfo';
 import { el } from '../ui/dom';
 import { pips } from '../ui/tags';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
+import { MAPS, mapFromAddress, openMap } from '../maps/circuit';
+import { buildPickups } from '../weapons/pickups';
 import { closeShowroom, showCar } from './showroom';
 
-type Tab = 'cars' | 'paint' | 'stickers';
+type Tab = 'maps' | 'cars' | 'paint' | 'stickers';
 let tab: Tab = 'cars';
 let spot: Spot = 'hood';
 let selected = SPECS[lastCar()] ? lastCar() : 0;
+
+let map = mapFromAddress() ?? MAPS[lastMap()] ?? MAPS[0]!;
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 
@@ -26,6 +30,18 @@ function option(label: string, active: boolean, onPick: () => void, className = 
     refresh();
   };
   return button;
+}
+
+function mapOptions(): HTMLElement[] {
+  return MAPS.map((plan, i) => {
+    const button = option(plan.name, plan === map, () => {
+      map = plan;
+      rememberMap(i);
+    });
+    button.style.setProperty('--paint', plan.color);
+    button.textContent = plan.name;
+    return button;
+  });
 }
 
 function carOptions(): HTMLElement[] {
@@ -85,7 +101,8 @@ function statsCard({ speed, armor, action, super: ultimate }: CarSpec): string {
 }
 
 function refresh(): void {
-  const lists: Record<Tab, () => HTMLElement[]> = { cars: carOptions, paint: paintOptions, stickers: stickerOptions };
+  if (openMap(map)) buildPickups();
+  const lists: Record<Tab, () => HTMLElement[]> = { maps: mapOptions, cars: carOptions, paint: paintOptions, stickers: stickerOptions };
   el('#options').className = tab;
   el('#options').replaceChildren(...lists[tab]());
   el('#stats').innerHTML = tab === 'cars' ? statsCard(spec()) : '';

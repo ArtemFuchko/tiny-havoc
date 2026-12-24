@@ -25,11 +25,14 @@ const COLORS: Record<Kind, { face: string; edge: string; line: string; glow: str
   shield: { face: '#1f8df2', edge: '#a5dcff', line: '#0b4fa3', glow: '#3fa9ff' },
 };
 
-const pickups: Pickup[] = [];
+let pickups: Pickup[] = [];
 let time = 0;
+const crateLooks = new Map<Kind, THREE.Material>();
 
 /** Golden boxes carry a question mark, blue ones a shield. */
 function crateMaterial(kind: Kind): THREE.Material {
+  const known = crateLooks.get(kind);
+  if (known) return known;
   const { face, edge, line } = COLORS[kind];
   const map = canvasTexture(256, 256, (c, w, h) => {
     c.fillStyle = face;
@@ -49,10 +52,15 @@ function crateMaterial(kind: Kind): THREE.Material {
       else c.fill(new Path2D(`M${128 + d} ${52 + d}l62 22v50c0 42-26 68-62 84c-36-16-62-42-62-84v-50z`));
     }
   });
-  return new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.5, roughness: 0.35 });
+  const look = new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.5, roughness: 0.35 });
+  crateLooks.set(kind, look);
+  return look;
 }
 
+/** Puts the crates of the current map on the road. */
 export function buildPickups(): void {
+  pickups.forEach((p) => scene.remove(p.mesh));
+  pickups = [];
   const box = new RoundedBoxGeometry(2.1, 2.1, 2.1, 2, 0.2);
   const glowMap = glowTexture();
   const place = (kind: Kind, material: THREE.Material, halo: THREE.SpriteMaterial, metres: number, offset: number): void => {

@@ -1,7 +1,5 @@
 import type { Racer } from './types';
 
-export const LAPS = 4;
-
 // One mutable race state shared by all systems.
 export const state = {
   running: false,

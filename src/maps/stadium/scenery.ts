@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { scene } from '../core/renderer';
-import { seeded } from './textures';
-import { RAIL, TRACK_LENGTH, distanceToTrack, pointAt } from './track';
+import { seeded } from '../textures';
+import { RAIL, TRACK_LENGTH, distanceToTrack, pointAt } from '../track';
+import { add } from '../world';
 
-const random = seeded(41);
+let random = seeded(41);
 const between = (a: number, b: number): number => a + random() * (b - a);
 
 /** Pushes shared corners around so a shape looks hand-carved, without opening gaps. */
@@ -63,6 +63,7 @@ function splitByArea(list: readonly THREE.Matrix4[]): THREE.Matrix4[][] {
 }
 
 export function buildScenery(): void {
+  random = seeded(41); // the same forest every time
   const places: Record<Kind, THREE.Matrix4[]> = { tree: [], cliff: [], boulder: [], bush: [] };
   const up = new THREE.Vector3(0, 1, 0);
   const put = (kind: Kind, x: number, z: number, sx: number, sy = sx, margin = sx): void => {
@@ -90,7 +91,7 @@ export function buildScenery(): void {
       list.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.castShadow = true;
       mesh.receiveShadow = kind !== 'bush';
-      scene.add(mesh);
+      add(mesh);
     }
   }
 }

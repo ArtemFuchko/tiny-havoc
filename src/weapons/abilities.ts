@@ -1,8 +1,8 @@
 import { sound } from '../audio/sounds';
 import { sparkle } from '../core/fx';
-import { LAPS, standings, state } from '../core/state';
+import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
-import { TRACK_LENGTH } from '../maps/track';
+import { LAPS, TRACK_LENGTH } from '../maps/track';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, spin } from './damage';
 import { callStrike, spillOil } from './hazards';

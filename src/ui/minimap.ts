@@ -1,6 +1,6 @@
 import { standings } from '../core/state';
 import type { Racer } from '../core/types';
-import { TRACK_LENGTH, pointAt, routeCount, routeInfo } from '../maps/track';
+import { TRACK_LENGTH, plan as map, pointAt, routeCount, routeInfo } from '../maps/track';
 import { el } from './dom';
 
 // The map is the main thing in the corner: every car is a dot in its own colour, the player is an arrow.
@@ -12,6 +12,7 @@ const INK = '#17171d';
 
 interface Plan { outline: Path2D; shortcuts: Path2D; height: number; at: (x: number, z: number) => [number, number] }
 let plan: Plan | null = null;
+let drawn: typeof map | null = null;
 
 /** Fits the whole track into the picture. */
 function makePlan(): Plan {
@@ -93,8 +94,11 @@ export function drawMinimap(): void {
   const canvas = el<HTMLCanvasElement>('#minimap');
   const c = canvas.getContext('2d');
   if (!c) return;
-  plan ??= makePlan();
-  if (canvas.width !== WIDTH) Object.assign(canvas, { width: WIDTH, height: plan.height });
+  if (!plan || drawn !== map) {
+    plan = makePlan();
+    drawn = map;
+  }
+  if (canvas.width !== WIDTH || canvas.height !== plan.height) Object.assign(canvas, { width: WIDTH, height: plan.height });
   c.clearRect(0, 0, canvas.width, canvas.height);
   c.textAlign = 'center';
   c.textBaseline = 'middle';

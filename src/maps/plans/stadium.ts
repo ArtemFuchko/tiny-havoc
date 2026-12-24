@@ -10,4 +10,4 @@ const POINTS: readonly (readonly [number, number])[] = [
   [-76, -32], [-50, -32], [-25, -32],
 ];
 
-export const STADIUM: TrackPlan = { name: 'Stadium', layout: POINTS.map(([x, z]) => [x * SCALE, z * SCALE]), jumps: [], shortcuts: [] };
+export const STADIUM: TrackPlan = { name: 'Stadium', color: '#5c8a38', laps: 4, theme: 'stadium', layout: POINTS.map(([x, z]) => [x * SCALE, z * SCALE]), jumps: [], shortcuts: [] };

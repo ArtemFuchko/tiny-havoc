@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { scene } from '../core/renderer';
 import { canvasTexture } from './textures';
 import { RAIL, pointAt } from './track';
+import { add } from './world';
 
 const HEIGHT = 11;
 
@@ -52,5 +52,5 @@ export function buildGantry(): void {
   const start = pointAt(0);
   arch.position.set(start.x, start.y, start.z);
   arch.rotation.y = Math.atan2(-start.tz, start.tx);
-  scene.add(arch);
+  add(arch);
 }
