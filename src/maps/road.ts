@@ -15,7 +15,7 @@ export function forkHere(metres: number, side: number): boolean {
     const { half } = routeInfo(i);
     const q = pointAt(metres, i);
     const offset = (q.z - p.z) * p.tx - (q.x - p.x) * p.tz;
-    if (Math.sign(offset) === side && Math.abs(offset) > RAIL - half - 5 && Math.abs(offset) < RAIL + half + 4) return true;
+    if (Math.sign(offset) === side && Math.abs(offset) > RAIL - half - 9 && Math.abs(offset) < RAIL + half + 6) return true;
   }
   return false;
 }

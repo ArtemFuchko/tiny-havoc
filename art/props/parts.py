@@ -5,16 +5,16 @@ from props import *
 def tyres():
     """Three off-road tyres on top of each other."""
     o = spot('tyres')
-    r = surface('stack_rubber', '#3a363c', rough=.86, edge=.7, edge_color='#a08c80', wear=0, scratch=.15, tone=.24, dirt=.5, dirt_color='#5c4430')
+    r = surface('stack_rubber', '#2e2b32', rough=.9, edge=.28, edge_color='#8a7a72', wear=0, scratch=.15, tone=.24, dirt=.5, dirt_color='#5c4430')
     prof = [(-.40, .74), (-.42, .95), (-.36, 1.18), (-.24, 1.26), (.24, 1.26), (.36, 1.18), (.42, .95), (.40, .74), (.24, .68), (-.24, .68), (-.40, .74)]
     n = 16
     for i, (dx, dy, turn) in enumerate(((0, 0, 0), (.06, -.05, .13), (-.04, .04, .3))):
         c = o + V(dx, dy, .43 + i * .86)
         lathe('tyre', prof, r, origin=c, axis=(0, 0, 1), seg=36, sharp=38, node='tyres')
         at = lambda a, z: frame(c + V(math.cos(a) * 1.27, math.sin(a) * 1.27, z), (math.cos(a), math.sin(a), 0))
-        for z, off, h in ((-.27, 0, .13), (0, .5, .11), (.27, 0, .13)):
+        for z, off, h in ((-.25, 0, .15), (.25, .5, .15)):
             spots = [at(turn + 2 * math.pi * (k + off) / n, z) for k in range(n)]
-            hull('block', [spots[0] @ V(x, y, q) for x in (-.06, .07) for y in (-.19, .19) for q in (-h, h)], r, bevel=.025, seg=1, node='tyres', copies=[m @ spots[0].inverted() for m in spots[1:]])
+            hull('block', [spots[0] @ V(x, y + q * .35, q) for x in (-.06, .10) for y in (-.17, .17) for q in (-h, h)], r, bevel=.025, seg=1, node='tyres', copies=[m @ spots[0].inverted() for m in spots[1:]])
     lathe('hole', [(2.5, .69), (1.8, .69), (1.8, .0001)], black(), origin=o, axis=(0, 0, 1), seg=24, node='tyres')
 
 

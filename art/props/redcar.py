@@ -15,7 +15,7 @@ def livery():
 
 def build():
     o = spot('redcar')
-    red = surface('paint', PAINT, rough=.26, sheet=livery(), edge=.7, edge_color='#ff8a70', wear=.26, wear_color='#8a5a50', tone=.18, scratch=.4, rust=.06, dirt=.4)
+    red = surface('paint', PAINT, rough=.3, sheet=livery(), edge=.4, edge_color='#f0644c', wear=.16, wear_color='#8a5a50', tone=.12, scratch=.12, dirt=.4)
     ch, bk, dk, gl, st = chrome(), black(), dark(), glass(), steel()
     k = dict(node='redcar')
     body = shell('body', [

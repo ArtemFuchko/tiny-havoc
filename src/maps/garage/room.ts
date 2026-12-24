@@ -60,7 +60,7 @@ function buildWalls(): void {
     mesh.rotation.y = a;
     mesh.position.set(-Math.sin(a) * reach, FLOOR + height / 2, -Math.cos(a) * reach);
   }
-  const roof = add(new THREE.Mesh(new THREE.PlaneGeometry(HALL.x * 2, HALL.z * 2).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#5a3c28' })));
+  const roof = add(new THREE.Mesh(new THREE.PlaneGeometry(HALL.x * 2, HALL.z * 2).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#7a5436' })));
   roof.position.y = HALL.top;
 }
 

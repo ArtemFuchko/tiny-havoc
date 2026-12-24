@@ -125,10 +125,10 @@ export const timber = (u = 1, v = 1): THREE.MeshStandardMaterial => {
 };
 
 export const concrete = (): THREE.CanvasTexture => canvasTexture(SIZE, SIZE, (c) => {
-  c.fillStyle = '#77706c';
+  c.fillStyle = '#8d8580';
   c.fillRect(0, 0, SIZE, SIZE);
   specks(c, 3, 9000, 'rgba(255,240,220,.07)', 'rgba(20,14,16,.09)', 6);
-  stains(c, 8, 26, 'rgba(46,34,32,.35)', 150);
+  stains(c, 8, 26, 'rgba(46,34,32,.17)', 150);
   stains(c, 15, 12, 'rgba(196,160,120,.18)', 180);
   c.fillStyle = 'rgba(30,22,22,.75)';
   c.fillRect(0, 0, SIZE, 7);
@@ -137,12 +137,12 @@ export const concrete = (): THREE.CanvasTexture => canvasTexture(SIZE, SIZE, (c)
 
 /** Painted wall: blue-grey below, warm plaster above, boards all over. */
 export const wall = (): THREE.CanvasTexture => canvasTexture(SIZE, SIZE, (c) => {
-  planks(c, 9, ['#a98a64', '#b3946c', '#a0815c'], 51);
-  c.fillStyle = 'rgba(70,84,110,.82)';
+  planks(c, 9, ['#c9a878', '#d2b182', '#bf9d6e'], 51);
+  c.fillStyle = 'rgba(92,112,146,.86)';
   c.fillRect(0, SIZE * 0.66, SIZE, SIZE * 0.34);
   c.fillStyle = '#e0a020';
   c.fillRect(0, SIZE * 0.645, SIZE, 14);
-  stains(c, 61, 18, 'rgba(30,18,16,.35)', 200);
+  stains(c, 61, 14, 'rgba(30,18,16,.18)', 200);
 });
 
 export const hazard = (): THREE.CanvasTexture => canvasTexture(256, 64, (c, w, h) => {

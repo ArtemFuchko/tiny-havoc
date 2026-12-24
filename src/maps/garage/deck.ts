@@ -87,9 +87,16 @@ function buildPipe(route: number, rust: THREE.Material): void {
   });
   const ends = { from: from + (to - from) * 0.17, to: from + (to - from) * 0.84 };
   sweep(arc(r, -90, 270, 26), rust, { tile: 24, route, ...ends, shadow: true });
-  for (const [k, w] of [[0, 3.5], [0.33, 2], [0.66, 2], [1, 3.5]] as const) {
-    const middle = ends.from + (ends.to - ends.from) * k;
-    sweep(arc(r + 0.7, -90, 270, 26), rust, { tile: 24, route, from: Math.max(ends.from - 1, middle - w), to: Math.min(ends.to + 1, middle + w), shadow: true });
+  // Collars: thick lips at both mouths and two bands in the middle, closed with flat rings.
+  for (const [k, w] of [[0, 5], [0.33, 2.5], [0.66, 2.5], [1, 5]] as const) {
+    const start = ends.from + (ends.to - ends.from - w) * k;
+    sweep(arc(r + 1, -90, 270, 26), rust, { tile: 24, route, from: start, to: start + w, shadow: true });
+    for (const metres of [start, start + w]) {
+      const p = pointAt(metres, route);
+      const ring = add(new THREE.Mesh(new THREE.RingGeometry(r - 0.05, r + 1, 26), rust));
+      ring.position.copy(beside(p, 0, 3.4));
+      ring.rotation.y = Math.atan2(-p.tz, p.tx) + Math.PI / 2;
+    }
   }
   // Flat bottom to drive on, open at both ends.
   sweep([[-half - 0.7, -2.4, 0], [-half - 0.7, 0.02, 0.05], [half + 0.7, 0.02, 0.95], [half + 0.7, -2.4, 1]], rust, { tile: 24, route, from: from + 1, to: to - 1 });
@@ -101,7 +108,9 @@ export function buildDeck(): void {
   buildLegs();
   buildRamps();
   const rust = metalRoad() as THREE.MeshStandardMaterial;
-  rust.color.set('#d58a58');
+  rust.color.set('#e29a66');
+  rust.emissive.set('#6a3a1c'); // it would be pitch dark inside the pipe
+  rust.emissiveIntensity = 0.35;
   rust.side = THREE.DoubleSide;
   plan.shortcuts.forEach(({ kind }, i) => (kind === 'pipe' ? buildPipe(i + 1, rust) : buildPlates(i + 1, rust)));
 }

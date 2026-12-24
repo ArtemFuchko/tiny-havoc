@@ -14,7 +14,7 @@ export const MAPS: readonly TrackPlan[] = [STADIUM, GARAGE];
 
 const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void | Promise<void> }> = {
   stadium: { mood: { haze: '#a9cfe0', near: 90, far: 430, sky: '#d9ecff', ground: '#77704f', ambient: 1.5, sun: '#ffe9c4', power: 3 }, build: buildStadium },
-  garage: { mood: { haze: '#a98a68', near: 160, far: 820, sky: '#ffe6c4', ground: '#6a5344', ambient: 1.55, sun: '#ffdba8', power: 2.9 }, build: buildGarage },
+  garage: { mood: { haze: '#d2ab7c', near: 190, far: 900, sky: '#fff0da', ground: '#a07a58', ambient: 2.35, sun: '#ffe0b0', power: 3.2 }, build: buildGarage },
 };
 
 let current: TrackPlan | null = null;

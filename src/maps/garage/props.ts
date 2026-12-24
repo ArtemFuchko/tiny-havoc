@@ -18,7 +18,7 @@ function buildBenches(): void {
   boxes(timber(2, 2), BENCHES.map(([x, z, w, d, top]) => [x, top - 3, z, w, 6, d] as const));
   const steel = new THREE.MeshStandardMaterial({ color: '#4d5668', roughness: 0.6 });
   boxes(steel, BENCHES.flatMap(([x, z, w, d, top]) => [-1, 1].flatMap((a) => [-1, 1].map((b) => [x + a * (w / 2 - 6), (top - 6 + FLOOR) / 2, z + b * (d / 2 - 6), 7, top - 6 - FLOOR, 7] as const))));
-  boxes(new THREE.MeshStandardMaterial({ color: '#9b2a20', roughness: 0.55 }), BENCHES.map(([x, z, w, d]) => [x, FLOOR + 9, z, w - 16, 3, d - 16] as const));
+  boxes(new THREE.MeshStandardMaterial({ color: '#6e4a34', roughness: 0.7 }), BENCHES.map(([x, z, w, d]) => [x, FLOOR + 9, z, w - 16, 3, d - 16] as const));
 }
 
 const PLACES: Partial<Record<PropName, readonly Place[]>> = {
@@ -37,7 +37,7 @@ const PLACES: Partial<Record<PropName, readonly Place[]>> = {
   bolt: [spot(-26, -4, 204, 7, 40), spot(262, -3, 104, 7, 200), spot(-240, -4, 74, 6, 10), spot(214, 2, -146, 7, 70), spot(-110, FLOOR, 60, 11, 130)],
 };
 
-const LAMPS = [[-120, 104, 128], [60, 104, 134], [-187, 104, -60], [-45, 112, -84], [120, 108, -98], [214, 104, 20], [10, 62, 14]] as const;
+const LAMPS = [[-120, 70, 170], [40, 72, 176], [-232, 68, 40], [-150, 74, -150], [70, 78, -150], [250, 70, -110], [252, 66, 60], [10, 40, 14]] as const;
 
 function buildLamps(props: Awaited<ReturnType<typeof loadProps>>): void {
   put(props, 'lamp', LAMPS.map(([x, y, z]) => spot(x, y, z, 13)));

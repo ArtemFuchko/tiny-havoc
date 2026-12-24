@@ -30,3 +30,16 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   await info.attach('gameplay', { path: info.outputPath('gameplay.png'), contentType: 'image/png' });
   expect(errors).toEqual([]);
 });
+
+test('the garage map loads and the race starts', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('/?track=garage');
+  await page.locator('#start').click(); // waits until the models have arrived
+  await page.keyboard.down('KeyW');
+  await expect.poll(async () => (await snap(page)).progress, { timeout: 60000 }).toBeGreaterThan(3);
+  await page.screenshot({ path: info.outputPath('garage.png') });
+  expect(errors).toEqual([]);
+});

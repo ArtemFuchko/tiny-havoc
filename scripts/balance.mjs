@@ -1,9 +1,10 @@
 // Races bots against each other with the real game rules and prints how often every car wins.
-// Usage: npm run balance -- 400
+// Usage: npm run balance -- 400 [stadium | garage]
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 
 const races = Number(process.argv[2] ?? 200);
+const map = process.argv[3] ?? 'stadium';
 const server = await createServer({ server: { port: 5198 }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
@@ -11,8 +12,9 @@ const page = await browser.newPage();
 page.on('pageerror', (e) => console.error(e.message));
 await page.route('**/balance.html', (route) => route.fulfill({ contentType: 'text/html', body: '<canvas id="game"></canvas>' }));
 await page.goto('http://localhost:5198/balance.html');
-const { table, seconds } = await page.evaluate(async (count) => {
-  const [{ setGrid, stepRace }, { state }] = await Promise.all([import('/src/scenes/rules.ts'), import('/src/core/state.ts')]);
+const { table, seconds } = await page.evaluate(async ([count, map]) => {
+  const [{ setGrid, stepRace }, { state }, { useTrack }, plans] = await Promise.all([import('/src/scenes/rules.ts'), import('/src/core/state.ts'), import('/src/maps/track.ts'), import(`/src/maps/plans/${map}.ts`)]);
+  useTrack(plans[map.toUpperCase()]);
   const total = {};
   let time = 0;
   for (let n = 0; n < count; n++) {
@@ -46,8 +48,8 @@ const { table, seconds } = await page.evaluate(async (count) => {
     seconds: (time / count).toFixed(1),
     table: Object.fromEntries(rows.map(([name, t]) => [name, { wins: share(t.wins), top3: share(t.top3), last: share(t.last), 'average place': (t.place / count).toFixed(2), 'spins per race': (t.spins / count).toFixed(2) }])),
   };
-}, races);
-console.log(`${races} races, winner's time ${seconds} s, fair share of wins is 12.5%`);
+}, [races, map]);
+console.log(`${map}: ${races} races, winner's time ${seconds} s, fair share of wins is 12.5%`);
 console.table(table);
 await browser.close();
 await server.close();

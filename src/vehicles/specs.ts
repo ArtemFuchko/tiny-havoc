@@ -18,7 +18,7 @@ export interface CarSpec {
 const FIRE = '#ff8a1e';
 
 export const SPECS: readonly CarSpec[] = [
-  { name: 'Speedster', speed: 228, armor: 1, action: 'turbo', super: 'oil', color: '#d31a1c', flame: FIRE, height: 2.7 },
+  { name: 'Speedster', speed: 227, armor: 1, action: 'turbo', super: 'oil', color: '#d31a1c', flame: FIRE, height: 2.7 },
   { name: 'Tank', speed: 214, armor: 4, action: 'mine', super: 'ram', color: '#6f6064', flame: FIRE, height: 2.9 },
   { name: 'Nightrider', speed: 214, armor: 2, action: 'plasma', super: 'swap', color: '#60269a', flame: '#c04dff', height: 2.4 },
   { name: 'Drifter', speed: 219, armor: 2, action: 'tyre', super: 'carousel', color: '#e9e4ea', flame: '#ffb01e', height: 2.7 },
