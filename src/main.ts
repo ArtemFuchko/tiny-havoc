@@ -3,6 +3,7 @@ import '@fontsource/kanit/latin-800.css';
 import '@fontsource/kanit/latin-800-italic.css';
 import './ui/style.css';
 import { isMuted, toggleMute, unlockAudio } from './audio/sounds';
+import { drawBlur } from './core/blur';
 import { bindInput } from './core/input';
 import { startLoop } from './core/loop';
 import { watchFrameRate } from './core/quality';
@@ -49,6 +50,7 @@ startLoop((dt, real) => {
   updateShowroom(dt);
   updateRace(dt, real);
   render();
+  drawBlur(dt);
 });
 
 // Read-only snapshot for the Playwright tests.
