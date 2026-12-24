@@ -3,7 +3,8 @@ import { showMenu } from './menu';
 
 export function showResults(score: number, onRestart: () => void): void {
   el('#card').innerHTML =
-    `<h1>WIPED OUT</h1><div class="slogan">SCORE: ${score}</div><p>Your toy car has seen better days.</p>` +
-    '<button id="start">RUN IT BACK</button><small>TINY HAVOC · GRAB. BLAST. LAST.</small>';
+    '<h1>RACE OVER</h1><div class="slogan">TINY HAVOC GRAND PRIX</div>' +
+    `<p>Race finished. Combat bonus: <strong>${score}</strong> points.</p>` +
+    '<button id="start">RACE AGAIN</button><small>GRAB. BLAST. LAST.</small>';
   showMenu(onRestart);
 }
