@@ -30,7 +30,7 @@ function makeMeta(car:Car,index:number,waypoint:number,lap:number):void {
 function targetFor(car:Car):{x:number;y:number} {
   const points=getTrackPoints();
   const m=meta.get(car)!;
-  return points[m.waypoint % points.length];
+  return points[m.waypoint % points.length]!;
 }
 function advanceWaypoint(car:Car):void {
   const m=meta.get(car)!;
