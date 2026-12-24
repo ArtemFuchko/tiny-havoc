@@ -1,102 +1,128 @@
 import * as THREE from 'three';
 import { clamp, damp } from '../core/math';
+import { touchMode } from '../core/input';
+import { camera } from '../core/renderer';
 import { isBoosting, type Racer } from '../core/types';
 import type { Look } from '../garage/profile';
-import { BODIES } from './bodies';
-import { createExhaust, type Exhaust } from './exhaust';
-import { EXTRAS } from './extras';
-import { GEAR } from './gear';
-import { hoodSticker, paintLivery } from './livery';
-import { paintGrain } from './paintwork';
-import { SHARED, lacquer, lamp } from './materials';
-import { PartBin, addBasics, halfWidth, type Slot } from './parts';
 import { SPIN_TIME } from '../weapons/damage';
-import { cabin, shell } from './shapes';
+import { createExhaust, type Exhaust } from './exhaust';
+import { carKit, sharpPaint, type CarKit, type Hub, type Mark } from './library';
+import { carPaint, contactShadow, glowing, stickerMaterial, underglow } from './materials';
+import { MOVES, calm, swing, type Sway } from './moves';
 import type { CarSpec } from './specs';
-import { createWheel } from './wheels';
 
+interface Wheel { turn: THREE.Group; spin: THREE.Group; radius: number; steers: boolean }
 export interface CarModel {
   root: THREE.Group;
   body: THREE.Group; // leans in corners
-  wheels: readonly { hub: THREE.Group; radius: number; steers: boolean }[];
+  wheels: readonly Wheel[];
+  moving: readonly { name: string; part: THREE.Group }[];
+  detail: { near: THREE.Object3D[]; far: THREE.Object3D[] };
+  smoking: readonly Mark[]; // tyres that smoke in a drift
   exhaust: Exhaust;
   bubble: THREE.Mesh; // visible while the shield is on
+  sway: Sway;
   power: number; // smoothed exhaust power
   lastSpeed: number;
   dispose: () => void;
 }
 
-/** Lights and chrome are too small to need shadows of their own. */
-const SHADOW_SLOTS: readonly Slot[] = ['livery', 'paint', 'wing', 'trim'];
-const bubbleShape = new THREE.SphereGeometry(1, 20, 14).scale(3.3, 1.9, 2.1);
+const FAR = 24; // metres from the camera after which the light version is enough
+const bubbleShape = new THREE.SphereGeometry(1, 20, 14).scale(3.3, 1.9, 2.2);
 const bubbleMaterial = new THREE.MeshStandardMaterial({ color: '#58b8ff', emissive: '#2f8dff', emissiveIntensity: 0.6, transparent: true, opacity: 0.32, roughness: 0.1, depthWrite: false });
-const contactShadow = new THREE.PlaneGeometry(6, 3.6).rotateX(-Math.PI / 2);
 
-export function createModel(spec: CarSpec, look: Look = {}): CarModel {
-  const plan = BODIES[spec.kind];
-  const livery = paintLivery(spec, look);
-  const base = look.paint ?? spec.color;
-  const neon = spec.extras.includes('underglow');
-  const own = {
-    livery: lacquer({ map: livery }),
-    paint: lacquer({ color: base, map: paintGrain }),
-    accent: neon ? lamp(spec.accent, 1) : lacquer({ color: spec.accent, map: paintGrain }),
-    wing: lacquer({ color: spec.wing === 'body' ? base : spec.wing, map: paintGrain }),
-    headlight: lamp(spec.lights, 0.9),
-  };
-  const slots: Record<Slot, THREE.Material> = { ...SHARED, ...own };
-
-  const bin = new PartBin();
-  bin.add('livery', shell(plan.shell, spec.lift));
-  const { frame, glass } = cabin(plan.cabin.base, plan.cabin.roof, spec.lift);
-  bin.add('livery', frame);
-  bin.add('glass', glass);
-  addBasics(bin, plan, spec);
-  // A hood sticker takes the place of the air scoop, otherwise nobody would see it.
-  const covered = hoodSticker(spec, look) !== null;
-  GEAR[spec.gear](bin, plan, spec);
-  spec.extras.filter((extra) => extra !== 'scoop' || !covered).forEach((extra) => EXTRAS[extra](bin, plan, spec));
-
-  const root = new THREE.Group();
-  const body = new THREE.Group();
-  root.add(body);
-  for (const [slot, geometry] of bin.merged()) {
-    const mesh = new THREE.Mesh(geometry, slots[slot]);
-    mesh.castShadow = SHADOW_SLOTS.includes(slot);
-    mesh.receiveShadow = slot === 'livery' || slot === 'paint';
-    body.add(mesh);
+/** Near and far copies of a node in one group; shapes are shared, only the paint is the car's own. */
+function dress(kit: CarKit, name: string, paint: THREE.Material, detail: CarModel['detail']): THREE.Group {
+  const group = new THREE.Group();
+  for (const [node, list] of [[name, detail.near], [`${name}_far`, detail.far]] as const) {
+    const copy = kit.nodes.get(node)?.clone(true);
+    if (!copy) continue;
+    copy.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const glows = (o.material as THREE.Material).name === 'glow' || o.material === glowing;
+      o.material = glows ? glowing : paint;
+      o.castShadow = o.receiveShadow = !glows;
+      if (!glows) list.push(o);
+    });
+    group.add(copy);
   }
-  const [tail, , bottom] = plan.shell[0] ?? [-2.2, 0.9, 0.5];
-  const exhaust = createExhaust(tail - 0.22, bottom + spec.lift - 0.06, spec.flame);
+  return group;
+}
+
+/** The model holds left wheels only. Order matters: seat, steering, mirror, camber, spin. */
+function mountWheel(kit: CarKit, { kind, at, r, steer, camber }: Hub, side: 1 | -1, paint: THREE.Material, detail: CarModel['detail']): Wheel {
+  const turn = new THREE.Group();
+  const mirror = new THREE.Group();
+  const spin = new THREE.Group();
+  turn.position.set(at[0], at[1], at[2] * side);
+  mirror.scale.z = side;
+  mirror.rotation.x = camber * side;
+  spin.add(dress(kit, kind, paint, detail));
+  mirror.add(spin);
+  turn.add(mirror);
+  return { turn, spin, radius: r, steers: steer };
+}
+
+function putStickers(kit: CarKit, look: Look, body: THREE.Group): void {
+  const spots = { sticker_hood: look.hood, sticker_left: look.doors, sticker_right: look.doors };
+  for (const [name, id] of Object.entries(spots)) {
+    const patch = id && kit.nodes.get(name)?.clone();
+    if (!(patch instanceof THREE.Mesh)) continue;
+    patch.material = stickerMaterial(id as NonNullable<typeof id>);
+    patch.renderOrder = 1;
+    body.add(patch);
+  }
+}
+
+/** `closeUp` loads sharper paint for the player's car and the garage. A phone screen is too small to show the difference. */
+export function createModel(spec: CarSpec, look: Look = {}, closeUp = false): CarModel {
+  const kit = carKit(spec);
+  const paint = carPaint(kit, spec.color, look.paint);
+  if (closeUp && !touchMode) void sharpPaint(spec).then((map) => (paint.map = map));
+  const detail: CarModel['detail'] = { near: [], far: [] };
+  const root = new THREE.Group();
+  const body = dress(kit, 'body', paint, detail);
+  const moving = Object.entries(kit.pivots).map(([name, at]) => {
+    const part = dress(kit, name, paint, detail);
+    part.position.set(...at);
+    body.add(part);
+    return { name, part };
+  });
+  const wheels = kit.hubs.flatMap((hub) => ([1, -1] as const).map((side) => mountWheel(kit, hub, side, paint, detail)));
+  const marks = (kind: string): Mark[] => Object.entries(kit.marks).filter(([name]) => name.startsWith(kind)).map(([, mark]) => mark);
+  const exhaust = createExhaust(marks('flame'), spec.flame);
+  putStickers(kit, look, body);
   body.add(exhaust.group);
-
-  const wheels = [plan.wheels.rear, plan.wheels.front].flatMap((axle, i) => [-1, 1].map((side) => {
-    const hub = createWheel(axle, side);
-    hub.position.set(axle.x, axle.radius, side * (halfWidth(plan, axle.x) + 0.04));
-    root.add(hub);
-    return { hub, radius: axle.radius, steers: i === 1 };
-  }));
-  const shadow = new THREE.Mesh(contactShadow, SHARED.shadow);
-  shadow.position.y = 0.025;
-  root.add(shadow);
   const bubble = new THREE.Mesh(bubbleShape, bubbleMaterial);
-  bubble.position.y = 0.9;
+  bubble.position.y = 0.95;
   bubble.visible = false;
-  root.add(bubble);
-
+  root.add(body, ...wheels.map((w) => w.turn), contactShadow(), bubble);
+  if (kit.marks.underglow) root.add(underglow('#19e6dc'));
+  detail.far.forEach((o) => (o.visible = false));
   const dispose = (): void => {
-    body.children.forEach((o) => o instanceof THREE.Mesh && (o.geometry as THREE.BufferGeometry).dispose());
-    wheels.forEach(({ hub }) => hub.traverse((o) => o instanceof THREE.Mesh && (o.geometry as THREE.BufferGeometry).dispose()));
-    livery.dispose();
+    paint.dispose();
     exhaust.dispose();
-    Object.values(own).forEach((m) => m.dispose());
   };
-  return { root, body, wheels, exhaust, bubble, power: 0, lastSpeed: 0, dispose };
+  return { root, body, wheels, moving, detail, smoking: marks('smoke'), exhaust, bubble, sway: calm(), power: 0, lastSpeed: 0, dispose };
+}
+
+function chooseDetail({ root, detail }: CarModel): void {
+  const far = root.position.distanceTo(camera.position) > FAR;
+  if (detail.far[0]?.visible === far) return;
+  detail.near.forEach((o) => (o.visible = !far));
+  detail.far.forEach((o) => (o.visible = far));
+}
+
+/** Swinging, waving and turning parts. `push` and `turn` are -1..1. */
+export function animateParts(model: CarModel, speed: number, push: number, turn: number, dt: number): void {
+  swing(model.sway, push, turn, dt);
+  for (const { name, part } of model.moving) MOVES[name]?.(part, model.sway, speed, dt);
 }
 
 /** Moves the model to the car and adds life: spinning wheels, steering, body lean, exhaust flames. */
 export function animateModel(car: Racer, model: CarModel, dt: number): void {
   model.root.position.set(car.x, 0.02, car.z);
+  chooseDetail(model);
   // A knocked-out car makes two full turns and slows down towards the end.
   const spun = car.stun / SPIN_TIME;
   model.root.rotation.y = car.heading + spun * spun * Math.PI * 4;
@@ -109,9 +135,10 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   model.body.position.y = car.jolt > 0 ? Math.abs(Math.sin(car.jolt * 21)) * car.jolt * 0.6 : 0;
   if (car.jolt > 0) model.body.rotation.x += Math.sin(car.jolt * 38) * car.jolt * 0.22;
   model.body.rotation.z += (push * 0.045 - model.body.rotation.z) * damp(7, dt);
-  for (const { hub, radius, steers } of model.wheels) {
-    hub.children[0]?.rotateZ((-car.speed * dt) / radius);
-    if (steers) hub.rotation.y = -car.steer * 0.36;
+  animateParts(model, car.speed, push, lean, dt);
+  for (const { turn, spin, radius, steers } of model.wheels) {
+    spin.rotateZ((-car.speed * dt) / radius);
+    if (steers) turn.rotation.y = -car.steer * 0.36;
   }
   const wanted = isBoosting(car) ? 1 : car.throttle > 0 && car.speed > 3 ? 0.36 : 0;
   model.power += (wanted - model.power) * damp(9, dt);

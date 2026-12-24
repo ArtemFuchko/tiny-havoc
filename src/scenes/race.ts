@@ -1,6 +1,6 @@
 import { engineSound, sound } from '../audio/sounds';
 import { followCar, leaveOrbit } from '../core/camera';
-import { clearFx, dust, updateFx } from '../core/fx';
+import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
 import { state } from '../core/state';
@@ -17,6 +17,29 @@ import { hideResults, showResults } from './results';
 import { setGrid, stepRace } from './rules';
 
 const models = new Map<Racer, CarModel>();
+
+const BURNOUT = 1.6; // seconds before and after the start
+
+/** The Drifter burns its tyres on the start line and in every hard corner. */
+function smokeTyres(car: Racer, { smoking, root }: CarModel, dt: number): void {
+  const starting = state.countdown > 0 ? state.countdown < BURNOUT : state.elapsed < BURNOUT;
+  const sliding = Math.abs(car.steer) > 0.45 && car.speed > 24 && car.stun <= 0;
+  if (!starting && !sliding) return;
+  const [cos, sin] = [Math.cos(root.rotation.y), Math.sin(root.rotation.y)];
+  for (const { at: [x, , z] } of smoking) {
+    if (Math.random() < dt * (starting ? 34 : 22)) tyreSmoke(car.x + x * cos + z * sin, car.z - x * sin + z * cos);
+  }
+}
+
+/** Everything that moves on the screen but does not change the race. */
+function animate(dt: number): void {
+  updateFx(dt);
+  models.forEach((model, racer) => {
+    animateModel(racer, model, dt);
+    smokeTyres(racer, model, dt);
+    if (Math.abs(racer.offset) > GRASS && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) dust(racer.x, racer.z);
+  });
+}
 
 export function clearRace(): void {
   for (const model of models.values()) {
@@ -37,7 +60,7 @@ export function startRace(selected: number): void {
   const { player } = state;
   if (!player) return;
   for (const racer of state.racers) {
-    const model = createModel(racer.spec, racer.isPlayer ? lookOf(racer.spec.name) : {});
+    const model = createModel(racer.spec, racer.isPlayer ? lookOf(racer.spec.name) : {}, racer.isPlayer);
     scene.add(model.root);
     models.set(racer, model);
     animateModel(racer, model, 0);
@@ -82,17 +105,14 @@ export function updateRace(dt: number, real: number): void {
   if (!state.running || !player) return;
   if (state.countdown > 0) {
     countDown(real);
+    animate(dt);
     updateTags(player);
     return;
   }
   if (actionHeld()) useAction(player);
   if (superHeld()) useSuper(player);
   stepRace(dt, readDriver);
-  updateFx(dt);
-  models.forEach((model, racer) => {
-    animateModel(racer, model, dt);
-    if (Math.abs(racer.offset) > GRASS && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) dust(racer.x, racer.z);
-  });
+  animate(dt);
   followCar(player, dt);
   aimSun(player.x, player.z);
   engineSound(player.speed);

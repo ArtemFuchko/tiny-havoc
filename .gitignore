@@ -2,3 +2,5 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+art/cars/out/
+__pycache__/

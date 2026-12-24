@@ -1,6 +1,6 @@
 import type { StickerId } from './stickers';
 
-/** How the player dressed one car. `undefined` means "as it left the factory", `null` means no sticker. */
+/** How the player dressed one car. No paint means the factory colour, `null` means no sticker. */
 export interface Look { paint?: string; hood?: StickerId | null; doors?: StickerId | null }
 export type Spot = 'hood' | 'doors';
 interface Profile { coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number }

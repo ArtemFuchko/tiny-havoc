@@ -7,7 +7,7 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 - TypeScript strict only. No `.js` / `.jsx` / `.mjs` files in `src/`.
 - No `@ts-nocheck`, `@ts-ignore` or `any` to silence the compiler.
 - No imports from a CDN or any URL. Libraries come from npm (`three` is already installed).
-- One file, one job, 250 lines at most. Split a file before it grows past that.
+- One file, one job, 250 lines at most, the scripts in `art/` too. Split a file before it grows past that.
 
 ## Where code goes
 
@@ -16,7 +16,7 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | `src/main.ts` | Wiring only | Any game logic |
 | `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects | Game rules |
 | `src/scenes/` | Menu, showroom, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
-| `src/vehicles/` | `specs` (roster), `physics` (handling), `bodies` (proportions), `shapes`, `parts`, `extras`, `gear` (weapons on the body), `wheels`, `exhaust`, `livery`, `paintwork` (texture details), `materials`, `model` (looks) | Track, weapons |
+| `src/vehicles/` | `specs` (roster), `physics` (handling), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
 | `src/maps/` | `track` (layout and geometry maths), `road`, `gantry`, `scenery`, `sky`, `textures` (visuals), `circuit` (assembly) | Cars |
 | `src/garage/` | `profile` (coins, saved paint and stickers), `stickers` (drawings, prices) | Car models, menu |
 | `src/weapons/` | `abilities` (what both buttons do, charges, super meter), `projectiles`, `hazards` (oil, air strike), `damage` (armor, spin, shield), `pickups`, `threats`, `looks` | Driving |
@@ -24,18 +24,20 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | `src/ai/` | `rivals` (steering, dodging), `tactics` (when to press a button); drives through the same `vehicles/physics` as the player | Its own physics |
 | `src/ui/` | HUD, minimap, `tags` (over cars and the warning), `abilityInfo` (names, icons), rotate screen, styles, DOM helpers | Game rules |
 | `src/platform/` | CrazyGames integration | |
-| `src/assets/` | Images, 3D models, sounds | Code |
+| `src/assets/` | Images, 3D models, sounds. `cars/` is generated, never edit it by hand | Code |
+| `art/` | Scripts that model, paint and bake the cars, see `art/README.md` | Game code |
 
 New system, new module in the folder that owns it. Extend existing modules; never add a second parallel version of the game.
 
 ## Look and feel
 
-- Reference: stylised low-poly toy racing, saturated colours, low chase camera behind the car, wide road.
+- Reference: hand-painted toy cars with worn edges and exaggerated shapes, saturated colours, low chase camera behind the car, wide road.
 - Phones play in landscape only; an upright phone sees the "rotate" screen and the game pauses.
 - Exactly eight cars, and all eight start every race: players take theirs first, bots take the rest. A car can be in a race only once.
 - Two buttons: ACTION costs a charge, SUPER fills by itself. What they do belongs to the car, a crate gives the same charge to everyone. Only Speedster can speed up with ACTION.
 - The weapon must be visible on the body, so a car can be recognised by its look.
 - Each car has its own pattern. Paint and stickers (hood and doors only) never change the car's pattern, shape or strength.
+- All cars together stay under 6 MB of downloads and under 25 000 triangles each; far cars use the light version.
 - No power upgrades. After any change to speed, armor, weapons or AI run `npm run balance -- 1500`: every car should win about 12.5% of bot races (10 to 15% is fine).
 - Every hit has to be felt: it costs more than half of the speed, the last piece of armor means a full stop.
 - Holding a steering button must build the turn up gradually and never spin the car.

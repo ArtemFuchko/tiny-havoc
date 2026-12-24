@@ -26,8 +26,10 @@ function rocket(): THREE.BufferGeometry {
 }
 
 function mine(): THREE.BufferGeometry {
-  const horns = Array.from({ length: 6 }, (_, i) => new THREE.ConeGeometry(0.12, 0.4, 6).translate(0, 0.75, 0).rotateZ(Math.PI / 2 - 0.5).rotateY((i * Math.PI) / 3));
-  return join(new THREE.SphereGeometry(0.62, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.CylinderGeometry(0.72, 0.8, 0.16, 16), ...horns);
+  // The same spiked iron ball that hangs on the Tank's crane.
+  const spikes = [-0.55, 0.15, 0.85].flatMap((tilt, row) => Array.from({ length: 6 }, (_, i) =>
+    new THREE.ConeGeometry(0.13, 0.42, 6).translate(0, 0.76, 0).rotateZ(Math.PI / 2 - tilt).rotateY(((i + (row % 2) / 2) * Math.PI) / 3)));
+  return join(new THREE.IcosahedronGeometry(0.6, 2), new THREE.ConeGeometry(0.13, 0.42, 6).translate(0, 0.76, 0), ...spikes);
 }
 
 const spike = (z: number): THREE.BufferGeometry => new THREE.ConeGeometry(0.2, 1.7, 7).rotateZ(-Math.PI / 2).translate(0, 0, z);
@@ -39,7 +41,7 @@ const LOOKS: Record<ShotKind, () => [THREE.BufferGeometry, THREE.Material]> = {
   heart: () => [heart().scale(0.75, 0.75, 0.75), glow('#ff3f93', 0.7)],
   ball: () => [new THREE.IcosahedronGeometry(0.62, 2), solid('#33323c')],
   rocket: () => [rocket(), solid('#f1ece0')],
-  mine: () => [mine(), solid('#b3271e')],
+  mine: () => [mine().scale(0.85, 0.85, 0.85).translate(0, 0.4, 0), solid('#56444a')],
   harpoon: () => [join(new THREE.ConeGeometry(0.32, 0.8, 6).rotateZ(-Math.PI / 2).translate(0.7, 0, 0), new THREE.CylinderGeometry(0.09, 0.09, 1.6, 8).rotateZ(Math.PI / 2)), solid('#d9d7e4')],
   swap: () => [new THREE.IcosahedronGeometry(0.75, 1), glow('#b14bff', 1.5)],
 };

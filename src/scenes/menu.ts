@@ -3,6 +3,7 @@ import { STICKERS, stickerImage, type Sticker } from '../garage/stickers';
 import { ABILITY_INFO, abilityIcon } from '../ui/abilityInfo';
 import { el } from '../ui/dom';
 import { pips } from '../ui/tags';
+import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { closeShowroom, showCar } from './showroom';
 
@@ -52,8 +53,8 @@ function paintOptions(): HTMLElement[] {
 function stickerOption(sticker: Sticker): HTMLElement {
   const { id, name, price } = sticker;
   const look = lookOf(spec().name)[spot];
-  const mine = owns(id) || spec().sticker === id;
-  const button = option(mine ? name : `${name}, ${price} coins`, (look === undefined ? spec().sticker : look) === id, () => {
+  const mine = owns(id);
+  const button = option(mine ? name : `${name}, ${price} coins`, look === id, () => {
     if (mine || buySticker(id, price)) changeLook(spec().name, { [spot]: id });
   }, 'sticker');
   const image = document.createElement('img');
@@ -71,7 +72,7 @@ function stickerOption(sticker: Sticker): HTMLElement {
 
 function stickerOptions(): HTMLElement[] {
   const look = lookOf(spec().name)[spot];
-  const none = option('No sticker', (look === undefined ? spec().sticker : look) === null, () => changeLook(spec().name, { [spot]: null }), 'sticker');
+  const none = option('No sticker', !look, () => changeLook(spec().name, { [spot]: null }), 'sticker');
   none.textContent = 'NONE';
   return [none, ...STICKERS.map(stickerOption)];
 }
@@ -104,7 +105,15 @@ export function buildMenu(onStart: (car: number) => void): void {
     spot = b.dataset.spot as Spot;
     refresh();
   }));
-  el('#start').onclick = () => onStart(selected);
+  const start = el<HTMLButtonElement>('#start');
+  start.onclick = () => onStart(selected);
+  // All eight cars race, so the race waits until every model has arrived.
+  start.disabled = true;
+  start.textContent = 'LOADING...';
+  void loadCar(spec()).then(loadAllCars).then(() => {
+    start.disabled = false;
+    start.textContent = 'START RACE';
+  });
 }
 
 export function openMenu(): void {

@@ -44,6 +44,11 @@ export function dust(x: number, z: number): void {
   smoke.emit({ ...base, x: x + spread(0.8), y: 0.3, z: z + spread(0.8), vx: spread(1.5), vy: 1.6, vz: spread(1.5), life: 0.55, size: 1.1, grow: 3.4, color: color('#b9a37a'), alpha: 0.4 });
 }
 
+/** Thick white smoke from burning tyres. */
+export function tyreSmoke(x: number, z: number): void {
+  smoke.emit({ ...base, x: x + spread(0.3), y: 0.35, z: z + spread(0.3), vx: spread(1.8), vy: 1.1 + Math.random(), vz: spread(1.8), life: 0.7 + Math.random() * 0.4, size: 1.3, grow: 3.6, color: color('#f1eff4'), alpha: 0.42 });
+}
+
 export function updateFx(dt: number): void {
   const pixels = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   glow.update(dt, pixels);
