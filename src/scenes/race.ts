@@ -65,7 +65,6 @@ export function resetRace(finished: () => void): void {
   onFinished=finished;
   elapsed=0;
   shots=[];
-  const pts=getTrackPoints();
   const player=createCar(state.w*.34,state.h*.79,'#e52f2f',0,1.15);
   state.player=player;
   state.enemies=[];
