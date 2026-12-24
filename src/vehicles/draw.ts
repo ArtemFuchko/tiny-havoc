@@ -10,7 +10,7 @@ for (const name of names) {
 }
 
 export function drawCar(car: Car, model = 'speedster', highlight = false): void {
-  const image = sprites[model] ?? sprites.speedster;
+  const image = sprites[model] ?? sprites.speedster!;
   ctx.save();
   ctx.translate(car.x, car.y);
   ctx.rotate(car.a + Math.PI / 2);
