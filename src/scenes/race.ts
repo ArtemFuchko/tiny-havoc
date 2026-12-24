@@ -1,14 +1,13 @@
 import { updateRival } from '../ai/rivals';
-import { followCar } from '../core/camera';
-import { clearFx, updateFx } from '../core/fx';
+import { followCar, leaveOrbit } from '../core/camera';
+import { clearFx, dust, updateFx } from '../core/fx';
 import { fireHeld, readDriver } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
 import { LAPS, state } from '../core/state';
 import type { Racer } from '../core/types';
-import { TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
+import { GRASS, TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
 import { platform } from '../platform';
 import { updateBoost } from '../powerups/boost';
-import { el } from '../ui/dom';
 import { standings, updateCountdown, updateHud } from '../ui/hud';
 import { animateModel, createModel } from '../vehicles/model';
 import { collide, drive } from '../vehicles/physics';
@@ -17,12 +16,12 @@ import { resetPickups, updatePickups } from '../weapons/pickups';
 import { clearShots, shoot, updateShots } from '../weapons/projectiles';
 import { hideResults, showResults } from './results';
 
-const GRID_LANES = [-5.1, -1.7, 1.7, 5.1] as const;
+const GRID_LANES = [-2.6, 2.6, -7.8, 7.8] as const;
 const GRID_SIZE = 8;
 
 function createRacer(spec: CarSpec, slot: number): Racer {
   const lane = GRID_LANES[slot % 4] ?? 0;
-  const progress = -4.5 - Math.floor(slot / 4) * 7;
+  const progress = -5 - Math.floor(slot / 4) * 9;
   const p = pointAt(progress);
   const model = createModel(spec);
   scene.add(model.root);
@@ -31,24 +30,32 @@ function createRacer(spec: CarSpec, slot: number): Racer {
     x: p.x - p.tz * lane, z: p.z + p.tx * lane, heading: headingAt(progress),
     vx: 0, vz: 0, speed: 0, steer: 0, boosting: false,
     sample: indexAt(progress), offset: lane, progress,
-    lane: lane * 0.8, pace: 0.96 + ((slot * 3) % 7) * 0.014, cooldown: 0, finished: false,
+    lane: lane * 1.15 + (slot > 3 ? 1.8 : -0.6), line: lane, pace: 0.96 + ((slot * 3) % 7) * 0.014, cooldown: 0, finished: false, throttle: 0,
   };
 }
 
-export function startRace(selected: number): void {
+export function clearRace(): void {
   state.racers.forEach((r) => {
     scene.remove(r.mesh);
     r.model.dispose();
   });
+  state.racers = [];
+  state.player = null;
   clearShots();
   clearFx();
   resetPickups();
   hideResults();
+}
+
+export function startRace(selected: number): void {
+  clearRace();
   const order = [SPECS[selected] as CarSpec, ...SPECS.filter((_, i) => i !== selected)];
   state.racers = order.slice(0, GRID_SIZE).map(createRacer);
   state.player = state.racers[0] as Racer;
   Object.assign(state, { running: true, countdown: 3.2, elapsed: 0, finishOrder: [], weapon: 'BLASTER', ammo: 0, boost: 100, damageFlash: 0 });
-  el('#mobile').classList.remove('hidden');
+  document.body.classList.add('racing');
+  leaveOrbit();
+  aimSun(state.player.x, state.player.z);
   state.racers.forEach((r) => animateModel(r, 0));
   followCar(state.player, 0, true);
   updateHud(state.player);
@@ -57,7 +64,7 @@ export function startRace(selected: number): void {
 
 export function stopRace(): void {
   state.running = false;
-  el('#mobile').classList.add('hidden');
+  document.body.classList.remove('racing');
   platform.gameplayStop();
 }
 
@@ -75,7 +82,7 @@ function checkFinish(): void {
     state.finishOrder.push(r);
     if (r.isPlayer) {
       stopRace();
-      showResults(standings().indexOf(r) + 1, state.racers.length);
+      setTimeout(showResults, 900, standings().indexOf(r) + 1, state.racers.length);
     }
   }
 }
@@ -86,6 +93,7 @@ export function updateRace(dt: number, real: number): void {
   if (state.countdown > 0) {
     state.countdown -= real;
     updateCountdown(state.countdown);
+    for (const r of state.racers) r.throttle = 0;
     return;
   }
   state.elapsed += dt;
@@ -99,7 +107,10 @@ export function updateRace(dt: number, real: number): void {
   updateShots(dt);
   updatePickups(player, dt);
   updateFx(dt);
-  state.racers.forEach((r) => animateModel(r, dt));
+  for (const r of state.racers) {
+    animateModel(r, dt);
+    if (Math.abs(r.offset) > GRASS && Math.abs(r.speed) > 12 && Math.random() < dt * 40) dust(r.x, r.z);
+  }
   followCar(player, dt);
   aimSun(player.x, player.z);
   updateHud(player);

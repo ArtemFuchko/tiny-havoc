@@ -1,112 +1,109 @@
 import * as THREE from 'three';
+import type { CabinEdge } from './bodies';
 
-// Smooth body geometry. All shapes share one UV layout: the livery texture is projected from above.
-export const BODY_LENGTH = 4.5;
-export const BODY_WIDTH = 2.6;
+/** One slice across the car at `x`: half width, bottom, shoulder line, top. */
+export type Station = readonly [x: number, halfWidth: number, bottom: number, shoulder: number, top: number];
+type Point = readonly [x: number, y: number, z: number];
 
-/** One slice across the car at `x`: half width, bottom, top. */
-export type Station = readonly [x: number, halfWidth: number, bottom: number, top: number];
-/** One horizontal slice of the cabin at height `y`. */
-export type Layer = readonly [y: number, front: number, rear: number, halfWidth: number];
+// The livery texture is an atlas: upper half is painted from above, lower half from the side.
+export const PAINT_AREA = { length: 5.4, width: 2.7, height: 2.4 } as const;
 
-const RING = 36;
-const power = (v: number, p: number): number => Math.sign(v) * Math.abs(v) ** p;
+/** Flat triangles with atlas coordinates picked by the direction each face looks. */
+export class Panels {
+  private readonly position: number[] = [];
+  private readonly uv: number[] = [];
 
-function spline(points: readonly (readonly number[])[], steps: number): number[][] {
-  const out: number[][] = [];
-  const at = (i: number): readonly number[] => points[Math.max(0, Math.min(points.length - 1, i))] as readonly number[];
-  for (let s = 0; s <= steps; s++) {
-    const f = (s / steps) * (points.length - 1);
-    const i = Math.min(Math.floor(f), points.length - 2);
-    const t = f - i;
-    out.push(at(i).map((b, k) => {
-      const a = at(i - 1)[k] as number;
-      const c = at(i + 1)[k] as number;
-      const d = at(i + 2)[k] as number;
-      return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))) * 0.999;
-    }));
-  }
-  return out;
-}
-
-function toGeometry(positions: number[], index: number[]): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  const uv: number[] = [];
-  for (let i = 0; i < positions.length; i += 3) {
-    uv.push((positions[i] as number) / BODY_LENGTH + 0.5, (positions[i + 2] as number) / BODY_WIDTH + 0.5);
-  }
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return g;
-}
-
-/** Lofted shell along the car, from tail to nose. Higher `square` gives boxier corners. */
-export function shell(stations: readonly Station[], square: number): THREE.BufferGeometry {
-  const slices = spline(stations, 36);
-  const positions: number[] = [];
-  const index: number[] = [];
-  const ring = (x: number, w: number, bottom: number, top: number): void => {
-    for (let k = 0; k < RING; k++) {
-      const a = (k / RING) * Math.PI * 2;
-      positions.push(x, (top + bottom) / 2 + power(Math.sin(a), 2 / square) * ((top - bottom) / 2), power(Math.cos(a), 2 / square) * w);
-    }
-  };
-  // Extra shrinking rings round off the bumpers.
-  const cap = (s: number[], dir: number): void => {
-    const [x, w, b, t] = s as [number, number, number, number];
-    const mid = (b + t) / 2;
-    const half = (t - b) / 2;
-    const rings = [[0.13, 0.02], [0.13, 0.55], [0.1, 0.84], [0.04, 0.96]].map(([out, k]) => () => ring(x + dir * (out as number), w * (k as number), mid - half * (k as number), mid + half * (k as number)));
-    (dir < 0 ? rings : rings.reverse()).forEach((draw) => draw());
-  };
-  cap(slices[0] as number[], -1);
-  slices.forEach(([x, w, b, t]) => ring(x as number, w as number, b as number, t as number));
-  cap(slices[slices.length - 1] as number[], 1);
-  const rows = positions.length / 3 / RING;
-  for (let r = 0; r < rows - 1; r++) {
-    for (let k = 0; k < RING; k++) {
-      const a = r * RING + k;
-      const b = r * RING + ((k + 1) % RING);
-      index.push(a, a + RING, b, b, a + RING, b + RING);
+  triangle(a: Point, b: Point, c: Point): void {
+    const n = new THREE.Triangle(new THREE.Vector3(...a), new THREE.Vector3(...b), new THREE.Vector3(...c)).getNormal(new THREE.Vector3());
+    const side = Math.abs(n.z) > 0.72;
+    for (const [x, y, z] of [a, b, c]) {
+      this.position.push(x, y, z);
+      this.uv.push(x / PAINT_AREA.length + 0.5, side ? 1 - (y / PAINT_AREA.height) * 0.5 : (z / PAINT_AREA.width + 0.5) * 0.5);
     }
   }
-  return toGeometry(positions, index);
-}
 
-/** Cabin made of stacked slices: glass between the pillars, painted pillars and roof. */
-export function cabin(layers: readonly Layer[], roofFrom: number, square = 5): { glass: THREE.BufferGeometry; paint: THREE.BufferGeometry } {
-  const around = 56;
-  const slices = spline(layers, 12);
-  const [y, front, rear] = slices[slices.length - 1] as [number, number, number];
-  slices.push([y + 0.03, front - 0.12, rear + 0.12, (slices[slices.length - 1] as number[])[3]! - 0.12]);
-  slices.push([y + 0.04, (front + rear) / 2 + 0.01, (front + rear) / 2 - 0.01, 0.01]);
-  const positions: number[] = [];
-  const glass: number[] = [];
-  const paint: number[] = [];
-  for (const [h, f, b, w] of slices as [number, number, number, number][]) {
-    for (let k = 0; k < around; k++) {
-      const a = (k / around) * Math.PI * 2;
-      positions.push((f + b) / 2 + power(Math.cos(a), 2 / square) * ((f - b) / 2), h, power(Math.sin(a), 2 / square) * w);
-    }
+  quad(a: Point, b: Point, c: Point, d: Point): void {
+    this.triangle(a, b, c);
+    this.triangle(a, c, d);
   }
-  for (let r = 0; r < slices.length - 1; r++) {
-    const roof = ((slices[r] as number[])[0] as number) >= roofFrom;
-    for (let k = 0; k < around; k++) {
-      const quarter = ((k + 0.5) / around) * 4 % 1; // 0.5 is a corner, 0 is the middle of a side
-      const side = Math.round(((k + 0.5) / around) * 4) % 2 === 1;
-      const pillar = Math.abs(quarter - 0.5) < 0.12 || (side && (quarter < 0.04 || quarter > 0.96));
-      const a = r * around + k;
-      const b = r * around + ((k + 1) % around);
-      (roof || pillar ? paint : glass).push(a, a + around, b, b, a + around, b + around);
-    }
-  }
-  const whole = toGeometry(positions, [...glass, ...paint]);
-  const part = (index: number[]): THREE.BufferGeometry => {
-    const g = whole.clone();
-    g.setIndex(index);
+
+  build(): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.computeVertexNormals();
     return g;
+  }
+}
+
+function section([x, w, bottom, shoulder, top]: Station, lift: number): Point[] {
+  const half: [number, number][] = [[0, top + 0.035], [w * 0.52, top + 0.02], [w * 0.84, top - 0.035], [w * 0.98, shoulder], [w, bottom + (shoulder - bottom) * 0.45], [w * 0.9, bottom]];
+  const right = half.map(([z, y]): Point => [x, y + lift, z]);
+  const left = half.slice(1).reverse().map(([z, y]): Point => [x, y + lift, -z]);
+  return [...right, ...left];
+}
+
+/** Faceted body shell, from tail to nose. */
+export function shell(stations: readonly Station[], lift: number): THREE.BufferGeometry {
+  const panels = new Panels();
+  const rings = stations.map((s) => section(s, lift));
+  const at = (ring: readonly Point[], k: number): Point => ring[k % ring.length] as Point;
+  rings.slice(1).forEach((front, i) => {
+    const back = rings[i] as Point[];
+    back.forEach((_, k) => panels.quad(at(back, k), at(back, k + 1), at(front, k + 1), at(front, k)));
+  });
+  const cap = (ring: readonly Point[], flip: boolean): void => {
+    const [x] = at(ring, 0);
+    const y = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
+    ring.forEach((_, k) => (flip ? panels.triangle([x, y, 0], at(ring, k + 1), at(ring, k)) : panels.triangle([x, y, 0], at(ring, k), at(ring, k + 1))));
   };
-  return { glass: part(glass), paint: part(paint) };
+  cap(rings[0] as Point[], true);
+  cap(rings[rings.length - 1] as Point[], false);
+  return panels.build();
+}
+
+/** Angular cabin: painted frame and roof with inset windows. */
+export function cabin(base: CabinEdge, roof: CabinEdge, lift: number): { frame: THREE.BufferGeometry; glass: THREE.BufferGeometry } {
+  const corner = ([front, rear, w, y]: CabinEdge, isFront: boolean, side: number): Point => [isFront ? front : rear, y + lift, w * side];
+  const frame = new Panels();
+  const glass = new Panels();
+  /** Window on a wall, shrunk towards its middle and lifted slightly off the surface. */
+  const pane = (a: Point, b: Point, c: Point, d: Point, u0: number, u1: number, v0: number, v1: number): void => {
+    const [va, vb, vc, vd] = [a, b, c, d].map((p) => new THREE.Vector3(...p)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
+    const out = vb.clone().sub(va).cross(vd.clone().sub(va)).normalize().multiplyScalar(0.014);
+    const at = (u: number, v: number): Point => {
+      const p = va.clone().lerp(vb, u).lerp(vd.clone().lerp(vc, u), v).add(out);
+      return [p.x, p.y, p.z];
+    };
+    glass.quad(at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1));
+  };
+  const wall = (a: Point, b: Point, c: Point, d: Point, panes: readonly (readonly [number, number])[], v1: number): void => {
+    frame.quad(a, b, c, d);
+    panes.forEach(([u0, u1]) => pane(a, b, c, d, u0, u1, 0.1, v1));
+  };
+  const f = (e: CabinEdge, s: number): Point => corner(e, true, s);
+  const r = (e: CabinEdge, s: number): Point => corner(e, false, s);
+  wall(f(base, 1), f(base, -1), f(roof, -1), f(roof, 1), [[0.05, 0.95]], 0.93);
+  wall(r(base, -1), r(base, 1), r(roof, 1), r(roof, -1), [[0.07, 0.93]], 0.9);
+  wall(r(base, 1), f(base, 1), f(roof, 1), r(roof, 1), [[0.24, 0.5], [0.54, 0.93]], 0.86);
+  wall(f(base, -1), r(base, -1), r(roof, -1), f(roof, -1), [[0.07, 0.46], [0.5, 0.76]], 0.86);
+  // Slightly raised roof panel with a bevel all round.
+  const lid = (s: number, front: boolean): Point => {
+    const [x, y, z] = corner(roof, front, s);
+    return [x + (front ? -0.09 : 0.09), y + 0.055, z * 0.88];
+  };
+  frame.quad(lid(1, false), lid(1, true), lid(-1, true), lid(-1, false));
+  frame.quad(f(roof, 1), f(roof, -1), lid(-1, true), lid(1, true));
+  frame.quad(r(roof, -1), r(roof, 1), lid(1, false), lid(-1, false));
+  frame.quad(r(roof, 1), f(roof, 1), lid(1, true), lid(1, false));
+  frame.quad(f(roof, -1), r(roof, -1), lid(-1, false), lid(-1, true));
+  return { frame: frame.build(), glass: glass.build() };
+}
+
+/** Angular wheel arch lip. */
+export function arch(inner: number, outer: number, depth: number): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outer, -0.12, Math.PI + 0.12, false);
+  shape.absarc(0, 0, inner, Math.PI + 0.12, -0.12, true);
+  return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.03, bevelSegments: 1, curveSegments: 5 });
 }

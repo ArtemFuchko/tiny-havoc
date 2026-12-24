@@ -1,27 +1,53 @@
-import { Vector3 } from 'three';
-import { angleDelta, clamp, damp } from './math';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { angleDelta, damp } from './math';
 import { camera } from './renderer';
 import type { Racer } from './types';
 
-const BACK = 13;
-const UP = 25;
-const LOOK_AHEAD = 5;
+// Low chase camera behind the car, looking about 21 degrees down.
+const BACK = 11.5;
+const UP = 8;
+const LOOK_AHEAD = 7;
+const LOOK_HEIGHT = 0.8;
+const FOV = 56;
+const BOOST_FOV = 66;
 
 let yaw = 0;
-const eye = new Vector3();
+let shake = 0;
+const target = new Vector3();
 
-/** High chase camera: always behind the car, so left on the keys is left on the screen. */
-export function followCar(car: Racer, dt: number, snap = false): void {
-  yaw += angleDelta(yaw, car.heading) * (snap ? 1 : damp(3.6, dt));
-  const zoom = clamp(1.25 / camera.aspect, 1, 1.75); // portrait phones need more height to see the road
-  const fx = Math.cos(yaw);
-  const fz = -Math.sin(yaw);
-  eye.set(car.x - fx * BACK * zoom, UP * zoom, car.z - fz * BACK * zoom);
-  camera.position.lerp(eye, snap ? 1 : damp(9, dt));
-  camera.lookAt(car.x + fx * LOOK_AHEAD, 0, car.z + fz * LOOK_AHEAD);
+function setFov(view: PerspectiveCamera, fov: number): void {
+  if (Math.abs(view.fov - fov) < 0.02) return;
+  view.fov = fov;
+  view.updateProjectionMatrix();
 }
 
-export function menuView(): void {
-  camera.position.set(0, 60, 95);
-  camera.lookAt(0, 0, 0);
+export function shakeCamera(power: number): void {
+  shake = Math.max(shake, power);
+}
+
+export function followCar(car: Racer, dt: number, snap = false): void {
+  yaw += angleDelta(yaw, car.heading) * (snap ? 1 : damp(4.2, dt));
+  const fx = Math.cos(yaw);
+  const fz = -Math.sin(yaw);
+  shake *= 1 - damp(7, dt);
+  const jolt = (): number => (Math.random() - 0.5) * shake;
+  camera.position.set(car.x - fx * BACK + jolt(), UP + jolt(), car.z - fz * BACK + jolt());
+  target.set(car.x + fx * LOOK_AHEAD, LOOK_HEIGHT, car.z + fz * LOOK_AHEAD);
+  camera.lookAt(target);
+  setFov(camera, snap ? FOV : camera.fov + ((car.boosting ? BOOST_FOV : FOV) - camera.fov) * damp(4, dt));
+}
+
+/** Slow orbit around the car in the menu; the car sits in the free right half of the screen. */
+export function orbit(x: number, z: number, angle: number): void {
+  const wide = innerWidth > innerHeight;
+  if (wide) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.24, 0, innerWidth, innerHeight);
+  else camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.3, innerWidth, innerHeight);
+  setFov(camera, 34);
+  const r = wide ? 11.5 : 17;
+  camera.position.set(x + Math.cos(angle) * r, 4.4, z + Math.sin(angle) * r);
+  camera.lookAt(x, 0.7, z);
+}
+
+export function leaveOrbit(): void {
+  camera.clearViewOffset();
 }

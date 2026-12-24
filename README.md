@@ -13,8 +13,12 @@ A complete single-track arcade combat-racing game is playable in the browser. Th
 The first race prototype includes:
 
 - Ten detailed 3D toy cars built in code, each with its own body, paint job and parts.
-- One closed stadium-style circuit (about 550 m): two long straights, two U-turns, a gentle S on the back straight.
-- Free arcade driving with light drift, car contact, wall sliding and a high chase camera.
+- One closed stadium-style circuit (about 825 m, road 26 m wide): two long straights, two U-turns, a gentle S on the back straight, curbs, guardrails, cliffs and forest.
+- Arcade driving with progressive steering, road assist, car contact and rail sliding.
+- Low chase camera, coloured exhaust flames, explosions, `?` crates and a minimap.
+- Menu with the chosen car shown in 3D.
+- Automatic quality: slow devices get lower resolution and no shadows.
+- Phones play in landscape: an upright phone is asked to rotate.
 - Eight cars on the grid: the player and seven AI rivals.
 - Four-lap race progression and position/lap HUD.
 - Blaster fire, collectible rocket ammo and deployable oil mines.

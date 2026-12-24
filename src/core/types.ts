@@ -28,7 +28,9 @@ export interface Racer {
   offset: number; // signed distance from the centre line, positive is right
   progress: number; // metres driven past the start line, negative on the grid
   lane: number; // preferred offset, AI only
+  line: number; // offset it is steering to right now, AI only
   pace: number; // speed factor, AI only
   cooldown: number;
   finished: boolean;
+  throttle: number; // last gas input, drives the exhaust
 }
