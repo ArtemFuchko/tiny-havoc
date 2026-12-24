@@ -69,6 +69,7 @@ export function snowAt(x: number, z: number, roof = false): number {
   let height = Math.max(-0.4 + rough, 25 * smooth(96, 44, Math.hypot(x, z)) - 1 + rough);
   let cut = Infinity;
   for (const bed of beds) {
+    if (Math.abs(x - bed.x) > 60 || Math.abs(z - bed.z) > 60) continue;
     const away = Math.max(0, Math.hypot(x - bed.x, z - bed.z) - bed.reach);
     if (away > 40 || (under && bed.inside)) continue;
     height = Math.max(height, bed.y - away * bed.fall);

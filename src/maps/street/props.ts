@@ -21,6 +21,9 @@ const things = (): Partial<Record<PropName, readonly Place[]>> => ({
   snowballs: [on(28, -96, 9, 40), on(-126, 26, 8), on(168, 60, 7, 120)],
 });
 
+/** Many copies, or far from the road: fewer triangles are enough. */
+const LIGHT: ReadonlySet<PropName> = new Set(['fir', 'bin', 'snowballs']);
+
 /** Rows of houses on both sides and at the ends of the street. */
 const HOUSES: readonly (readonly [PropName, number, number, number])[] = [
   ['redhouse', -360, FRONT_Z, 90], ['shop', -214, FRONT_Z, 90], ['bluehouse', -70, FRONT_Z, 90], ['redhouse', 76, FRONT_Z, 90], ['shop', 222, FRONT_Z, 90], ['bluehouse', 368, FRONT_Z, 90],
@@ -47,8 +50,8 @@ export async function buildProps(): Promise<void> {
   const here = plan;
   const props = await loadProps(['street', 'winter', 'boot', 'bluecar', 'houses']);
   if (plan !== here) return;
-  for (const [name, places] of Object.entries(things()) as [PropName, readonly Place[]][]) put(props, name, places);
-  put(props, 'post', LAMPS.map(([x, z, turn]) => on(x, z, LAMP_SIZE, turn)));
+  for (const [name, places] of Object.entries(things()) as [PropName, readonly Place[]][]) put(props, name, places, LIGHT.has(name));
+  put(props, 'post', LAMPS.map(([x, z, turn]) => on(x, z, LAMP_SIZE, turn)), true);
   for (const name of ['redhouse', 'bluehouse', 'shop'] as const) put(props, name, HOUSES.filter(([n]) => n === name).map(([, x, z, turn]) => spot(x, 0, z, 42, turn)), true);
   buildBoot(props);
 }

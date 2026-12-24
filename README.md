@@ -22,13 +22,13 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 | Car | Speed | Armor | Action | Super | How it wins |
 | --- | --- | --- | --- | --- | --- |
-| **Speedster** | 227 | 1 | Turbo, no attack | Oil lake over half of the road | Runs away, but any hit spins it |
-| **Pirate** | 222 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
+| **Speedster** | 225 | 1 | Turbo, no attack | Oil lake over half of the road | Runs away, but any hit spins it |
+| **Pirate** | 221.5 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
 | **Cute** | 222 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
-| **Rebel** | 221 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
+| **Rebel** | 219.8 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
 | **Military** | 221 | 3 | Homing rocket | Air strike on the leader | Nobody is safe in first place |
-| **Drifter** | 219 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
-| **Nightrider** | 214 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
+| **Drifter** | 219.5 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
+| **Nightrider** | 217.8 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
 | **Tank** | 214 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
 
 **How they look**
