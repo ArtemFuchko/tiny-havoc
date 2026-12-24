@@ -14,7 +14,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   await page.locator('#start').click();
   await expect(page.locator('#overlay')).toBeHidden();
   expect((await snap(page)).running).toBe(true);
-  await page.waitForTimeout(3400); // wait for the in-game start countdown
+  await expect(page.locator('#countdown')).toBeHidden({ timeout: 15000 }); // wait for the actual race start
 
   const before = (await snap(page)).player;
   if (info.project.name === 'mobile') {
