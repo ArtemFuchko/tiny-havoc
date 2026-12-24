@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const SLOW = 120_000; // CI draws on the CPU and moves a car by 40 ms of race per frame, so a few metres can take a minute
+
 type Snap = { running: boolean; progress: number };
 const snap = (page: Page): Promise<Snap> => page.evaluate(() => (window as unknown as { __havoc: () => Snap }).__havoc());
 
@@ -20,11 +22,11 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   await expect(page.locator('#overlay')).toBeHidden();
   expect((await snap(page)).running).toBe(true);
   const before = await snap(page);
-  await expect(page.locator('#countdown')).toBeHidden({ timeout: 30000 }); // wait for the actual race start
+  await expect(page.locator('#countdown')).toBeHidden({ timeout: SLOW }); // wait for the actual race start
 
   // Phones accelerate by themselves, desktop holds W.
   if (info.project.name === 'desktop') await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await snap(page)).progress - before.progress, { timeout: 30000 }).toBeGreaterThan(3);
+  await expect.poll(async () => (await snap(page)).progress - before.progress, { timeout: SLOW }).toBeGreaterThan(3);
 
   await page.screenshot({ path: info.outputPath('gameplay.png') });
   await info.attach('gameplay', { path: info.outputPath('gameplay.png'), contentType: 'image/png' });
@@ -34,14 +36,13 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
 for (const [track, title] of [['snowy', 'the snowy street works'], ['stadium', 'the hidden stadium still works']] as const) {
   test(title, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'one screen size is enough');
-    test.setTimeout(240_000); // many models, and CI draws them on the CPU
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(`/?track=${track}`);
     await page.locator('#start').click(); // waits until the models have arrived
     await page.keyboard.down('KeyW');
-    await expect.poll(async () => (await snap(page)).progress, { timeout: 120000 }).toBeGreaterThan(3);
+    await expect.poll(async () => (await snap(page)).progress, { timeout: SLOW }).toBeGreaterThan(3);
     await page.screenshot({ path: info.outputPath(`${track}.png`) });
     expect(errors).toEqual([]);
   });
