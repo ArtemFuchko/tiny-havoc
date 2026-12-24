@@ -127,7 +127,7 @@ function makeCar(spec){
 }
 
 
-let racers=[],shots=[],pickups=[],effects=[];
+let racers=[],shots=[],pickups=[],effects=[],mines=[];
 let selected=0,running=false,elapsed=0,lapCount=4,boost=100,countdown=0,finishOrder=[],raceEnded=false;
 let weapon='BLASTER',ammo=0,damageFlash=0;
 const keys={};
@@ -151,7 +151,7 @@ function place(r){
  r.mesh.rotation.y=Math.atan2(-t.z,t.x);
 }
 function newRace(){
- racers=[];shots.forEach(s=>scene.remove(s.mesh));shots=[];
+ racers=[];shots.forEach(s=>scene.remove(s.mesh));shots=[];mines.forEach(m=>scene.remove(m.mesh));mines=[];
  effects.forEach(e=>scene.remove(e));effects=[];
  pickups.forEach(p=>{p.visible=true;p.userData.active=true;p.userData.respawn=0;});
  finishOrder=[];raceEnded=false;weapon='BLASTER';ammo=0;countdown=3.2;damageFlash=0;
@@ -172,6 +172,14 @@ function makeShot(owner,kind='BLASTER'){
  const p=owner.mesh.position.clone();p.y+=1;
  const dir=new THREE.Vector3(Math.cos(owner.mesh.rotation.y),0,-Math.sin(owner.mesh.rotation.y));
  const isRocket=kind==='ROCKET';
+ if(kind==='MINE'){
+  dir.negate();
+  const mesh=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.28,12),mat('#303a32'));
+  const cap=new THREE.Mesh(new THREE.TorusGeometry(.36,.09,8,16),mat('#f0b943'));
+  cap.rotation.x=Math.PI/2;mesh.add(body,cap);mesh.position.copy(p).addScaledVector(dir,3.2);mesh.position.y=.35;scene.add(mesh);
+  mines.push({mesh,owner,life:8});return;
+ }
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(isRocket?.34:.22,12,10),new THREE.MeshStandardMaterial({color:isRocket?'#ff7b32':'#ffe06b',emissive:isRocket?'#a82a12':'#9a6810',emissiveIntensity:1.5}));
  mesh.position.copy(p).addScaledVector(dir,2.7);scene.add(mesh);
  shots.push({mesh,owner,kind,life:isRocket?2.1:1.6,velocity:dir.multiplyScalar(isRocket?39:48)});
@@ -218,6 +226,11 @@ function update(dt){
   r.cool=Math.max(0,r.cool-dt);
   if(r.cool===0&&Math.random()<dt*.11&&Math.abs(r.u-player.u)<.18){makeShot(r,'BLASTER');r.cool=1.9;}
  }
+ for(const mine of mines){
+  mine.life-=dt;mine.mesh.rotation.y+=dt*1.1;
+  for(const r of racers){if(r===mine.owner||r.finished)continue;if(r.mesh.position.distanceTo(mine.mesh.position)<2.35){r.speed*=.38;burst(mine.mesh.position,'#b4d17a');mine.life=0;break;}}
+ }
+ mines=mines.filter(m=>{if(m.life<=0){scene.remove(m.mesh);return false;}return true;});
  for(const s of shots){
   s.mesh.position.addScaledVector(s.velocity,dt);s.life-=dt;
   for(const r of racers){
