@@ -118,7 +118,7 @@ function buildLane(route: number): void {
 
 /** Frozen boards with snow along both edges. */
 function buildPlank(route: number, snow: THREE.MeshLambertMaterial): void {
-  buildPlanks(route, '#8f6f63');
+  buildPlanks(route, '#b08468', 0.4);
   const { from, to, half } = routeInfo(route);
   const plain = snow.clone();
   Object.assign(plain, { vertexColors: false, side: THREE.DoubleSide });

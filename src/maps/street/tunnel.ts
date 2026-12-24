@@ -6,7 +6,7 @@ import { seeded } from '../textures';
 import { pointAt } from '../track';
 import { add } from '../world';
 import { CROSSING, HOLE, TUNNEL, beside, blanket, bumps, snowAt } from './ground';
-import { tunnelIce, wallStones } from './surfaces';
+import { frozenWater, tunnelIce, wallStones } from './surfaces';
 
 // The lower road runs through a heap of snow. A jump of the upper road crosses it over a hole in the roof.
 const { half: W, spring, top } = TUNNEL;
@@ -63,7 +63,7 @@ function skin(steps: number, at_: (k: number) => readonly [x: number, z: number,
 function buildHole(): void {
   const p = pointAt(CROSSING.high);
   const lower = pointAt(CROSSING.low);
-  const ice = new THREE.MeshLambertMaterial({ color: '#9fc4ff', emissive: '#29488c', side: THREE.DoubleSide });
+  const ice = new THREE.MeshLambertMaterial({ map: frozenWater(), emissive: '#3a62b8', side: THREE.DoubleSide });
   const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]] as const;
   skin(96, (k) => {
     const i = Math.min(3, Math.floor(k * 4));

@@ -79,7 +79,8 @@ def seen_faces():
         for poly in part.mesh.polygons:
             ok = moves
             if not ok:
-                pts = [poly.center] + [poly.center.lerp(part.mesh.vertices[i].co, 0.85) for i in poly.vertices]
+                shares = (0.85,) if poly.area < 1 else (0.85, 0.7, 0.55, 0.4, 0.25, 0.1)  # something small may hide the middle of a big wall
+                pts = [poly.center] + [poly.center.lerp(part.mesh.vertices[i].co, k) for k in shares for i in poly.vertices]
                 for m in places:
                     n = (m.to_3x3() @ poly.normal).normalized()
                     for q in pts:

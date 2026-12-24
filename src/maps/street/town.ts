@@ -11,7 +11,7 @@ export const CURB_Z = -146;
 export const FAR_CURB_Z = -372;
 export const FRONT_Z = 214; // house fronts on this side
 
-/** Snowy roadway with ruts: one tile is 90 m of the street. */
+/** Snowy roadway with ruts: one tile is 150 m long and as wide as the street. */
 const roadway = (): THREE.CanvasTexture => canvasTexture(512, 512, (c, w, h) => {
   const random = seeded(61);
   c.fillStyle = '#7f8cb8';
@@ -28,8 +28,8 @@ const roadway = (): THREE.CanvasTexture => canvasTexture(512, 512, (c, w, h) => 
   }
 });
 
-function flat(x0: number, x1: number, z0: number, z1: number, y: number, map: THREE.Texture, tile: number): void {
-  map.repeat.set((x1 - x0) / tile, (z1 - z0) / tile);
+function flat(x0: number, x1: number, z0: number, z1: number, y: number, map: THREE.Texture, tile: number, across = (z1 - z0) / tile): void {
+  map.repeat.set((x1 - x0) / tile, across);
   const mesh = add(new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map })));
   mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
   mesh.receiveShadow = true;
@@ -37,7 +37,7 @@ function flat(x0: number, x1: number, z0: number, z1: number, y: number, map: TH
 
 function buildStreetFloor(): void {
   const REACH = 900;
-  flat(-REACH, REACH, FAR_CURB_Z, CURB_Z, STREET_Y, roadway(), 90);
+  flat(-REACH, REACH, FAR_CURB_Z, CURB_Z, STREET_Y, roadway(), 150, 1);
   flat(-REACH, REACH, LAND.front - 4, REACH, 0.7, snowPicture(), 46);
   flat(-REACH, LAND.left + 4, CURB_Z, LAND.front, 0.7, snowPicture(), 46);
   flat(LAND.right - 4, REACH, CURB_Z, LAND.front, 0.7, snowPicture(), 46);
