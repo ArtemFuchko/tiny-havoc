@@ -41,7 +41,7 @@ export function updateHud(player: Racer): void {
   document.body.classList.toggle('super-ready', player.superMeter >= 1);
   document.body.classList.toggle('confused', player.confused > 0);
   el('#damage').classList.toggle('show', state.damageFlash > 0);
-  drawMinimap(state.racers);
+  drawMinimap();
 }
 
 export function updateCountdown(seconds: number): void {
