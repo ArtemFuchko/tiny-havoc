@@ -1,0 +1,55 @@
+// Turns the raw car shapes from art/cars/out into small game files: adds a light version for far cars, packs the numbers.
+// Run: node ship.mjs [car ...]
+import { readdirSync, mkdirSync, statSync } from 'node:fs';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { meshopt } from '@gltf-transform/functions';
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+
+const FROM = new URL('./cars/out/', import.meta.url).pathname;
+const TO = new URL('../src/assets/cars/', import.meta.url).pathname;
+const FAR_SHARE = 0.2; // triangles left in the far version
+const FAR_ERROR = 0.02;
+
+await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+mkdirSync(TO, { recursive: true });
+const cars = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(FROM).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4));
+
+/** Fewer triangles over the same corners, so the far version costs only a second index list. */
+function lighter(primitive) {
+  const index = new Uint32Array(primitive.getIndices().getArray());
+  const position = primitive.getAttribute('POSITION').getArray();
+  const uv = primitive.getAttribute('TEXCOORD_0').getArray();
+  const target = Math.max(36, Math.floor((index.length * FAR_SHARE) / 3) * 3);
+  const [result] = MeshoptSimplifier.simplifyWithAttributes(index, position, 3, uv, 2, [1.5, 1.5], null, target, FAR_ERROR, ['Prune']);
+  return result;
+}
+
+for (const car of cars) {
+  const doc = await io.read(`${FROM}${car}.glb`);
+  const root = doc.getRoot();
+  const scene = root.listScenes()[0];
+  let near = 0;
+  let far = 0;
+  for (const node of root.listNodes()) {
+    if (node.getName().startsWith('sticker_')) continue;
+    for (const primitive of node.getMesh().listPrimitives()) {
+      const count = primitive.getIndices().getCount() / 3;
+      near += count;
+      if (primitive.getMaterial().getName() !== 'paint') {
+        far += count;
+        continue;
+      }
+      const index = lighter(primitive);
+      far += index.length / 3;
+      const twin = doc.createPrimitive().setMaterial(primitive.getMaterial())
+        .setIndices(doc.createAccessor().setType('SCALAR').setArray(index).setBuffer(root.listBuffers()[0]));
+      for (const name of primitive.listSemantics()) twin.setAttribute(name, primitive.getAttribute(name));
+      scene.addChild(doc.createNode(`${node.getName()}_far`).setMesh(doc.createMesh(`${node.getName()}_far`).addPrimitive(twin)));
+    }
+  }
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }));
+  await io.write(`${TO}${car}.glb`, doc);
+  console.log(`${car}: ${near} triangles, far ${far}, ${(statSync(`${TO}${car}.glb`).size / 1024).toFixed(0)} KB`);
+}

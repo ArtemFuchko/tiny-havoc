@@ -2,17 +2,20 @@ import { orbit } from '../core/camera';
 import { damp } from '../core/math';
 import { aimSun, scene } from '../core/renderer';
 import { headingAt, pointAt } from '../maps/track';
-import { createModel, type CarModel } from '../vehicles/model';
+import { isLoaded, loadCar } from '../vehicles/library';
+import { animateParts, createModel, type CarModel } from '../vehicles/model';
 import { lookOf, type Spot } from '../garage/profile';
 import type { CarSpec } from '../vehicles/specs';
 
 const SPOT = 26; // metres after the start line, so the arch stands in the background
 let model: CarModel | null = null;
+let wanted: CarSpec | null = null;
 let angle = 0;
 let view = 0.75;
 let focus: Spot | null = null;
 
 export function closeShowroom(): void {
+  wanted = null;
   if (!model) return;
   scene.remove(model.root);
   model.dispose();
@@ -23,7 +26,12 @@ export function closeShowroom(): void {
 export function showCar(spec: CarSpec, spot: Spot | null = null): void {
   focus = spot;
   closeShowroom();
-  model = createModel(spec, lookOf(spec.name));
+  wanted = spec;
+  if (!isLoaded(spec)) {
+    void loadCar(spec).then(() => wanted === spec && showCar(spec, spot));
+    return;
+  }
+  model = createModel(spec, lookOf(spec.name), true);
   const p = pointAt(SPOT);
   model.root.position.set(p.x, 0.02, p.z);
   model.root.rotation.y = headingAt(SPOT);
@@ -35,8 +43,9 @@ export function showCar(spec: CarSpec, spot: Spot | null = null): void {
 export function updateShowroom(dt: number): void {
   if (!model) return;
   angle += dt * 0.35;
+  animateParts(model, 6, Math.sin(angle * 3) * 0.06, 0, dt); // a light breeze
   // Turns to the part that is being decorated, otherwise swings around the car.
-  const wanted = focus === 'hood' ? 0.45 : focus === 'doors' ? 1.35 : 0.75 + Math.sin(angle) * 0.9;
-  view += (wanted - view) * damp(4, dt);
+  const aim = focus === 'hood' ? 0.45 : focus === 'doors' ? 1.35 : 0.75 + Math.sin(angle) * 0.9;
+  view += (aim - view) * damp(4, dt);
   orbit(model.root.position.x, model.root.position.z, view, focus === 'hood' ? 6.4 : 4.4);
 }

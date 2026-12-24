@@ -1,27 +1,73 @@
 import * as THREE from 'three';
 import { reflections } from '../core/renderer';
-import { contactTexture } from '../maps/textures';
-import { metalGrain, plasticGrain } from './paintwork';
+import { stickerImage, type StickerId } from '../garage/stickers';
+import { contactTexture, glowTexture } from '../maps/textures';
+import type { CarKit } from './library';
 
-export const standard = (color: string, roughness: number, metalness = 0, shine = 0.5): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({ color, roughness, metalness, envMap: reflections, envMapIntensity: shine });
-export const lacquer = (extra: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({ roughness: 0.34, envMap: reflections, envMapIntensity: 0.55, ...extra });
-export const lamp = (color: string, power: number): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: power, roughness: 0.3 });
+const LUMA = 'vec3(0.2126, 0.7152, 0.0722)';
+/** New paint keeps the painted shadows, light edges and scratches: only the colour under them changes. */
+const REPAINT = `
+#include <map_fragment>
+{
+  float paintMask = texture2D(roughnessMap, vRoughnessMapUv).r;
+  float was = dot(oldPaint, ${LUMA});
+  float now = dot(sampledDiffuseColor.rgb, ${LUMA});
+  vec3 shaded = newPaint * min(now / was, 1.0);
+  vec3 fresh = mix(shaded, vec3(1.0), clamp(now - was, 0.0, 1.0) * 0.95);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fresh, paintMask);
+}`;
 
-export function textured(material: THREE.MeshStandardMaterial, map: THREE.Texture): THREE.MeshStandardMaterial {
-  material.map = map;
+/** The painted skin of a car. `paint` replaces the factory colour. */
+export function carPaint(kit: CarKit, factory: string, paint?: string): THREE.MeshStandardMaterial {
+  const material = new THREE.MeshStandardMaterial({
+    map: kit.color, roughnessMap: kit.data, metalnessMap: kit.data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.55,
+  });
+  if (!paint) return material;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.oldPaint = { value: new THREE.Color(factory) };
+    shader.uniforms.newPaint = { value: new THREE.Color(paint) };
+    shader.fragmentShader = `uniform vec3 oldPaint;\nuniform vec3 newPaint;\n${shader.fragmentShader.replace('#include <map_fragment>', REPAINT)}`;
+  };
+  material.customProgramCacheKey = () => 'repaint';
   return material;
 }
 
-/** Materials every car uses. */
-export const SHARED = {
-  glass: standard('#1a1f2b', 0.12, 0.2, 0.9),
-  trim: textured(standard('#34343d', 0.62), plasticGrain),
-  chrome: textured(standard('#d2d5dd', 0.3, 0.85, 0.9), metalGrain),
-  taillight: lamp('#ff2318', 0.9),
-  rubber: textured(standard('#2c2b32', 0.85, 0, 0.25), plasticGrain),
-  rim: textured(standard('#686672', 0.45, 0.5, 0.7), metalGrain),
-  shadow: new THREE.MeshBasicMaterial({ map: contactTexture(), transparent: true, opacity: 0.6, depthWrite: false }),
-};
+/** Lamps, glowing coils and windows: colours are stored in the model. */
+export const glowing = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+const decals = new Map<StickerId, THREE.MeshStandardMaterial>();
+
+export function stickerMaterial(id: StickerId): THREE.MeshStandardMaterial {
+  const known = decals.get(id);
+  if (known) return known;
+  const map = new THREE.CanvasTexture(stickerImage(id));
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.flipY = false;
+  map.anisotropy = 8;
+  const material = new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.4, envMap: reflections, envMapIntensity: 0.4 });
+  decals.set(id, material);
+  return material;
+}
+
+const ground = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const shade = new THREE.MeshBasicMaterial({ map: contactTexture(), transparent: true, opacity: 0.7, depthWrite: false });
+const neonSpot = glowTexture();
+const neons = new Map<string, THREE.MeshBasicMaterial>();
+
+/** Soft dark patch that ties the car to the road. */
+export function contactShadow(): THREE.Mesh {
+  const mesh = new THREE.Mesh(ground, shade);
+  mesh.scale.set(6.4, 1, 4.1);
+  mesh.position.y = 0.025;
+  return mesh;
+}
+
+/** Coloured light on the road under the car. */
+export function underglow(color: string): THREE.Mesh {
+  const material = neons.get(color) ?? new THREE.MeshBasicMaterial({ map: neonSpot, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  neons.set(color, material);
+  const mesh = new THREE.Mesh(ground, material);
+  mesh.scale.set(9.5, 1, 6.6);
+  mesh.position.y = 0.05;
+  return mesh;
+}

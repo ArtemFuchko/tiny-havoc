@@ -1,0 +1,51 @@
+"""Builds one car for the game: python build.py speedster [--size=2048] [--spp=4]
+
+Raw shape and pictures go to art/cars/out, game pictures to src/assets/cars. Then `node ship.mjs` packs the shape."""
+import importlib
+import os
+import sys
+import time
+
+from PIL import Image
+
+import atlas
+import bodywork
+import export
+import paint
+
+name = sys.argv[1]
+opts = dict(a[2:].split('=') for a in sys.argv[2:])
+size, spp = int(opts.get('size', 2048)), int(opts.get('spp', 4))
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+game = os.path.join(out, '..', '..', '..', 'src', 'assets', 'cars')
+os.makedirs(out, exist_ok=True)
+os.makedirs(game, exist_ok=True)
+clock = time.time()
+
+
+def step(text):
+    print(f'{name}: {text} ({time.time() - clock:.0f} s)', flush=True)
+
+
+paint.SAMPLES['ao'] = int(opts.get('ao', 4))
+bodywork.fresh()
+car = importlib.import_module(name)
+car.build()
+step(f'{len(bodywork.PARTS)} parts')
+step(f'turned {", ".join(atlas.turn_sheets()) or "nothing"}')
+seen = atlas.seen_faces()
+total = sum(len(f) for f in seen.values())
+step(f'visible faces {sum(map(sum, seen.values()))} of {total}')
+obs = atlas.lay_out(seen)
+step(f'atlas filled {export.coverage(seen):.0%}')
+export.write_glb(os.path.join(out, name + '.glb'), seen, getattr(car, 'SCALE', 1.0))
+step('shape saved')
+if 'shape' not in opts:
+    atlas.add_occluders()
+    for what in ('color', 'data'):
+        picture = Image.fromarray(atlas.bake(obs, what, size, spp if what == 'color' else 1))
+        picture.save(os.path.join(out, f'{name}_{what}.png'))
+        if what == 'color':
+            picture.save(os.path.join(game, f'{name}_sharp.webp'), quality=82, method=6)
+        picture.resize((1024, 1024), Image.LANCZOS).save(os.path.join(game, f'{name}_{what}.webp'), quality=84, method=6)
+        step(what)

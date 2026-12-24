@@ -39,7 +39,7 @@ function updateRivals(player: Racer): void {
     if (car === player) return;
     const tag = tagOf(car);
     const distance = Math.hypot(car.x - player.x, car.z - player.z);
-    const spot = distance < VISIBLE ? onScreen(car, 3.3 + car.spec.lift) : null;
+    const spot = distance < VISIBLE ? onScreen(car, car.spec.height + 0.4) : null;
     tag.hidden = !spot;
     if (!spot) return;
     const scale = Math.max(0.55, 1.1 - distance / 110);
@@ -57,7 +57,7 @@ function updateRivals(player: Racer): void {
 function updateWarning(player: Racer): void {
   const box = el('#warning');
   const threat = state.countdown > 0 ? null : threatTo(player);
-  const spot = threat && onScreen(player, 4.2);
+  const spot = threat && onScreen(player, player.spec.height + 0.9);
   box.hidden = !spot;
   const now = performance.now() / 1000;
   const dt = Math.min(0.1, now - lastTime);

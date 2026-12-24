@@ -13,6 +13,7 @@ const SUPER_TIME = 35; // seconds to fill the meter for the leader
 const LAST_PLACE_BONUS = 0.4; // the last car fills it this much faster
 const TURBO_TIME = 2;
 const RAM_TIME = 3;
+const THROW = 42; // sideways speed of a car caught by the plough, m/s
 const CONFUSE_TIME = 2;
 const CORNER_TIME = 3; // seconds of clean cornering for one Drifter charge
 const SWAP_BAN = 100; // metres before the finish
@@ -146,10 +147,20 @@ export function useSuper(car: Racer): void {
   sound('super', car);
 }
 
+/** The plough is a wedge: whoever it catches flies off to the side it was on. */
+function plough(tank: Racer, victim: Racer): void {
+  if (!spin(victim, tank)) return;
+  const [rx, rz] = [Math.sin(tank.heading), Math.cos(tank.heading)]; // to the right of the Tank
+  const side = (victim.x - tank.x) * rx + (victim.z - tank.z) * rz < 0 ? -1 : 1;
+  victim.vx += rx * side * THROW;
+  victim.vz += rz * side * THROW;
+  victim.jolt = 0.9;
+}
+
 /** A charging Tank throws everybody it touches. */
 export function ramContact(a: Racer, b: Racer): void {
-  if (a.ram > 0 && b.ram <= 0) spin(b, a);
-  if (b.ram > 0 && a.ram <= 0) spin(a, b);
+  if (a.ram > 0 && b.ram <= 0) plough(a, b);
+  if (b.ram > 0 && a.ram <= 0) plough(b, a);
 }
 
 const TIMERS = ['turbo', 'ram', 'pulled', 'stun', 'jolt', 'immune', 'shield', 'confused', 'cooldown'] as const;
