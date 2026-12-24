@@ -1,5 +1,5 @@
 import { engineSound, sound } from '../audio/sounds';
-import { followCar, leaveOrbit } from '../core/camera';
+import { followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
@@ -24,11 +24,20 @@ const BURNOUT = 1.6; // seconds before and after the start
 function smokeTyres(car: Racer, { smoking, root }: CarModel, dt: number): void {
   const starting = state.countdown > 0 ? state.countdown < BURNOUT : state.elapsed < BURNOUT;
   const sliding = Math.abs(car.steer) > 0.45 && car.speed > 24 && car.stun <= 0;
-  if (!starting && !sliding) return;
+  if ((!starting && !sliding) || car.air) return;
   const [cos, sin] = [Math.cos(root.rotation.y), Math.sin(root.rotation.y)];
   for (const { at: [x, , z] } of smoking) {
-    if (Math.random() < dt * (starting ? 34 : 22)) tyreSmoke(car.x + x * cos + z * sin, car.z - x * sin + z * cos);
+    if (Math.random() < dt * (starting ? 34 : 22)) tyreSmoke(car.x + x * cos + z * sin, car.y, car.z - x * sin + z * cos);
   }
+}
+
+/** Dust and a thud after a jump. */
+function touchDown(car: Racer): void {
+  for (let i = 0; i < 6 + car.bump * 10; i++) dust(car.x, car.y, car.z);
+  sound('land', car);
+  if (car.isPlayer) shakeCamera(car.bump * 1.6);
+  car.jolt = Math.max(car.jolt, car.bump * 0.45);
+  car.bump = 0;
 }
 
 /** Everything that moves on the screen but does not change the race. */
@@ -37,7 +46,8 @@ function animate(dt: number): void {
   models.forEach((model, racer) => {
     animateModel(racer, model, dt);
     smokeTyres(racer, model, dt);
-    if (Math.abs(racer.offset) > GRASS && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) dust(racer.x, racer.z);
+    if (!racer.air && !racer.route && Math.abs(racer.offset) > GRASS && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) dust(racer.x, racer.y, racer.z);
+    if (racer.bump > 0) touchDown(racer);
   });
 }
 
@@ -69,7 +79,7 @@ export function startRace(selected: number): void {
   state.countdown = 3.2;
   document.body.classList.add('racing');
   leaveOrbit();
-  aimSun(player.x, player.z);
+  aimSun(player.x, player.z, player.road);
   followCar(player, 0, true);
   setupHud(player);
   updateHud(player);
@@ -114,7 +124,7 @@ export function updateRace(dt: number, real: number): void {
   stepRace(dt, readDriver);
   animate(dt);
   followCar(player, dt);
-  aimSun(player.x, player.z);
+  aimSun(player.x, player.z, player.road);
   engineSound(player.speed);
   updateHud(player);
   updateTags(player);

@@ -75,6 +75,8 @@ Phones play in landscape: an upright phone is asked to rotate.
 
 Done: one stadium circuit (825 m, road 26 m wide), eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
 
+Ready in the engine, waiting for the first toy-world track: heights, ramps, jumps over holes, falls, shortcuts (test track: `?track=proving`).
+
 Next: toy-world tracks, music, online races, CrazyGames release.
 
 ## Run locally

@@ -22,6 +22,8 @@ export interface CarModel {
   exhaust: Exhaust;
   bubble: THREE.Mesh; // visible while the shield is on
   sway: Sway;
+  ground: readonly THREE.Object3D[]; // shadow and light patches that stay on the road
+  pitch: number;
   power: number; // smoothed exhaust power
   lastSpeed: number;
   dispose: () => void;
@@ -96,14 +98,15 @@ export function createModel(spec: CarSpec, look: Look = {}, closeUp = false): Ca
   const bubble = new THREE.Mesh(bubbleShape, bubbleMaterial);
   bubble.position.y = 0.95;
   bubble.visible = false;
-  root.add(body, ...wheels.map((w) => w.turn), contactShadow(), bubble);
-  if (kit.marks.underglow) root.add(underglow('#19e6dc'));
+  const ground = [contactShadow(), ...(kit.marks.underglow ? [underglow('#19e6dc')] : [])];
+  root.rotation.order = 'YXZ';
+  root.add(body, ...wheels.map((w) => w.turn), ...ground, bubble);
   detail.far.forEach((o) => (o.visible = false));
   const dispose = (): void => {
     paint.dispose();
     exhaust.dispose();
   };
-  return { root, body, wheels, moving, detail, smoking: marks('smoke'), exhaust, bubble, sway: calm(), power: 0, lastSpeed: 0, dispose };
+  return { root, body, wheels, moving, detail, smoking: marks('smoke'), exhaust, bubble, sway: calm(), ground, pitch: 0, power: 0, lastSpeed: 0, dispose };
 }
 
 function chooseDetail({ root, detail }: CarModel): void {
@@ -121,7 +124,11 @@ export function animateParts(model: CarModel, speed: number, push: number, turn:
 
 /** Moves the model to the car and adds life: spinning wheels, steering, body lean, exhaust flames. */
 export function animateModel(car: Racer, model: CarModel, dt: number): void {
-  model.root.position.set(car.x, 0.02, car.z);
+  model.root.position.set(car.x, car.y + 0.02, car.z);
+  // Nose up on a ramp, slowly down while falling.
+  model.pitch += (Math.atan2(car.vy, Math.max(12, Math.abs(car.speed))) * (car.air ? 0.7 : 1) - model.pitch) * damp(car.air ? 5 : 14, dt);
+  model.root.rotation.z = model.pitch;
+  model.ground.forEach((o) => (o.visible = !car.air));
   chooseDetail(model);
   // A knocked-out car makes two full turns and slows down towards the end.
   const spun = car.stun / SPIN_TIME;

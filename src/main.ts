@@ -9,6 +9,8 @@ import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { state } from './core/state';
 import { buildCircuit } from './maps/circuit';
+import { PROVING } from './maps/plans/proving';
+import { useTrack } from './maps/track';
 import { buildMenu, closeMenu, openMenu, selectedCar } from './scenes/menu';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
@@ -26,6 +28,7 @@ const play = (car: number): void => {
 // Canvas textures use the game font, so it has to be there first.
 await Promise.allSettled([document.fonts.load('800 40px Kanit', '?'), document.fonts.load('italic 800 40px Kanit', 'TINY')]);
 watchOrientation();
+if (new URLSearchParams(location.search).get('track') === 'proving') useTrack(PROVING); // test track, not in the menu
 buildCircuit();
 buildPickups();
 bindInput();

@@ -62,8 +62,8 @@ const cableMaterial = new THREE.MeshStandardMaterial({ color: '#3a3843' });
 /** Harpoon cable; stretch it between two points with `aimCable`. */
 export const createCable = (): THREE.Mesh => new THREE.Mesh(CABLE, cableMaterial);
 
-export function aimCable(cable: THREE.Mesh, from: { x: number; z: number }, to: { x: number; z: number }): void {
-  cable.position.set(from.x, 1, from.z);
-  cable.lookAt(to.x, 1, to.z);
-  cable.scale.z = Math.max(0.01, Math.hypot(to.x - from.x, to.z - from.z));
+export function aimCable(cable: THREE.Mesh, from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }): void {
+  cable.position.set(from.x, from.y + 1, from.z);
+  cable.lookAt(to.x, to.y + 1, to.z);
+  cable.scale.z = Math.max(0.01, Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z));
 }

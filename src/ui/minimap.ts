@@ -1,6 +1,6 @@
 import { standings } from '../core/state';
 import type { Racer } from '../core/types';
-import { TRACK_LENGTH, pointAt } from '../maps/track';
+import { TRACK_LENGTH, pointAt, routeCount, routeInfo } from '../maps/track';
 import { el } from './dom';
 
 // The map is the main thing in the corner: every car is a dot in its own colour, the player is an arrow.
@@ -10,7 +10,7 @@ const DOT = 17;
 const NUMBERS_FROM = 260; // on a narrower map the place numbers are too small to read
 const INK = '#17171d';
 
-interface Plan { outline: Path2D; height: number; at: (x: number, z: number) => [number, number] }
+interface Plan { outline: Path2D; shortcuts: Path2D; height: number; at: (x: number, z: number) => [number, number] }
 let plan: Plan | null = null;
 
 /** Fits the whole track into the picture. */
@@ -24,11 +24,25 @@ function makePlan(): Plan {
   const outline = new Path2D();
   points.forEach((p) => outline.lineTo(...at(p.x, p.z)));
   outline.closePath();
-  return { outline, at, height: Math.round((Math.max(...zs) - top) * scale + EDGE * 2) };
+  const shortcuts = new Path2D();
+  for (let i = 1; i < routeCount(); i++) {
+    const { from, to } = routeInfo(i);
+    for (let k = 0; k <= 30; k++) {
+      const p = pointAt(from + (k / 30) * (to - from), i);
+      if (k) shortcuts.lineTo(...at(p.x, p.z));
+      else shortcuts.moveTo(...at(p.x, p.z));
+    }
+  }
+  return { outline, shortcuts, at, height: Math.round((Math.max(...zs) - top) * scale + EDGE * 2) };
 }
 
-function drawRoad(c: CanvasRenderingContext2D, { outline, at }: Plan): void {
+function drawRoad(c: CanvasRenderingContext2D, { outline, shortcuts, at }: Plan): void {
   c.lineJoin = 'round';
+  for (const [width, color] of [[20, 'rgba(20,20,28,.7)'], [10, '#e0b070']] as const) {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke(shortcuts);
+  }
   for (const [width, color] of [[34, 'rgba(20,20,28,.7)'], [22, '#c9c7d2']] as const) {
     c.lineWidth = width;
     c.strokeStyle = color;

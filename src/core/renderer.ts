@@ -33,9 +33,9 @@ Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, n
 scene.add(sun, sun.target);
 
 /** The shadow box follows the action, so shadows stay sharp on a long track. */
-export function aimSun(x: number, z: number): void {
-  sun.target.position.set(x, 0, z);
-  sun.position.set(x, 0, z).add(SUN_OFFSET);
+export function aimSun(x: number, z: number, y = 0): void {
+  sun.target.position.set(x, y, z);
+  sun.position.set(x, y, z).add(SUN_OFFSET);
 }
 
 export function setShadows(on: boolean): void {

@@ -50,7 +50,7 @@ export function buildGantry(): void {
     arch.add(face);
   }
   const start = pointAt(0);
-  arch.position.set(start.x, 0, start.z);
+  arch.position.set(start.x, start.y, start.z);
   arch.rotation.y = Math.atan2(-start.tz, start.tx);
   scene.add(arch);
 }

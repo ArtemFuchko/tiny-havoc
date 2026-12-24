@@ -16,8 +16,8 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | `src/main.ts` | Wiring only | Any game logic |
 | `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects | Game rules |
 | `src/scenes/` | Menu, showroom, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
-| `src/vehicles/` | `specs` (roster), `physics` (handling), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
-| `src/maps/` | `track` (layout and geometry maths), `road`, `gantry`, `scenery`, `sky`, `textures` (visuals), `circuit` (assembly) | Cars |
+| `src/vehicles/` | `specs` (roster), `physics` (handling), `flight` (ramps, falls, landing), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
+| `src/maps/` | `plans/` (one file per map: points, heights, jumps, shortcuts), `plan` (what a map can say), `track` (geometry maths), `heights`, `road`, `gantry`, `scenery`, `sky`, `textures` (visuals), `circuit` (assembly) | Cars |
 | `src/garage/` | `profile` (coins, saved paint and stickers), `stickers` (drawings, prices) | Car models, menu |
 | `src/weapons/` | `abilities` (what both buttons do, charges, super meter), `projectiles`, `hazards` (oil, air strike), `damage` (armor, spin, shield), `pickups`, `threats`, `looks` | Driving |
 | `src/audio/` | `sounds`: every effect is synthesised in code | |
@@ -40,6 +40,8 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - All cars together stay under 6 MB of downloads and under 25 000 triangles each; far cars use the light version.
 - No power upgrades. After any change to speed, armor, weapons or AI run `npm run balance -- 1500`: every car should win about 12.5% of bot races (10 to 15% is fine).
 - Every hit has to be felt: it costs more than half of the speed, the last piece of armor means a full stop.
+- Nothing may assume a flat road: take the height from `car.y`, `car.road` or `pointAt().y`. A jump must be passable at 80% of the top speed of the slowest car; a fall costs about two seconds.
+- `?track=proving` opens a test track with heights, two jumps and a shortcut.
 - Holding a steering button must build the turn up gradually and never spin the car.
 
 ## Workflow

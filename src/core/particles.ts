@@ -68,7 +68,7 @@ export class ParticlePool {
     this.list.forEach((p, i) => {
       p.vy -= p.gravity * dt;
       p.x += p.vx * dt;
-      p.y = Math.max(0.05, p.y + p.vy * dt);
+      p.y += p.vy * dt;
       p.z += p.vz * dt;
       p.size += p.grow * dt;
       this.position.setXYZ(i, p.x, p.y, p.z);

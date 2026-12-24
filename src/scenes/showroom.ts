@@ -33,11 +33,11 @@ export function showCar(spec: CarSpec, spot: Spot | null = null): void {
   }
   model = createModel(spec, lookOf(spec.name), true);
   const p = pointAt(SPOT);
-  model.root.position.set(p.x, 0.02, p.z);
+  model.root.position.set(p.x, p.y + 0.02, p.z);
   model.root.rotation.y = headingAt(SPOT);
   model.exhaust.set(0);
   scene.add(model.root);
-  aimSun(p.x, p.z);
+  aimSun(p.x, p.z, p.y);
 }
 
 export function updateShowroom(dt: number): void {
@@ -47,5 +47,5 @@ export function updateShowroom(dt: number): void {
   // Turns to the part that is being decorated, otherwise swings around the car.
   const aim = focus === 'hood' ? 0.45 : focus === 'doors' ? 1.35 : 0.75 + Math.sin(angle) * 0.9;
   view += (aim - view) * damp(4, dt);
-  orbit(model.root.position.x, model.root.position.z, view, focus === 'hood' ? 6.4 : 4.4);
+  orbit(model.root.position.x, model.root.position.y, model.root.position.z, view, focus === 'hood' ? 6.4 : 4.4);
 }

@@ -16,6 +16,7 @@ export interface Hazard {
   offset: number;
   along: number; // half length
   across: number; // half width
+  route: number;
   life: number;
   mesh: THREE.Mesh;
 }
@@ -69,26 +70,27 @@ const decal = (map: THREE.Texture): THREE.Material =>
 const materials = { oil: decal(oilPicture), strike: decal(targetPicture) };
 const plane = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
 
-function place(kind: Hazard['kind'], owner: Racer, progress: number, offset: number, along: number, across: number, life: number): void {
+function place(kind: Hazard['kind'], owner: Racer, route: number, progress: number, offset: number, along: number, across: number, life: number): void {
   const mesh = new THREE.Mesh(plane, materials[kind]);
-  const p = pointAt(progress);
-  mesh.position.set(p.x - p.tz * offset, 0.05, p.z + p.tx * offset);
-  mesh.rotation.y = headingAt(progress);
+  const p = pointAt(progress, route);
+  mesh.position.set(p.x - p.tz * offset, p.y + 0.05, p.z + p.tx * offset);
+  mesh.rotation.set(0, headingAt(progress, route), Math.atan(p.slope), 'YXZ');
   mesh.scale.set(along * 1.15, 1, across * 1.15);
   mesh.renderOrder = 1;
   scene.add(mesh);
-  hazards.push({ kind, owner, progress, offset, along, across, life, mesh });
+  hazards.push({ kind, owner, route, progress, offset, along, across, life, mesh });
 }
 
 /** Covers the half of the road the owner is driving on. */
 export function spillOil(owner: Racer): void {
   const half = TRACK_WIDTH / 4;
-  place('oil', owner, owner.progress - 9, Math.sign(owner.offset || 1) * half, 6.5, half, OIL_LIFE);
+  const onMain = owner.route === 0;
+  place('oil', owner, owner.route, owner.progress - 9, onMain ? Math.sign(owner.offset || 1) * half : 0, 6.5, onMain ? half : 3, OIL_LIFE);
 }
 
 /** Marks the spot where the target will be; it can still brake or steer away. */
 export function callStrike(owner: Racer, target: Racer): void {
-  place('strike', owner, target.progress + Math.max(0, target.speed) * STRIKE_DELAY, target.offset, STRIKE_RADIUS, STRIKE_RADIUS, STRIKE_DELAY);
+  place('strike', owner, target.route, target.progress + Math.max(0, target.speed) * STRIKE_DELAY, target.offset, STRIKE_RADIUS, STRIKE_RADIUS, STRIKE_DELAY);
 }
 
 /** Metres from a hazard to a car along the road, the short way round the lap. */
@@ -97,11 +99,11 @@ export function gapTo(hazard: { progress: number }, car: Racer): number {
   return (laps - Math.round(laps)) * TRACK_LENGTH;
 }
 
-const inside = (h: Hazard, car: Racer): boolean => (gapTo(h, car) / h.along) ** 2 + ((car.offset - h.offset) / h.across) ** 2 < 1;
+const inside = (h: Hazard, car: Racer): boolean => car.route === h.route && car.y - car.road < 1.5 && (gapTo(h, car) / h.along) ** 2 + ((car.offset - h.offset) / h.across) ** 2 < 1;
 
 function land(strike: Hazard): void {
-  const { x, z } = strike.mesh.position;
-  for (const [dx, dz] of [[0, 0], [3, 2], [-3, 2], [1, -3]] as const) explode({ x: x + dx, y: 0.6, z: z + dz }, '#ff6a1c', 1.3);
+  const { x, y, z } = strike.mesh.position;
+  for (const [dx, dz] of [[0, 0], [3, 2], [-3, 2], [1, -3]] as const) explode({ x: x + dx, y: y + 0.55, z: z + dz }, '#ff6a1c', 1.3);
   sound('explosion', { x, z });
   for (const r of state.racers) if (r !== strike.owner && inside(strike, r)) spin(r, strike.owner);
 }
