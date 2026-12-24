@@ -4,6 +4,7 @@ import '@fontsource/kanit/latin-800-italic.css';
 import './ui/style.css';
 import { bindInput } from './core/input';
 import { startLoop } from './core/loop';
+import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { state } from './core/state';
 import { buildCircuit } from './maps/circuit';
@@ -36,6 +37,7 @@ bindResults(() => play(selectedCar()), () => {
 openMenu();
 startLoop((dt, real) => {
   if (needsRotation()) return;
+  watchFrameRate(real);
   updateShowroom(dt);
   updateRace(dt, real);
   render();

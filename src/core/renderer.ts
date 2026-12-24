@@ -38,6 +38,10 @@ export function aimSun(x: number, z: number): void {
   sun.position.set(x, 0, z).add(SUN_OFFSET);
 }
 
+export function setShadows(on: boolean): void {
+  sun.castShadow = on;
+}
+
 export function resize(): void {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;

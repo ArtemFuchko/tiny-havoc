@@ -17,6 +17,7 @@ The first race prototype includes:
 - Arcade driving with progressive steering, road assist, car contact and rail sliding.
 - Low chase camera, coloured exhaust flames, explosions, `?` crates and a minimap.
 - Menu with the chosen car shown in 3D.
+- Automatic quality: slow devices get lower resolution and no shadows.
 - Phones play in landscape: an upright phone is asked to rotate.
 - Eight cars on the grid: the player and seven AI rivals.
 - Four-lap race progression and position/lap HUD.
