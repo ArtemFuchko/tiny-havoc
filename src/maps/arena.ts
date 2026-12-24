@@ -86,7 +86,7 @@ export function drawArena(): void {
   ctx.setLineDash([]);
 
   // Start / finish stripe across the lower straight.
-  const sx = w * .31, ex = w * .69, sy = h * .79;
+  const sx = w * .31, sy = h * .79;
   const cell = 10;
   for (let row = 0; row < 7; row++) for (let col = 0; col < 4; col++) {
     ctx.fillStyle = (row + col) % 2 ? '#f5f4ed' : '#20272a';
