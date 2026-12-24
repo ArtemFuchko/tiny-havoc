@@ -1,31 +1,105 @@
+import { PAINTS, buySticker, changeLook, coins, lastCar, lookOf, owns, rememberCar, type Spot } from '../garage/profile';
+import { STICKERS, stickerImage, type Sticker } from '../garage/stickers';
 import { el } from '../ui/dom';
-import { SPECS } from '../vehicles/specs';
+import { SPECS, type CarSpec } from '../vehicles/specs';
 import { closeShowroom, showCar } from './showroom';
 
-let selected = 0;
+type Tab = 'cars' | 'paint' | 'stickers';
+let tab: Tab = 'cars';
+let spot: Spot = 'hood';
+let selected = SPECS[lastCar()] ? lastCar() : 0;
 
-function select(index: number): void {
-  selected = index;
-  el('#car-grid').querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === index));
-  const spec = SPECS[index];
-  if (spec) showCar(spec);
+const spec = (): CarSpec => SPECS[selected] as CarSpec;
+
+/** One choice in the current tab. */
+function option(label: string, active: boolean, onPick: () => void, className = ''): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.className = `option ${className}`;
+  button.classList.toggle('active', active);
+  button.setAttribute('aria-pressed', String(active));
+  button.setAttribute('aria-label', label);
+  button.onclick = () => {
+    onPick();
+    refresh();
+  };
+  return button;
+}
+
+function carOptions(): HTMLElement[] {
+  return SPECS.map((s, i) => {
+    const button = option(s.name, i === selected, () => {
+      selected = i;
+      rememberCar(i);
+    });
+    button.style.setProperty('--paint', lookOf(s.name).paint ?? s.color);
+    button.textContent = s.name;
+    return button;
+  });
+}
+
+function paintOptions(): HTMLElement[] {
+  const now = lookOf(spec().name).paint;
+  return [undefined, ...PAINTS].map((paint) => {
+    const button = option(paint ?? 'Factory colour', paint === now, () => changeLook(spec().name, { paint }), 'swatch');
+    button.style.setProperty('--paint', paint ?? spec().color);
+    if (!paint) button.textContent = 'FACTORY';
+    return button;
+  });
+}
+
+function stickerOption(sticker: Sticker): HTMLElement {
+  const { id, name, price } = sticker;
+  const look = lookOf(spec().name)[spot];
+  const mine = owns(id) || spec().sticker === id;
+  const button = option(mine ? name : `${name}, ${price} coins`, (look === undefined ? spec().sticker : look) === id, () => {
+    if (mine || buySticker(id, price)) changeLook(spec().name, { [spot]: id });
+  }, 'sticker');
+  const image = document.createElement('img');
+  image.src = stickerImage(id).toDataURL();
+  image.alt = '';
+  button.append(image);
+  if (!mine) {
+    const tag = document.createElement('b');
+    tag.textContent = String(price);
+    button.append(tag);
+    button.disabled = coins() < price;
+  }
+  return button;
+}
+
+function stickerOptions(): HTMLElement[] {
+  const look = lookOf(spec().name)[spot];
+  const none = option('No sticker', (look === undefined ? spec().sticker : look) === null, () => changeLook(spec().name, { [spot]: null }), 'sticker');
+  none.textContent = 'NONE';
+  return [none, ...STICKERS.map(stickerOption)];
+}
+
+function refresh(): void {
+  const lists: Record<Tab, () => HTMLElement[]> = { cars: carOptions, paint: paintOptions, stickers: stickerOptions };
+  el('#options').className = tab;
+  el('#options').replaceChildren(...lists[tab]());
+  el('#coins').textContent = String(coins());
+  el('#spots').classList.toggle('hidden', tab !== 'stickers');
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === spot));
+  showCar(spec(), tab === 'stickers' ? spot : null);
 }
 
 export function buildMenu(onStart: (car: number) => void): void {
-  SPECS.forEach((spec, i) => {
-    const button = document.createElement('button');
-    button.className = 'car-choice';
-    button.style.setProperty('--paint', spec.color);
-    button.textContent = spec.name;
-    button.onclick = () => select(i);
-    el('#car-grid').appendChild(button);
-  });
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => (b.onclick = () => {
+    tab = b.dataset.tab as Tab;
+    refresh();
+  }));
+  document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => {
+    spot = b.dataset.spot as Spot;
+    refresh();
+  }));
   el('#start').onclick = () => onStart(selected);
 }
 
 export function openMenu(): void {
   el('#overlay').classList.remove('hidden');
-  select(selected);
+  refresh();
 }
 
 export function closeMenu(): void {

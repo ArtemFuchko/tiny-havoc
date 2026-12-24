@@ -16,7 +16,7 @@ The first race prototype includes:
 - One closed stadium-style circuit (about 825 m, road 26 m wide): two long straights, two U-turns, a gentle S on the back straight, curbs, guardrails, cliffs and forest.
 - Arcade driving with progressive steering, road assist, car contact and rail sliding.
 - Low chase camera, coloured exhaust flames, explosions, `?` crates and a minimap.
-- Menu with the chosen car shown in 3D.
+- Garage in the menu: ten cars, free repainting, a sticker shop for the hood and doors. Coins come from race results and hits and are saved in the browser.
 - Automatic quality: slow devices get lower resolution and no shadows.
 - Phones play in landscape: an upright phone is asked to rotate.
 - Eight cars on the grid: the player and seven AI rivals.
@@ -59,7 +59,7 @@ The game is intentionally scoped to one polished circuit. Additional tracks and 
 
 | Action | Desktop | Phone |
 | --- | --- | --- |
-| Steer | A / D or left / right arrows | Two big buttons on the left |
+| Steer | A / D or left / right arrows | Left button under the left thumb, right button under the right |
 | Gas | W or up arrow | Automatic |
 | Brake, reverse | S or down arrow | BRAKE |
 | Fire | Space | FIRE |
@@ -80,6 +80,7 @@ src/
   core/      renderer, camera, loop, input, state, math, effects
   scenes/    menu, race, results
   vehicles/  car roster, physics, 3D bodies and paint
+  garage/    coins, saved looks, stickers
   weapons/   projectiles and pickups
   powerups/  boost
   maps/      track layout and scenery

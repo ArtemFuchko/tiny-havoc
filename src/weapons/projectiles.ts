@@ -60,6 +60,7 @@ function hit(shot: Shot, target: Racer): void {
   target.vx *= slow;
   target.vz *= slow;
   explode(shot.mesh.position, spark, power);
+  if (shot.owner.isPlayer) state.hits++;
   if (target.isPlayer) {
     state.damageFlash = 0.22;
     shakeCamera(1.1 * power);

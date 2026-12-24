@@ -5,7 +5,7 @@ import type { CabinEdge } from './bodies';
 export type Station = readonly [x: number, halfWidth: number, bottom: number, shoulder: number, top: number];
 type Point = readonly [x: number, y: number, z: number];
 
-// The livery texture is an atlas: upper half is painted from above, lower half from the side.
+// The livery texture is an atlas of three strips: the car from above, its right side, its left side.
 export const PAINT_AREA = { length: 5.4, width: 2.7, height: 2.4 } as const;
 
 /** Flat triangles with atlas coordinates picked by the direction each face looks. */
@@ -15,10 +15,10 @@ export class Panels {
 
   triangle(a: Point, b: Point, c: Point): void {
     const n = new THREE.Triangle(new THREE.Vector3(...a), new THREE.Vector3(...b), new THREE.Vector3(...c)).getNormal(new THREE.Vector3());
-    const side = Math.abs(n.z) > 0.72;
+    const strip = Math.abs(n.z) <= 0.72 ? 0 : n.z > 0 ? 1 : 2;
     for (const [x, y, z] of [a, b, c]) {
       this.position.push(x, y, z);
-      this.uv.push(x / PAINT_AREA.length + 0.5, side ? 1 - (y / PAINT_AREA.height) * 0.5 : (z / PAINT_AREA.width + 0.5) * 0.5);
+      this.uv.push(x / PAINT_AREA.length + 0.5, (strip + (strip ? 1 - y / PAINT_AREA.height : z / PAINT_AREA.width + 0.5)) / 3);
     }
   }
 
