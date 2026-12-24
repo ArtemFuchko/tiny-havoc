@@ -76,7 +76,7 @@ export function resetRace(finished: () => void): void {
     [state.w*.45,state.h*.74],
   ];
   for(let i=0;i<7;i++){
-    const [x,y]=grid[i];
+    const [x,y]=grid[i]!;
     const car=createCar(x,y,COLORS[i+1],0,1);
     state.enemies.push(car);
     makeMeta(car,i+1,1,0);
