@@ -4,7 +4,11 @@
 
 TINY HAVOC is an arcade combat racer starring miniature toy cars. Eight drivers compete on a closed circuit over four laps. The goal is to finish first; shooting and power-ups add chaos along the way.
 
-## Current playable prototype
+## Current game
+
+A complete single-track arcade combat-racing game is playable in the browser. The current release focuses on one canyon circuit and a four-lap championship race.
+
+## Current playable build
 
 The first race prototype includes:
 
@@ -12,11 +16,14 @@ The first race prototype includes:
 - One closed canyon-style circuit with asphalt, red-and-white curbs, a start/finish line and trackside scenery.
 - Eight cars on the grid: the player and seven AI rivals.
 - Four-lap race progression and position/lap HUD.
-- Basic shooting that slows a hit rival.
+- Blaster fire, collectible rocket ammo and deployable oil mines.
+- Weapon crates that respawn around the circuit.
+- AI rivals that race, fire back and finish the event.
+- A three-second race countdown, two-row starting grid, car jostling and off-road speed penalty.
 - Desktop keyboard and mobile touch controls.
 - A race-end screen and restart flow.
 
-This is an early gameplay slice. AI racing lines, collisions, weapons, balancing, sound, multiple tracks and CrazyGames integration still need iteration. The current shooting implementation is intentionally simple and is a prototype, not the final weapon system.
+The game is intentionally scoped to one polished circuit. Additional tracks and platform integrations are outside this release.
 
 ## Car roster
 
