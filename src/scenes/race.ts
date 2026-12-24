@@ -70,7 +70,7 @@ export function resetRace(finished: () => void): void {
   state.enemies=[];
   state.score=0;state.hp=3;state.weapon='BLASTER';
   makeMeta(player,0,1,0);
-  const grid=[
+  const grid: [number, number][]=[
     [state.w*.30,state.h*.79],[state.w*.30,state.h*.74],[state.w*.35,state.h*.74],
     [state.w*.35,state.h*.79],[state.w*.40,state.h*.79],[state.w*.40,state.h*.74],
     [state.w*.45,state.h*.74],
