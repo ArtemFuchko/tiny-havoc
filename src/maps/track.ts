@@ -1,7 +1,7 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { clamp } from '../core/math';
 import type { TrackPlan } from './plan';
-import { STADIUM } from './plans/stadium';
+import { GARAGE } from './plans/garage';
 import { heightLine } from './heights';
 
 // Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
@@ -21,7 +21,7 @@ interface Route { samples: TrackSample[]; step: number; from: number; to: number
 let routes: Route[] = [];
 export let TRACK_LENGTH = 0;
 export let LAPS = 4;
-export let plan: TrackPlan = STADIUM;
+export let plan: TrackPlan = GARAGE;
 
 function sampleLine(line: readonly (readonly [number, number, number?])[], closed: boolean, jumps: TrackPlan['jumps']): { samples: TrackSample[]; length: number } {
   const curve = new CatmullRomCurve3(line.map(([x, z]) => new Vector3(x, 0, z)), closed, 'centripetal');
@@ -155,4 +155,4 @@ export function distanceToTrack(x: number, z: number): number {
   return Math.sqrt(best);
 }
 
-useTrack(STADIUM);
+useTrack(GARAGE);

@@ -42,6 +42,7 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - Every hit has to be felt: it costs more than half of the speed, the last piece of armor means a full stop.
 - Nothing may assume a flat road: take the height from `car.y`, `car.road` or `pointAt().y`. A jump must be passable at 80% of the top speed of the slowest car; a fall costs about two seconds.
 - A new map: a file in `plans/`, a folder of surroundings, a line in `circuit.ts`. Shortcuts start and end on the main road and leave it by more than its own width. Everything a map adds goes through `add()` of `world`.
+- The Stadium is hidden until it is reworked: it is not in `MAPS`, open it with `?track=stadium`. Keep it working.
 - `?track=garage` opens a map directly, `?track=proving` opens a test track with heights, two jumps and a shortcut.
 - Holding a steering button must build the turn up gradually and never spin the car.
 

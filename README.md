@@ -46,12 +46,11 @@ The numbers come from thousands of simulated bot races (`npm run balance`). With
 
 ## The maps
 
-- **Stadium**: 825 m of flat raceway in a forest, 4 laps. Clean racing and fighting.
 - **Garage**: 1140 m on workbenches in a car repair shop, 3 laps. The road goes from the bench over a pit onto the hood of a big red car and down again.
   - Two jumps. A car that has just been hit is too slow and falls into the pit; it comes back behind the hole and loses about two seconds.
   - Two shortcuts: a rusty exhaust pipe (a little shorter, safe) and a giant wrench over the pit (much shorter, no barriers). Rivals use both.
 
-Next: a snowy city street with a figure-eight road, then a child's playroom.
+Next: a snowy city street with a figure-eight road, then a child's playroom. After that the **Stadium** (825 m of flat raceway in a forest, 4 laps) comes back reworked; for now it is hidden and opens only with `?track=stadium`.
 
 ## Rules of combat
 
@@ -82,7 +81,7 @@ Phones play in landscape: an upright phone is asked to rotate.
 
 ## Where it is now
 
-Done: two maps (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
+Done: the first map, Garage (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
 
 `?track=garage` opens a map directly, `?track=proving` opens a test track.
 

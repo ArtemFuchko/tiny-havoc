@@ -9,8 +9,8 @@ import { buildStadium } from './stadium';
 import { useTrack } from './track';
 import { clearWorld } from './world';
 
-/** Maps the player can choose. */
-export const MAPS: readonly TrackPlan[] = [STADIUM, GARAGE];
+/** Maps the player can choose, the first one is where a new player starts. The Stadium is being reworked and comes back later. */
+export const MAPS: readonly TrackPlan[] = [GARAGE];
 
 const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void | Promise<void> }> = {
   stadium: { mood: { haze: '#a9cfe0', near: 90, far: 430, sky: '#d9ecff', ground: '#77704f', ambient: 1.5, sun: '#ffe9c4', power: 3 }, build: buildStadium },
@@ -35,6 +35,6 @@ export function openMap(plan: TrackPlan): boolean {
   return true;
 }
 
-/** `?track=garage` opens a map directly, `?track=proving` the test track. */
+/** `?track=garage` opens a map directly; so do the hidden ones, `?track=stadium` and `?track=proving` (test track). */
 export const mapFromAddress = (): TrackPlan | undefined =>
-  [...MAPS, PROVING].find(({ name }) => name.toLowerCase().startsWith(new URLSearchParams(location.search).get('track')?.toLowerCase() || '-'));
+  [...MAPS, STADIUM, PROVING].find(({ name }) => name.toLowerCase().startsWith(new URLSearchParams(location.search).get('track')?.toLowerCase() || '-'));

@@ -1,10 +1,10 @@
 // Races bots against each other with the real game rules and prints how often every car wins.
-// Usage: npm run balance -- 400 [stadium | garage]
+// Usage: npm run balance -- 400 [garage | stadium]
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 
 const races = Number(process.argv[2] ?? 200);
-const map = process.argv[3] ?? 'stadium';
+const map = process.argv[3] ?? 'garage';
 const server = await createServer({ server: { port: 5198 }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });

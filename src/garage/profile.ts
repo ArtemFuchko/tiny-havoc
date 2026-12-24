@@ -3,7 +3,7 @@ import type { StickerId } from './stickers';
 /** How the player dressed one car. No paint means the factory colour, `null` means no sticker. */
 export interface Look { paint?: string; hood?: StickerId | null; doors?: StickerId | null }
 export type Spot = 'hood' | 'doors';
-interface Profile { coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: number }
+interface Profile { coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string }
 
 export const PAINTS = ['#dc1c17', '#ff7a10', '#ffc107', '#7cc51e', '#13884a', '#12a7b8', '#1257e6', '#6a1fd0', '#f73fa2', '#f2f0ea', '#8a8f9c', '#25242b'] as const;
 
@@ -13,7 +13,7 @@ const HIT_BONUS = 5;
 
 /** Storage may be blocked inside an iframe; the game then simply forgets things after a reload. */
 function load(): Profile {
-  const fresh: Profile = { coins: 100, owned: [], looks: {}, car: 0, map: 0 };
+  const fresh: Profile = { coins: 100, owned: [], looks: {}, car: 0, map: '' };
   try {
     return { ...fresh, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>) };
   } catch {
@@ -36,10 +36,10 @@ export const owns = (id: StickerId): boolean => profile.owned.includes(id);
 export const lookOf = (car: string): Look => profile.looks[car] ?? {};
 export const lastCar = (): number => profile.car;
 
-export const lastMap = (): number => profile.map;
+export const lastMap = (): string => profile.map;
 
-export function rememberMap(index: number): void {
-  profile.map = index;
+export function rememberMap(name: string): void {
+  profile.map = name;
   save();
 }
 
