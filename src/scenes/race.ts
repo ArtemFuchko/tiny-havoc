@@ -1,10 +1,11 @@
 import { engineSound, sound } from '../audio/sounds';
+import { setRush } from '../core/blur';
 import { followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
 import { state } from '../core/state';
-import type { Racer } from '../core/types';
+import { isBoosting, type Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
 import { GRASS } from '../maps/track';
 import { platform } from '../platform';
@@ -90,6 +91,7 @@ export function stopRace(): void {
   state.running = false;
   document.body.classList.remove('racing');
   engineSound(null);
+  setRush(false);
   state.damageFlash = 0;
   clearTags();
   platform.gameplayStop();
@@ -124,6 +126,7 @@ export function updateRace(dt: number, real: number): void {
   stepRace(dt, readDriver);
   animate(dt);
   followCar(player, dt);
+  setRush(isBoosting(player));
   aimSun(player.x, player.z, player.road);
   engineSound(player.speed);
   updateHud(player);

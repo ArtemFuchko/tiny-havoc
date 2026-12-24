@@ -79,6 +79,8 @@ Free repainting in 12 colours and a sticker shop for the hood and the doors. A c
 
 Phones play in landscape: an upright phone is asked to rotate.
 
+Turbo, the ram and the pull of a harpoon blur the edges of the picture; the player's car and its neighbours stay sharp. The blur is off on the slowest devices and for people who ask their system for less motion.
+
 ## Where it is now
 
 Done: the first map, Garage (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
