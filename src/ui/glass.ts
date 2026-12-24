@@ -109,12 +109,13 @@ function shape(kind: Splash): string {
 
 /** Lands left or right of the road, so the player still sees where to go. */
 function stick({ kind, size }: { kind: Splash; size: number }): void {
-  if (el('#glass').childElementCount >= MOST) return;
+  const glass = el('#glass');
+  if (glass.childElementCount >= MOST) glass.firstElementChild?.remove(); // the newest matters most
   const lump = document.createElement('i');
   const side = Math.random() < 0.5 ? Math.random() * 22 - 4 : 74 + Math.random() * 20;
   Object.assign(lump.style, { left: `${side}%`, top: `${4 + Math.random() * 50}%`, width: `${size * 34}vh`, backgroundImage: shape(kind) });
   lump.style.setProperty('--turn', `${Math.random() * 40 - 20}deg`);
-  el('#glass').append(lump);
+  glass.append(lump);
   setTimeout(() => lump.remove(), LIFE);
 }
 
