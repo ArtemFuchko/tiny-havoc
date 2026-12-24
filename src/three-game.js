@@ -178,11 +178,11 @@ function update(dt){
   r.offset=THREE.MathUtils.clamp(Math.sin(elapsed*.8+r.u*18)*2.1,-4.5,4.5);
   const old=r.u;r.u=(r.u+r.speed*dt/track.getLength())%1;if(r.u<old)r.lap++;
   r.cool=Math.max(0,r.cool-dt);
-  if(r.cool===0&&Math.random()<dt*.13){r.cool=1.8;}
+  if(r.cool===0&&Math.random()<dt*.13){const dir=player.mesh.position.clone().sub(r.mesh.position);dir.y=0;dir.normalize();const mesh=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:'#ff7658'}));mesh.position.copy(r.mesh.position).add(new THREE.Vector3(0,1,0)).addScaledVector(dir,2.5);scene.add(mesh);shots.push({mesh,owner:r,life:1.4,velocity:dir.multiplyScalar(38)});r.cool=1.8;}
  }
  for(const s of shots){
   s.mesh.position.addScaledVector(s.velocity,dt);s.life-=dt;
-  for(const r of racers){if(r===s.owner||r.player)continue;if(r.mesh.position.distanceTo(s.mesh.position)<2.1){r.speed*=.68;s.life=0;break;}}
+  for(const r of racers){if(r===s.owner)continue;if(r.mesh.position.distanceTo(s.mesh.position)<2.1){r.speed*=.68;s.life=0;break;}}
  }
  shots=shots.filter(s=>{if(s.life<=0){scene.remove(s.mesh);return false;}return true;});
  place(player);racers.filter(r=>!r.player).forEach(place);
