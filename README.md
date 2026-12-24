@@ -2,58 +2,51 @@
 
 **Grab. Blast. Last.**
 
-TINY HAVOC is an arcade combat racer starring miniature toy cars. Eight drivers compete on a closed circuit over four laps. The goal is to finish first; shooting and power-ups add chaos along the way.
+Play: https://artemfuchko.github.io/tiny-havoc/
 
-## Current game
+## Concept
 
-A complete single-track arcade combat-racing game is playable in the browser. The current release focuses on one stadium-shaped circuit and a four-lap championship race.
+TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over four laps, and speed alone does not win: every car has its own weapon, its own super attack and its own way to the finish line. First place is the best place in the race and the most dangerous one.
 
-## Current playable build
+**Eight cars, always.** Every race starts with the same eight cars. You pick one, bots take the other seven. In the future online mode players choose in the order they joined, and bots fill what is left. No car appears twice, so you always know who you are up against.
 
-The first race prototype includes:
+**You can read a car by its look.** Cannons in the doors mean a broadside, a ram on the nose means stay away, a rocket pod means watch your back. Nothing is hidden in numbers.
 
-- Ten detailed 3D toy cars built in code, each with its own body, paint job and parts.
-- One closed stadium-style circuit (about 825 m, road 26 m wide): two long straights, two U-turns, a gentle S on the back straight, curbs, guardrails, cliffs and forest.
-- Arcade driving with progressive steering, road assist, car contact and rail sliding.
-- Low chase camera, coloured exhaust flames, explosions, `?` crates and a minimap.
-- Garage in the menu: ten cars, free repainting, a sticker shop for the hood and doors. Coins come from race results and hits and are saved in the browser.
-- Automatic quality: slow devices get lower resolution and no shadows.
-- Phones play in landscape: an upright phone is asked to rotate.
-- Eight cars on the grid: the player and seven AI rivals.
-- Four-lap race progression and position/lap HUD.
-- Blaster fire, collectible rocket ammo and deployable oil mines.
-- Weapon crates that respawn around the circuit.
-- AI rivals that race, fire back and finish the event.
-- A three-second race countdown, two-row starting grid, car jostling and off-road speed penalty.
-- Desktop keyboard and mobile touch controls.
-- A race-end screen and restart flow.
+**Two buttons.** ACTION uses a charge, SUPER fills by itself. Golden crates give everybody the same charge, but each car turns it into something different.
 
-The game is intentionally scoped to one polished circuit. Additional tracks and platform integrations are outside this release.
+**No favourite.** Fast cars are fragile, slow ones are hard to stop, and some weapons reach the leader anywhere on the track. There are no power upgrades: money buys only paint and stickers, so a new player is as strong as an old one.
 
-## Car roster
+**A small world seen from a toy's height.** The cars are toys, and the tracks will show it: a child's room, a sand castle, a snowy yard with human footprints, a kitchen table.
 
-| Car | Visual identity |
-| --- | --- |
-| **Speedster** | Red sports car with white racing stripes |
-| **Racer** | Blue modern racing coupe |
-| **Bandit** | Yellow muscle car |
-| **Tank** | Green off-road truck |
-| **Nightrider** | Purple futuristic racer |
-| **Drifter** | White-and-orange performance car |
-| **Pirate** | Turquoise pirate-themed car |
-| **Cute** | Pink car with playful heart details |
-| **Rebel** | Dark sports car with red accents |
-| **Military** | Olive utility vehicle |
+## The cars
 
-## Core game vision
+| Car | Speed | Armor | Action | Super | How it wins |
+| --- | --- | --- | --- | --- | --- |
+| **Speedster** | 228 | 1 | Turbo, no attack | Oil lake over half of the road | Runs away, but any hit spins it |
+| **Pirate** | 222 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
+| **Cute** | 222 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
+| **Rebel** | 221 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
+| **Military** | 221 | 3 | Homing rocket | Air strike on the leader | Nobody is safe in first place |
+| **Drifter** | 219 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
+| **Nightrider** | 214 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
+| **Tank** | 214 | 4 | Mine behind | Ram: faster, unstoppable, throws everyone aside | Almost never stops |
 
-- Eight participants race on a defined, closed track.
-- Races last three to four laps.
-- The winner is the first driver to complete the required laps.
-- Drivers can fire while driving and collect weapons or power-ups.
-- Carry one active weapon at a time.
-- Track themes should make the cars feel like toy vehicles in an oversized world: a bedroom floor, miniature canyon, sandy castle route or snowy course.
-- The game should be readable and fun on desktop and mobile browsers.
+The numbers come from thousands of simulated bot races (`npm run balance`). With these values every car wins about one race in eight.
+
+## Rules of combat
+
+- A hit takes one piece of armor and more than half of the speed. The last piece makes the car spin for 1.5 seconds; after that the armor is whole again and the car cannot be hit for 2 seconds.
+- Oil, the air strike and the ram spin a car at once.
+- Blue crates near the edge of the road give a shield: it blocks one attack and lasts 8 seconds.
+- The super meter fills in about 35 seconds, up to 40% faster for the last places.
+- Homing weapons reach about 80 metres. Only the air strike and the swap work at any distance.
+- The swap does not work in the last 100 metres.
+- A red sign over the car warns about an attack, its arrow shows the direction, and it blinks and beeps faster as the danger comes closer.
+- A mine dropped in time destroys the missile behind you.
+
+## Garage
+
+Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Coins come from race results and hits and are saved in the browser.
 
 ## Controls
 
@@ -62,15 +55,24 @@ The game is intentionally scoped to one polished circuit. Additional tracks and 
 | Steer | A / D or left / right arrows | Left button under the left thumb, right button under the right |
 | Gas | W or up arrow | Automatic |
 | Brake, reverse | S or down arrow | BRAKE |
-| Fire | Space | FIRE |
-| Boost | Shift | BOOST |
+| Action | Space | Round button on the right |
+| Super | Shift | Round button on the left |
+
+Phones play in landscape: an upright phone is asked to rotate.
+
+## Where it is now
+
+Done: one stadium circuit (825 m, road 26 m wide), eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
+
+Next: toy-world tracks, music, online races, CrazyGames release.
 
 ## Run locally
 
 ```bash
 npm ci
-npm run dev
-npm run ci
+npm run dev              # local server
+npm run ci               # rules check, typecheck, build, smoke test
+npm run balance -- 1500  # bot races, share of wins per car
 ```
 
 ## Project structure
@@ -78,18 +80,17 @@ npm run ci
 ```
 src/
   core/      renderer, camera, loop, input, state, math, effects
-  scenes/    menu, race, results
-  vehicles/  car roster, physics, 3D bodies and paint
+  scenes/    menu, race rules and flow, results
+  vehicles/  car roster, physics, 3D bodies, weapons on the body, paint
+  weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
-  weapons/   projectiles and pickups
-  powerups/  boost
   maps/      track layout and scenery
-  ai/        rival cars
-  ui/        HUD and styles
-  audio/     sounds and music
+  ai/        rival driving and tactics
+  ui/        HUD, tags, minimap, styles
+  audio/     synthesised sounds
   platform/  CrazyGames integration
   assets/    images and models (`cars/` holds the old SVG sprites, not used by the 3D game)
-scripts/     project rules check
+scripts/     project rules check, balance test
 tests/       Playwright smoke tests
 ```
 

@@ -44,14 +44,6 @@ export const EXTRAS: Record<Extra, Builder> = {
       bin.tube('headlight', 0.145, [x + 0.04, y + 0.04, z], [x + 0.085, y + 0.04, z], 0.13, 12);
     }
   },
-  roofScoop(bin, plan, { lift }) {
-    bin.box('accent', [0.62, 0.2, 0.5], [roofX(plan) + 0.1, roofY(plan, lift) + 0.09, 0], 0, 0.72);
-    bin.box('trim', [0.04, 0.1, 0.36], [roofX(plan) + 0.4, roofY(plan, lift) + 0.07, 0]);
-  },
-  roofHatch(bin, plan, { lift }) {
-    bin.box('paint', [0.7, 0.14, 0.84], [roofX(plan), roofY(plan, lift) + 0.06, 0], 0, 0.84);
-    bin.box('trim', [0.34, 0.06, 0.4], [roofX(plan), roofY(plan, lift) + 0.15, 0]);
-  },
   chromeBumper(bin, plan, { lift }) {
     for (const [x, half] of [[noseX(plan) + 0.09, 1.0], [tailX(plan) - 0.09, 1.0]] as const) {
       bin.box('chrome', [0.16, 0.17, half * 2], [x, 0.54 + lift, 0]);

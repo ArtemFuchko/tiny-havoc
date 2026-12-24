@@ -1,91 +1,191 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { shakeCamera } from '../core/camera';
+import type { Mesh } from 'three';
+import { sound } from '../audio/sounds';
 import { explode, trail } from '../core/fx';
+import { angleDelta, clamp, damp } from '../core/math';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
-import type { Racer, Weapon } from '../core/types';
+import type { Racer } from '../core/types';
+import { RAIL, headingAt, locate, pointAt } from '../maps/track';
+import { hit } from './damage';
+import { aimCable, createCable, createShotMesh } from './looks';
 
-interface Shot { mesh: THREE.Object3D; owner: Racer; kind: Weapon; life: number; vx: number; vz: number }
+export type ShotKind = 'plasma' | 'spikes' | 'tyre' | 'heart' | 'ball' | 'rocket' | 'mine' | 'harpoon' | 'swap';
 
-const STATS = {
-  BLASTER: { life: 1.2, speed: 100, slow: 0.7, reach: 2.3, spark: '#ffb52e', power: 0.55 },
-  ROCKET: { life: 1.7, speed: 88, slow: 0.4, reach: 2.8, spark: '#ff7a1f', power: 1 },
-  MINE: { life: 14, speed: 0, slow: 0.35, reach: 2.4, spark: '#ff8a2a', power: 1 },
-} as const;
+interface Stats { speed: number; life: number; reach: number; color: string; size: number }
+const STATS: Record<ShotKind, Stats> = {
+  plasma: { speed: 85, life: 1.2, reach: 2.4, color: '#35e0ff', size: 1.5 },
+  spikes: { speed: 66, life: 1.1, reach: 2.8, color: '#ff4a2e', size: 1 },
+  tyre: { speed: 34, life: 3.2, reach: 2.7, color: '#ff6a14', size: 2 },
+  heart: { speed: 36, life: 3.5, reach: 2.6, color: '#ff5fa8', size: 1.4 },
+  ball: { speed: 58, life: 1.3, reach: 3, color: '#8b8893', size: 1.2 },
+  rocket: { speed: 42, life: 3.5, reach: 2.6, color: '#ff9a2e', size: 2 },
+  mine: { speed: 0, life: 22, reach: 2.7, color: '#ff8a2a', size: 0 },
+  harpoon: { speed: 95, life: 2, reach: 2.8, color: '#ffffff', size: 0.5 },
+  swap: { speed: 0, life: 6, reach: 3, color: '#b14bff', size: 2.6 },
+};
+export const HOMING_RANGE = 80;
 
-const glow = (color: string, emissive: string): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 1.5 });
-const bulletMaterial = glow('#ffd34d', '#ff9a1c');
-const rocketMaterial = new THREE.MeshStandardMaterial({ color: '#f4efe6', emissive: '#ff6a1c', emissiveIntensity: 0.35, roughness: 0.4 });
-const bulletGeometry = new THREE.SphereGeometry(0.24, 10, 8).scale(3.2, 1, 1);
-const rocketGeometry = mergeGeometries([
-  new THREE.CylinderGeometry(0.24, 0.24, 1.2, 12).toNonIndexed(),
-  new THREE.ConeGeometry(0.24, 0.55, 12).translate(0, 0.87, 0).toNonIndexed(),
-  ...[0, 1].map((i) => new THREE.BoxGeometry(0.86, 0.36, 0.06).translate(0, -0.45, 0).rotateY((i * Math.PI) / 2).toNonIndexed()),
-]).rotateZ(-Math.PI / 2);
-const mineBody = new THREE.CylinderGeometry(0.52, 0.52, 0.28, 12);
-const mineCap = new THREE.TorusGeometry(0.36, 0.09, 8, 16).rotateX(Math.PI / 2).translate(0, 0.14, 0);
-const mineDark = new THREE.MeshStandardMaterial({ color: '#303a32' });
-const mineYellow = new THREE.MeshStandardMaterial({ color: '#f0b943' });
+export interface Shot {
+  kind: ShotKind;
+  owner: Racer;
+  mesh: Mesh;
+  cable: Mesh | null;
+  age: number;
+  life: number;
+  x: number; z: number; vx: number; vz: number;
+  sample: number;
+  // Homing shots fly along the road to their target instead of straight.
+  target: Racer | null;
+  speed: number;
+  progress: number;
+  offset: number;
+  onArrive: ((target: Racer, owner: Racer) => void) | null;
+}
 
 let shots: Shot[] = [];
+export const flying = (): readonly Shot[] => shots;
 
-function createMesh(kind: Weapon): THREE.Object3D {
-  if (kind === 'MINE') {
-    const mine = new THREE.Group();
-    mine.add(new THREE.Mesh(mineBody, mineDark), new THREE.Mesh(mineCap, mineYellow));
-    return mine;
-  }
-  return kind === 'ROCKET' ? new THREE.Mesh(rocketGeometry, rocketMaterial) : new THREE.Mesh(bulletGeometry, bulletMaterial);
-}
-
-/** Bullets and rockets fly ahead of the car, mines drop behind it. */
-export function shoot(owner: Racer, kind: Weapon): void {
-  const { life } = STATS[kind];
-  const speed = STATS[kind].speed && STATS[kind].speed + Math.max(0, owner.speed) * 0.4;
-  const fx = Math.cos(owner.heading);
-  const fz = -Math.sin(owner.heading);
-  const reach = kind === 'MINE' ? -3.4 : 3;
-  const mesh = createMesh(kind);
-  mesh.position.set(owner.x + fx * reach, kind === 'MINE' ? 0.2 : 1.1, owner.z + fz * reach);
-  mesh.rotation.y = owner.heading;
+function launch(kind: ShotKind, owner: Racer, extra: Partial<Shot>): Shot {
+  const mesh = createShotMesh(kind);
   scene.add(mesh);
-  shots.push({ mesh, owner, kind, life, vx: fx * speed, vz: fz * speed });
+  const cable = kind === 'harpoon' ? createCable() : null;
+  if (cable) scene.add(cable);
+  const shot: Shot = {
+    kind, owner, mesh, cable, age: 0, life: STATS[kind].life,
+    x: owner.x, z: owner.z, vx: 0, vz: 0, sample: owner.sample,
+    target: null, speed: 0, progress: owner.progress + 3, offset: owner.offset, onArrive: null, ...extra,
+  };
+  shots.push(shot);
+  return shot;
 }
 
-function hit(shot: Shot, target: Racer): void {
-  const { slow, spark, power } = STATS[shot.kind];
-  target.speed *= slow;
-  target.vx *= slow;
-  target.vz *= slow;
-  explode(shot.mesh.position, spark, power);
-  if (shot.owner.isPlayer) state.hits++;
-  if (target.isPlayer) {
-    state.damageFlash = 0.22;
-    shakeCamera(1.1 * power);
+/** Gentle help with aiming: a shot turns to a rival who is almost in front of the nose. */
+function aim(owner: Racer, angle: number): number {
+  let best = 0.13;
+  let result = angle;
+  for (const r of state.racers) {
+    const distance = Math.hypot(r.x - owner.x, r.z - owner.z);
+    if (r === owner || r.finished || distance > 75) continue;
+    const off = angleDelta(angle, Math.atan2(-(r.z - owner.z), r.x - owner.x));
+    if (Math.abs(off) >= best) continue;
+    best = Math.abs(off);
+    result = angle + off;
   }
-  shot.life = 0;
+  return result;
+}
+
+/** Straight shot; `turn` is the angle from the nose, positive to the left. */
+export function shootStraight(owner: Racer, kind: ShotKind, turn = 0): void {
+  const angle = turn === 0 ? aim(owner, owner.heading) : owner.heading + turn;
+  const fx = Math.cos(angle);
+  const fz = -Math.sin(angle);
+  const v = STATS[kind].speed;
+  launch(kind, owner, { x: owner.x + fx * 3.2, z: owner.z + fz * 3.2, vx: fx * v + owner.vx, vz: fz * v + owner.vz });
+}
+
+export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArrive: Shot['onArrive'] = null, speed = STATS[kind].speed + Math.max(20, owner.speed)): void {
+  launch(kind, owner, { target, speed, onArrive });
+}
+
+export function dropMine(owner: Racer): void {
+  launch('mine', owner, { x: owner.x - Math.cos(owner.heading) * 3.4, z: owner.z + Math.sin(owner.heading) * 3.4 });
+}
+
+function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
+  shot.progress += shot.speed * dt;
+  const left = target.progress - shot.progress;
+  shot.offset += (target.offset - shot.offset) * damp(left < 25 ? 9 : 2.2, dt);
+  const p = pointAt(shot.progress);
+  shot.x = p.x - p.tz * shot.offset;
+  shot.z = p.z + p.tx * shot.offset;
+  shot.mesh.rotation.y = headingAt(shot.progress);
+  return left < 1.5;
+}
+
+/** Returns false when a straight shot is gone. */
+function moveStraight(shot: Shot, dt: number): boolean {
+  shot.x += shot.vx * dt;
+  shot.z += shot.vz * dt;
+  if (shot.kind === 'mine') return true;
+  shot.mesh.rotation.y = Math.atan2(-shot.vz, shot.vx);
+  const spot = locate(shot.x, shot.z, shot.sample);
+  shot.sample = spot.sample;
+  if (Math.abs(spot.offset) < RAIL - 0.4) return true;
+  if (shot.kind !== 'tyre') {
+    explode({ x: shot.x, y: 0.8, z: shot.z }, STATS[shot.kind].color, 0.5);
+    return false;
+  }
+  // Tyres bounce off the rail and keep rolling.
+  const out = Math.sign(spot.offset);
+  const across = (-spot.tz * shot.vx + spot.tx * shot.vz) * out;
+  if (across > 0) {
+    shot.vx += 2 * across * spot.tz * out;
+    shot.vz -= 2 * across * spot.tx * out;
+    sound('bounce', shot);
+  }
+  return true;
+}
+
+function findVictim(shot: Shot): Racer | undefined {
+  const { reach } = STATS[shot.kind];
+  if (shot.kind === 'mine' && shot.age < 0.35) return undefined;
+  return state.racers.find((r) => r !== shot.owner && !r.finished && r.stun <= 0 && Math.hypot(r.x - shot.x, r.z - shot.z) < reach);
+}
+
+function step(shot: Shot, dt: number): void {
+  shot.age += dt;
+  shot.life -= dt;
+  const { target } = shot;
+  if (target?.finished) shot.life = 0;
+  else if (target) {
+    if (moveHoming(shot, target, dt)) {
+      shot.life = 0;
+      if (shot.onArrive) shot.onArrive(target, shot.owner);
+      else hit(target, shot.owner);
+    }
+  } else if (!moveStraight(shot, dt)) shot.life = 0;
+  else {
+    const victim = findVictim(shot);
+    if (victim) {
+      shot.life = 0;
+      hit(victim, shot.owner);
+    }
+  }
+  const { size, color } = STATS[shot.kind];
+  shot.mesh.position.set(shot.x, shot.kind === 'mine' ? 0.12 : shot.kind === 'tyre' ? 0.95 : 1.1, shot.z);
+  if (shot.kind === 'tyre') shot.mesh.rotateZ(-shot.age * 24);
+  if (shot.cable) aimCable(shot.cable, shot.owner, shot);
+  if (size) trail({ x: shot.x, y: 1, z: shot.z }, color, size);
+}
+
+/** A mine dropped in time blows up the missile that chases its owner. */
+function minesStopMissiles(): void {
+  for (const mine of shots) {
+    if (mine.kind !== 'mine' || mine.life <= 0) continue;
+    const missile = shots.find((s) => s.target === mine.owner && s.kind !== 'swap' && s.life > 0 && Math.hypot(s.x - mine.x, s.z - mine.z) < 4);
+    if (!missile) continue;
+    mine.life = missile.life = 0;
+    explode({ x: mine.x, y: 0.8, z: mine.z }, '#ff8a2a', 1);
+    sound('explosion', mine);
+  }
+}
+
+function remove(shot: Shot): void {
+  scene.remove(shot.mesh);
+  if (shot.cable) scene.remove(shot.cable);
 }
 
 export function updateShots(dt: number): void {
-  for (const shot of shots) {
-    shot.life -= dt;
-    shot.mesh.position.x += shot.vx * dt;
-    shot.mesh.position.z += shot.vz * dt;
-    const { x, z } = shot.mesh.position;
-    if (shot.kind !== 'MINE') trail(shot.mesh.position, shot.kind === 'ROCKET' ? '#ff8a26' : '#ffc23a', shot.kind === 'ROCKET' ? 1.9 : 0.9);
-    const target = state.racers.find((r) => r !== shot.owner && !r.finished && Math.hypot(r.x - x, r.z - z) < STATS[shot.kind].reach);
-    if (target) hit(shot, target);
-  }
+  for (const shot of shots) step(shot, clamp(dt, 0, 0.05));
+  minesStopMissiles();
   shots = shots.filter((shot) => {
     if (shot.life > 0) return true;
-    scene.remove(shot.mesh);
+    remove(shot);
     return false;
   });
 }
 
 export function clearShots(): void {
-  shots.forEach((s) => scene.remove(s.mesh));
+  shots.forEach(remove);
   shots = [];
 }

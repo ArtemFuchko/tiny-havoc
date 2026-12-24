@@ -1,4 +1,4 @@
-import type { Racer, Weapon } from './types';
+import type { Racer } from './types';
 
 export const LAPS = 4;
 
@@ -10,9 +10,12 @@ export const state = {
   player: null as Racer | null,
   racers: [] as Racer[],
   finishOrder: [] as Racer[],
-  weapon: 'BLASTER' as Weapon,
-  ammo: 0,
-  boost: 100,
   damageFlash: 0,
   hits: 0, // rivals the player has hit in this race
 };
+
+/** Everybody by place: finished cars first, then by distance. */
+export function standings(): Racer[] {
+  const racing = state.racers.filter((r) => !r.finished).sort((a, b) => b.progress - a.progress);
+  return [...state.finishOrder, ...racing];
+}

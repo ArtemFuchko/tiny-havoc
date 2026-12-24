@@ -5,7 +5,7 @@ import { arch } from './shapes';
 import type { CarSpec } from './specs';
 
 /** Material slots; every part of a car goes into one of them, so a car is only a few draw calls. */
-export type Slot = 'livery' | 'paint' | 'accent' | 'wing' | 'glass' | 'trim' | 'chrome' | 'headlight' | 'taillight';
+export type Slot = 'livery' | 'paint' | 'accent' | 'wing' | 'glass' | 'trim' | 'chrome' | 'rubber' | 'headlight' | 'taillight';
 export type Triple = readonly [number, number, number];
 export const SIDES = [-1, 1] as const;
 

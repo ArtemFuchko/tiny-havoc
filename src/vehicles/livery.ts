@@ -51,14 +51,6 @@ const JOBS: Record<Livery, { top: Draw; side: Draw }> = {
     top: (c) => twinStripes(c, 0.09, 0.37),
     side(c) { c.fillStyle = '#c9ccd4'; band(c, -3, 3, 0, 0.4); },
   },
-  racer: {
-    top: (c) => twinStripes(c, 0.09, 0.33),
-    side(c) { polygon(c, [[-1.0, 0.4], [-0.72, 0.4], [-0.1, 1.2], [-0.5, 1.2]]); polygon(c, [[-0.6, 0.4], [-0.46, 0.4], [0.14, 1.2], [0, 1.2]]); polygon(c, [[-0.6, 0.38], [0.95, 0.38], [0.8, 0.5], [-0.5, 0.5]]); },
-  },
-  bandit: {
-    top(c) { twinStripes(c, 0.06, 0.42); },
-    side(c) { band(c, -3, 3, 0, 0.42); polygon(c, [[-2.4, 0.98], [0.9, 0.86], [0.9, 0.78], [-2.4, 0.86]]); },
-  },
   tank: {
     top(c) { polygon(c, [[0.75, -0.42], [1.7, -0.3], [1.7, 0.3], [0.75, 0.42]]); },
     side(c) { band(c, -3, 3, 0, 0.92); c.fillStyle = '#e8a11c'; polygon(c, [[-1.2, 1.12], [-0.8, 1.12], [-1, 1.4]]); },

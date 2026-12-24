@@ -1,6 +1,8 @@
 import { PAINTS, buySticker, changeLook, coins, lastCar, lookOf, owns, rememberCar, type Spot } from '../garage/profile';
 import { STICKERS, stickerImage, type Sticker } from '../garage/stickers';
+import { ABILITY_INFO, abilityIcon } from '../ui/abilityInfo';
 import { el } from '../ui/dom';
+import { pips } from '../ui/tags';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { closeShowroom, showCar } from './showroom';
 
@@ -74,10 +76,18 @@ function stickerOptions(): HTMLElement[] {
   return [none, ...STICKERS.map(stickerOption)];
 }
 
+/** Speed, armor and both buttons of the chosen car. */
+function statsCard({ speed, armor, action, super: ultimate }: CarSpec): string {
+  const row = (kind: string, id: typeof action | typeof ultimate): string =>
+    `<div class="stat-row ${kind}">${abilityIcon(id)}<p><b>${ABILITY_INFO[id].title}.</b> ${ABILITY_INFO[id].hint}</p></div>`;
+  return `<div class="stat-row">SPEED ${speed} <span>ARMOR</span> <span class="pips">${pips(armor, 4)}</span></div>${row('', action)}${row('super', ultimate)}`;
+}
+
 function refresh(): void {
   const lists: Record<Tab, () => HTMLElement[]> = { cars: carOptions, paint: paintOptions, stickers: stickerOptions };
   el('#options').className = tab;
   el('#options').replaceChildren(...lists[tab]());
+  el('#stats').innerHTML = tab === 'cars' ? statsCard(spec()) : '';
   el('#coins').textContent = String(coins());
   el('#spots').classList.toggle('hidden', tab !== 'stickers');
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
