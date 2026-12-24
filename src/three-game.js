@@ -46,13 +46,21 @@ const points=[
 ];
 const track=new THREE.CatmullRomCurve3(points,true,'catmullrom',.45);
 const TRACK_WIDTH=15;
+const startPoint=track.getPointAt(0),startTangent=track.getTangentAt(0);
+for(let row=0;row<2;row++)for(let col=0;col<12;col++){
+ const tile=new THREE.Mesh(new THREE.BoxGeometry(TRACK_WIDTH/12,.06,0.8),mat((row+col)%2===0?'#f7f3e7':'#242a29'));
+ tile.position.set(startPoint.x-startTangent.x*(row*.85),.08,startPoint.z-startTangent.z*(row*.85));
+ tile.position.x+=(-startTangent.z)*(col-5.5)*(TRACK_WIDTH/12);
+ tile.position.z+=startTangent.x*(col-5.5)*(TRACK_WIDTH/12);
+ tile.rotation.y=Math.atan2(-startTangent.z,startTangent.x);scene.add(tile);
+}
 function roadMesh(width,y,material){
  const verts:number[]=[],indices:number[]=[];
  const steps=480;
  for(let i=0;i<=steps;i++){
   const u=i/steps,p=track.getPointAt(u),t=track.getTangentAt(u),nx=-t.z,nz=t.x;
   verts.push(p.x+nx*width/2,y,p.z+nz*width/2,p.x-nx*width/2,y,p.z-nz*width/2);
-  if(i<steps){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
+  if(i<steps){const a=i*2;indices.push(a,a+2,a+1,a+1,a+2,a+3);}
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(indices);g.computeVertexNormals();
  const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;scene.add(mesh);return mesh;
@@ -136,7 +144,7 @@ function newRace(){
  const order=[selected,...SPECS.map((_,i)=>i).filter(i=>i!==selected)];
  for(let i=0;i<8;i++){
   const spec=SPECS[order[i]!]!,mesh=makeCar(spec);scene.add(mesh);
-  const r:Racer={mesh,spec,u:(1-i*.011+1)%1,offset:(i%2===0?-2.8:2.8),speed:0,lap:0,player:i===0,cool:0,finished:false};
+  const r:Racer={mesh,spec,u:0.015+i*0.006,offset:(i%2===0?-2.8:2.8),speed:0,lap:0,player:i===0,cool:0,finished:false};
   racers.push(r);place(r);
  }
  player=racers[0]!;boost=100;elapsed=0;running=true;
