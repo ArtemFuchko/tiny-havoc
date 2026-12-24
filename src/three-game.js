@@ -283,7 +283,7 @@ function update(dt){
  $('lap').textContent=Math.min(lapCount,player.lap+1)+'/'+lapCount;
  $('speed').textContent=Math.round(player.speed*5)+'';
  $('boost-fill').style.width=boost+'%';
- $('progress').style.width=(player.lap/lapCount*100)+'%';
+ $('progress').style.width=((player.lap+player.u)/lapCount*100)+'%';
  if(player.lap>=lapCount&&!raceEnded){
   raceEnded=true;player.finished=true;finishOrder.push(player);running=false;
   $('result-title').textContent=ordered.indexOf(player)===0?'YOU WIN!':'RACE FINISHED';
