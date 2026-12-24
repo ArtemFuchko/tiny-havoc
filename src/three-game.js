@@ -208,4 +208,5 @@ $('menu').addEventListener('click',()=>{running=false;$('result').classList.add(
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll<HTMLButtonElement>('#mobile button').forEach(b=>{const k=b.dataset.key!;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>keys[k]=false);});
+window.__havoc=()=>({running,score:0,hp:3,player:player?{x:player.mesh.position.x,y:player.mesh.position.z}:null});
 animate();
