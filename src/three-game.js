@@ -143,11 +143,11 @@ function newRace(){
  racers=[];shots.forEach(s=>scene.remove(s.mesh));shots=[];
  const order=[selected,...SPECS.map((_,i)=>i).filter(i=>i!==selected)];
  for(let i=0;i<8;i++){
-  const spec=SPECS[order[i]!]!,mesh=makeCar(spec);scene.add(mesh);
+  const spec=SPECS[order[i]],mesh=makeCar(spec);scene.add(mesh);
   const r={mesh,spec,u:0.015+i*0.006,offset:(i%2===0?-2.8:2.8),speed:0,lap:0,player:i===0,cool:0,finished:false};
   racers.push(r);place(r);
  }
- player=racers[0]!;boost=100;elapsed=0;running=true;
+ player=racers[0];boost=100;elapsed=0;running=true;
  $('overlay').classList.add('hidden');$('mobile').classList.remove('hidden');
 }
 function fire(){
@@ -207,6 +207,6 @@ $('again').addEventListener('click',()=>{$('result').classList.add('hidden');new
 $('menu').addEventListener('click',()=>{running=false;$('result').classList.add('hidden');overlay.classList.remove('hidden');});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});
 document.addEventListener('keyup',e=>keys[e.code]=false);
-document.querySelectorAll<HTMLButtonElement>('#mobile button').forEach(b=>{const k=b.dataset.key!;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>keys[k]=false);});
+document.querySelectorAll('#mobile button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>keys[k]=false);});
 window.__havoc=()=>({running,score:0,hp:3,player:player?{x:player.mesh.position.x,y:player.mesh.position.z}:null});
 animate();
