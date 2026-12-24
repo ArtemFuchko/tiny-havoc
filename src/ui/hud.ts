@@ -1,6 +1,6 @@
-import { LAPS, standings, state } from '../core/state';
+import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
-import { TRACK_LENGTH } from '../maps/track';
+import { LAPS, TRACK_LENGTH } from '../maps/track';
 import { MAX_CHARGES } from '../weapons/abilities';
 import { ABILITY_INFO, abilityIcon } from './abilityInfo';
 import { el } from './dom';

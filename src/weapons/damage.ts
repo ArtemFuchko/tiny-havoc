@@ -16,7 +16,7 @@ export function blocks(car: Racer): boolean {
   if (car.shield <= 0) return false;
   car.shield = 0;
   car.immune = Math.max(car.immune, 0.4);
-  sparkle({ x: car.x, y: 1.4, z: car.z }, '#59c8ff');
+  sparkle({ x: car.x, y: car.y + 1.4, z: car.z }, '#59c8ff');
   sound('block', car);
   return true;
 }
@@ -44,7 +44,7 @@ export function spin(car: Racer, by: Racer): boolean {
 export function hit(car: Racer, by: Racer): boolean {
   if (untouchable(car)) return false;
   if (car.shield <= 0) {
-    explode({ x: car.x, y: 0.8, z: car.z }, '#ff7a1f', 1);
+    explode({ x: car.x, y: car.y + 0.8, z: car.z }, '#ff7a1f', 1);
     sound('explosion', car);
   }
   if (car.armor <= 1) return spin(car, by);

@@ -12,20 +12,28 @@ export interface Racer {
   // Driving
   x: number;
   z: number;
+  y: number; // height of the wheels
   heading: number; // radians, 0 points to +x, positive turns left
   vx: number;
   vz: number;
+  vy: number;
   speed: number; // signed speed along the heading
   top: number; // usual top speed
   steer: number; // smoothed steering, -1..1
   throttle: number; // last gas input, drives the exhaust
+  route: number; // 0 is the main road, others are shortcuts
   sample: number; // index of the nearest track sample
+  road: number; // height of the road here, goes on over holes
+  slope: number; // how steep the road is, metres up per metre
+  air: boolean; // no road under the wheels
+  bump: number; // force of the last landing, 0..1; the screen side resets it
   offset: number; // signed distance from the centre line, positive is right
   progress: number; // metres driven past the start line, negative on the grid
   finished: boolean;
   // AI only
   lane: number; // preferred offset
   line: number; // offset it is steering to right now
+  detour: number; // shortcut it has decided to take, 0 is none
   // Combat
   armor: number;
   charges: number; // shots for the ACTION button

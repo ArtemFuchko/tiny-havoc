@@ -5,7 +5,7 @@ import { angleDelta, clamp, damp } from '../core/math';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
-import { RAIL, headingAt, locate, pointAt } from '../maps/track';
+import { RAIL, follow, headingAt, pointAt, routeInfo } from '../maps/track';
 import { hit } from './damage';
 import { aimCable, createCable, createShotMesh } from './looks';
 
@@ -24,6 +24,7 @@ const STATS: Record<ShotKind, Stats> = {
   swap: { speed: 0, life: 6, reach: 3, color: '#b14bff', size: 2.6 },
 };
 export const HOMING_RANGE = 80;
+const TALL = 2.6; // a car that jumps higher than this is missed
 
 export interface Shot {
   kind: ShotKind;
@@ -33,6 +34,8 @@ export interface Shot {
   age: number;
   life: number;
   x: number; z: number; vx: number; vz: number;
+  y: number; // height of the road under it, shots fly straight over holes
+  route: number;
   sample: number;
   // Homing shots fly along the road to their target instead of straight.
   target: Racer | null;
@@ -52,7 +55,7 @@ function launch(kind: ShotKind, owner: Racer, extra: Partial<Shot>): Shot {
   if (cable) scene.add(cable);
   const shot: Shot = {
     kind, owner, mesh, cable, age: 0, life: STATS[kind].life,
-    x: owner.x, z: owner.z, vx: 0, vz: 0, sample: owner.sample,
+    x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, route: owner.route, sample: owner.sample,
     target: null, speed: 0, progress: owner.progress + 3, offset: owner.offset, onArrive: null, ...extra,
   };
   shots.push(shot);
@@ -95,10 +98,11 @@ function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
   shot.progress += shot.speed * dt;
   const left = target.progress - shot.progress;
   shot.offset += (target.offset - shot.offset) * damp(left < 25 ? 9 : 2.2, dt);
-  const p = pointAt(shot.progress);
+  const p = pointAt(shot.progress, target.route);
+  shot.y = p.y + (target.y - p.y) * clamp(1 - left / 20, 0, 1);
   shot.x = p.x - p.tz * shot.offset;
   shot.z = p.z + p.tx * shot.offset;
-  shot.mesh.rotation.y = headingAt(shot.progress);
+  shot.mesh.rotation.y = headingAt(shot.progress, target.route);
   return left < 1.5;
 }
 
@@ -108,11 +112,13 @@ function moveStraight(shot: Shot, dt: number): boolean {
   shot.z += shot.vz * dt;
   if (shot.kind === 'mine') return true;
   shot.mesh.rotation.y = Math.atan2(-shot.vz, shot.vx);
-  const spot = locate(shot.x, shot.z, shot.sample);
+  const spot = follow(shot.x, shot.z, shot.sample, shot.route);
   shot.sample = spot.sample;
-  if (Math.abs(spot.offset) < RAIL - 0.4) return true;
+  shot.route = spot.route;
+  shot.y += (spot.y - shot.y) * damp(9, dt);
+  if (Math.abs(spot.offset) < (spot.route ? routeInfo(spot.route).half + 4 : RAIL - 0.4)) return true;
   if (shot.kind !== 'tyre') {
-    explode({ x: shot.x, y: 0.8, z: shot.z }, STATS[shot.kind].color, 0.5);
+    explode({ x: shot.x, y: shot.y + 0.8, z: shot.z }, STATS[shot.kind].color, 0.5);
     return false;
   }
   // Tyres bounce off the rail and keep rolling.
@@ -129,7 +135,7 @@ function moveStraight(shot: Shot, dt: number): boolean {
 function findVictim(shot: Shot): Racer | undefined {
   const { reach } = STATS[shot.kind];
   if (shot.kind === 'mine' && shot.age < 0.35) return undefined;
-  return state.racers.find((r) => r !== shot.owner && !r.finished && r.stun <= 0 && Math.hypot(r.x - shot.x, r.z - shot.z) < reach);
+  return state.racers.find((r) => r !== shot.owner && !r.finished && r.stun <= 0 && Math.abs(r.y - shot.y) < TALL && Math.hypot(r.x - shot.x, r.z - shot.z) < reach);
 }
 
 function step(shot: Shot, dt: number): void {
@@ -152,10 +158,10 @@ function step(shot: Shot, dt: number): void {
     }
   }
   const { size, color } = STATS[shot.kind];
-  shot.mesh.position.set(shot.x, shot.kind === 'mine' ? 0.12 : shot.kind === 'tyre' ? 0.95 : 1.1, shot.z);
+  shot.mesh.position.set(shot.x, shot.y + (shot.kind === 'mine' ? 0.12 : shot.kind === 'tyre' ? 0.95 : 1.1), shot.z);
   if (shot.kind === 'tyre') shot.mesh.rotateZ(-shot.age * 24);
   if (shot.cable) aimCable(shot.cable, shot.owner, shot);
-  if (size) trail({ x: shot.x, y: 1, z: shot.z }, color, size);
+  if (size) trail({ x: shot.x, y: shot.y + 1, z: shot.z }, color, size);
 }
 
 /** A mine dropped in time blows up the missile that chases its owner. */
@@ -165,7 +171,7 @@ function minesStopMissiles(): void {
     const missile = shots.find((s) => s.target === mine.owner && s.kind !== 'swap' && s.life > 0 && Math.hypot(s.x - mine.x, s.z - mine.z) < 4);
     if (!missile) continue;
     mine.life = missile.life = 0;
-    explode({ x: mine.x, y: 0.8, z: mine.z }, '#ff8a2a', 1);
+    explode({ x: mine.x, y: mine.y + 0.8, z: mine.z }, '#ff8a2a', 1);
     sound('explosion', mine);
   }
 }

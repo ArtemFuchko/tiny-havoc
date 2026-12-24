@@ -2,7 +2,7 @@ import { state } from '../core/state';
 
 // Every sound is synthesised, there are no audio files. Nothing plays until the player taps START.
 export type SoundName =
-  | 'shot' | 'rocket' | 'explosion' | 'spin' | 'crate' | 'shield' | 'block' | 'turbo' | 'super' | 'ready' | 'swap' | 'oil' | 'alarm' | 'beep' | 'go' | 'bounce';
+  | 'shot' | 'rocket' | 'explosion' | 'spin' | 'crate' | 'shield' | 'block' | 'turbo' | 'super' | 'ready' | 'swap' | 'oil' | 'alarm' | 'beep' | 'go' | 'bounce' | 'land';
 interface Tone { type: OscillatorType; from: number; to: number; time: number; volume: number; delay?: number }
 
 const TONES: Partial<Record<SoundName, readonly Tone[]>> = {
@@ -21,6 +21,7 @@ const TONES: Partial<Record<SoundName, readonly Tone[]>> = {
   beep: [{ type: 'square', from: 440, to: 440, time: 0.14, volume: 0.1 }],
   go: [{ type: 'square', from: 880, to: 880, time: 0.45, volume: 0.1 }],
   bounce: [{ type: 'triangle', from: 260, to: 120, time: 0.12, volume: 0.2 }],
+  land: [{ type: 'sine', from: 120, to: 42, time: 0.22, volume: 0.5 }, { type: 'triangle', from: 260, to: 90, time: 0.1, volume: 0.16 }],
 };
 
 const MUTE_KEY = 'tiny-havoc-muted';

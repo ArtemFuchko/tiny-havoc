@@ -1,7 +1,7 @@
 import { angleDelta, clamp, damp } from '../core/math';
 import { state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
-import { WALL, pointAt } from '../maps/track';
+import { WALL, onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH } from '../maps/track';
 import { activeHazards, gapTo } from '../weapons/hazards';
 import { flying } from '../weapons/projectiles';
 
@@ -44,11 +44,27 @@ function pickLine(car: Racer, dt: number): void {
   car.line += (clamp(wanted, -WALL + 3, WALL - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : 0.7, dt);
 }
 
+const DECIDES = 45; // metres before a fork where a rival makes up its mind
+
+/** Once per fork a rival decides whether to risk the shortcut. */
+function pickRoute(car: Racer, dt: number): void {
+  if (car.detour && !onRoute(car.progress + DECIDES, car.detour) && !car.route) car.detour = 0;
+  for (let i = 1; i < routeCount(); i++) {
+    const before = routeInfo(i).from - (((car.progress % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH);
+    const step = car.speed * dt;
+    if (before <= DECIDES && before > DECIDES - step && Math.random() < routeInfo(i).lure) car.detour = i;
+  }
+}
+
 /** Steers to a point ahead on the rival's own line, using the same physics as the player. */
 export function steerRival(car: Racer, dt: number): DriveInput {
   pickLine(car, dt);
-  const p = pointAt(car.progress + 9 + car.speed * 0.3);
-  const target = Math.atan2(-(p.z + p.tx * car.line - car.z), p.x - p.tz * car.line - car.x);
+  pickRoute(car, dt);
+  const at = car.progress + 9 + car.speed * 0.3;
+  const p = pointAt(at, car.detour);
+  const narrow = car.detour > 0 && onRoute(at, car.detour);
+  const line = narrow ? clamp(car.line, -1, 1) : car.line;
+  const target = Math.atan2(-(p.z + p.tx * line - car.z), p.x - p.tz * line - car.x);
   const steer = clamp(-angleDelta(car.heading, target) * 4, -1, 1);
   // Swapped controls: after about a second the rival gets used to them.
   return { steer: car.confused > 0 && car.confused < 1 ? -steer : steer, throttle: 1 };

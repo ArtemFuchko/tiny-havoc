@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { scene } from '../core/renderer';
-import { canvasTexture, seeded } from './textures';
+import { canvasTexture, seeded } from '../textures';
+import { add } from '../world';
 
 /** Gradient sky with painted clouds on a dome, plus hazy hills on the horizon. */
 export function buildSky(): void {
@@ -36,7 +36,7 @@ export function buildSky(): void {
   );
   dome.position.y = -60;
   dome.renderOrder = -1;
-  scene.add(dome);
+  add(dome);
 
   const random = seeded(5);
   const count = 46;
@@ -50,5 +50,5 @@ export function buildSky(): void {
     hills.setMatrixAt(i, m);
   }
   hills.frustumCulled = false;
-  scene.add(hills);
+  add(hills);
 }

@@ -14,18 +14,18 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | Folder | Owns | Does not own |
 | --- | --- | --- |
 | `src/main.ts` | Wiring only | Any game logic |
-| `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects | Game rules |
+| `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects, `models` (loads files made by `art/`) | Game rules |
 | `src/scenes/` | Menu, showroom, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
-| `src/vehicles/` | `specs` (roster), `physics` (handling), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
-| `src/maps/` | `track` (layout and geometry maths), `road`, `gantry`, `scenery`, `sky`, `textures` (visuals), `circuit` (assembly) | Cars |
+| `src/vehicles/` | `specs` (roster), `physics` (handling), `flight` (ramps, falls, landing), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
+| `src/maps/` | `plans/` (one file per map: points, heights, jumps, shortcuts), `plan` (what a map can say), `track` (geometry maths), `heights`, `road`, `sweep` (pulls a shape along the road), `gantry`, `textures`, `world` (holds the current map), `circuit` (list of maps, swapping), one folder of surroundings per map (`stadium/`, `garage/`) | Cars |
 | `src/garage/` | `profile` (coins, saved paint and stickers), `stickers` (drawings, prices) | Car models, menu |
 | `src/weapons/` | `abilities` (what both buttons do, charges, super meter), `projectiles`, `hazards` (oil, air strike), `damage` (armor, spin, shield), `pickups`, `threats`, `looks` | Driving |
 | `src/audio/` | `sounds`: every effect is synthesised in code | |
 | `src/ai/` | `rivals` (steering, dodging), `tactics` (when to press a button); drives through the same `vehicles/physics` as the player | Its own physics |
 | `src/ui/` | HUD, minimap, `tags` (over cars and the warning), `abilityInfo` (names, icons), rotate screen, styles, DOM helpers | Game rules |
 | `src/platform/` | CrazyGames integration | |
-| `src/assets/` | Images, 3D models, sounds. `cars/` is generated, never edit it by hand | Code |
-| `art/` | Scripts that model, paint and bake the cars, see `art/README.md` | Game code |
+| `src/assets/` | Images, 3D models, sounds. `cars/` and `maps/` are generated, never edit them by hand | Code |
+| `art/` | Scripts that model, paint and bake cars and map props, see `art/README.md` | Game code |
 
 New system, new module in the folder that owns it. Extend existing modules; never add a second parallel version of the game.
 
@@ -38,8 +38,11 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - The weapon must be visible on the body, so a car can be recognised by its look.
 - Each car has its own pattern. Paint and stickers (hood and doors only) never change the car's pattern, shape or strength.
 - All cars together stay under 6 MB of downloads and under 25 000 triangles each; far cars use the light version.
-- No power upgrades. After any change to speed, armor, weapons or AI run `npm run balance -- 1500`: every car should win about 12.5% of bot races (10 to 15% is fine).
+- No power upgrades. After any change to speed, armor, weapons, AI or a map run `npm run balance -- 1500 <map>` for every map: every car should win about 12.5% of bot races (10 to 15% is fine).
 - Every hit has to be felt: it costs more than half of the speed, the last piece of armor means a full stop.
+- Nothing may assume a flat road: take the height from `car.y`, `car.road` or `pointAt().y`. A jump must be passable at 80% of the top speed of the slowest car; a fall costs about two seconds.
+- A new map: a file in `plans/`, a folder of surroundings, a line in `circuit.ts`. Shortcuts start and end on the main road and leave it by more than its own width. Everything a map adds goes through `add()` of `world`.
+- `?track=garage` opens a map directly, `?track=proving` opens a test track with heights, two jumps and a shortcut.
 - Holding a steering button must build the turn up gradually and never spin the car.
 
 ## Workflow

@@ -1,81 +1,158 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { clamp } from '../core/math';
+import type { TrackPlan } from './plan';
+import { STADIUM } from './plans/stadium';
+import { heightLine } from './heights';
 
-// Track layout only: where the road goes. How it looks lives in circuit.ts.
+// Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
 export const TRACK_WIDTH = 26;
 export const CURB_WIDTH = 1.7;
 export const RAIL = 17.6; // guardrail distance from the centre line
 export const WALL = RAIL - 1.7; // how far a car centre can get
 export const GRASS = TRACK_WIDTH / 2 + CURB_WIDTH; // past this the car slows down
-const SCALE = 1.5;
+const FORK = 30; // metres around the ends of a shortcut where a car can change over
 
-/** Stadium oval driven clockwise: long straight, U-turn, back straight with a gentle S, U-turn. */
-const LAYOUT: readonly (readonly [number, number])[] = [
-  [0, -32], [30, -32], [60, -32], [84, -32],
-  [104, -26], [117, -11], [119, 7], [109, 24], [91, 33],
-  [66, 34], [42, 31], [20, 25], [-4, 25], [-26, 31], [-50, 34], [-76, 33],
-  [-98, 29], [-114, 15], [-119, -3], [-112, -20], [-96, -30],
-  [-76, -32], [-50, -32], [-25, -32],
-];
+/** `y` goes on over a hole as if there was a road, `solid` tells whether there really is one. */
+export interface TrackSample { x: number; y: number; z: number; tx: number; tz: number; slope: number; solid: boolean }
+export interface TrackSpot extends TrackSample { sample: number; offset: number; along: number; route: number }
+interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number }
 
-const curve = new CatmullRomCurve3(LAYOUT.map(([x, z]) => new Vector3(x * SCALE, 0, z * SCALE)), true, 'centripetal');
-curve.arcLengthDivisions = 2000;
+/** Route 0 is the main loop, the rest are shortcuts. */
+let routes: Route[] = [];
+export let TRACK_LENGTH = 0;
+export let LAPS = 4;
+export let plan: TrackPlan = STADIUM;
 
-export const TRACK_LENGTH = curve.getLength();
-const SAMPLES = Math.round(TRACK_LENGTH);
-const STEP = TRACK_LENGTH / SAMPLES;
-
-export interface TrackSample { x: number; z: number; tx: number; tz: number }
-const samples: TrackSample[] = Array.from({ length: SAMPLES }, (_, i) => {
-  const p = curve.getPointAt(i / SAMPLES);
-  const t = curve.getTangentAt(i / SAMPLES);
-  return { x: p.x, z: p.z, tx: t.x, tz: t.z };
-});
-
-const wrap = (i: number): number => ((i % SAMPLES) + SAMPLES) % SAMPLES;
-const sampleAt = (i: number): TrackSample => samples[wrap(i)] as TrackSample;
-
-/** Point on the centre line, `metres` after the start line (negative is before it). */
-export function pointAt(metres: number): TrackSample {
-  const f = metres / STEP;
-  const i = Math.floor(f);
-  const a = sampleAt(i);
-  const b = sampleAt(i + 1);
-  const k = f - i;
-  return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, tx: a.tx + (b.tx - a.tx) * k, tz: a.tz + (b.tz - a.tz) * k };
+function sampleLine(line: readonly (readonly [number, number, number?])[], closed: boolean, jumps: TrackPlan['jumps']): { samples: TrackSample[]; length: number } {
+  const curve = new CatmullRomCurve3(line.map(([x, z]) => new Vector3(x, 0, z)), closed, 'centripetal');
+  curve.arcLengthDivisions = 2000;
+  const length = curve.getLength();
+  const parts = closed ? line.length : line.length - 1;
+  const marks = curve.getLengths(2000);
+  const height = heightLine(line.map(([, , y = 0], i) => [marks[Math.round((i / parts) * 2000)] ?? 0, y]), length, closed, jumps);
+  const count = Math.round(length);
+  const step = length / count;
+  const samples = Array.from({ length: closed ? count : count + 1 }, (_, i) => {
+    const p = curve.getPointAt(i / count);
+    const t = curve.getTangentAt(i / count);
+    return { x: p.x, z: p.z, tx: t.x, tz: t.z, ...height(i * step) };
+  });
+  return { samples, length };
 }
 
-export const headingAt = (metres: number): number => {
-  const p = pointAt(metres);
+/** Nearest place of the main loop, searched everywhere. */
+function nearestMain(x: number, z: number): number {
+  const main = routes[0] as Route;
+  let best = 0;
+  let bestDistance = Infinity;
+  main.samples.forEach((s, i) => {
+    const d = (x - s.x) ** 2 + (z - s.z) ** 2;
+    if (d < bestDistance) [best, bestDistance] = [i, d];
+  });
+  return best * main.step;
+}
+
+export function useTrack(next: TrackPlan): void {
+  plan = next;
+  LAPS = next.laps;
+  const { samples, length } = sampleLine(plan.layout, true, plan.jumps);
+  TRACK_LENGTH = length;
+  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: WALL, open: false, lure: 0 }];
+  for (const { layout, half, open, lure } of plan.shortcuts) {
+    const line = sampleLine(layout, false, []);
+    const [first, last] = [layout[0], layout[layout.length - 1]] as [readonly number[], readonly number[]];
+    routes.push({
+      samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure,
+      from: nearestMain(first[0] as number, first[1] as number), to: nearestMain(last[0] as number, last[1] as number),
+    });
+  }
+}
+
+const lap = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
+export const routeCount = (): number => routes.length;
+export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure'>> => routes[route] as Route;
+/** Is this place of the lap covered by the shortcut? */
+export const onRoute = (metres: number, route: number): boolean => lap(metres) >= routeInfo(route).from && lap(metres) <= routeInfo(route).to;
+
+/** Index of a sample, whole or in between, for a place on the lap. */
+function indexOn(r: Route, metres: number): number {
+  return ((lap(metres) - r.from) / (r.to - r.from)) * (r === routes[0] ? r.samples.length : r.samples.length - 1);
+}
+const pick = (r: Route, i: number): TrackSample => (r === routes[0] ? r.samples[((i % r.samples.length) + r.samples.length) % r.samples.length] : r.samples[clamp(i, 0, r.samples.length - 1)]) as TrackSample;
+
+/** Point on the centre line, `metres` after the start line (negative is before it). Outside a shortcut the main road answers. */
+export function pointAt(metres: number, route = 0): TrackSample {
+  const r = (route && onRoute(metres, route) ? routes[route] : routes[0]) as Route;
+  const f = indexOn(r, metres);
+  const i = Math.floor(f);
+  const a = pick(r, i);
+  const b = pick(r, i + 1);
+  const k = f - i;
+  const mix = (p: number, q: number): number => p + (q - p) * k;
+  return { x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), tx: mix(a.tx, b.tx), tz: mix(a.tz, b.tz), slope: mix(a.slope, b.slope), solid: a.solid && b.solid };
+}
+
+export const headingAt = (metres: number, route = 0): number => {
+  const p = pointAt(metres, route);
   return Math.atan2(-p.tz, p.tx);
 };
 
-export const indexAt = (metres: number): number => wrap(Math.round(metres / STEP));
+export const indexAt = (metres: number): number => Math.round(indexOn(routes[0] as Route, metres));
 
-export interface TrackSpot extends TrackSample { sample: number; offset: number; along: number }
-
-/** Nearest place on the centre line. Searches around the previous index, so it is cheap and never jumps across the infield. */
-export function locate(x: number, z: number, near: number): TrackSpot {
+/** Nearest place on one route. Searches around the previous index, so it is cheap and never jumps across the infield. */
+export function locate(x: number, z: number, near: number, route = 0, reach = 12): TrackSpot {
+  const r = routes[route] as Route;
   let best = near;
   let bestDistance = Infinity;
-  for (let i = near - 12; i <= near + 12; i++) {
-    const s = sampleAt(i);
+  for (let i = near - reach; i <= near + reach; i++) {
+    const s = pick(r, i);
     const d = (x - s.x) ** 2 + (z - s.z) ** 2;
-    if (d < bestDistance) {
-      bestDistance = d;
-      best = i;
-    }
+    if (d < bestDistance) [best, bestDistance] = [i, d];
   }
-  const s = sampleAt(best);
-  const dx = x - s.x;
-  const dz = z - s.z;
-  const ahead = clamp(dx * s.tx + dz * s.tz, -STEP, STEP);
-  return { ...s, sample: wrap(best), offset: dz * s.tx - dx * s.tz, along: wrap(best) * STEP + ahead };
+  if (route) best = clamp(best, 0, r.samples.length - 1);
+  const s = pick(r, best);
+  const [dx, dz] = [x - s.x, z - s.z];
+  const ahead = clamp(dx * s.tx + dz * s.tz, -r.step, r.step);
+  const share = (best * r.step + ahead) / ((route ? r.samples.length - 1 : r.samples.length) * r.step);
+  const next = pick(r, best + (ahead < 0 ? -1 : 1));
+  const y = s.y + (next.solid === s.solid ? (next.y - s.y) * Math.abs(ahead / r.step) : 0);
+  const sample = route ? best : ((best % r.samples.length) + r.samples.length) % r.samples.length;
+  return { ...s, y, sample, route, offset: dz * s.tx - dx * s.tz, along: lap(r.from + share * (r.to - r.from)) };
 }
 
-/** Distance from any point of the map to the centre line, for placing scenery. */
+/** Like `locate`, but near a fork it also decides which of the two roads the car is on. */
+export function follow(x: number, z: number, near: number, route: number): TrackSpot {
+  let best = locate(x, z, near, route);
+  if (routes.length === 1) return best;
+  let bestShare = Math.abs(best.offset) / routeInfo(route).half;
+  for (let other = 0; other < routes.length; other++) {
+    if (other === route || (other && route)) continue;
+    const { from, to } = routeInfo(other || route);
+    if (Math.min(Math.abs(best.along - from), Math.abs(best.along - to)) > FORK) continue;
+    const r = routes[other] as Route;
+    const spot = locate(x, z, Math.round(indexOn(r, clamp(best.along, r.from, r.to - 0.01))), other, 40);
+    const share = Math.abs(spot.offset) / r.half;
+    const end = other && (spot.sample === 0 || spot.sample === r.samples.length - 1);
+    // A little stubborn, so a car between two roads does not flicker from one to the other.
+    if (!end && (share < bestShare * 0.75 || (bestShare > 1 && share < bestShare))) [best, bestShare] = [spot, share];
+  }
+  const { samples } = routes[best.route] as Route;
+  if (best.route && (best.sample === 0 || best.sample === samples.length - 1)) return locate(x, z, indexAt(best.along), 0, 40); // the shortcut is over
+  return best;
+}
+
+/** First place with a road under it, starting from `metres`. */
+export function solidFrom(metres: number, route = 0): number {
+  let at = metres;
+  while (!pointAt(at, route).solid && at < metres + 200) at++;
+  return at;
+}
+
+/** Distance from any point of the map to the nearest road, for placing scenery. */
 export function distanceToTrack(x: number, z: number): number {
   let best = Infinity;
-  for (const s of samples) best = Math.min(best, (x - s.x) ** 2 + (z - s.z) ** 2);
+  for (const { samples } of routes) for (const s of samples) best = Math.min(best, (x - s.x) ** 2 + (z - s.z) ** 2);
   return Math.sqrt(best);
 }
+
+useTrack(STADIUM);

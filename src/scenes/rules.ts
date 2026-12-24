@@ -1,8 +1,8 @@
 import { steerRival } from '../ai/rivals';
 import { useButtons } from '../ai/tactics';
-import { LAPS, standings, state } from '../core/state';
+import { standings, state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
-import { TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
+import { LAPS, TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
 import { collide, drive } from '../vehicles/physics';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { ramContact, updateAbilities } from '../weapons/abilities';
@@ -22,9 +22,10 @@ function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
   const skill = isPlayer ? 1 : BOT_SKILL + (Math.random() * 2 - 1) * BOT_SPREAD;
   return {
     spec, isPlayer,
-    x: p.x - p.tz * lane, z: p.z + p.tx * lane, heading: headingAt(progress),
-    vx: 0, vz: 0, speed: 0, top: (spec.speed / 5) * skill, steer: 0, throttle: 0,
+    x: p.x - p.tz * lane, y: p.y, z: p.z + p.tx * lane, heading: headingAt(progress),
+    vx: 0, vy: 0, vz: 0, speed: 0, top: (spec.speed / 5) * skill, steer: 0, throttle: 0,
     sample: indexAt(progress), offset: lane, progress, finished: false,
+    route: 0, road: p.y, slope: p.slope, air: false, bump: 0, detour: 0,
     lane: lane * 1.15 + (slot > 3 ? 1.8 : -0.6), line: lane,
     armor: spec.armor, charges: 1, superMeter: 0, corner: 0, cooldown: 0,
     turbo: 0, ram: 0, pulled: 0, stun: 0, jolt: 0, immune: 0, shield: 0, confused: 0,

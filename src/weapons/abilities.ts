@@ -1,8 +1,8 @@
 import { sound } from '../audio/sounds';
 import { sparkle } from '../core/fx';
-import { LAPS, standings, state } from '../core/state';
+import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
-import { TRACK_LENGTH } from '../maps/track';
+import { LAPS, TRACK_LENGTH } from '../maps/track';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, spin } from './damage';
 import { callStrike, spillOil } from './hazards';
@@ -62,11 +62,12 @@ const ACTIONS: Record<ActionId, (car: Racer) => boolean> = {
 /** Two cars trade everything about where they are and how they move. */
 function swapPlaces(target: Racer, owner: Racer): void {
   if (owner.finished || owner.stun > 0 || target.stun > 0 || target.ram > 0 || gap(owner, target) <= 0 || blocks(target)) return;
-  const place = ({ x, z, heading, vx, vz, speed, sample, offset, progress, line }: Racer): Partial<Racer> => ({ x, z, heading, vx, vz, speed, sample, offset, progress, line });
+  const place = ({ x, y, z, heading, vx, vy, vz, speed, sample, route, road, slope, air, offset, progress, line, detour }: Racer): Partial<Racer> =>
+    ({ x, y, z, heading, vx, vy, vz, speed, sample, route, road, slope, air, offset, progress, line, detour });
   const mine = place(owner);
   Object.assign(owner, place(target), { immune: Math.max(owner.immune, 0.6) });
   Object.assign(target, mine);
-  for (const car of [owner, target]) sparkle({ x: car.x, y: 1.2, z: car.z }, '#c06bff');
+  for (const car of [owner, target]) sparkle({ x: car.x, y: car.y + 1.2, z: car.z }, '#c06bff');
   sound('swap', owner);
   if (target.isPlayer) sound('swap');
 }
@@ -112,7 +113,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     for (const r of near) {
       if (r.ram > 0 || blocks(r)) continue;
       r.confused = CONFUSE_TIME;
-      sparkle({ x: r.x, y: 1.6, z: r.z }, '#ff5fa8');
+      sparkle({ x: r.x, y: r.y + 1.6, z: r.z }, '#ff5fa8');
     }
     return true;
   },

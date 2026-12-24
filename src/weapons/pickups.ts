@@ -6,11 +6,11 @@ import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture, glowTexture } from '../maps/textures';
-import { TRACK_LENGTH, pointAt } from '../maps/track';
+import { TRACK_LENGTH, pointAt, solidFrom } from '../maps/track';
 import { MAX_CHARGES } from './abilities';
 
 type Kind = 'charge' | 'shield';
-interface Pickup { kind: Kind; mesh: THREE.Group; x: number; z: number; respawn: number }
+interface Pickup { kind: Kind; mesh: THREE.Group; x: number; y: number; z: number; respawn: number }
 
 const CHARGE_ROWS = 5; // rows of golden crates per lap
 const SHIELDS = 2; // blue crates per lap, at the edge of the road
@@ -25,11 +25,14 @@ const COLORS: Record<Kind, { face: string; edge: string; line: string; glow: str
   shield: { face: '#1f8df2', edge: '#a5dcff', line: '#0b4fa3', glow: '#3fa9ff' },
 };
 
-const pickups: Pickup[] = [];
+let pickups: Pickup[] = [];
 let time = 0;
+const crateLooks = new Map<Kind, THREE.Material>();
 
 /** Golden boxes carry a question mark, blue ones a shield. */
 function crateMaterial(kind: Kind): THREE.Material {
+  const known = crateLooks.get(kind);
+  if (known) return known;
   const { face, edge, line } = COLORS[kind];
   const map = canvasTexture(256, 256, (c, w, h) => {
     c.fillStyle = face;
@@ -49,23 +52,28 @@ function crateMaterial(kind: Kind): THREE.Material {
       else c.fill(new Path2D(`M${128 + d} ${52 + d}l62 22v50c0 42-26 68-62 84c-36-16-62-42-62-84v-50z`));
     }
   });
-  return new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.5, roughness: 0.35 });
+  const look = new THREE.MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.5, roughness: 0.35 });
+  crateLooks.set(kind, look);
+  return look;
 }
 
+/** Puts the crates of the current map on the road. */
 export function buildPickups(): void {
+  pickups.forEach((p) => scene.remove(p.mesh));
+  pickups = [];
   const box = new RoundedBoxGeometry(2.1, 2.1, 2.1, 2, 0.2);
   const glowMap = glowTexture();
   const place = (kind: Kind, material: THREE.Material, halo: THREE.SpriteMaterial, metres: number, offset: number): void => {
-    const p = pointAt(metres);
+    const p = pointAt(solidFrom(metres) + (pointAt(metres).solid ? 0 : 8)); // never over a hole
     const mesh = new THREE.Group();
     const crate = new THREE.Mesh(box, material);
     crate.castShadow = true;
     const glow = new THREE.Sprite(halo);
     glow.scale.setScalar(5.6);
     mesh.add(crate, glow);
-    mesh.position.set(p.x - p.tz * offset, HEIGHT, p.z + p.tx * offset);
+    mesh.position.set(p.x - p.tz * offset, p.y + HEIGHT, p.z + p.tx * offset);
     scene.add(mesh);
-    pickups.push({ kind, mesh, x: mesh.position.x, z: mesh.position.z, respawn: 0 });
+    pickups.push({ kind, mesh, x: mesh.position.x, y: mesh.position.y, z: mesh.position.z, respawn: 0 });
   };
   const look = (kind: Kind): [THREE.Material, THREE.SpriteMaterial] => [
     crateMaterial(kind),
@@ -104,8 +112,8 @@ export function updatePickups(dt: number): void {
       continue;
     }
     p.mesh.rotation.y += dt * 1.3;
-    p.mesh.position.y = HEIGHT + Math.sin(time * 2.8 + p.x) * 0.18;
-    const taker = state.racers.find((r) => !r.finished && r.stun <= 0 && Math.hypot(r.x - p.x, r.z - p.z) < (r.spec.action === 'heart' ? WIDE_REACH : REACH));
+    p.mesh.position.y = p.y + Math.sin(time * 2.8 + p.x) * 0.18;
+    const taker = state.racers.find((r) => !r.finished && r.stun <= 0 && Math.abs(r.y + HEIGHT - p.y) < 3 && Math.hypot(r.x - p.x, r.z - p.z) < (r.spec.action === 'heart' ? WIDE_REACH : REACH));
     if (taker) collect(p, taker);
   }
 }

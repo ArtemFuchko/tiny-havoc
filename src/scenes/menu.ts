@@ -1,16 +1,20 @@
-import { PAINTS, buySticker, changeLook, coins, lastCar, lookOf, owns, rememberCar, type Spot } from '../garage/profile';
+import { PAINTS, buySticker, changeLook, coins, lastCar, lastMap, lookOf, owns, rememberCar, rememberMap, type Spot } from '../garage/profile';
 import { STICKERS, stickerImage, type Sticker } from '../garage/stickers';
 import { ABILITY_INFO, abilityIcon } from '../ui/abilityInfo';
 import { el } from '../ui/dom';
 import { pips } from '../ui/tags';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
+import { MAPS, mapFromAddress, mapReady, openMap } from '../maps/circuit';
+import { buildPickups } from '../weapons/pickups';
 import { closeShowroom, showCar } from './showroom';
 
-type Tab = 'cars' | 'paint' | 'stickers';
+type Tab = 'maps' | 'cars' | 'paint' | 'stickers';
 let tab: Tab = 'cars';
 let spot: Spot = 'hood';
 let selected = SPECS[lastCar()] ? lastCar() : 0;
+
+let map = mapFromAddress() ?? MAPS[lastMap()] ?? MAPS[0]!;
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 
@@ -26,6 +30,18 @@ function option(label: string, active: boolean, onPick: () => void, className = 
     refresh();
   };
   return button;
+}
+
+function mapOptions(): HTMLElement[] {
+  return MAPS.map((plan, i) => {
+    const button = option(plan.name, plan === map, () => {
+      map = plan;
+      rememberMap(i);
+    });
+    button.style.setProperty('--paint', plan.color);
+    button.textContent = plan.name;
+    return button;
+  });
 }
 
 function carOptions(): HTMLElement[] {
@@ -84,8 +100,25 @@ function statsCard({ speed, armor, action, super: ultimate }: CarSpec): string {
   return `<div class="stat-row">SPEED ${speed} <span>ARMOR</span> <span class="pips">${pips(armor, 4)}</span></div>${row('', action)}${row('super', ultimate)}`;
 }
 
+/** All eight cars race and the map has its own models, so START waits until everything has arrived. */
+function waitForFiles(): void {
+  const start = el<HTMLButtonElement>('#start');
+  const wanted = map;
+  start.disabled = true;
+  start.textContent = 'LOADING...';
+  void loadCar(spec()).then(() => Promise.all([loadAllCars(), mapReady()])).then(() => {
+    if (wanted !== map) return;
+    start.disabled = false;
+    start.textContent = 'START RACE';
+  });
+}
+
 function refresh(): void {
-  const lists: Record<Tab, () => HTMLElement[]> = { cars: carOptions, paint: paintOptions, stickers: stickerOptions };
+  if (openMap(map)) {
+    buildPickups();
+    waitForFiles();
+  }
+  const lists: Record<Tab, () => HTMLElement[]> = { maps: mapOptions, cars: carOptions, paint: paintOptions, stickers: stickerOptions };
   el('#options').className = tab;
   el('#options').replaceChildren(...lists[tab]());
   el('#stats').innerHTML = tab === 'cars' ? statsCard(spec()) : '';
@@ -105,15 +138,7 @@ export function buildMenu(onStart: (car: number) => void): void {
     spot = b.dataset.spot as Spot;
     refresh();
   }));
-  const start = el<HTMLButtonElement>('#start');
-  start.onclick = () => onStart(selected);
-  // All eight cars race, so the race waits until every model has arrived.
-  start.disabled = true;
-  start.textContent = 'LOADING...';
-  void loadCar(spec()).then(loadAllCars).then(() => {
-    start.disabled = false;
-    start.textContent = 'START RACE';
-  });
+  el('#start').onclick = () => onStart(selected);
 }
 
 export function openMenu(): void {

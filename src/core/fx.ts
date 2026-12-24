@@ -40,13 +40,13 @@ export function trail(at: { x: number; y: number; z: number }, hex: string, size
   glow.emit({ ...base, x: at.x + spread(0.08), y: at.y + spread(0.08), z: at.z + spread(0.08), life: 0.26, size, grow: -size * 2.4, color: color(hex) });
 }
 
-export function dust(x: number, z: number): void {
-  smoke.emit({ ...base, x: x + spread(0.8), y: 0.3, z: z + spread(0.8), vx: spread(1.5), vy: 1.6, vz: spread(1.5), life: 0.55, size: 1.1, grow: 3.4, color: color('#b9a37a'), alpha: 0.4 });
+export function dust(x: number, y: number, z: number): void {
+  smoke.emit({ ...base, x: x + spread(0.8), y: y + 0.3, z: z + spread(0.8), vx: spread(1.5), vy: 1.6, vz: spread(1.5), life: 0.55, size: 1.1, grow: 3.4, color: color('#b9a37a'), alpha: 0.4 });
 }
 
 /** Thick white smoke from burning tyres. */
-export function tyreSmoke(x: number, z: number): void {
-  smoke.emit({ ...base, x: x + spread(0.3), y: 0.35, z: z + spread(0.3), vx: spread(1.8), vy: 1.1 + Math.random(), vz: spread(1.8), life: 0.7 + Math.random() * 0.4, size: 1.3, grow: 3.6, color: color('#f1eff4'), alpha: 0.42 });
+export function tyreSmoke(x: number, y: number, z: number): void {
+  smoke.emit({ ...base, x: x + spread(0.3), y: y + 0.35, z: z + spread(0.3), vx: spread(1.8), vy: 1.1 + Math.random(), vz: spread(1.8), life: 0.7 + Math.random() * 0.4, size: 1.3, grow: 3.6, color: color('#f1eff4'), alpha: 0.42 });
 }
 
 export function updateFx(dt: number): void {

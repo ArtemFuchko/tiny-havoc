@@ -8,14 +8,13 @@ import { startLoop } from './core/loop';
 import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { state } from './core/state';
-import { buildCircuit } from './maps/circuit';
+import { updateWorld } from './maps/world';
 import { buildMenu, closeMenu, openMenu, selectedCar } from './scenes/menu';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
 import { el } from './ui/dom';
 import { needsRotation, watchOrientation } from './ui/orientation';
-import { buildPickups } from './weapons/pickups';
 
 const play = (car: number): void => {
   unlockAudio();
@@ -26,8 +25,6 @@ const play = (car: number): void => {
 // Canvas textures use the game font, so it has to be there first.
 await Promise.allSettled([document.fonts.load('800 40px Kanit', '?'), document.fonts.load('italic 800 40px Kanit', 'TINY')]);
 watchOrientation();
-buildCircuit();
-buildPickups();
 bindInput();
 const showMute = (): boolean => document.body.classList.toggle('muted', isMuted());
 el('#mute').onclick = () => {
@@ -48,6 +45,7 @@ openMenu();
 startLoop((dt, real) => {
   if (needsRotation()) return;
   watchFrameRate(real);
+  updateWorld(dt);
   updateShowroom(dt);
   updateRace(dt, real);
   render();

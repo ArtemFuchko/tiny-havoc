@@ -1,6 +1,6 @@
-# Car models
+# Car and prop models
 
-The eight cars are drawn by code. Python scripts build the shapes in Blender (the `bpy` package, no Blender window needed), paint them and bake the paint into pictures. Nothing here runs in the browser and nothing here is needed to build the game: the finished files are committed in `src/assets/cars/`.
+The eight cars and the things on the maps are drawn by code. Python scripts build the shapes in Blender (the `bpy` package, no Blender window needed), paint them and bake the paint into pictures. Nothing here runs in the browser and nothing here is needed to build the game: the finished files are committed in `src/assets/cars/` and `src/assets/maps/`.
 
 | File | Job |
 | --- | --- |
@@ -11,6 +11,7 @@ The eight cars are drawn by code. Python scripts build the shapes in Blender (th
 | `cars/sheets.py` | Pattern drawings seen from the top, side, front and rear |
 | `cars/studio.py`, `cars/look.py` | Quick preview pictures |
 | `cars/sight.py`, `cars/atlas.py`, `cars/pack.py`, `cars/export.py`, `cars/build.py` | Drop hidden faces, unwrap, pack, bake and save one car |
+| `props/tools.py`, `props/parts.py`, `props/redcar.py` | Things in the garage. One script is one paint picture, `spot(name)` starts a new prop |
 | `ship.mjs` | Adds the light version for far cars and packs the shape |
 
 ## Change a car
@@ -20,7 +21,8 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python bpy nump
 cd cars
 ../.venv/bin/python look.py pirate front back   # preview in /tmp/r_pirate_*.png
 ../.venv/bin/python build.py pirate             # about 5 minutes: pictures and the raw shape
-cd .. && npm ci && node ship.mjs pirate         # packs the shape into src/assets/cars
+../.venv/bin/python build.py ../props/tools     # props work the same way
+cd .. && npm ci && node ship.mjs pirate tools   # packs the shapes into src/assets
 ```
 
 ## What the game expects
