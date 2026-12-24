@@ -14,7 +14,7 @@ const FAR_ERROR = 0.02;
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 mkdirSync(TO, { recursive: true });
-const cars = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(FROM).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4));
+const cars = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(FROM).filter((f) => f.endsWith('.glb') && !f.endsWith('_draft.glb')).map((f) => f.slice(0, -4));
 
 /** Fewer triangles over the same corners, so the far version costs only a second index list. */
 function lighter(primitive) {

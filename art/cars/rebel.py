@@ -2,7 +2,11 @@
 from bodywork import *
 from kit import *
 from paint import *
+from shapes import *
 from sheets import Sheet
+from trim import *
+from wheels import *
+from windows import *
 
 PAINT = '#f0a70a'
 SCALE = 0.94
@@ -45,7 +49,7 @@ def build():
         beam('rail', (2.10, y, 1.02), (-2.10, y, 1.02), .16, .22, dk, bevel=.025, sym='mirror')
     for x in (1.46, -1.40):
         cyl('axle', (x, 0, r), (x, .95, r), .12, dk, seg=12, sym='mirror')
-        ball('diff', (x, 0, r), .24, dk, seg=(14, 8), sym='center') if False else cyl('diff', (x, 0, r), (x, .22, r), .22, dk, seg=14, bevel=.05, sym='mirror')
+        cyl('diff', (x, 0, r), (x, .22, r), .22, dk, seg=14, bevel=.05, sym='mirror')
         cyl('shock', (x + .10, .62, r + .02), (x + .02, .56, 1.44), .07, red, seg=10, bevel=.01, sym='mirror')
     box('belly', (2.2, 1.0, .26), (0, 0, 1.06), dk, bevel=.04, sym='center')
 

@@ -7,7 +7,7 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 - TypeScript strict only. No `.js` / `.jsx` / `.mjs` files in `src/`.
 - No `@ts-nocheck`, `@ts-ignore` or `any` to silence the compiler.
 - No imports from a CDN or any URL. Libraries come from npm (`three` is already installed).
-- One file, one job, 250 lines at most. Split a file before it grows past that.
+- One file, one job, 250 lines at most, the scripts in `art/` too. Split a file before it grows past that.
 
 ## Where code goes
 

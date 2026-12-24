@@ -1,4 +1,4 @@
-"""Builds one car for the game: python build.py speedster [--size=2048] [--spp=4]
+"""Builds one car for the game: python build.py speedster [--size=2048] [--spp=4] [--shape=1 for a quick draft of the shape only]
 
 Raw shape and pictures go to art/cars/out, game pictures to src/assets/cars. Then `node ship.mjs` packs the shape."""
 import importlib
@@ -12,6 +12,7 @@ import atlas
 import bodywork
 import export
 import paint
+import sight
 
 name = sys.argv[1]
 opts = dict(a[2:].split('=') for a in sys.argv[2:])
@@ -32,13 +33,14 @@ bodywork.fresh()
 car = importlib.import_module(name)
 car.build()
 step(f'{len(bodywork.PARTS)} parts')
-step(f'turned {", ".join(atlas.turn_sheets()) or "nothing"}')
-seen = atlas.seen_faces()
+step(f'turned {", ".join(sight.turn_sheets()) or "nothing"}')
+seen = sight.seen_faces()
 total = sum(len(f) for f in seen.values())
 step(f'visible faces {sum(map(sum, seen.values()))} of {total}')
 obs = atlas.lay_out(seen)
 step(f'atlas filled {export.coverage(seen):.0%}')
-export.write_glb(os.path.join(out, name + '.glb'), seen, getattr(car, 'SCALE', 1.0))
+# The layout of the paint differs a little from run to run, so a shape without its own paint is only a draft.
+export.write_glb(os.path.join(out, name + ('_draft' if 'shape' in opts else '') + '.glb'), seen, getattr(car, 'SCALE', 1.0))
 step('shape saved')
 if 'shape' not in opts:
     atlas.add_occluders()

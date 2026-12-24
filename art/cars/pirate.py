@@ -2,7 +2,11 @@
 from bodywork import *
 from kit import *
 from paint import *
+from shapes import *
 from sheets import Sheet
+from trim import *
+from wheels import *
+from windows import *
 
 PAINT = '#7a4a30'
 BONE = '#e6dcc8'
@@ -241,7 +245,6 @@ def build():
     mark('flame_1', (-2.54, -.30, .56), (-1, 0, 0), .9)
 
     # stickers: the deck in front of the cabin is taken by the cannon, so the hood spot is the roof
-    sticker('hood', [p for p in PARTS if p.name == 'cabin'], (-.02, 0), .001) if False else None
     sticker('hood', [p for p in PARTS if p.name == 'cabin'], (.12, 0), .62)
     for sd, nm in ((1, 'left'), (-1, 'right')):
         sticker(nm, [body], (-.42, 1.12), .52, side=sd)

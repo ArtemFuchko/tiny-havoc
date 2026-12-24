@@ -2,7 +2,11 @@
 from bodywork import *
 from kit import *
 from paint import *
+from shapes import *
 from sheets import Sheet
+from trim import *
+from wheels import *
+from windows import *
 
 PAINT = '#e9e4ea'
 TEAL = '#17b3b0'
@@ -103,7 +107,7 @@ def build():
     for y, w in ((.325, .10),):
         sweep('strap_long', [(.15, y, 2.05), (.13, y, 2.30), (.05, y, 2.425), (-.23, y, 2.435), (-.52, y, 2.40), (-.83, y, 2.435), (-1.11, y, 2.425), (-1.19, y, 2.30), (-1.21, y, 2.05)], [(-w / 2, 0), (w / 2, 0), (w / 2, .02), (-w / 2, .02)], strap, bevel=.004, seg=1, sym='mirror')
     for x in (-.23, -.83):
-        sweep('strap_wide', [(x, 0, 2.415), (x, .10, 2.43), (x, .56, 2.432), (x, .655, 2.40), (x, .675, 2.25), (x, .67, 2.05)], [(-.05, 0), (.05, 0), (.05, .02), (-.05, .02)], strap, up=(1, 0, 0) if False else (0, 0, 1), bevel=.004, seg=1, sym='mirror')
+        sweep('strap_wide', [(x, 0, 2.415), (x, .10, 2.43), (x, .56, 2.432), (x, .655, 2.40), (x, .675, 2.25), (x, .67, 2.05)], [(-.05, 0), (.05, 0), (.05, .02), (-.05, .02)], strap, bevel=.004, seg=1, sym='mirror')
         m = frame((x, .695, 2.26), (0, 1, 0))
         flat_shape('buckle', [(-.075, -.075), (.075, -.075), (.075, .075), (-.075, .075)], m, gold('buckle', '#b8946a'), -.01, .02, bevel=.008, hole=.62, sym='mirror')
     m = frame((.155, .325, 2.24), (1, 0, 0))

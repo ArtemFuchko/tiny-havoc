@@ -2,7 +2,11 @@
 from bodywork import *
 from kit import *
 from paint import *
+from shapes import *
 from sheets import Sheet
+from trim import *
+from wheels import *
+from windows import *
 
 PAINT = '#d31a1c'
 

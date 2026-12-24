@@ -5,12 +5,12 @@ The eight cars are drawn by code. Python scripts build the shapes in Blender (th
 | File | Job |
 | --- | --- |
 | `cars/<car>.py` | One car: `livery()` draws the pattern, `build()` puts the parts together |
-| `cars/kit.py` | Basic parts: boxes, plates, lathes, tubes, chains, lamps |
-| `cars/bodywork.py` | Car parts: body shells, cabins, wheels, vents, sticker areas |
-| `cars/paint.py` | Materials: worn edges, scratches, rust, dirt, chrome |
+| `cars/kit.py`, `cars/shapes.py`, `cars/trim.py` | Finishing and symmetry; boxes, plates, lathes, tubes; mudguards, spikes, chains, lamps |
+| `cars/bodywork.py`, `cars/windows.py`, `cars/wheels.py` | Body shells, vents, sticker areas; cabins and windows; wheels |
+| `cars/nodes.py`, `cars/paint.py` | Shader language; materials with worn edges, scratches, rust, dirt, chrome |
 | `cars/sheets.py` | Pattern drawings seen from the top, side, front and rear |
 | `cars/studio.py`, `cars/look.py` | Quick preview pictures |
-| `cars/atlas.py`, `cars/pack.py`, `cars/export.py`, `cars/build.py` | Bake one car into game files |
+| `cars/sight.py`, `cars/atlas.py`, `cars/pack.py`, `cars/export.py`, `cars/build.py` | Drop hidden faces, unwrap, pack, bake and save one car |
 | `ship.mjs` | Adds the light version for far cars and packs the shape |
 
 ## Change a car
@@ -30,4 +30,5 @@ cd .. && npm ci && node ship.mjs pirate         # packs the shape into src/asset
 - Scene notes: `hubs` (where wheels sit), `pivots` (what moving parts turn around), `marks` (`flame_*`, `smoke_*`, `underglow`).
 - `<car>_color.webp` is the paint, `<car>_sharp.webp` the same twice as sharp for the player's car, `<car>_data.webp` has red = may be repainted, green = roughness, blue = metal.
 - `PAINT` in the script and `color` in `src/vehicles/specs.ts` must be the same colour, otherwise repainting looks wrong.
+- The shape and the paint must come from the same `build.py` run.
 - A new moving part needs a line in `src/vehicles/moves.ts`.

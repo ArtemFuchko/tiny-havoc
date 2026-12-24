@@ -2,7 +2,11 @@
 from bodywork import *
 from kit import *
 from paint import *
+from shapes import *
 from sheets import Sheet
+from trim import *
+from wheels import *
+from windows import *
 
 SCALE = 0.92
 PAINT = '#6f6064'
@@ -121,7 +125,7 @@ def build():
             a = math.radians(72 * k + (30 if iz % 2 else 0) + 15)
             for_holes.append((c + V(math.cos(a) * .156, math.sin(a) * .156, z), (math.cos(a), math.sin(a), 0)))
     dots('stack_hole', for_holes, .036, bk, sym='mirror')
-    tube('stack_pipe', [c + V(0, 0, 2.48), c + V(0, 0, 2.72), c + V(-.22, 0, 2.96)], .11, chrome('stack_top'), corner=.16, sides=14, radii=[.11, .11, .112, .116, .12, .126, .135], sym='mirror') if False else tube('stack_pipe', [c + V(0, 0, 2.48), c + V(0, 0, 2.76), c + V(-.22, 0, 2.98)], .115, chrome('stack_top'), corner=.14, sides=14, sym='mirror')
+    tube('stack_pipe', [c + V(0, 0, 2.48), c + V(0, 0, 2.76), c + V(-.22, 0, 2.98)], .115, chrome('stack_top'), corner=.14, sides=14, sym='mirror')
     cyl('stack_in', c + V(-.17, 0, 2.93), c + V(-.226, 0, 2.986), .09, bk, seg=14, bevel=0, sym='mirror')
     for s, nm in ((1, 'flame_0'), (-1, 'flame_1')):
         mark(nm, (c.x - .22, c.y * s, 2.98), (-.75, 0, .65), .8)
@@ -148,6 +152,5 @@ def build():
 
     skin = [p for p in PARTS if p.name in ('hood', 'hood_rib')]
     sticker('hood', skin, (1.55, 0), .82)
-    side = [p for p in PARTS if p.name in ('bed',)]
     for sd, nm in ((1, 'left'), (-1, 'right')):
-        sticker(nm, side, (-1.50, 1.60), .30, side=sd) if False else sticker(nm, [p for p in PARTS if p.name == 'cab'], (-.36, 1.68), .46, side=sd)
+        sticker(nm, [p for p in PARTS if p.name == 'cab'], (-.36, 1.68), .46, side=sd)

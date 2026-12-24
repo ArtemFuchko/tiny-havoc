@@ -2,7 +2,11 @@
 from bodywork import *
 from kit import *
 from paint import *
+from shapes import *
 from sheets import Sheet
+from trim import *
+from wheels import *
+from windows import *
 
 BLACK = '#24212b'
 PAINT = '#60269a'
@@ -57,7 +61,6 @@ def build():
     fender('rear_arch', -1.36, r2, haunch, r2 + .06, .74, 1.60, a0=0, a1=174, swell=.09, front=.10, back=.02, peak=85, steps=8, sub=0, bevel=.022, angle=14, sharp=18, sym='mirror')
     cabin('cabin', (.72, -1.62, .90, .82, 1.30, 1.44), (-.08, -.98, .68, .62, 1.82, 1.82), [body_m, bk, bk], pillars=(.58,), bow=.03, bevel=.03, inset=.07, crown=.03)
     skin = tree_of([body])
-    sticker('hood', [body], (1.40, 0), .0001) if False else None
 
     # bars on the windows
     lo, hi = V(.76, 0, 1.33), V(-.05, 0, 1.84)
