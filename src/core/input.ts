@@ -1,33 +1,39 @@
-// Keyboard codes (KeyW, Space...) and on-screen buttons (up, fire...) share one map.
-export const keys: Record<string, boolean> = {};
+import type { DriveInput } from './types';
 
-export const input = {
-  turn: (): number => (keys.ArrowLeft || keys.KeyA || keys.left ? -1 : 0) + (keys.ArrowRight || keys.KeyD || keys.right ? 1 : 0),
-  throttle: (): number => (keys.ArrowUp || keys.KeyW || keys.up ? 1 : 0) - (keys.ArrowDown || keys.KeyS || keys.down ? 1 : 0),
-  fire: (): boolean => Boolean(keys.Space || keys.fire),
-  boost: (): boolean => Boolean(keys.ShiftLeft || keys.ShiftRight || keys.boost),
-  /** true once per press */
-  takePickup: (): boolean => {
-    const v = Boolean(keys.KeyE);
-    keys.KeyE = false;
-    return v;
-  },
-};
+// Keyboard codes (KeyW, Space...) and on-screen buttons (left, fire...) share one set.
+const held = new Set<string>();
+const down = (...codes: string[]): number => (codes.some((c) => held.has(c)) ? 1 : 0);
+const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+
+/** Phones have no gas button: the car accelerates by itself until the brake is held. */
+export const touchMode = matchMedia('(pointer: coarse)').matches;
+
+export function readDriver(): DriveInput {
+  const brake = down('ArrowDown', 'KeyS', 'brake');
+  const gas = down('ArrowUp', 'KeyW') || (touchMode && !brake ? 1 : 0);
+  return {
+    steer: down('ArrowRight', 'KeyD', 'right') - down('ArrowLeft', 'KeyA', 'left'),
+    throttle: gas - brake,
+    boost: down('ShiftLeft', 'ShiftRight', 'boost') === 1,
+  };
+}
+
+export const fireHeld = (): boolean => down('Space', 'fire') === 1;
 
 export function bindInput(): void {
-  window.addEventListener('keydown', (e) => {
-    keys[e.code] = true;
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  addEventListener('keydown', (e) => {
+    held.add(e.code);
+    if (GAME_KEYS.includes(e.code)) e.preventDefault();
   });
-  window.addEventListener('keyup', (e) => {
-    keys[e.code] = false;
-  });
-  document.querySelectorAll<HTMLButtonElement>('#mobile button').forEach((b) => {
-    const k = b.dataset.key ?? '';
-    b.addEventListener('pointerdown', (e) => {
+  addEventListener('keyup', (e) => held.delete(e.code));
+  addEventListener('blur', () => held.clear()); // no stuck keys after switching tabs
+  document.querySelectorAll<HTMLButtonElement>('#mobile button').forEach((button) => {
+    const key = button.dataset.key ?? '';
+    button.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      keys[k] = true;
+      held.add(key);
     });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => (keys[k] = false));
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, () => held.delete(key));
+    button.addEventListener('contextmenu', (e) => e.preventDefault());
   });
 }

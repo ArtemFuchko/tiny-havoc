@@ -6,14 +6,15 @@ TINY HAVOC is an arcade combat racer starring miniature toy cars. Eight drivers 
 
 ## Current game
 
-A complete single-track arcade combat-racing game is playable in the browser. The current release focuses on one canyon circuit and a four-lap championship race.
+A complete single-track arcade combat-racing game is playable in the browser. The current release focuses on one stadium-shaped circuit and a four-lap championship race.
 
 ## Current playable build
 
 The first race prototype includes:
 
-- Ten distinct toy-car SVG sprites in `src/assets/cars/`.
-- One closed canyon-style circuit with asphalt, red-and-white curbs, a start/finish line and trackside scenery.
+- Ten detailed 3D toy cars built in code, each with its own body, paint job and parts.
+- One closed stadium-style circuit (about 550 m): two long straights, two U-turns, a gentle S on the back straight.
+- Free arcade driving with light drift, car contact, wall sliding and a high chase camera.
 - Eight cars on the grid: the player and seven AI rivals.
 - Four-lap race progression and position/lap HUD.
 - Blaster fire, collectible rocket ammo and deployable oil mines.
@@ -52,10 +53,13 @@ The game is intentionally scoped to one polished circuit. Additional tracks and 
 
 ## Controls
 
-- WASD / arrow keys: steer and drive.
-- Space: fire.
-- Shift: boost.
-- Mobile: on-screen steering, fire and boost buttons.
+| Action | Desktop | Phone |
+| --- | --- | --- |
+| Steer | A / D or left / right arrows | Two big buttons on the left |
+| Gas | W or up arrow | Automatic |
+| Brake, reverse | S or down arrow | BRAKE |
+| Fire | Space | FIRE |
+| Boost | Shift | BOOST |
 
 ## Run locally
 
@@ -69,20 +73,22 @@ npm run ci
 
 ```
 src/
-  core/      game state, loop, input, canvas, math, particles
+  core/      renderer, camera, loop, input, state, math, effects
   scenes/    menu, race, results
-  vehicles/  cars and rendering
+  vehicles/  car roster, physics, 3D bodies and paint
   weapons/   projectiles and pickups
-  powerups/  boosts
-  maps/      tracks and environments
+  powerups/  boost
+  maps/      track layout and scenery
   ai/        rival cars
   ui/        HUD and styles
   audio/     sounds and music
   platform/  CrazyGames integration
-  assets/
-    cars/    ten individual toy-car SVG sprites
+  assets/    images and models (`cars/` holds the old SVG sprites, not used by the 3D game)
+scripts/     project rules check
 tests/       Playwright smoke tests
 ```
+
+Which code belongs where, and the rules for AI agents: [AGENTS.md](AGENTS.md).
 
 ## Workflow
 

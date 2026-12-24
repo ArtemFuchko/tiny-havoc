@@ -1,10 +1,16 @@
 import { el } from '../ui/dom';
-import { showMenu } from './menu';
 
-export function showResults(score: number, onRestart: () => void): void {
-  el('#card').innerHTML =
-    '<h1>RACE OVER</h1><div class="slogan">TINY HAVOC GRAND PRIX</div>' +
-    `<p>Race finished. Combat bonus: <strong>${score}</strong> points.</p>` +
-    '<button id="start">RACE AGAIN</button><small>GRAB. BLAST. LAST.</small>';
-  showMenu(onRestart);
+export function bindResults(onAgain: () => void, onMenu: () => void): void {
+  el('#again').onclick = onAgain;
+  el('#menu').onclick = onMenu;
+}
+
+export function showResults(place: number, total: number): void {
+  el('#result-title').textContent = place === 1 ? 'YOU WIN!' : 'RACE FINISHED';
+  el('#result-copy').textContent = `You finished ${place} of ${total}`;
+  el('#result').classList.remove('hidden');
+}
+
+export function hideResults(): void {
+  el('#result').classList.add('hidden');
 }

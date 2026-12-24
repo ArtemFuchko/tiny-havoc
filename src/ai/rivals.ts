@@ -1,34 +1,28 @@
-import { dist, pick, rand } from '../core/math';
+import { angleDelta, clamp } from '../core/math';
 import { state } from '../core/state';
-import type { Car } from '../core/types';
-import { createCar } from '../vehicles/car';
-import { shoot } from '../weapons/bullets';
+import type { DriveInput, Racer } from '../core/types';
+import { TRACK_LENGTH, pointAt } from '../maps/track';
+import { drive } from '../vehicles/physics';
+import { shoot } from '../weapons/projectiles';
 
-const COLORS = ['#d75a45', '#65a5a0', '#8c82bd'] as const;
+const PACE = 31;
 
-/** Rivals enter from a random edge every 1.4-2.4 s, up to 6 at a time. */
-export function spawnRivals(dt: number): void {
-  state.spawn -= dt;
-  if (state.spawn > 0 || state.enemies.length >= 6) return;
-  const { w, h } = state;
-  const side = Math.floor(rand(0, 4));
-  const x = side === 0 ? 0 : side === 1 ? w : rand(0, w);
-  const y = side === 2 ? 0 : side === 3 ? h : rand(0, h);
-  state.enemies.push(createCar(x, y, pick(COLORS), rand(0, Math.PI * 2), 0.95));
-  state.spawn = rand(1.4, 2.4);
+/** Steers to a point ahead on the rival's own lane, using the same physics as the player. */
+function steerAhead(car: Racer): DriveInput {
+  const p = pointAt(car.progress + 9 + car.speed * 0.25);
+  const lane = car.lane + Math.sin(state.elapsed * 0.6 + car.pace * 40) * 1.2;
+  const target = Math.atan2(-(p.z + p.tx * lane - car.z), p.x - p.tz * lane - car.x);
+  return { steer: clamp(-angleDelta(car.heading, target) * 2.6, -1, 1), throttle: 1, boost: false };
 }
 
-/** Simple chase: face the player, creep forward, fire when within 330 px. */
-export function steerRivals(target: Car, dt: number): void {
-  for (const e of state.enemies) {
-    const a = Math.atan2(target.y - e.y, target.x - e.x);
-    e.a = a;
-    e.x += Math.cos(a) * 62 * dt;
-    e.y += Math.sin(a) * 62 * dt;
-    e.cd -= dt;
-    if (e.cd <= 0 && dist(e, target) < 330) {
-      shoot(e, a, true);
-      e.cd = rand(1.2, 2);
-    }
+export function updateRival(car: Racer, player: Racer, dt: number): void {
+  // Light rubber band keeps the pack around the player.
+  const gap = clamp((player.progress - car.progress) / 60, -1, 1);
+  drive(car, steerAhead(car), dt, PACE * car.pace + gap * 2.5);
+  car.cooldown = Math.max(0, car.cooldown - dt);
+  const near = Math.abs(player.progress - car.progress) < TRACK_LENGTH * 0.08;
+  if (car.cooldown === 0 && near && Math.random() < dt * 0.11) {
+    shoot(car, 'BLASTER');
+    car.cooldown = 1.9;
   }
 }
