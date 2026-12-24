@@ -7,13 +7,13 @@ import { meshopt } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 const FROM = new URL('./cars/out/', import.meta.url).pathname;
-const TO = new URL('../src/assets/cars/', import.meta.url).pathname;
+const ASSETS = new URL('../src/assets/', import.meta.url).pathname;
+const PROPS = new Set(readdirSync(new URL('./props/', import.meta.url)).map((f) => f.replace('.py', '')));
 const FAR_SHARE = 0.2; // triangles left in the far version
 const FAR_ERROR = 0.02;
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-mkdirSync(TO, { recursive: true });
 const cars = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(FROM).filter((f) => f.endsWith('.glb') && !f.endsWith('_draft.glb')).map((f) => f.slice(0, -4));
 
 /** Fewer triangles over the same corners, so the far version costs only a second index list. */
@@ -27,6 +27,8 @@ function lighter(primitive) {
 }
 
 for (const car of cars) {
+  const TO = `${ASSETS}${PROPS.has(car) ? 'maps' : 'cars'}/`;
+  mkdirSync(TO, { recursive: true });
   const doc = await io.read(`${FROM}${car}.glb`);
   const root = doc.getRoot();
   const scene = root.listScenes()[0];

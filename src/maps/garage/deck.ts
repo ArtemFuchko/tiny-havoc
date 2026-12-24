@@ -68,6 +68,15 @@ function buildRamps(): void {
   }
 }
 
+/** Metal plates that lead from the road to both ends of the wrench. */
+function buildPlates(route: number, metal: THREE.Material): void {
+  const { from, to, half } = routeInfo(route);
+  const w = half + 0.9;
+  for (const [a, b] of [[0.004, 0.2], [0.8, 0.996]] as const) {
+    sweep([[-w, -1.2, 0], [-w, 0.06, 0.05], [w, 0.06, 0.95], [w, -1.2, 1], [-w, -1.2, 0]], metal, { tile: 24, route, from: from + (to - from) * a, to: from + (to - from) * b, shadow: true });
+  }
+}
+
 /** Rusty pipe around a shortcut: a ribbed tunnel with thick lips. */
 function buildPipe(route: number, rust: THREE.Material): void {
   const { from, to, half } = routeInfo(route);
@@ -94,5 +103,5 @@ export function buildDeck(): void {
   const rust = metalRoad() as THREE.MeshStandardMaterial;
   rust.color.set('#d58a58');
   rust.side = THREE.DoubleSide;
-  plan.shortcuts.forEach(({ kind }, i) => kind === 'pipe' && buildPipe(i + 1, rust));
+  plan.shortcuts.forEach(({ kind }, i) => (kind === 'pipe' ? buildPipe(i + 1, rust) : buildPlates(i + 1, rust)));
 }

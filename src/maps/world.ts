@@ -5,6 +5,16 @@ import { scene } from '../core/renderer';
 export const world = new THREE.Group();
 scene.add(world);
 
+type Tick = (dt: number, time: number) => void;
+let ticks: Tick[] = [];
+let time = 0;
+/** Registers something that moves on this map. */
+export const onTick = (tick: Tick): void => void ticks.push(tick);
+export function updateWorld(dt: number): void {
+  time += dt;
+  for (const tick of ticks) tick(dt, time);
+}
+
 /** Shared things (loaded models and their paint) are marked with `userData.shared` and stay in memory. */
 export function clearWorld(): void {
   world.traverse((o) => {
@@ -18,6 +28,7 @@ export function clearWorld(): void {
     if (o instanceof THREE.InstancedMesh) o.dispose();
   });
   world.clear();
+  ticks = [];
 }
 
 export function add<T extends THREE.Object3D>(object: T): T {

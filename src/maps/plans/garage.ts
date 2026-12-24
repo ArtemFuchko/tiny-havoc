@@ -18,6 +18,6 @@ export const GARAGE: TrackPlan = {
     // Through a rusty exhaust pipe: a little shorter and safe, but there are no crates inside.
     { kind: 'pipe', layout: [[118, -98, 7.6], [142, -82, 7.2], [166, -50, 6], [187, -12, 4.2], [202, 16, 3]], half: 4.6, open: false, lure: 0.45 },
     // Over the pit on a wrench: much shorter, but one bump and the car is down.
-    { kind: 'wrench', layout: [[205, 40, 2], [170, 60, 1.4], [122, 88, 0.8], [84, 112, 0.3], [54, 131, 0]], half: 4.4, open: true, lure: 0.35 },
+    { kind: 'wrench', layout: [[205, 40, 2], [167, 63, 1.5], [129.5, 85.5, 1], [92, 108, 0.5], [54, 131, 0]], half: 4.4, open: true, lure: 0.35 },
   ],
 };

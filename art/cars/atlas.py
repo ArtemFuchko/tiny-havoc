@@ -113,7 +113,7 @@ def _islands(part, seen):
 def add_occluders():
     """Twins and copies only throw soft shadows while the originals are painted."""
     ground = bpy.data.meshes.new('ground')
-    ground.from_pydata([(-30, -30, -0.02), (30, -30, -0.02), (30, 30, -0.02), (-30, 30, -0.02)], [], [(0, 1, 2, 3)])
+    ground.from_pydata([(-30, -30, -0.02), (400, -30, -0.02), (400, 30, -0.02), (-30, 30, -0.02)], [], [(0, 1, 2, 3)])
     bpy.context.collection.objects.link(bpy.data.objects.new('ground', ground))
     for part in PARTS:
         places = every_placement(part)

@@ -5,7 +5,7 @@ import { el } from '../ui/dom';
 import { pips } from '../ui/tags';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
-import { MAPS, mapFromAddress, openMap } from '../maps/circuit';
+import { MAPS, mapFromAddress, mapReady, openMap } from '../maps/circuit';
 import { buildPickups } from '../weapons/pickups';
 import { closeShowroom, showCar } from './showroom';
 
@@ -100,8 +100,24 @@ function statsCard({ speed, armor, action, super: ultimate }: CarSpec): string {
   return `<div class="stat-row">SPEED ${speed} <span>ARMOR</span> <span class="pips">${pips(armor, 4)}</span></div>${row('', action)}${row('super', ultimate)}`;
 }
 
+/** All eight cars race and the map has its own models, so START waits until everything has arrived. */
+function waitForFiles(): void {
+  const start = el<HTMLButtonElement>('#start');
+  const wanted = map;
+  start.disabled = true;
+  start.textContent = 'LOADING...';
+  void loadCar(spec()).then(() => Promise.all([loadAllCars(), mapReady()])).then(() => {
+    if (wanted !== map) return;
+    start.disabled = false;
+    start.textContent = 'START RACE';
+  });
+}
+
 function refresh(): void {
-  if (openMap(map)) buildPickups();
+  if (openMap(map)) {
+    buildPickups();
+    waitForFiles();
+  }
   const lists: Record<Tab, () => HTMLElement[]> = { maps: mapOptions, cars: carOptions, paint: paintOptions, stickers: stickerOptions };
   el('#options').className = tab;
   el('#options').replaceChildren(...lists[tab]());
@@ -122,15 +138,7 @@ export function buildMenu(onStart: (car: number) => void): void {
     spot = b.dataset.spot as Spot;
     refresh();
   }));
-  const start = el<HTMLButtonElement>('#start');
-  start.onclick = () => onStart(selected);
-  // All eight cars race, so the race waits until every model has arrived.
-  start.disabled = true;
-  start.textContent = 'LOADING...';
-  void loadCar(spec()).then(loadAllCars).then(() => {
-    start.disabled = false;
-    start.textContent = 'START RACE';
-  });
+  el('#start').onclick = () => onStart(selected);
 }
 
 export function openMenu(): void {

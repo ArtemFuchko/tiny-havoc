@@ -5,7 +5,7 @@ from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
 
 from bodywork import SHIFT
-from kit import PARTS, V
+from kit import PARTS, STATIC, V
 from studio import every_placement
 
 
@@ -72,7 +72,7 @@ def seen_faces():
     for part in PARTS:
         flags = []
         spins = part.node in SHIFT
-        moves = part.node != 'body' and not spins
+        moves = part.node != 'body' and not spins and part.node not in STATIC
         tree = own[part.node] if spins else body
         places = [Matrix(), *part.copies]
         places = [places[i] for i in sorted({0, len(places) // 2, len(places) - 1})]

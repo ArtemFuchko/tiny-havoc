@@ -12,12 +12,15 @@ import { clearWorld } from './world';
 /** Maps the player can choose. */
 export const MAPS: readonly TrackPlan[] = [STADIUM, GARAGE];
 
-const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void }> = {
+const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void | Promise<void> }> = {
   stadium: { mood: { haze: '#a9cfe0', near: 90, far: 430, sky: '#d9ecff', ground: '#77704f', ambient: 1.5, sun: '#ffe9c4', power: 3 }, build: buildStadium },
   garage: { mood: { haze: '#a98a68', near: 160, far: 820, sky: '#ffe6c4', ground: '#6a5344', ambient: 1.55, sun: '#ffdba8', power: 2.9 }, build: buildGarage },
 };
 
 let current: TrackPlan | null = null;
+let ready: Promise<void> = Promise.resolve();
+/** Resolves when everything on the current map has arrived. */
+export const mapReady = (): Promise<void> => ready;
 
 /** Tears the old map down and puts the new one together. */
 export function openMap(plan: TrackPlan): boolean {
@@ -27,7 +30,7 @@ export function openMap(plan: TrackPlan): boolean {
   useTrack(plan);
   const { mood, build } = THEMES[plan.theme];
   setMood(mood);
-  build();
+  ready = Promise.resolve(build());
   buildGantry();
   return true;
 }

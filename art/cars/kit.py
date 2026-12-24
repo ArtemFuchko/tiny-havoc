@@ -30,12 +30,14 @@ class Part:
 PARTS: list[Part] = []
 PIVOTS: dict[str, Vector] = {}
 MARKS: dict[str, tuple] = {}
+STATIC: set[str] = set()  # nodes of their own that never move, such as props on a map
 
 
 def reset():
     PARTS.clear()
     PIVOTS.clear()
     MARKS.clear()
+    STATIC.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 

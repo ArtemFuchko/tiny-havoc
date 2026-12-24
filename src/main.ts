@@ -8,6 +8,7 @@ import { startLoop } from './core/loop';
 import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { state } from './core/state';
+import { updateWorld } from './maps/world';
 import { buildMenu, closeMenu, openMenu, selectedCar } from './scenes/menu';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
@@ -44,6 +45,7 @@ openMenu();
 startLoop((dt, real) => {
   if (needsRotation()) return;
   watchFrameRate(real);
+  updateWorld(dt);
   updateShowroom(dt);
   updateRace(dt, real);
   render();
