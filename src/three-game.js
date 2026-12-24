@@ -16,7 +16,7 @@ const SPECS=[
  {name:'Military',color:'#77834c',accent:'#d6c9a0',kind:'heavy'}
 ];
 
-const canvas=document.querySelector('#game')!;
+const canvas=document.querySelector('#game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#a9c5c6');
 scene.fog=new THREE.Fog('#a9c5c6',100,260);
