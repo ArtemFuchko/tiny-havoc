@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import { beside } from '../sweep';
 import { plan, pointAt, routeInfo } from '../track';
 import { add, onTick } from '../world';
-import { loadProps, put, type Place, type PropName } from './kit';
-import { FLOOR, boxes, halo } from './room';
+import { loadProps, put, spot, type Place, type PropName, type Props } from '../kit';
+import { boxes, halo } from '../pieces';
+import { FLOOR } from './room';
 import { timber } from './surfaces';
 
 const ROOF = 176;
-const spot = (x: number, y: number, z: number, size: number, turn = 0, lean = 0, roll = 0): Place => ({ x, y, z, size, turn, lean, roll });
 
 /** Benches beside the road bring tools up to the height of the cars: x, z, width, depth, height of the top. */
 const BENCHES = [
@@ -39,14 +39,14 @@ const PLACES: Partial<Record<PropName, readonly Place[]>> = {
 
 const LAMPS = [[-120, 70, 170], [40, 72, 176], [-232, 68, 40], [-150, 74, -150], [70, 78, -150], [250, 70, -110], [252, 66, 60], [10, 40, 14]] as const;
 
-function buildLamps(props: Awaited<ReturnType<typeof loadProps>>): void {
+function buildLamps(props: Props): void {
   put(props, 'lamp', LAMPS.map(([x, y, z]) => spot(x, y, z, 13)));
   boxes(new THREE.MeshLambertMaterial({ color: '#2c2628' }), LAMPS.map(([x, y, z]) => [x, (y + ROOF) / 2, z, 0.9, ROOF - y, 0.9] as const), false);
   LAMPS.forEach(([x, y, z]) => halo(x, y - 26, z, 74, '#ffb85c', 0.55));
 }
 
 /** The wrench lies along its shortcut; plates lead to it from both sides. */
-function buildWrench(props: Awaited<ReturnType<typeof loadProps>>): void {
+function buildWrench(props: Props): void {
   const route = plan.shortcuts.findIndex(({ kind }) => kind === 'wrench') + 1;
   if (!route) return;
   const { from, to } = routeInfo(route);
@@ -91,7 +91,7 @@ export async function buildProps(): Promise<void> {
   const here = plan;
   buildBenches();
   buildSparks();
-  const props = await loadProps();
+  const props = await loadProps(['tools', 'parts', 'redcar']);
   if (plan !== here) return;
   for (const [name, places] of Object.entries(PLACES) as [PropName, readonly Place[]][]) put(props, name, places);
   buildLamps(props);

@@ -3,10 +3,10 @@ import { pointAt, routeInfo } from './track';
 import { add } from './world';
 
 /** Simple planks for a narrow way; maps with their own bridges do not need it. */
-export function buildPlanks(route: number): void {
+export function buildPlanks(route: number, color = '#c79352'): void {
   const { from, to, half } = routeInfo(route);
   const count = Math.round((to - from) / 2);
-  const planks = add(new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.5, half * 2 + 1), new THREE.MeshStandardMaterial({ color: '#c79352', roughness: 0.7 }), count));
+  const planks = add(new THREE.InstancedMesh(new THREE.BoxGeometry(2.1, 0.5, half * 2 + 1), new THREE.MeshStandardMaterial({ color, roughness: 0.7 }), count));
   const m = new THREE.Matrix4();
   for (let k = 0; k < count; k++) {
     const p = pointAt(from + 0.5 + (k / count) * (to - from - 1), route);

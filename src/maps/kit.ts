@@ -1,34 +1,47 @@
 import * as THREE from 'three';
-import { loadPicture, loadShape } from '../../core/models';
-import { reflections } from '../../core/renderer';
-import { add } from '../world';
+import { loadPicture, loadShape } from '../core/models';
+import { reflections } from '../core/renderer';
+import { add } from './world';
 
-// Tools and car parts from `art/props`. One paint picture per set, copies of a prop share one draw call.
-const SETS = ['tools', 'parts', 'redcar'] as const;
-export type PropName = 'chest' | 'can' | 'wrench' | 'screwdriver' | 'hammer' | 'tyres' | 'engine' | 'plug' | 'nut' | 'bolt' | 'gear' | 'battery' | 'lamp' | 'jack' | 'redcar';
+// Things from `art/props`. One paint picture per set, copies of a prop share one draw call.
+const SETS = {
+  tools: ['chest', 'can', 'wrench', 'screwdriver', 'hammer'],
+  parts: ['tyres', 'engine', 'plug', 'nut', 'bolt', 'gear', 'battery', 'lamp', 'jack'],
+  redcar: ['redcar'],
+  street: ['hydrant', 'cone', 'coffee', 'bin', 'post'],
+  winter: ['snowman', 'mitten', 'sled', 'shovel', 'fir', 'snowballs'],
+  boot: ['boot'],
+  bluecar: ['bluecar'],
+  houses: ['redhouse', 'bluehouse', 'shop'],
+} as const;
+type SetName = keyof typeof SETS;
+export type PropName = (typeof SETS)[SetName][number];
 /** Where a copy stands: place, size, turn around the vertical axis, lean along and across, in degrees. */
 export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number }
+export const spot = (x: number, y: number, z: number, size: number, turn = 0, lean = 0, roll = 0): Place => ({ x, y, z, size, turn, lean, roll });
 
 interface Prop { node: THREE.Object3D; paint: THREE.Material }
-let loading: Promise<Map<string, Prop>> | null = null;
+export type Props = ReadonlyMap<string, Prop>;
+const arrived = new Map<string, Prop>();
+const loading = new Map<SetName, Promise<void>>();
 const glowing = new THREE.MeshBasicMaterial({ vertexColors: true });
 glowing.userData.shared = true;
 
-async function loadSet(set: string, props: Map<string, Prop>): Promise<void> {
+async function loadSet(set: SetName): Promise<void> {
   const [{ nodes }, map, data] = await Promise.all([loadShape(`maps/${set}`), loadPicture(`maps/${set}_color`, true), loadPicture(`maps/${set}_data`, false)]);
   const paint = new THREE.MeshStandardMaterial({ map, roughnessMap: data, metalnessMap: data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.6 });
   paint.userData.shared = true;
-  nodes.forEach((node, name) => props.set(name, { node, paint }));
+  nodes.forEach((node, name) => arrived.set(name, { node, paint }));
 }
 
 /** The files are asked for once and stay in memory. */
-export function loadProps(): Promise<Map<string, Prop>> {
-  loading ??= (async () => {
-    const props = new Map<string, Prop>();
-    await Promise.all(SETS.map((set) => loadSet(set, props)));
-    return props;
-  })();
-  return loading;
+export async function loadProps(sets: readonly SetName[]): Promise<Props> {
+  await Promise.all(sets.map((set) => {
+    const going = loading.get(set) ?? loadSet(set);
+    loading.set(set, going);
+    return going;
+  }));
+  return arrived;
 }
 
 const DEGREE = Math.PI / 180;
@@ -36,7 +49,7 @@ export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0 }: Place):
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size, size, size));
 
 /** Puts copies of a prop on the map; `light` takes the version with fewer triangles. */
-export function put(props: Map<string, Prop>, name: PropName, spots: readonly Place[], light = false): void {
+export function put(props: Props, name: PropName, spots: readonly Place[], light = false): void {
   const prop = props.get(light ? `${name}_far` : name);
   const full = props.get(name);
   if (!prop || !full) throw new Error(`No such prop: ${name}`);
