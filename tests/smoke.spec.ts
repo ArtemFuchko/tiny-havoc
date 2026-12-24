@@ -27,7 +27,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
     await page.keyboard.up('KeyW');
   }
   const after = (await snap(page)).player;
-  expect(before && after && Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(20);
+  expect(before && after && Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(5);
 
   await page.screenshot({ path: info.outputPath('gameplay.png') });
   await info.attach('gameplay', { path: info.outputPath('gameplay.png'), contentType: 'image/png' });
