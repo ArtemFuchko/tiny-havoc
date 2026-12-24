@@ -2,9 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17251d">
 <title>TINY HAVOC — Grab. Blast. Last.</title>
 </head>
-<body><canvas id="game"></canvas><div id="hud"><div class="brand">TINY HAVOC<div class="tag">GRAB. BLAST. LAST.</div></div><div class="panel">SCORE <b id="score">0</b><br>HULL <b id="hp">3</b><br>WEAPON <span class="weapon" id="weapon">BLASTER</span></div><div class="bottom">WASD / ARROWS: DRIVE · SPACE: FIRE · E: PICK UP · SHIFT: BOOST</div></div>
-<div id="mobile"><button data-key="left">↶</button><button data-key="up">▲</button><button data-key="down">▼</button><button data-key="right">↷</button><button class="fire" data-key="fire">●</button></div>
-<div id="overlay"><div id="card"><h1>TINY HAVOC</h1><div class="slogan">GRAB. BLAST. LAST.</div><p>A tiny car. A very big grudge.<br>Race the tabletop arena, collect weapons and take out rival toy cars.</p><button id="start">START MAYHEM</button><small>Desktop: WASD / arrows to drive, SPACE to fire, E to swap weapon, SHIFT to boost.<br>Mobile: use the on-screen controls.</small></div></div>
-<script type="module" src="./src/main.ts"></script></body></html>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div class="brand">TINY HAVOC<div class="tag">GRAB. BLAST. LAST.</div></div>
+  <div class="panel">HITS <b id="score">0</b><br>HULL <b id="hp">3</b><br>WEAPON <span class="weapon" id="weapon">BLASTER</span></div>
+  <div class="bottom">WASD / ARROWS: DRIVE · SPACE: FIRE · SHIFT: BOOST</div>
+</div>
+<div id="mobile">
+  <button data-key="left">↶</button><button data-key="up">▲</button><button data-key="down">▼</button><button data-key="right">↷</button><button class="fire" data-key="fire">●</button><button class="boost" data-key="boost">⚡</button>
+</div>
+<div id="overlay"><div id="card">
+  <h1>TINY HAVOC</h1><div class="slogan">GRAB. BLAST. LAST.</div>
+  <p>Eight toy cars. One closed circuit. Four laps.<br>Race through the canyon, blast your rivals and cross the finish line first.</p>
+  <button id="start">START RACE</button>
+  <small>Desktop: WASD / arrows to drive, SPACE to fire, SHIFT to boost.<br>Mobile: use the on-screen controls.</small>
+</div></div>
+<script type="module" src="./src/main.ts"></script>
+</body></html>
