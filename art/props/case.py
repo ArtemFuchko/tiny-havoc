@@ -17,6 +17,7 @@ def arch(x, w, z0, z1, k=2.5):
 
 def pencilcase():
     o = spot('pencilcase')
+    kit.KEEP.add('lining')
     k = dict(node='pencilcase')
 
     def patches(g, base):

@@ -35,8 +35,8 @@ el('#mute').onclick = () => {
   el('#mute').blur(); // SPACE must attack, not press this button again
 };
 showMute();
-addEventListener('resize', resize);
 resize();
+new ResizeObserver(resize).observe(el('#game')); // also when a browser bar slides in or out
 buildMenu(play);
 bindResults(() => play(selectedCar()), () => {
   stopRace();

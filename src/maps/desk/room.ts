@@ -39,7 +39,7 @@ function buildDrawer(): void {
 }
 
 function picture(map: THREE.Texture, x: number, y: number, z: number, w: number, h: number, turn: number, tilt = 0, lit = false): void {
-  const mesh = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshBasicMaterial({ map, fog: false }) : new THREE.MeshLambertMaterial({ map })));
+  const mesh = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit ? new THREE.MeshBasicMaterial({ map }) : new THREE.MeshLambertMaterial({ map })));
   mesh.rotation.set(0, turn, tilt, 'YXZ');
   mesh.position.set(x, y, z);
 }
@@ -74,8 +74,8 @@ function buildWalls(): void {
   const paint = (name: Drawing): THREE.Texture => maps.get(name) ?? (maps.set(name, drawing(name)), maps.get(name) as THREE.Texture);
   for (const [name, x, y, w, tilt] of PICTURES) picture(paint(name), x, y, back + 1, w, w * 0.75, 0, (tilt * Math.PI) / 180);
   for (const [name, z, y, w, tilt] of [['timetable', 8, 128, 84, 0], ['rocket', 88, 146, 54, 5], ['house', 96, 92, 54, -4], ['car', 158, 122, 58, 3]] as const) picture(paint(name), right - 1, y, z, w, w * 0.75, LEFTWARD, (tilt * Math.PI) / 180);
-  picture(farRoom(), (left + right) / 2, FLOOR + tall / 2, front, right - left, tall, Math.PI);
-  picture(farRoom(), left, FLOOR + tall / 2, (front + back) / 2, front - back, tall, Math.PI / 2);
+  picture(farRoom(), (left + right) / 2, FLOOR + tall / 2, front, right - left, tall, Math.PI, 0, true);
+  picture(farRoom(), left, FLOOR + tall / 2, (front + back) / 2, front - back, tall, Math.PI / 2, 0, true);
   board(left, right, back, front, FLOOR, new THREE.MeshLambertMaterial({ map: deskWood('#e6c596', '#c99a68') }), 260);
   boxes(new THREE.MeshLambertMaterial({ color: '#5fb7a8' }), [[-60, FLOOR + 2, 400, 520, 4, 260]], false);
 }

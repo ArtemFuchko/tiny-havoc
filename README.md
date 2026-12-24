@@ -53,6 +53,9 @@ The numbers come from thousands of simulated bot races (`npm run balance`). With
 - **Snowy street**: 1370 m on the sidewalk of a big city on a winter evening, 3 laps. A figure eight: the lower road goes through a tunnel in a snow heap, the upper one flies over a hole in its roof, so there is no way from one to the other.
   - Two jumps: over the tunnel, and from a high wall over a frozen puddle.
   - Two shortcuts: through an old boot (safe) and along an icy plank over a storm drain (no barriers).
+- **School desk**: 1240 m on a pupil's desk on a sunny day, 3 laps. Up a cliff of books, once around the globe and over the own road on a cardboard bridge.
+  - Two jumps: over an open drawer full of pencils, and over spilled ink.
+  - Two shortcuts: through a pencil case (safe) and down a steel ruler (no barriers).
 
 Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a forest, 4 laps) comes back reworked; for now it is hidden and opens only with `?track=stadium`.
 
@@ -89,7 +92,7 @@ Phones play in landscape: an upright phone is asked to rotate.
 | --- | --- |
 | Turbo, ram, pull of a harpoon | The edges blur and white speed lines fly past; the car and its neighbours stay sharp |
 | Usual top speed | A light blur at the edges, for every car |
-| A hit | Red edges, and what the road is covered with lands on the glass: snow, oil or mud. So do hard landings and driving on the edge |
+| A hit | Red edges, and what the road is covered with lands on the glass: snow, oil, mud or ink. So do hard landings and driving on the edge |
 | Driving into an oil lake | Drops of oil that run down |
 | The car spins | The colours fade |
 | The player spins a rival nearby | Time slows down for 0.4 seconds, at most once in 3 seconds |
@@ -101,9 +104,9 @@ None of them changes the race. Slow devices keep the blur for turbo only, the sl
 
 ## Where it is now
 
-Done: two maps, Garage and Snowy street (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
+Done: three maps, Garage, Snowy street and School desk (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
 
-`?track=garage` or `?track=snowy` opens a map directly, `?track=proving` opens a test track.
+`?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track.
 
 Next: toy-world tracks, music, online races, CrazyGames release.
 

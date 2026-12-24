@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { angleDelta, clamp, damp } from './math';
-import { camera } from './renderer';
+import { camera, view } from './renderer';
 import { isBoosting, type Racer } from './types';
 
 // Low chase camera behind the car, far enough back to see who is catching up.
@@ -41,13 +41,14 @@ export function followCar(car: Racer, dt: number, snap = false): void {
 }
 
 /** Slow orbit around the car in the menu; the car sits in the free right half of the screen. */
-export function orbit(x: number, y: number, z: number, angle: number, height: number): void {
-  const wide = innerWidth > innerHeight;
-  if (wide) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.24, 0, innerWidth, innerHeight);
-  else camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.3, innerWidth, innerHeight);
+export function orbit(x: number, y: number, z: number, angle: number, up: number): void {
+  const { width, height } = view;
+  const wide = width > height;
+  if (wide) camera.setViewOffset(width, height, -width * 0.24, 0, width, height);
+  else camera.setViewOffset(width, height, 0, height * 0.3, width, height);
   setFov(camera, 34);
   const r = wide ? 11.5 : 17;
-  camera.position.set(x + Math.cos(angle) * r, y + height, z + Math.sin(angle) * r);
+  camera.position.set(x + Math.cos(angle) * r, y + up, z + Math.sin(angle) * r);
   camera.lookAt(x, y + 0.7, z);
 }
 

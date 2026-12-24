@@ -36,7 +36,7 @@ const PLACES: Partial<Record<PropName, readonly Place[]>> = {
   book_orange: [spot(286, 37.2, 150, 15, 89), spot(282, 0.0, -196, 15, 80), spot(150, 9.3, -196, 14, 12)],
 };
 /** Many copies, or far from the road: fewer triangles are enough. */
-const LIGHT: ReadonlySet<PropName> = new Set(['paperball', 'scissors', 'glue', 'eraser', 'sharpener', 'tape', 'calculator']);
+const LIGHT: ReadonlySet<PropName> = new Set(['paperball', 'scissors', 'eraser', 'sharpener', 'tape', 'calculator']);
 
 const all = new Map<PropName, Place[]>();
 const more = (name: PropName, place: Place): void => void all.set(name, [...(all.get(name) ?? []), place]);

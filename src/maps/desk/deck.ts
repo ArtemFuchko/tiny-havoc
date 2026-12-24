@@ -71,13 +71,24 @@ export function buildDeck(): void {
   buildLanes();
 }
 
+/** Another part of the road passes here, so nothing may stand in the way. */
+function roadBelow(metres: number, x: number, z: number): boolean {
+  for (let other = 0; other < TRACK_LENGTH; other += 4) {
+    const away = Math.abs(other - metres);
+    if (Math.min(away, TRACK_LENGTH - away) < 70) continue;
+    const p = pointAt(other);
+    if (Math.hypot(p.x - x, p.z - z) < RAIL + 16) return true;
+  }
+  return false;
+}
+
 export interface Support { x: number; z: number; tall: number; turn: number }
 /** Places for the book stacks under the cardboard. */
 export function supports(): Support[] {
   const spots: Support[] = [];
   const stand = (metres: number, route: number): void => {
     const p = pointAt(metres, route);
-    if (p.solid && p.y > 4) spots.push({ x: p.x, z: p.z, tall: p.y - 2.4, turn: (Math.atan2(-p.tz, p.tx) * 180) / Math.PI + 90 });
+    if (p.solid && p.y > 4 && (route || !roadBelow(metres, p.x, p.z))) spots.push({ x: p.x, z: p.z, tall: p.y - 2.4, turn: (Math.atan2(-p.tz, p.tx) * 180) / Math.PI + 90 });
   };
   for (let metres = 190; metres < TRACK_LENGTH; metres += 36) if (!onBooks(metres)) stand(metres, 0);
   plan.shortcuts.forEach(({ kind }, i) => {

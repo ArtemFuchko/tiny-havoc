@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { reflections } from '../../core/renderer';
-import { canvasTexture, seeded } from '../textures';
+import { blurred, canvasTexture, seeded } from '../textures';
 
 /** Squared paper with lanes drawn in marker and grey tyre tracks. One tile is 26 m long. */
 const paperRoad = (): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h) => {
@@ -83,19 +83,18 @@ export const deskWood = (light = '#d99a58', dark = '#a9642d'): THREE.CanvasTextu
   const random = seeded(33);
   c.fillStyle = light;
   c.fillRect(0, 0, w, h);
-  c.filter = 'blur(3px)';
-  for (let i = 0; i < 420; i++) {
-    const [y, x, long, thick] = [random() * h, random() * w, 160 + random() * 560, 2 + random() * 9];
-    c.fillStyle = random() > 0.4 ? dark : '#f0bd80';
-    c.globalAlpha = 0.07 + random() * 0.17;
-    for (const dx of [-w, 0]) for (const dy of [-h, 0, h]) {
-      c.beginPath();
-      c.ellipse(x + dx + long / 2, y + dy, long, thick, 0, 0, Math.PI * 2);
-      c.fill();
+  blurred(c, 3, (l) => {
+    for (let i = 0; i < 420; i++) {
+      const [y, x, long, thick] = [random() * h, random() * w, 160 + random() * 560, 2 + random() * 9];
+      l.fillStyle = random() > 0.4 ? dark : '#f0bd80';
+      l.globalAlpha = 0.07 + random() * 0.17;
+      for (const dx of [-w, 0]) for (const dy of [-h, 0, h]) {
+        l.beginPath();
+        l.ellipse(x + dx + long / 2, y + dy, long, thick, 0, 0, Math.PI * 2);
+        l.fill();
+      }
     }
-  }
-  c.filter = 'none';
-  c.globalAlpha = 1;
+  });
 });
 
 /** Wet ink. */
@@ -176,9 +175,9 @@ export const sunnyDay = (): THREE.CanvasTexture => canvasTexture(256, 256, (c, w
   g.addColorStop(0.8, '#e8f8ff');
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
-  c.filter = 'blur(5px)';
-  for (const [x, y, r] of [[60, 70, 24], [86, 62, 30], [112, 74, 24], [190, 110, 20], [212, 104, 26]] as const) disc(c, x, y, r, '#ffffff');
-  c.filter = 'blur(2px)';
+  blurred(c, 5, (l) => {
+    for (const [x, y, r] of [[60, 70, 24], [86, 62, 30], [112, 74, 24], [190, 110, 20], [212, 104, 26]] as const) disc(l, x, y, r, '#ffffff');
+  });
   for (const [x, y, r, color] of [[20, 262, 60, '#4f9e4a'], [110, 276, 70, '#67b553'], [210, 262, 64, '#4a9447']] as const) disc(c, x, y, r, color);
 });
 
