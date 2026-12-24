@@ -158,7 +158,9 @@ function newRace(){
  const order=[selected,...SPECS.map((_,i)=>i).filter(i=>i!==selected)];
  for(let i=0;i<8;i++){
   const spec=SPECS[order[i]],mesh=makeCar(spec);scene.add(mesh);
-  const r={mesh,spec,u:0.015+i*0.006,offset:(i%2===0?-2.8:2.8),speed:0,lap:0,player:i===0,cool:0,finished:false};
+  const lanes=[-5.1,-1.7,1.7,5.1];
+  const row=Math.floor(i/4);
+  const r={mesh,spec,u:row===0?.003:.965,offset:lanes[i%4],speed:0,lap:0,player:i===0,hasStarted:row===0,cool:0,finished:false};
   racers.push(r);place(r);
  }
  player=racers[0];boost=100;elapsed=0;running=true;
@@ -213,15 +215,16 @@ function update(dt){
  player.offset=THREE.MathUtils.clamp(player.offset+steer*player.speed*.12*dt,-6.25,6.25);
  if(Math.abs(player.offset)>5.65)player.speed*=Math.pow(.965,dt*60);
  if(boosting){boost=Math.max(0,boost-32*dt);player.speed=Math.min(40,player.speed+18*dt);}else boost=Math.min(100,boost+10*dt);
- player.u=(player.u+player.speed*dt/track.getLength())%1;
- if(player.u<.018&&elapsed>2)player.lap++;
+ const playerOldU=player.u;player.u=(player.u+player.speed*dt/track.getLength())%1;
+ if(playerOldU>.95&&player.u<.05){if(player.hasStarted)player.lap++;else player.hasStarted=true;}
  player.cool=Math.max(0,player.cool-dt);
  if(keys.Space||keys.fire)fire();
  for(const r of racers){if(r.player||r.finished)continue;
   const target=26.5+(Math.sin(elapsed*1.2+r.u*8)*2);
   r.speed+=(target-r.speed)*Math.min(1,dt*1.7);
   r.offset=THREE.MathUtils.clamp(Math.sin(elapsed*.8+r.u*18)*2.1,-4.5,4.5);
-  const old=r.u;r.u=(r.u+r.speed*dt/track.getLength())%1;if(r.u<old)r.lap++;
+  const old=r.u;r.u=(r.u+r.speed*dt/track.getLength())%1;
+  if(old>.95&&r.u<.05){if(r.hasStarted)r.lap++;else r.hasStarted=true;}
   if(r.lap>=lapCount&&!r.finished){r.finished=true;r.speed=0;finishOrder.push(r);}
   r.cool=Math.max(0,r.cool-dt);
   if(r.cool===0&&Math.random()<dt*.11&&Math.abs(r.u-player.u)<.18){makeShot(r,'BLASTER');r.cool=1.9;}
