@@ -50,7 +50,11 @@ The numbers come from thousands of simulated bot races (`npm run balance`). With
   - Two jumps. A car that has just been hit is too slow and falls into the pit; it comes back behind the hole and loses about two seconds.
   - Two shortcuts: a rusty exhaust pipe (a little shorter, safe) and a giant wrench over the pit (much shorter, no barriers). Rivals use both.
 
-Next: a snowy city street with a figure-eight road, then a child's playroom. After that the **Stadium** (825 m of flat raceway in a forest, 4 laps) comes back reworked; for now it is hidden and opens only with `?track=stadium`.
+- **Snowy street**: 1370 m on the sidewalk of a big city on a winter evening, 3 laps. A figure eight: the lower road goes through a tunnel in a snow heap, the upper one flies over a hole in its roof, so there is no way from one to the other.
+  - Two jumps: over the tunnel, and from a high wall over a frozen puddle.
+  - Two shortcuts: through an old boot (safe) and along an icy plank over a storm drain (no barriers).
+
+Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a forest, 4 laps) comes back reworked; for now it is hidden and opens only with `?track=stadium`.
 
 ## Rules of combat
 
@@ -81,9 +85,9 @@ Phones play in landscape: an upright phone is asked to rotate.
 
 ## Where it is now
 
-Done: the first map, Garage (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
+Done: two maps, Garage and Snowy street (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
 
-`?track=garage` opens a map directly, `?track=proving` opens a test track.
+`?track=garage` or `?track=snowy` opens a map directly, `?track=proving` opens a test track.
 
 Next: toy-world tracks, music, online races, CrazyGames release.
 

@@ -1,5 +1,5 @@
 // Races bots against each other with the real game rules and prints how often every car wins.
-// Usage: npm run balance -- 400 [garage | stadium]
+// Usage: npm run balance -- 400 [garage | street | stadium]
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 

@@ -17,7 +17,7 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects, `models` (loads files made by `art/`) | Game rules |
 | `src/scenes/` | Menu, showroom, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
 | `src/vehicles/` | `specs` (roster), `physics` (handling), `flight` (ramps, falls, landing), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
-| `src/maps/` | `plans/` (one file per map: points, heights, jumps, shortcuts), `plan` (what a map can say), `track` (geometry maths), `heights`, `road`, `sweep` (pulls a shape along the road), `gantry`, `textures`, `world` (holds the current map), `circuit` (list of maps, swapping), one folder of surroundings per map (`stadium/`, `garage/`) | Cars |
+| `src/maps/` | `plans/` (one file per map: points, heights, jumps, shortcuts), `plan` (what a map can say), `track` (geometry maths), `heights`, `road`, `sweep` (pulls a shape along the road), `gantry`, `textures`, `world` (holds the current map), `circuit` (list of maps, swapping), `kit` (props from `art/`), `pieces` (boxes, light), one folder of surroundings per map (`stadium/`, `garage/`, `street/`) | Cars |
 | `src/garage/` | `profile` (coins, saved paint and stickers), `stickers` (drawings, prices) | Car models, menu |
 | `src/weapons/` | `abilities` (what both buttons do, charges, super meter), `projectiles`, `hazards` (oil, air strike), `damage` (armor, spin, shield), `pickups`, `threats`, `looks` | Driving |
 | `src/audio/` | `sounds`: every effect is synthesised in code | |
@@ -43,7 +43,7 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - Nothing may assume a flat road: take the height from `car.y`, `car.road` or `pointAt().y`. A jump must be passable at 80% of the top speed of the slowest car; a fall costs about two seconds.
 - A new map: a file in `plans/`, a folder of surroundings, a line in `circuit.ts`. Shortcuts start and end on the main road and leave it by more than its own width. Everything a map adds goes through `add()` of `world`.
 - The Stadium is hidden until it is reworked: it is not in `MAPS`, open it with `?track=stadium`. Keep it working.
-- `?track=garage` opens a map directly, `?track=proving` opens a test track with heights, two jumps and a shortcut.
+- `?track=garage` or `?track=snowy` opens a map directly, `?track=proving` opens a test track with heights, two jumps and a shortcut.
 - Holding a steering button must build the turn up gradually and never spin the car.
 
 ## Workflow
