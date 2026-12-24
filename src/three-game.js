@@ -3,7 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 import './ui/style.css';
 
 
-const SPECS:CarSpec[]=[
+const SPECS=[
  {name:'Speedster',color:'#e43b35',accent:'#ffd45b',kind:'sport'},
  {name:'Racer',color:'#176be5',accent:'#f2f2f2',kind:'sport'},
  {name:'Bandit',color:'#e9a923',accent:'#292929',kind:'muscle'},
@@ -35,7 +35,7 @@ sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048
 sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;
 scene.add(sun);
 
-const mat=(color:string,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const grass=mat('#71865a'),road=mat('#424849'),roadEdge=mat('#d2c8a9'),white=mat('#f3eee0'),dark=mat('#20282b'),glass= new THREE.MeshStandardMaterial({color:'#9bc9d0',roughness:.22,metalness:.1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
 
@@ -55,7 +55,7 @@ for(let row=0;row<2;row++)for(let col=0;col<12;col++){
  tile.rotation.y=Math.atan2(-startTangent.z,startTangent.x);scene.add(tile);
 }
 function roadMesh(width,y,material){
- const verts:number[]=[],indices:number[]=[];
+ const verts=[],indices=[];
  const steps=480;
  for(let i=0;i<=steps;i++){
   const u=i/steps,p=track.getPointAt(u),t=track.getTangentAt(u),nx=-t.z,nz=t.x;
@@ -73,7 +73,7 @@ for(let i=0;i<120;i++){
  const dash=new THREE.Mesh(new THREE.BoxGeometry(1.1,.035,.16),stripeMat);
  dash.position.set(p.x,.045,p.z);dash.rotation.y=Math.atan2(-t.z,t.x);scene.add(dash);
 }
-function barrier(side:number):void{
+function barrier(side){
  const geo=new THREE.BoxGeometry(2.8,.85,.65),material=mat(side===1?'#e7e2d4':'#c94d3b');
  for(let i=0;i<180;i++){
   const p=track.getPointAt(i/180),t=track.getTangentAt(i/180),nx=-t.z,nz=t.x;
@@ -144,7 +144,7 @@ function newRace(){
  const order=[selected,...SPECS.map((_,i)=>i).filter(i=>i!==selected)];
  for(let i=0;i<8;i++){
   const spec=SPECS[order[i]!]!,mesh=makeCar(spec);scene.add(mesh);
-  const r:Racer={mesh,spec,u:0.015+i*0.006,offset:(i%2===0?-2.8:2.8),speed:0,lap:0,player:i===0,cool:0,finished:false};
+  const r={mesh,spec,u:0.015+i*0.006,offset:(i%2===0?-2.8:2.8),speed:0,lap:0,player:i===0,cool:0,finished:false};
   racers.push(r);place(r);
  }
  player=racers[0]!;boost=100;elapsed=0;running=true;
