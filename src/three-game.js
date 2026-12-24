@@ -164,7 +164,7 @@ function update(dt){
  const throttle=(keys.ArrowUp||keys.KeyW||keys.up?1:0)-(keys.ArrowDown||keys.KeyS||keys.down?1:0);
  const boosting=(keys.ShiftLeft||keys.ShiftRight||keys.boost)&&boost>0;
  const max=boosting?37:27;
- player.speed=THREE.MathUtils.clamp(player.speed+throttle*24*dt,0,max);
+ player.speed=THREE.MathUtils.clamp(player.speed+throttle*55*dt,0,max);
  player.speed*=Math.pow(.985,dt*60);
  player.offset=THREE.MathUtils.clamp(player.offset+steer*player.speed*.12*dt,-5.4,5.4);
  if(boosting){boost=Math.max(0,boost-32*dt);player.speed=Math.min(40,player.speed+18*dt);}else boost=Math.min(100,boost+10*dt);
