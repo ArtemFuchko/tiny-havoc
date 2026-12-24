@@ -129,7 +129,7 @@ function makeCar(spec){
 
 let racers=[],shots=[];
 let selected=0,running=false,elapsed=0,lapCount=4,boost=100;
-const keys:Record<string,boolean>={};
+const keys={};
 let player;
 const $=(id)=>document.getElementById(id);
 const overlay=$<HTMLDivElement>('overlay'),grid=$<HTMLDivElement>('car-grid');
@@ -200,7 +200,7 @@ function update(dt){
 }
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
-function animate():void{requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera);}
 const clock=new THREE.Clock();
 $('start').addEventListener('click',newRace);
 $('again').addEventListener('click',()=>{$('result').classList.add('hidden');newRace();});
