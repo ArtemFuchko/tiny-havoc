@@ -2,9 +2,12 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import { clamp } from '../core/math';
 
 // Track layout only: where the road goes. How it looks lives in circuit.ts.
-export const TRACK_WIDTH = 15;
-export const WALL = 8; // how far a car centre can get from the centre line
-export const CURB = 6.6; // past this the car slows down
+export const TRACK_WIDTH = 26;
+export const CURB_WIDTH = 1.7;
+export const RAIL = 17.6; // guardrail distance from the centre line
+export const WALL = RAIL - 1.7; // how far a car centre can get
+export const GRASS = TRACK_WIDTH / 2 + CURB_WIDTH; // past this the car slows down
+const SCALE = 1.5;
 
 /** Stadium oval driven clockwise: long straight, U-turn, back straight with a gentle S, U-turn. */
 const LAYOUT: readonly (readonly [number, number])[] = [
@@ -15,7 +18,7 @@ const LAYOUT: readonly (readonly [number, number])[] = [
   [-76, -32], [-50, -32], [-25, -32],
 ];
 
-const curve = new CatmullRomCurve3(LAYOUT.map(([x, z]) => new Vector3(x, 0, z)), true, 'centripetal');
+const curve = new CatmullRomCurve3(LAYOUT.map(([x, z]) => new Vector3(x * SCALE, 0, z * SCALE)), true, 'centripetal');
 curve.arcLengthDivisions = 2000;
 
 export const TRACK_LENGTH = curve.getLength();

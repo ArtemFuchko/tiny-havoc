@@ -15,16 +15,22 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | --- | --- | --- |
 | `src/main.ts` | Wiring only | Any game logic |
 | `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects | Game rules |
-| `src/scenes/` | Menu, race flow, results | Physics, drawing |
-| `src/vehicles/` | `specs` (roster), `physics` (handling), `bodies` + `shapes` + `parts` + `livery` + `model` (looks) | Track, weapons |
-| `src/maps/` | `track` (layout and geometry maths), `circuit` (visuals) | Cars |
+| `src/scenes/` | Menu, showroom, race flow, results | Physics, drawing |
+| `src/vehicles/` | `specs` (roster), `physics` (handling), `bodies` (proportions), `shapes`, `parts`, `extras`, `wheels`, `exhaust`, `livery`, `materials`, `model` (looks) | Track, weapons |
+| `src/maps/` | `track` (layout and geometry maths), `road`, `gantry`, `scenery`, `sky`, `textures` (visuals), `circuit` (assembly) | Cars |
 | `src/weapons/`, `src/powerups/` | Projectiles, pickups, boost | Driving |
 | `src/ai/` | Rival decisions; drives through the same `vehicles/physics` as the player | Its own physics |
-| `src/ui/` | HUD, styles, DOM helpers | Game rules |
+| `src/ui/` | HUD, minimap, rotate screen, styles, DOM helpers | Game rules |
 | `src/platform/` | CrazyGames integration | |
 | `src/assets/` | Images, 3D models, sounds | Code |
 
 New system, new module in the folder that owns it. Extend existing modules; never add a second parallel version of the game.
+
+## Look and feel
+
+- Reference: stylised low-poly toy racing, saturated colours, low chase camera behind the car, wide road.
+- Phones play in landscape only; an upright phone sees the "rotate" screen and the game pauses.
+- Holding a steering button must build the turn up gradually and never spin the car.
 
 ## Workflow
 

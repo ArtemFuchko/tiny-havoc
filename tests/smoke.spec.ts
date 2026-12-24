@@ -1,8 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-type Snap = { running: boolean; progress: number; player: { x: number; y: number } | null };
-const snap = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => (window as unknown as { __havoc: () => Snap }).__havoc());
+type Snap = { running: boolean; progress: number };
+const snap = (page: Page): Promise<Snap> => page.evaluate(() => (window as unknown as { __havoc: () => Snap }).__havoc());
 
 test('game loads, starts and the car drives', async ({ page }, info) => {
   const errors: string[] = [];
@@ -10,7 +9,13 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
   await page.goto('/');
-  await expect(page.locator('#start')).toBeVisible();
+  if (info.project.name === 'mobile') {
+    // An upright phone gets the "rotate" screen instead of the game.
+    await expect(page.locator('#rotate')).toBeVisible();
+    await page.setViewportSize({ width: 844, height: 390 });
+  }
+  await expect(page.locator('#rotate')).toBeHidden();
+  await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
   await page.locator('#start').click();
   await expect(page.locator('#overlay')).toBeHidden();
   expect((await snap(page)).running).toBe(true);
@@ -19,7 +24,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
 
   // Phones accelerate by themselves, desktop holds W.
   if (info.project.name === 'desktop') await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await snap(page)).progress - before.progress, { timeout: 20000 }).toBeGreaterThan(3);
+  await expect.poll(async () => (await snap(page)).progress - before.progress, { timeout: 30000 }).toBeGreaterThan(3);
 
   await page.screenshot({ path: info.outputPath('gameplay.png') });
   await info.attach('gameplay', { path: info.outputPath('gameplay.png'), contentType: 'image/png' });

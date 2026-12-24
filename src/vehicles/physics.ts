@@ -1,28 +1,36 @@
 import { angleDelta, clamp, damp } from '../core/math';
 import type { DriveInput, Racer } from '../core/types';
-import { CURB, TRACK_LENGTH, WALL, headingAt, locate } from '../maps/track';
+import { GRASS, TRACK_LENGTH, WALL, headingAt, locate } from '../maps/track';
 
-const TOP_SPEED = 34;
-const BOOST_SPEED = 46;
+const TOP_SPEED = 44;
+const BOOST_SPEED = 60;
 const REVERSE_SPEED = 10;
 const ACCEL = 24;
-const BOOST_ACCEL = 40;
-const BRAKE = 52;
+const BOOST_ACCEL = 42;
+const BRAKE = 60;
 const COAST = 9;
-const TURN_RATE = 2.15; // radians per second at full lock
-const GRIP = 7; // how fast sideways sliding dies out
-const CAR_RADIUS = 1.75;
+const TURN_RATE = 1.3; // radians per second at full lock
+const STEER_IN = 3.4; // low: a held button builds the turn up gradually
+const STEER_OUT = 11; // high: letting go straightens the car at once
+const ROAD_ASSIST = 0.45; // share of the bend the car follows by itself
+const GRIP = 6.5; // how fast sideways sliding dies out
+const BODY = 1.2; // each car is two circles of this radius
+const BODY_REACH = 1.15; // ... this far ahead of and behind its centre
 
 function turn(car: Racer, input: DriveInput, dt: number): void {
-  // Steering eases in and snaps back faster, so taps are precise and holds are strong.
-  car.steer += (input.steer - car.steer) * damp(input.steer === 0 ? 14 : 8, dt);
-  const bite = clamp(car.speed / 9, -1, 1); // no turning on the spot, reversed in reverse
-  car.heading -= car.steer * TURN_RATE * bite * dt;
-  // Hands off the wheel: the car gently lines up with the road.
-  if (car.isPlayer && input.steer === 0 && car.speed > 8) {
-    const error = angleDelta(car.heading, headingAt(car.progress + 5));
-    if (Math.abs(error) < 0.7) car.heading += error * damp(1.7, dt);
-  }
+  const easing = input.steer === 0 || Math.sign(input.steer) !== Math.sign(car.steer || input.steer) ? STEER_OUT : STEER_IN;
+  car.steer += (input.steer - car.steer) * damp(easing, dt);
+  const road = headingAt(car.progress + 4);
+  const away = angleDelta(road, car.heading); // positive: nose points left of the road
+  // The further the nose is from the road, the weaker further turning gets, so holding a button never spins the car.
+  const outward = Math.max(0, -car.steer * away);
+  const authority = 1 - clamp((outward - 0.35) / 0.55, 0, 0.92);
+  const bite = clamp(car.speed / 12, -1, 1); // no turning on the spot, reversed in reverse
+  car.heading -= car.steer * TURN_RATE * authority * bite * dt;
+  if (!car.isPlayer || car.speed < 8 || Math.abs(away) > 1.2) return;
+  const bend = angleDelta(headingAt(car.progress), headingAt(car.progress + 6)) / 6;
+  car.heading += bend * car.speed * ROAD_ASSIST * dt;
+  if (input.steer === 0) car.heading -= away * damp(1.9, dt); // hands off: line up with the road
 }
 
 function accelerate(car: Racer, input: DriveInput, top: number, dt: number): void {
@@ -37,7 +45,7 @@ function accelerate(car: Racer, input: DriveInput, top: number, dt: number): voi
   }
 }
 
-/** Keeps the car between the barriers and updates its place on the track. */
+/** Keeps the car between the guardrails and updates its place on the track. */
 function settle(car: Racer, dt: number): void {
   const spot = locate(car.x, car.z, car.sample);
   // Shortest way from the old place to the new one, so crossing the start line keeps counting up.
@@ -45,9 +53,9 @@ function settle(car: Racer, dt: number): void {
   car.progress += (step - Math.round(step)) * TRACK_LENGTH;
   car.sample = spot.sample;
   car.offset = spot.offset;
-  if (Math.abs(car.offset) > CURB) car.speed *= 1 - 0.55 * dt;
+  if (Math.abs(car.offset) > GRASS) car.speed *= 1 - 0.6 * dt;
   if (Math.abs(car.offset) <= WALL) return;
-  // Slide along the wall instead of stopping dead.
+  // Slide along the rail instead of stopping dead.
   const side = Math.sign(car.offset);
   const excess = car.offset - side * WALL;
   car.x += spot.tz * excess;
@@ -55,15 +63,15 @@ function settle(car: Racer, dt: number): void {
   car.offset = side * WALL;
   const error = angleDelta(car.heading, Math.atan2(-spot.tz, spot.tx));
   if (Math.abs(error) < Math.PI / 2) car.heading += error * damp(5, dt);
-  car.speed *= 1 - 1.3 * dt;
+  car.speed *= 1 - 0.9 * dt;
 }
 
 export function drive(car: Racer, input: DriveInput, dt: number, top = TOP_SPEED): void {
   car.boosting = input.boost;
+  car.throttle = input.throttle;
   accelerate(car, input, top, dt);
   turn(car, input, dt);
-  const sliding = Math.abs(car.steer) > 0.8 && car.speed > 26;
-  const grip = damp(sliding ? GRIP * 0.6 : GRIP, dt);
+  const grip = damp(GRIP, dt);
   car.vx += (Math.cos(car.heading) * car.speed - car.vx) * grip;
   car.vz += (-Math.sin(car.heading) * car.speed - car.vz) * grip;
   car.x += car.vx * dt;
@@ -72,20 +80,27 @@ export function drive(car: Racer, input: DriveInput, dt: number, top = TOP_SPEED
 }
 
 function bump(a: Racer, b: Racer, dt: number): void {
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const distance = Math.hypot(dx, dz) || 0.01;
-  const overlap = CAR_RADIUS * 2 - distance;
-  if (overlap <= 0) return;
-  const nx = dx / distance;
-  const nz = dz / distance;
-  const push = Math.min(overlap / 2, 9 * dt);
-  a.x -= nx * push;
-  a.z -= nz * push;
-  b.x += nx * push;
-  b.z += nz * push;
-  const behind = nx * Math.cos(a.heading) - nz * Math.sin(a.heading) > 0 ? a : b;
-  behind.speed *= 1 - 0.9 * dt;
+  if (Math.hypot(b.x - a.x, b.z - a.z) > (BODY + BODY_REACH) * 2) return;
+  let touching = false;
+  for (const i of [-BODY_REACH, BODY_REACH]) {
+    for (const j of [-BODY_REACH, BODY_REACH]) {
+      const dx = b.x + Math.cos(b.heading) * j - a.x - Math.cos(a.heading) * i;
+      const dz = b.z - Math.sin(b.heading) * j - a.z + Math.sin(a.heading) * i;
+      const distance = Math.hypot(dx, dz) || 0.01;
+      const overlap = BODY * 2 - distance;
+      if (overlap <= 0) continue;
+      touching = true;
+      const push = (overlap / 2) * damp(24, dt) / distance;
+      a.x -= dx * push;
+      a.z -= dz * push;
+      b.x += dx * push;
+      b.z += dz * push;
+    }
+  }
+  if (!touching) return;
+  const behind = a.progress < b.progress ? a : b;
+  const ahead = behind === a ? b : a;
+  if (behind.speed > ahead.speed) behind.speed += (ahead.speed - behind.speed) * damp(4, dt);
   settle(a, 0);
   settle(b, 0);
 }

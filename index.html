@@ -1,10 +1,70 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17251d"><title>TINY HAVOC — Grab. Blast. Last.</title></head>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d1c26">
+<title>TINY HAVOC: Grab. Blast. Last.</title>
+</head>
 <body>
 <canvas id="game"></canvas>
-<header class="hud"><div class="brand">TINY HAVOC <span>GRAB. BLAST. LAST.</span></div><div class="stats"><div>POSITION <b id="position">1/8</b></div><div>LAP <b id="lap">1/4</b></div><div>SPEED <b id="speed">0</b></div><div>WEAPON <b id="weapon">BLASTER</b></div><div class="boost-wrap">BOOST <i><em id="boost-fill"></em></i></div></div></header>
-<div class="progress-track"><div id="progress"></div></div><div id="countdown" class="hidden">3</div><div id="damage"></div>
-<div id="mobile" class="hidden"><div class="steer"><button data-key="left">◀</button><button data-key="right">▶</button></div><div class="drive"><button data-key="brake" aria-label="Brake">BRAKE</button><button data-key="boost" class="boost" aria-label="Boost">BOOST</button><button data-key="fire" class="fire" aria-label="Fire">FIRE</button></div></div>
-<section id="overlay"><div class="menu-card"><div class="eyebrow">TOY WORLD COMBAT RACING</div><h1>TINY HAVOC</h1><p>Eight toy cars. One closed circuit. Four laps.<br>Race, blast your rivals, grab weapon crates and take the finish.</p><h2>CHOOSE YOUR MACHINE</h2><div id="car-grid"></div><button id="start" class="primary">START RACE</button><small><span class="keys-hint">WASD / arrows to drive · SPACE to fire · SHIFT to boost</span><span class="touch-hint">The car drives by itself: steer, FIRE and BOOST</span><br>Collect glowing crates for rockets and oil mines</small></div></section>
-<section id="result" class="hidden"><div class="menu-card"><div class="eyebrow">CHECKERED FLAG</div><h1 id="result-title">RACE FINISHED</h1><p id="result-copy"></p><button id="again" class="primary">RACE AGAIN</button><button id="menu" class="secondary">CAR SELECT</button></div></section>
-<script type="module" src="./src/main.ts"></script></body></html>
+
+<div class="hud">
+  <div class="big-stat left"><span>POS</span><b id="position">1</b><i id="field">/8</i></div>
+  <div class="right">
+    <div class="big-stat"><span>LAP</span><b id="lap">1</b><i id="laps">/4</i></div>
+    <canvas id="minimap"></canvas>
+  </div>
+  <div class="dash">
+    <div class="speed"><b id="speed">0</b> KM/H</div>
+    <div class="bar"><em id="boost-fill"></em></div>
+    <div id="weapon">BLASTER</div>
+  </div>
+</div>
+<div id="countdown" class="hidden">3</div>
+<div id="damage"></div>
+
+<div id="mobile">
+  <div class="steer">
+    <button data-key="left" aria-label="Steer left"><svg viewBox="0 0 48 48"><path d="M31 7 13 24l18 17V31l-7-7 7-7z"/></svg></button>
+    <button data-key="right" aria-label="Steer right"><svg viewBox="0 0 48 48"><path d="m17 7 18 17-18 17V31l7-7-7-7z"/></svg></button>
+  </div>
+  <div class="drive">
+    <button data-key="brake" class="small" aria-label="Brake">BRAKE</button>
+    <button data-key="fire" class="fire" aria-label="Fire">
+      <svg class="icon-rocket" viewBox="0 0 48 48"><path d="M41 6c-9 0-17 4-22 12l-8 1-5 7 8 1 7 7 1 8 7-5 1-8C38 24 42 16 41 6zM12 33c-3 1-5 5-5 9 4 0 8-2 9-5z"/></svg>
+      <svg class="icon-mine" viewBox="0 0 48 48"><path d="M22 4h4v7a13 13 0 0 1 6 3l5-5 3 3-5 5a13 13 0 0 1 2 5h7v4h-7a13 13 0 0 1-2 5l5 5-3 3-5-5a13 13 0 0 1-6 3v7h-4v-7a13 13 0 0 1-6-3l-5 5-3-3 5-5a13 13 0 0 1-2-5H4v-4h7a13 13 0 0 1 2-5l-5-5 3-3 5 5a13 13 0 0 1 6-3z"/></svg>
+      <svg class="icon-blaster" viewBox="0 0 48 48"><path d="M24 3c5 5 7 10 7 17H17c0-7 2-12 7-17zM17 23h14v15H17zM15 41h18v4H15z"/></svg>
+      <b id="ammo"></b>
+    </button>
+    <button data-key="boost" id="boost-button" class="boost" aria-label="Boost"><svg viewBox="0 0 48 48"><path d="m24 6 17 16v9L24 16 7 31v-9zM24 21l17 16v8L24 30 7 45v-8z"/></svg></button>
+  </div>
+</div>
+
+<section id="overlay" class="hidden">
+  <div class="panel">
+    <h1><span>TINY</span> HAVOC</h1>
+    <p>Race, blast your rivals, be the first after 4 laps.</p>
+    <div id="car-grid"></div>
+    <button id="start" class="primary">START RACE</button>
+    <small><span class="keys-hint">WASD or arrows drive, SPACE fires, SHIFT boosts</span><span class="touch-hint">The gas is automatic: steer, fire and boost</span></small>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="card">
+    <h1 id="result-title">RACE FINISHED</h1>
+    <p id="result-copy"></p>
+    <button id="again" class="primary">RACE AGAIN</button>
+    <button id="menu" class="secondary">CHANGE CAR</button>
+  </div>
+</section>
+
+<section id="rotate" role="alert">
+  <svg viewBox="0 0 120 120"><rect x="38" y="16" width="44" height="88" rx="8"/><path d="M55 95h10"/></svg>
+  <h2>ROTATE YOUR PHONE</h2>
+  <p>Tiny Havoc is played sideways</p>
+</section>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

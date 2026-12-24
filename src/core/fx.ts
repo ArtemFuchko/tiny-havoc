@@ -1,35 +1,56 @@
 import * as THREE from 'three';
-import { scene } from './renderer';
+import { ParticlePool, type Particle } from './particles';
+import { camera, renderer } from './renderer';
 
-interface Puff { mesh: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>; fade: number }
+const glow = new ParticlePool(700, true);
+const smoke = new ParticlePool(260, false);
+const palette = new Map<string, THREE.Color>();
+const color = (hex: string): THREE.Color => {
+  const known = palette.get(hex) ?? new THREE.Color(hex);
+  palette.set(hex, known);
+  return known;
+};
+const spread = (v: number): number => (Math.random() - 0.5) * 2 * v;
+const base: Particle = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0.4, size: 1, grow: 0, gravity: 0, color: color('#ffffff'), alpha: 1 };
 
-const geometry = new THREE.SphereGeometry(0.55, 10, 8);
-let puffs: Puff[] = [];
-
-export function burst(position: THREE.Vector3, color = '#ffcf5a'): void {
-  const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.copy(position);
-  scene.add(mesh);
-  puffs.push({ mesh, fade: 2.8 });
+/** Fireball, flying sparks and a puff of smoke. `power` 1 is a rocket hit. */
+export function explode(at: { x: number; y: number; z: number }, hex: string, power = 1): void {
+  const { x, z } = at;
+  const y = at.y + 0.3;
+  glow.emit({ ...base, x, y, z, life: 0.22, size: 7 * power, grow: 14 * power, color: color('#fff0b8') });
+  for (let i = 0; i < 9 * power; i++) {
+    glow.emit({ ...base, x: x + spread(0.6), y: y + spread(0.4), z: z + spread(0.6), vx: spread(6), vy: 2 + spread(3), vz: spread(6), life: 0.3 + Math.random() * 0.25, size: 2.6 * power, grow: 2, color: color(hex) });
+  }
+  for (let i = 0; i < 20 * power; i++) {
+    glow.emit({ ...base, x, y, z, vx: spread(17), vy: 4 + Math.random() * 11, vz: spread(17), gravity: 26, life: 0.45 + Math.random() * 0.4, size: 0.55, color: color('#ffb340') });
+  }
+  for (let i = 0; i < 5 * power; i++) {
+    smoke.emit({ ...base, x: x + spread(1), y, z: z + spread(1), vx: spread(3), vy: 3 + Math.random() * 2, vz: spread(3), life: 0.8 + Math.random() * 0.4, size: 2, grow: 4, color: color('#4b4644'), alpha: 0.5 });
+  }
 }
 
-function remove(p: Puff): void {
-  scene.remove(p.mesh);
-  p.mesh.material.dispose();
+/** Golden sparkle when a crate is collected. */
+export function sparkle(at: { x: number; y: number; z: number }): void {
+  for (let i = 0; i < 22; i++) {
+    glow.emit({ ...base, x: at.x, y: at.y, z: at.z, vx: spread(9), vy: spread(8) + 4, vz: spread(9), gravity: 9, life: 0.5, size: 0.9, color: color('#ffc63b') });
+  }
+}
+
+export function trail(at: { x: number; y: number; z: number }, hex: string, size: number): void {
+  glow.emit({ ...base, x: at.x + spread(0.08), y: at.y + spread(0.08), z: at.z + spread(0.08), life: 0.26, size, grow: -size * 2.4, color: color(hex) });
+}
+
+export function dust(x: number, z: number): void {
+  smoke.emit({ ...base, x: x + spread(0.8), y: 0.3, z: z + spread(0.8), vx: spread(1.5), vy: 1.6, vz: spread(1.5), life: 0.55, size: 1.1, grow: 3.4, color: color('#b9a37a'), alpha: 0.4 });
 }
 
 export function updateFx(dt: number): void {
-  puffs = puffs.filter((p) => {
-    p.mesh.scale.multiplyScalar(1 + dt * 2.2);
-    p.mesh.material.opacity -= dt * p.fade;
-    if (p.mesh.material.opacity > 0) return true;
-    remove(p);
-    return false;
-  });
+  const pixels = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  glow.update(dt, pixels);
+  smoke.update(dt, pixels);
 }
 
 export function clearFx(): void {
-  puffs.forEach(remove);
-  puffs = [];
+  glow.clear();
+  smoke.clear();
 }

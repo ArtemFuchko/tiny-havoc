@@ -1,25 +1,36 @@
 import { el } from '../ui/dom';
 import { SPECS } from '../vehicles/specs';
+import { closeShowroom, showCar } from './showroom';
 
 let selected = 0;
-export const selectedCar = (): number => selected;
 
-export function buildMenu(onStart: () => void): void {
-  const grid = el('#car-grid');
+function select(index: number): void {
+  selected = index;
+  el('#car-grid').querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === index));
+  const spec = SPECS[index];
+  if (spec) showCar(spec);
+}
+
+export function buildMenu(onStart: (car: number) => void): void {
   SPECS.forEach((spec, i) => {
     const button = document.createElement('button');
     button.className = 'car-choice';
-    button.classList.toggle('active', i === selected);
-    button.innerHTML = `<span class="swatch" style="--paint:${spec.color}"></span><strong>${spec.name}</strong><small>${spec.kind.toUpperCase()}</small>`;
-    button.onclick = () => {
-      selected = i;
-      grid.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === button));
-    };
-    grid.appendChild(button);
+    button.style.setProperty('--paint', spec.color);
+    button.textContent = spec.name;
+    button.onclick = () => select(i);
+    el('#car-grid').appendChild(button);
   });
-  el('#start').onclick = onStart;
+  el('#start').onclick = () => onStart(selected);
 }
 
-export function toggleMenu(visible: boolean): void {
-  el('#overlay').classList.toggle('hidden', !visible);
+export function openMenu(): void {
+  el('#overlay').classList.remove('hidden');
+  select(selected);
 }
+
+export function closeMenu(): void {
+  el('#overlay').classList.add('hidden');
+  closeShowroom();
+}
+
+export const selectedCar = (): number => selected;
