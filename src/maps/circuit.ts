@@ -18,6 +18,9 @@ import { clearWorld } from './world';
 /** Maps the player can choose. The Stadium is being reworked and comes back later. */
 export const MAPS: readonly TrackPlan[] = [GARAGE, STREET, DESK];
 
+/** A map of the game, not a track of the player. */
+export const isMain = (plan: TrackPlan): boolean => MAPS.includes(plan) || plan === STADIUM;
+
 const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void | Promise<void> }> = {
   stadium: { mood: { haze: '#a9cfe0', near: 90, far: 430, sky: '#d9ecff', ground: '#77704f', ambient: 1.5, sun: '#ffe9c4', power: 3 }, build: buildStadium },
   garage: { mood: { haze: '#d2ab7c', near: 190, far: 900, sky: '#fff0da', ground: '#a07a58', ambient: 2.35, sun: '#ffe0b0', power: 3.2 }, build: buildGarage },

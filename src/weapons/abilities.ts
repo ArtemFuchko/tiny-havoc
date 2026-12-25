@@ -151,6 +151,7 @@ export function useAction(car: Racer): void {
 export function useSuper(car: Racer): void {
   if (car.superMeter < 1 || car.stun > 0 || !SUPERS[car.spec.super](car)) return;
   car.superMeter = 0;
+  if (car.isPlayer) state.deeds.supers++;
   sound('super', car);
 }
 

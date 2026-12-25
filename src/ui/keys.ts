@@ -10,6 +10,8 @@ const SIDES: Record<string, Side> = {
 /** Screens from top to bottom: only the first open one listens. `main` is for SPACE, `back` for ESC, `keys` are for this screen only. */
 interface Screen { id: string; main: string; first?: string; back?: string; keys?: Record<string, string> }
 const SCREENS: readonly Screen[] = [
+  { id: '#gift', main: '#gift-go' },
+  { id: '#league', main: '#league-done', first: '#open-box', back: '#league-done' },
   { id: '#settings', main: '#settings-done', first: '[data-quality].active', back: '#settings-done' },
   { id: '#pause', main: '#resume' }, // ESC belongs to the pause itself
   { id: '#result', main: '#again', back: '#menu', keys: { ShiftLeft: '#menu', ShiftRight: '#menu' } },
@@ -78,8 +80,11 @@ function walk(screen: Screen, side: Side): void {
     mark = '#options .active';
     return settle(screen, shown('#options .active'));
   }
+  // From a tab to its shelf and back again, whatever else lies between them.
+  if (from.matches('[data-tab]') && side[0] > 0) return settle(screen, shown('#options .active') ?? shown('#options .option'));
   const next = neighbour(screen, from, side);
   if (!next) return;
+  if (next.matches('[data-tab]') && !from.matches('[data-tab]')) return settle(screen, shown('[data-tab].active'));
   // Tabs and cards open as soon as they are reached, everything else waits for SPACE.
   if (next.matches('[data-tab], .option:not(.build, .thing)')) press(screen, next);
   else settle(screen, next);

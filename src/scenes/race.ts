@@ -1,14 +1,17 @@
+import { SKILLS, USUAL } from '../ai/skill';
 import { engineSound } from '../audio/engine';
 import { sound } from '../audio/sounds';
 import { admireCar, followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
+import { league } from '../career/cups';
 import { clearScreen, freeze, raceTime, splash, updateScreen } from '../core/screen';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
 import { rivalLook } from '../garage/stickers';
+import { isMain } from '../maps/circuit';
 import { headroom } from '../maps/roofs';
 import { GRASS, TRACK_LENGTH, plan } from '../maps/track';
 import { platform } from '../platform';
@@ -18,6 +21,7 @@ import { clearTags, updateTags } from '../ui/tags';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
+import { countGains } from './gains';
 import { hideResults, showResults, updateResults } from './results';
 import { setGrid, stepRace } from './rules';
 
@@ -41,6 +45,7 @@ function touchDown(car: Racer): void {
   for (let i = 0; i < 6 + car.bump * 10; i++) dust(car.x, car.y, car.z);
   sound('land', car);
   if (car.isPlayer) {
+    state.deeds.jumps++;
     shakeCamera(car.bump * 1.6);
     if (car.bump > 0.45) splash(plan.dirt, 2, car.bump);
   }
@@ -97,6 +102,7 @@ export function clearRace(): void {
 
 export function startRace(selected: number): void {
   clearRace();
+  state.rivals = SKILLS[league()] ?? USUAL;
   setGrid(SPECS[selected] ?? null);
   const { player } = state;
   if (!player) return;
@@ -143,8 +149,11 @@ function countDown(real: number): void {
 }
 
 let laps = 0;
-/** A bell for every new lap. */
+let lane = 0;
+/** A bell for every new lap, and shortcuts are counted where they end. */
 function passLine(player: Racer): void {
+  if (lane && !player.route && player.stun <= 0) state.deeds.shortcuts++;
+  lane = player.route;
   const now = Math.floor(player.progress / TRACK_LENGTH);
   if (now > laps && now > 0 && !player.finished) sound('lap');
   laps = now;
@@ -155,6 +164,7 @@ function finishRace(player: Racer): void {
   document.body.classList.add('finished');
   const place = state.finishOrder.indexOf(player) + 1;
   sound(place === 1 ? 'win' : 'finish');
+  countGains({ car: player.spec.name, map: plan.name, own: !isMain(plan), place, hits: state.hits, ...state.deeds });
   showResults(place, payPrize(place, state.hits));
 }
 

@@ -5,8 +5,6 @@ import { angleDelta } from '../core/math';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { nearestAhead, useAction, useSuper } from '../weapons/abilities';
 
-const REACTION = 2.2; // how many times per second a rival thinks about pressing a button
-
 const others = (car: Racer, test: (gap: number, side: number) => boolean): number =>
   state.racers.filter((r) => r !== car && !r.finished && r.stun <= 0 && test(r.progress - car.progress, Math.abs(r.offset - car.offset))).length;
 const inSights = (car: Racer): boolean => others(car, (gap, side) => gap > 5 && gap < 48 && side < 2 + gap * 0.06) > 0;
@@ -40,7 +38,7 @@ const SUPER_MOMENT: Record<SuperId, (car: Racer) => boolean> = {
 
 /** Presses the two buttons for a rival, a little late and not every time, like a person would. */
 export function useButtons(car: Racer, dt: number): void {
-  if (Math.random() > dt * REACTION) return;
+  if (Math.random() > dt * state.rivals.reaction) return;
   if (car.superMeter >= 1 && SUPER_MOMENT[car.spec.super](car)) useSuper(car);
   else if (car.charges > 0 && ACTION_MOMENT[car.spec.action](car)) useAction(car);
 }

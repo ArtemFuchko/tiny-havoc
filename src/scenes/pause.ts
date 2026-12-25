@@ -1,6 +1,9 @@
 import { engineSound } from '../audio/engine';
+import { cupsFor, giveCups } from '../career/cups';
 import { releaseAll } from '../core/input';
 import { state } from '../core/state';
+import { isMain } from '../maps/circuit';
+import { plan } from '../maps/track';
 import { platform } from '../platform';
 import { el } from '../ui/dom';
 
@@ -12,7 +15,15 @@ function show(open: boolean): void {
   paused = open;
   releaseAll(); // a thumb that was still on a button must not go on steering
   el('#pause').classList.toggle('hidden', !open);
+  if (open) el('#leave-cost').textContent = leaveCost() ? `Leaving now costs ${leaveCost()} cups` : '';
   document.body.classList.toggle('paused', open);
+}
+
+const TRY_OUT = 10; // seconds in which a race can be left for nothing
+/** Who leaves is last. Otherwise nobody would ever lose a cup. */
+function leaveCost(): number {
+  const { player, elapsed, racers } = state;
+  return player && isMain(plan) && elapsed > TRY_OUT ? Math.abs(Math.min(0, cupsFor(player.spec.name, racers.length))) : 0;
 }
 
 /** Only a race that the player is driving can be paused. */
@@ -33,6 +44,7 @@ function resume(): void {
 export function bindPause(onRestart: () => void, onMenu: () => void): void {
   const leave = (next: () => void) => (): void => {
     show(false);
+    if (state.player && leaveCost()) giveCups(state.player.spec.name, state.racers.length);
     next();
   };
   el('#pause-button').onclick = () => {

@@ -6,10 +6,9 @@ import { activeHazards, gapTo } from '../weapons/hazards';
 import { flying } from '../weapons/projectiles';
 
 const CAR_GAP = 3.4; // sideways room a rival wants when passing
-const NOTICES = 0.6; // share of dangers on the road a rival sees in time
 
 /** The same rival always decides the same way about the same danger. */
-const notices = (car: Racer, x: number): boolean => Math.abs(Math.sin(x * 12.9898 + car.lane * 78.233) * 43758.5453) % 1 < NOTICES;
+const notices = (car: Racer, x: number): boolean => Math.abs(Math.sin(x * 12.9898 + car.lane * 78.233) * 43758.5453) % 1 < state.rivals.notices;
 
 /** Where to go to miss oil, mines and strike marks ahead; null when the road is clear. */
 function dodgeDanger(car: Racer): number | null {

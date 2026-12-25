@@ -34,6 +34,7 @@ function feel(car: Racer, power: number): void {
 export function spin(car: Racer, by: Racer): boolean {
   if (untouchable(car) || blocks(car)) return false;
   car.stun = SPIN_TIME;
+  if (car.isPlayer) state.deeds.spins++;
   car.immune = SPIN_TIME + SAFE_AFTER_SPIN;
   car.armor = car.spec.armor;
   Object.assign(car, { turbo: 0, pulled: 0, jolt: 0, confused: 0 });

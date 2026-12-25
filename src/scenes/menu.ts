@@ -1,3 +1,4 @@
+import { cupsOf, league } from '../career/cups';
 import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
@@ -10,6 +11,7 @@ import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { buildPickups } from '../weapons/pickups';
 import { dealtCar, dealtMap } from './deal';
+import { cupImage, drawLeagueButton } from './league';
 import { mapOptions } from './mapShelf';
 import { closeShowroom, showCar } from './showroom';
 import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
@@ -43,7 +45,8 @@ function carOptions(): HTMLElement[] {
   return SHELF.map((i) => {
     const s = SPECS[i] as CarSpec;
     const button = option(s.name, i === selected, lookOf(s.name).paint ?? s.color, picks(() => pickCar(i)));
-    button.append(picture(carThumb(s.name)), named(s.name));
+    const cups = Object.assign(document.createElement('i'), { className: 'cups-of', innerHTML: `${cupImage(league())}${cupsOf(s.name)}` });
+    button.append(picture(carThumb(s.name)), named(s.name), cups);
     return button;
   });
 }
@@ -97,6 +100,7 @@ function refresh(): void {
   el('#overlay').dataset.open = tab;
   fillShelf(lists[tab]());
   el('#coins').textContent = String(coins());
+  drawLeagueButton();
   el<HTMLImageElement>('[data-tab=cars] img').src = tabToy('cars', spec().name);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === shopSpot()));
