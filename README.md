@@ -28,7 +28,7 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 | **Rebel** | 219.8 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
 | **Military** | 221 | 3 | Homing rocket | Air strike on the leader | Nobody is safe in first place |
 | **Drifter** | 219.5 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
-| **Nightrider** | 217.8 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
+| **Nightrider** | 218.1 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
 | **Tank** | 214 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
 
 **How they look**
@@ -86,6 +86,10 @@ Free repainting in 12 colours and a sticker shop for the hood and the doors. A c
 
 Phones play in landscape: an upright phone is asked to rotate.
 
+After the finish an autopilot drives the player's car on, the camera walks around it and a table fills up with the time of everybody who arrives.
+
+**Graphics** in the menu: HIGH always draws the best picture, AUTO makes it simpler while the game is slow and brings it back when it runs smoothly again.
+
 ## Effects on the screen
 
 | What happens | What the player sees |
@@ -104,7 +108,7 @@ None of them changes the race. Slow devices keep the blur for turbo only, the sl
 
 ## Where it is now
 
-Done: three maps, Garage, Snowy street and School desk (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, automatic picture quality for slow devices.
+Done: three maps, Garage, Snowy street and School desk (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
 `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track.
 
