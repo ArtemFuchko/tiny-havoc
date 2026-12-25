@@ -18,7 +18,7 @@ import { mapReady, openMap } from './maps/circuit';
 import { DESK } from './maps/plans/desk';
 import { updateWorld } from './maps/world';
 import { buildMenu, chooseMap, closeMenu, menuReady, openMenu, selectedCar } from './scenes/menu';
-import { bindBuilder, isBuilding, openBuilder } from './scenes/builder';
+import { bindBuilder, drawWithKeys, isBuilding, nudge, openBuilder } from './scenes/builder';
 import { builderPicture } from './scenes/builderView';
 import { bindPause, isPaused } from './scenes/pause';
 import type { TrackPlan } from './maps/plan';
@@ -29,6 +29,7 @@ import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
 import { el } from './ui/dom';
+import { bindKeys } from './ui/keys';
 import { needsRotation, watchOrientation } from './ui/orientation';
 import { bindSettings } from './ui/settings';
 import { liftSplash } from './ui/splash';
@@ -73,11 +74,13 @@ const toMenu = (): void => {
 };
 bindResults(again, toMenu);
 bindPause(again, toMenu);
+bindKeys(nudge);
 openMenu();
 liftSplash(menuReady());
 startLoop((dt, real) => {
   if (needsRotation()) return;
   if (isBuilding()) {
+    drawWithKeys(dt);
     if (builderPicture()) render();
     return;
   }

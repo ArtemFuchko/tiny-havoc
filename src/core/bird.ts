@@ -61,4 +61,5 @@ export function slide(dx: number, dy: number, closer: number, px: number, py: nu
   eye.z += before.z - after.z;
   aim();
 }
+export const height = (): number => eye.up;
 export const middle = (): { x: number; z: number } => ({ x: eye.x, z: eye.z });

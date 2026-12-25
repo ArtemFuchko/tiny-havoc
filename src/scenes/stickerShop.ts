@@ -23,6 +23,7 @@ function packStrip(refresh: () => void): void {
   const chip = (id: string, name: string, color: string): HTMLButtonElement => {
     const button = document.createElement('button');
     button.textContent = name;
+    button.setAttribute('aria-label', name);
     button.style.setProperty('--paint', color);
     button.classList.toggle('active', id === pack);
     button.onclick = () => {
