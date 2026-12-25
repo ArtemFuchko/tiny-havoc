@@ -33,7 +33,7 @@
 #controls .arrow.right:active { transform: translateY(4%) scale(-.95, .95); }
 .ability:active .knob { transform: translateY(4%) scale(.95); }
 #controls .small { --w: clamp(46px, 15.5vh, 68px); position: absolute; left: 4px; bottom: calc(100% + 4px); }
-.small .icon { font-size: calc(var(--w) * .48); margin-bottom: 7%; }
+.small .icon { font-size: calc(var(--w) * .58); margin-bottom: 7%; }
 #super-button .full { position: absolute; inset: 0; clip-path: inset(var(--rest, 100%) -20% -20%); }
 #super-button .empty { filter: grayscale(.9) brightness(.5); }
 .used-up .knob { filter: grayscale(.9) brightness(.55); }
@@ -47,7 +47,7 @@
 .pips i.on { background: radial-gradient(circle at 35% 30%, #fff3b8, var(--yellow) 45%); }
 #controls kbd { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); font-family: inherit; font-size: 13px; padding: 3px 8px 4px; border: 3px solid var(--ink); border-radius: 7px; background: var(--paper); color: var(--ink); -webkit-text-stroke: 0; }
 #pause-button { --w: clamp(48px, 14.5vh, 72px); position: fixed; top: 4px; left: 50%; margin-left: calc(var(--w) / -2); }
-#pause-button .icon { font-size: calc(var(--w) * .42); margin: 27% auto 0; }
+#pause-button .icon { font-size: calc(var(--w) * .52); margin: 15% auto 0; }
 #pause-button:active { transform: scale(.94); }
 @media (pointer: fine) {
   #controls .arrow, #controls .small { display: none; }
