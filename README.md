@@ -22,14 +22,14 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 | Car | Speed | Armor | Action | Super | How it wins |
 | --- | --- | --- | --- | --- | --- |
-| **Speedster** | 225 | 1 | Turbo, no attack | Oil lake over half of the road | Runs away, but any hit spins it |
+| **Speedster** | 225.5 | 1 | Turbo, no attack | Oil lake over half of the road | Runs away, but any hit spins it |
 | **Pirate** | 221.5 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
-| **Cute** | 222 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
+| **Cute** | 222.1 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
 | **Rebel** | 219.8 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
-| **Military** | 221 | 3 | Homing rocket | Air strike on the leader | Nobody is safe in first place |
+| **Military** | 219.6 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
 | **Drifter** | 219.5 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
 | **Nightrider** | 218.1 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
-| **Tank** | 214 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
+| **Tank** | 213.5 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
 
 **How they look**
 
@@ -63,8 +63,10 @@ Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a
 
 - A hit takes one piece of armor and more than half of the speed. The last piece makes the car spin for 1.5 seconds; after that the armor is whole again and the car cannot be hit for 2 seconds.
 - Oil, the air strike and the ram spin a car at once.
+- The air strike drops three bombs, one after another. A yellow mark runs along the road in front of the leader and follows every turn; when it stops and becomes red, the bomb lands there in about a second. Steering alone rarely helps, braking in time does, and it costs the lead. A shield stops the whole strike.
 - Blue crates near the edge of the road give a shield: it blocks one attack and lasts 8 seconds.
 - The super meter fills in about 35 seconds, up to 40% faster for the last places.
+- Shots follow the road up and down, they never dive into a climb.
 - Homing weapons reach about 80 metres. Only the air strike and the swap work at any distance.
 - The swap does not work in the last 100 metres.
 - A red sign over the car warns about an attack, its arrow shows the direction, and it blinks and beeps faster as the danger comes closer.

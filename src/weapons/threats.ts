@@ -22,7 +22,7 @@ export function threatTo(car: Racer): Threat | null {
   for (const h of activeHazards()) {
     if (h.kind !== 'strike' || h.owner === car) continue;
     const ahead = gapTo(h, car) - car.speed * h.life;
-    if (Math.abs(ahead) < h.along + 4 && Math.abs(car.offset - h.offset) < h.across + 2) consider(h.mesh.position.x, h.mesh.position.z, h.life * 30);
+    if (h.hunting > 0 ? h.target === car : Math.abs(ahead) < h.along + 4 && Math.abs(car.offset - h.offset) < h.across + 2) consider(h.x, h.z, h.life * 30);
   }
   return worst;
 }

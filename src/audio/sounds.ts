@@ -2,12 +2,13 @@ import { state } from '../core/state';
 
 // Every sound is synthesised, there are no audio files. Nothing plays until the player taps START.
 export type SoundName =
-  | 'shot' | 'rocket' | 'explosion' | 'spin' | 'crate' | 'shield' | 'block' | 'turbo' | 'super' | 'ready' | 'swap' | 'oil' | 'alarm' | 'beep' | 'go' | 'bounce' | 'land' | 'finish' | 'arrive';
+  | 'shot' | 'rocket' | 'whistle' | 'explosion' | 'spin' | 'crate' | 'shield' | 'block' | 'turbo' | 'super' | 'ready' | 'swap' | 'oil' | 'alarm' | 'beep' | 'go' | 'bounce' | 'land' | 'finish' | 'arrive';
 interface Tone { type: OscillatorType; from: number; to: number; time: number; volume: number; delay?: number }
 
 const TONES: Partial<Record<SoundName, readonly Tone[]>> = {
   shot: [{ type: 'square', from: 900, to: 180, time: 0.13, volume: 0.1 }],
   rocket: [{ type: 'sawtooth', from: 160, to: 520, time: 0.35, volume: 0.1 }],
+  whistle: [{ type: 'sine', from: 1900, to: 420, time: 0.62, volume: 0.13 }],
   spin: [{ type: 'triangle', from: 700, to: 90, time: 0.9, volume: 0.2 }],
   crate: [{ type: 'triangle', from: 620, to: 660, time: 0.08, volume: 0.2 }, { type: 'triangle', from: 930, to: 980, time: 0.13, volume: 0.2, delay: 0.08 }],
   shield: [{ type: 'sine', from: 300, to: 900, time: 0.35, volume: 0.22 }],

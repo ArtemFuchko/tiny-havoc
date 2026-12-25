@@ -10,6 +10,7 @@ import { ramContact, updateAbilities } from '../weapons/abilities';
 import { clearHazards, updateHazards } from '../weapons/hazards';
 import { resetPickups, updatePickups } from '../weapons/pickups';
 import { clearShots, updateShots } from '../weapons/projectiles';
+import { clearStrikes, updateStrikes } from '../weapons/strike';
 
 // The race itself, without camera, sound or screen. The balance test runs exactly this code.
 const GRID_LANES = [-2.6, 2.6, -7.8, 7.8] as const;
@@ -65,6 +66,7 @@ export function testDrive(): { falls: number[]; stuck: boolean } {
 export function setGrid(playerCar: CarSpec | null): void {
   clearShots();
   clearHazards();
+  clearStrikes();
   resetPickups();
   const order = SPECS.map((spec) => ({ spec, key: Math.random() })).sort((a, b) => a.key - b.key);
   state.racers = order.map(({ spec }, slot) => createRacer(spec, slot, spec === playerCar));
@@ -93,6 +95,7 @@ export function stepRace(dt: number, readPlayer: () => DriveInput): void {
   }
   collide(state.racers, dt, ramContact);
   updateShots(dt);
+  updateStrikes(dt);
   updateHazards(dt);
   updatePickups(dt);
   for (const car of state.racers) if (!car.finished && car.progress >= LAPS * TRACK_LENGTH) finish(car);

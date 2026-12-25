@@ -56,6 +56,19 @@ export function createShotMesh(kind: ShotKind): THREE.Mesh {
   return mesh;
 }
 
+const bombParts = (): [THREE.BufferGeometry, THREE.Material][] => [
+  [join(new THREE.SphereGeometry(1, 16, 12).scale(1, 1.5, 1), new THREE.CylinderGeometry(0.5, 0.85, 1.3, 14).translate(0, 1.5, 0)), solid('#5d6b34')],
+  [join(...[0, 1].map((i) => new THREE.BoxGeometry(2.3, 1, 0.14).translate(0, 2.1, 0).rotateY((i * Math.PI) / 2))), solid('#c9bf9a')],
+  [new THREE.CylinderGeometry(1.03, 1.03, 0.34, 16).translate(0, 0.1, 0), glow('#ff5a14', 0.7)],
+];
+let bombLook: ReturnType<typeof bombParts> | null = null;
+/** A fat toy bomb, its nose looks down. */
+export function createBomb(): THREE.Group {
+  const bomb = new THREE.Group();
+  bomb.add(...(bombLook ??= bombParts()).map(([shape, paint]) => new THREE.Mesh(shape, paint)));
+  return bomb;
+}
+
 const CABLE = new THREE.CylinderGeometry(0.06, 0.06, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5);
 const cableMaterial = new THREE.MeshStandardMaterial({ color: '#3a3843' });
 

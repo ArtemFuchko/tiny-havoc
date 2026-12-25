@@ -35,6 +35,7 @@ export interface Shot {
   life: number;
   x: number; z: number; vx: number; vz: number;
   y: number; // height of the road under it, shots fly straight over holes
+  pitch: number; // the nose goes up and down with the road
   route: number;
   sample: number;
   // Homing shots fly along the road to their target instead of straight.
@@ -55,7 +56,7 @@ function launch(kind: ShotKind, owner: Racer, extra: Partial<Shot>): Shot {
   if (cable) scene.add(cable);
   const shot: Shot = {
     kind, owner, mesh, cable, age: 0, life: STATS[kind].life,
-    x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, route: owner.route, sample: owner.sample,
+    x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, pitch: 0, route: owner.route, sample: owner.sample,
     target: null, speed: 0, progress: owner.progress + 3, offset: owner.offset, onArrive: null, ...extra,
   };
   shots.push(shot);
@@ -91,7 +92,8 @@ export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArriv
 }
 
 export function dropMine(owner: Racer): void {
-  launch('mine', owner, { x: owner.x - Math.cos(owner.heading) * 3.4, z: owner.z + Math.sin(owner.heading) * 3.4 });
+  const [x, z] = [owner.x - Math.cos(owner.heading) * 3.4, owner.z + Math.sin(owner.heading) * 3.4];
+  launch('mine', owner, { x, z, y: owner.air ? owner.y : follow(x, z, owner.sample, owner.route).y });
 }
 
 function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
@@ -99,10 +101,11 @@ function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
   const left = target.progress - shot.progress;
   shot.offset += (target.offset - shot.offset) * damp(left < 25 ? 9 : 2.2, dt);
   const p = pointAt(shot.progress, target.route);
-  shot.y = p.y + (target.y - p.y) * clamp(1 - left / 20, 0, 1);
+  shot.y = p.y + p.bank * shot.offset + Math.max(0, target.y - target.road) * clamp(1 - left / 20, 0, 1); // up to a car that is in the air
+  shot.pitch = Math.atan(p.slope);
   shot.x = p.x - p.tz * shot.offset;
   shot.z = p.z + p.tx * shot.offset;
-  shot.mesh.rotation.y = headingAt(shot.progress, target.route);
+  shot.mesh.rotation.set(0, headingAt(shot.progress, target.route), shot.pitch, 'YXZ');
   return left < 1.5;
 }
 
@@ -111,11 +114,15 @@ function moveStraight(shot: Shot, dt: number): boolean {
   shot.x += shot.vx * dt;
   shot.z += shot.vz * dt;
   if (shot.kind === 'mine') return true;
-  shot.mesh.rotation.y = Math.atan2(-shot.vz, shot.vx);
   const spot = follow(shot.x, shot.z, shot.sample, shot.route);
   shot.sample = spot.sample;
   shot.route = spot.route;
-  shot.y += (spot.y - shot.y) * damp(9, dt);
+  // Never into a climb. Down a slope it sinks a little later, over a hole it hardly does.
+  shot.y = spot.solid && spot.y > shot.y ? spot.y : shot.y + (spot.y - shot.y) * damp(spot.solid ? 26 : 5, dt);
+  const v = Math.hypot(shot.vx, shot.vz) || 1;
+  const climb = (spot.slope * (spot.tx * shot.vx + spot.tz * shot.vz)) / v;
+  shot.pitch += (Math.atan(climb) - shot.pitch) * damp(18, dt);
+  shot.mesh.rotation.set(0, Math.atan2(-shot.vz, shot.vx), shot.pitch, 'YXZ');
   if (Math.abs(spot.offset) < (spot.route ? routeInfo(spot.route).half + 4 : RAIL - 0.4)) return true;
   if (shot.kind !== 'tyre') {
     explode({ x: shot.x, y: shot.y + 0.8, z: shot.z }, STATS[shot.kind].color, 0.5);
