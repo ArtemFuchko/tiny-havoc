@@ -13,7 +13,7 @@ const HIT_BONUS = 5;
 
 /** Storage may be blocked inside an iframe; the game then simply forgets things after a reload. */
 function load(): Profile {
-  const fresh: Profile = { coins: 100, owned: [], looks: {}, car: 0, map: '', nextVideo: 0 };
+  const fresh: Profile = { coins: 100, owned: [], looks: {}, car: -1, map: '', nextVideo: 0 };
   try {
     return { ...fresh, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>) };
   } catch {

@@ -7,7 +7,7 @@ const all = (setting: string): HTMLButtonElement[] => [...document.querySelector
 function show(): void {
   document.body.classList.toggle('muted', isMuted());
   for (const button of all('sound')) button.setAttribute('aria-pressed', String(!isMuted()));
-  for (const button of all('quality')) button.innerHTML = `<small>GRAPHICS</small>${quality().toUpperCase()}`;
+  for (const button of all('quality')) button.textContent = `GRAPHICS: ${quality().toUpperCase()}`;
 }
 
 export function bindSettings(): void {

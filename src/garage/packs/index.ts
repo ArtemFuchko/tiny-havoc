@@ -21,7 +21,7 @@ export interface Pack { id: string; name: string; color: string; stickers: reado
 
 /** The first eight belong to the cars, but every sticker fits every car. */
 export const PACKS: readonly Pack[] = [
-  SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL,
+  MILITARY, TANK, DRIFTER, NIGHTRIDER, PIRATE, REBEL, CUTE, SPEEDSTER, GENERAL,
   NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, SUMMER, AUTUMN, SPRING, SPACE, ROCK, BIKERS, CLIMBERS,
   SEA, DINOS, JUNGLE, FAIRY, FOOD, SPORT, SCHOOL, MONSTERS,
 ];
