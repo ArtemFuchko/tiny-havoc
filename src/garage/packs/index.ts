@@ -11,10 +11,11 @@ import { REBEL } from './rebel';
 import { AUTUMN, SPACE, SPRING, SUMMER } from './seasons';
 import { SPEEDSTER } from './speedster';
 import { TANK } from './tank';
+import { DINOS, FAIRY, JUNGLE, SEA } from './wild';
 
 /** How rare a sticker is. 0 costs a video, or coins for those who do not want one. */
 export type Tier = 0 | 1 | 2 | 3 | 4;
 export type Drawn = readonly [id: string, name: string, tier: Tier, parts: readonly Part[]];
 export interface Pack { id: string; name: string; color: string; stickers: readonly Drawn[] }
 
-export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL, NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, ROCK, BIKERS, CLIMBERS, SUMMER, AUTUMN, SPRING, SPACE];
+export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL, NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, ROCK, BIKERS, CLIMBERS, SUMMER, AUTUMN, SPRING, SPACE, SEA, DINOS, JUNGLE, FAIRY];
