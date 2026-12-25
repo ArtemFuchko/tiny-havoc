@@ -18,6 +18,10 @@ const SETS = {
   desk: ['pencil', 'pencil_red', 'eraser', 'sharpener', 'cup', 'desklamp', 'clock'],
   school: ['globe', 'apple', 'calculator', 'glue', 'scissors', 'paperball', 'tape', 'plane'],
   case: ['pencilcase', 'ruler', 'ink'],
+  homeold: ['junk', 'oldbeam', 'oldgate', 'oldbench', 'oldsofa', 'oldshelf', 'oldtank', 'oldlamp'],
+  homenew: ['homebin', 'gate', 'bench', 'sign', 'sign_on', 'sign_off', 'turntable'],
+  homesoft: ['tiles', 'sofa', 'rug', 'table', 'shelf', 'homelamp', 'garland'],
+  aquarium: ['tank', 'fish_orange', 'fish_blue', 'fish_pink', 'fish_green', 'fish_purple'],
 } as const;
 type SetName = keyof typeof SETS;
 /** Under the bright lamps of these maps full red turns pink, so the paint is a little darker. */
@@ -71,7 +75,7 @@ export function put(props: Props, name: PropName, spots: readonly Place[], light
     const mesh = add(new THREE.InstancedMesh(o.geometry as THREE.BufferGeometry, glows ? glowing : prop.paint, spots.length));
     spots.forEach((spot, i) => mesh.setMatrixAt(i, placing(spot).multiply(o.matrixWorld)));
     mesh.castShadow = mesh.receiveShadow = !glows;
-    mesh.userData.shared = true;
+    Object.assign(mesh.userData, { shared: true, glows });
     mesh.computeBoundingSphere();
     if (!glows) painted.push(mesh);
   });

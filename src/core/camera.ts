@@ -76,6 +76,14 @@ export function orbit(x: number, y: number, z: number, angle: number, up: number
   camera.lookAt(x, y + 0.7, z);
 }
 
+/** Stands in one place and looks at a point; both glide, so the caller moves them. */
+export function gaze(eye: Vector3, at: Vector3, fov: number): void {
+  makeRoom(1, -0.11, -0.1);
+  setFov(camera, fov);
+  camera.position.copy(eye);
+  camera.lookAt(at);
+}
+
 export function leaveOrbit(): void {
   camera.clearViewOffset();
 }

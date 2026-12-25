@@ -33,6 +33,9 @@ let ready: Promise<void> = Promise.resolve();
 /** Resolves when everything on the current map has arrived. */
 export const mapReady = (): Promise<void> => ready;
 
+/** Light and air of the current map. */
+export const moodNow = (): Mood => THEMES[(current ?? GARAGE).theme].mood;
+
 /** Tears the old map down and puts the new one together. */
 export function openMap(plan: TrackPlan): boolean {
   if (plan === current) return false;

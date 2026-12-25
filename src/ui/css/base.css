@@ -25,7 +25,7 @@ h1, .plate, .knob b, .knob i, .hud, .outline, #countdown, .tag, .wallet, .tabs, 
   font-style: italic; font-weight: 800; line-height: 1; white-space: nowrap;
   paint-order: stroke fill; -webkit-text-stroke: var(--stroke, .24em) var(--ink); stroke-linejoin: round;
 }
-h1 { font-size: clamp(26px, 9.4vh, 74px); color: var(--yellow); --stroke: .17em; filter: drop-shadow(0 .06em 0 var(--ink)); }
+h1 { font-size: clamp(26px, 9.4vh, 74px); color: var(--yellow); --stroke: .17em; padding: .08em .3em .12em; margin: -.08em -.3em -.12em; filter: drop-shadow(0 .06em 0 var(--ink)); } /* the padding leaves room for the ink, a filter cuts at the box */
 
 /* Parts of the car. The pictures have room for spikes and bows around them, that is why they are a bit larger than the part. */
 .knob { flex: none; display: grid; place-items: center; width: var(--w, 90px); height: calc(var(--w, 90px) * 1.06); background: var(--part-round) center / 100% 100% no-repeat; }

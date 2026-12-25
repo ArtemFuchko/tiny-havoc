@@ -6,18 +6,22 @@ import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture, glowTexture } from '../maps/textures';
-import { TRACK_LENGTH, pointAt, solidFrom } from '../maps/track';
+import { TRACK_LENGTH, pointAt } from '../maps/track';
 import { MAX_CHARGES } from './abilities';
 
 type Kind = 'charge' | 'shield';
-interface Pickup { kind: Kind; mesh: THREE.Group; x: number; y: number; z: number; respawn: number }
+interface Pickup { kind: Kind; mesh: THREE.Group; metres: number; offset: number; x: number; y: number; z: number; drop: number; respawn: number } // `drop` is how high it still is in the air
 
-const CHARGE_ROWS = 5; // rows of golden crates per lap
-const SHIELDS = 2; // blue crates per lap, at the edge of the road
+const CHARGES = 17; // golden crates per kilometre
+const SHIELDS = 1.7; // blue ones
+const SPREAD: Record<Kind, number> = { charge: 11, shield: 12.4 }; // metres to both sides of the middle
+const APART = 11; // metres between two of them
+const FIRST = 45; // metres after the start line without any
+const DROP = 16; // metres a new one falls from
 const HEIGHT = 1.6;
 const REACH = 2.7;
 const WIDE_REACH = 4.2; // Cute collects from further away
-const RESPAWN: Record<Kind, number> = { charge: 1.5, shield: 12 };
+const RESPAWN: Record<Kind, number> = { charge: 2.5, shield: 12 };
 const SHIELD_TIME = 8;
 
 const COLORS: Record<Kind, { face: string; edge: string; line: string; glow: string }> = {
@@ -57,41 +61,50 @@ function crateMaterial(kind: Kind): THREE.Material {
   return look;
 }
 
-/** Puts the crates of the current map on the road. */
-export function buildPickups(): void {
-  pickups.forEach((p) => scene.remove(p.mesh));
-  pickups = [];
-  const box = new RoundedBoxGeometry(2.1, 2.1, 2.1, 2, 0.2);
-  const glowMap = glowTexture();
-  const place = (kind: Kind, material: THREE.Material, halo: THREE.SpriteMaterial, metres: number, offset: number): void => {
-    const p = pointAt(solidFrom(metres) + (pointAt(metres).solid ? 0 : 8)); // never over a hole
-    const mesh = new THREE.Group();
-    const crate = new THREE.Mesh(box, material);
-    crate.castShadow = true;
-    const glow = new THREE.Sprite(halo);
-    glow.scale.setScalar(5.6);
-    mesh.add(crate, glow);
-    mesh.position.set(p.x - p.tz * offset, p.y + HEIGHT, p.z + p.tx * offset);
-    scene.add(mesh);
-    pickups.push({ kind, mesh, x: mesh.position.x, y: mesh.position.y, z: mesh.position.z, respawn: 0 });
-  };
-  const look = (kind: Kind): [THREE.Material, THREE.SpriteMaterial] => [
-    crateMaterial(kind),
-    new THREE.SpriteMaterial({ map: glowMap, color: COLORS[kind].glow, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55, transparent: true }),
-  ];
-  const gold = look('charge');
-  const blue = look('shield');
-  for (let row = 0; row < CHARGE_ROWS; row++) {
-    for (const offset of [-9, -3, 3, 9]) place('charge', ...gold, ((row + 0.45) / CHARGE_ROWS) * TRACK_LENGTH, offset);
+const free = (metres: number, offset: number): boolean => pickups.every((p) => Math.hypot(metres - p.metres, (offset - p.offset) * 2) > APART);
+
+/** Finds a place nobody expects: anywhere on the lap, but not over a hole and not next to another crate. */
+function throwDown(p: Pickup, air = false): void {
+  for (let tries = 0; tries < 30; tries++) {
+    const metres = FIRST + Math.random() * (TRACK_LENGTH - FIRST);
+    const offset = (Math.random() * 2 - 1) * SPREAD[p.kind];
+    const spot = pointAt(metres);
+    if (!spot.solid || !pointAt(metres - 9).solid || (tries < 29 && !free(metres, offset))) continue;
+    Object.assign(p, { metres, offset, x: spot.x - spot.tz * offset, y: spot.y + HEIGHT, z: spot.z + spot.tx * offset, drop: air ? DROP : 0, respawn: 0 });
+    break;
   }
-  for (let i = 0; i < SHIELDS; i++) place('shield', ...blue, ((i + 0.3) / SHIELDS) * TRACK_LENGTH, i % 2 ? 12.4 : -12.4);
+  p.mesh.position.set(p.x, p.y + p.drop, p.z);
+  p.mesh.visible = true;
 }
 
+/** Makes the crates of the current map; `resetPickups` throws them on the road. */
+export function buildPickups(): void {
+  pickups.forEach((p) => scene.remove(p.mesh));
+  const box = new RoundedBoxGeometry(2.1, 2.1, 2.1, 2, 0.2);
+  const glowMap = glowTexture();
+  const make = (kind: Kind): (() => Pickup) => {
+    const material = crateMaterial(kind);
+    const halo = new THREE.SpriteMaterial({ map: glowMap, color: COLORS[kind].glow, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55, transparent: true });
+    return () => {
+      const crate = new THREE.Mesh(box, material);
+      crate.castShadow = true;
+      const glow = new THREE.Sprite(halo);
+      glow.scale.setScalar(5.6);
+      const mesh = new THREE.Group().add(crate, glow);
+      scene.add(mesh);
+      return { kind, mesh, metres: -999, offset: 0, x: 0, y: 0, z: 0, drop: 0, respawn: 0 };
+    };
+  };
+  const [gold, blue] = [make('charge'), make('shield')];
+  const many = (per: number): number => Math.max(1, Math.round((TRACK_LENGTH / 1000) * per));
+  pickups = [...Array.from({ length: many(CHARGES) }, gold), ...Array.from({ length: many(SHIELDS) }, blue)];
+  resetPickups();
+}
+
+/** Every race finds them in other places. */
 export function resetPickups(): void {
-  for (const p of pickups) {
-    p.respawn = 0;
-    p.mesh.visible = true;
-  }
+  for (const p of pickups) p.metres = -999;
+  for (const p of pickups) throwDown(p);
 }
 
 function collect(p: Pickup, car: Racer): void {
@@ -109,12 +122,13 @@ export function updatePickups(dt: number): void {
   for (const p of pickups) {
     if (p.respawn > 0) {
       p.respawn -= dt;
-      p.mesh.visible = p.respawn <= 0;
+      if (p.respawn <= 0) throwDown(p, true); // it falls from the sky somewhere else
       continue;
     }
     p.mesh.rotation.y += dt * 1.3;
-    p.mesh.position.y = p.y + Math.sin(time * 2.8 + p.x) * 0.18;
-    const taker = state.racers.find((r) => !r.finished && r.stun <= 0 && Math.abs(r.y + HEIGHT - p.y) < 3 && Math.hypot(r.x - p.x, r.z - p.z) < (r.spec.action === 'heart' ? WIDE_REACH : REACH));
+    p.drop = Math.max(0, p.drop - dt * 26);
+    p.mesh.position.y = p.y + p.drop + Math.sin(time * 2.8 + p.x) * 0.18;
+    const taker = state.racers.find((r) => !r.finished && r.stun <= 0 && p.drop < 2 && Math.abs(r.y + HEIGHT - p.y) < 3 && Math.hypot(r.x - p.x, r.z - p.z) < (r.spec.action === 'heart' ? WIDE_REACH : REACH));
     if (taker) collect(p, taker);
   }
 }

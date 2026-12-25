@@ -4,7 +4,7 @@ export interface AbilityInfo { title: string; hint: string }
 
 /** Name and short explanation of every button, the pictures are in `skins/icons`. */
 export const ABILITY_INFO: Record<ActionId | SuperId, AbilityInfo> = {
-  turbo: { title: 'Turbo', hint: 'Two seconds of extra speed. No attack.' },
+  turbo: { title: 'Turbo', hint: 'A burst of extra speed. No attack.' },
   plasma: { title: 'Plasma', hint: 'Very fast straight shot.' },
   spikes: { title: 'Spikes', hint: 'Three spikes straight ahead.' },
   tyre: { title: 'Fire tyre', hint: 'Bounces off the rails. Clean corners give free charges.' },

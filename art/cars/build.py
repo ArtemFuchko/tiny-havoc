@@ -50,6 +50,8 @@ if 'shape' not in opts:
         picture = Image.fromarray(atlas.bake(obs, what, size, spp if what == 'color' else 1))
         picture.save(os.path.join(out, f'{name}_{what}.png'))
         if what == 'color':
+            if hasattr(car, 'PICTURE'):  # things that are never seen from close by
+                picture = picture.resize((car.PICTURE,) * 2, Image.LANCZOS)
             picture.save(os.path.join(game, f'{name}_sharp.webp' if kind == 'cars' else f'{name}_color.webp'), quality=82, method=6)
             if kind == 'maps':
                 step(what)

@@ -13,8 +13,9 @@ page.on('pageerror', (e) => console.error(e.message));
 await page.route('**/balance.html', (route) => route.fulfill({ contentType: 'text/html', body: '<canvas id="game"></canvas>' }));
 await page.goto('http://localhost:5198/balance.html');
 const { table, seconds } = await page.evaluate(async ([count, map]) => {
-  const [{ setGrid, stepRace }, { state }, { useTrack }, plans] = await Promise.all([import('/src/scenes/rules.ts'), import('/src/core/state.ts'), import('/src/maps/track.ts'), import(`/src/maps/plans/${map}.ts`)]);
+  const [{ setGrid, stepRace }, { state }, { useTrack }, { buildPickups }, plans] = await Promise.all([import('/src/scenes/rules.ts'), import('/src/core/state.ts'), import('/src/maps/track.ts'), import('/src/weapons/pickups.ts'), import(`/src/maps/plans/${map}.ts`)]);
   useTrack(plans[map.toUpperCase()]);
+  buildPickups();
   const total = {};
   let time = 0;
   for (let n = 0; n < count; n++) {

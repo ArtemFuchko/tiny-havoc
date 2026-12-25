@@ -22,7 +22,6 @@ const EASY: readonly ((dice: number) => Task)[] = [
     const car = SPECS[dice % SPECS.length]?.name ?? '';
     return { id: `car-${car}`, text: `Finish in the top 5 with ${car}`, goal: 1, counts: (d) => yes(d.car === car && d.place <= 5) };
   },
-  () => ({ id: 'own', text: 'Race on a track you built', goal: 1, counts: ({ own }) => yes(own) }),
 ];
 const DRIVING: readonly Task[] = [
   { id: 'win', text: 'Win a race', goal: 1, counts: ({ place }) => yes(place === 1) },

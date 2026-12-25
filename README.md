@@ -14,7 +14,7 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 **Two buttons.** ACTION uses a charge, SUPER fills by itself. Golden crates give everybody the same charge, but each car turns it into something different.
 
-**No favourite.** Fast cars are fragile, slow ones are hard to stop, and some weapons reach the leader anywhere on the track. There are no power upgrades: money buys only paint and stickers, so a new player is as strong as an old one.
+**No favourite.** Fast cars are fragile, slow ones are hard to stop, and some weapons reach the leader anywhere on the track. There are no power upgrades: stars buy stickers and repair the player's own garage, so a new player is as strong as an old one.
 
 **A small world seen from a toy's height.** The cars are toys, and the tracks will show it: a child's room, a sand castle, a snowy yard with human footprints, a kitchen table.
 
@@ -22,14 +22,14 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 | Car | Speed | Armor | Action | Super | How it wins |
 | --- | --- | --- | --- | --- | --- |
-| **Speedster** | 225.5 | 1 | Turbo, no attack | Oil lake over half of the road | Runs away, but any hit spins it |
-| **Pirate** | 221.5 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
-| **Cute** | 222.1 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
-| **Rebel** | 219.8 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
-| **Military** | 219.6 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
-| **Drifter** | 219.5 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
-| **Nightrider** | 218.1 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
-| **Tank** | 213.5 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
+| **Speedster** | 221.2 | 1 | Turbo, no attack | Oil lake over half of the road | The only one with a turbo: runs away, but any hit spins it |
+| **Pirate** | 224.2 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
+| **Cute** | 219 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
+| **Rebel** | 225 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
+| **Military** | 216.5 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
+| **Drifter** | 225.1 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
+| **Nightrider** | 221.3 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
+| **Tank** | 215.1 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
 
 **How they look**
 
@@ -71,6 +71,7 @@ Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a
 - The swap does not work in the last 100 metres.
 - A red sign over the car warns about an attack, its arrow shows the direction, and it blinks and beeps faster as the danger comes closer.
 - A mine dropped in time destroys the missile behind you.
+- Crates lie in other places in every race, in no pattern. When one is taken, another one falls from the sky somewhere else.
 
 ## Cups, tasks and boxes
 
@@ -79,11 +80,29 @@ Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a
 - Three tasks a day, the same for everybody, 60 stars each.
 - A surprise box comes for all three tasks, for every third win and for a new league. Inside are 80 to 400 stars or a sticker the player does not have. Boxes cannot be bought.
 
-## Garage
+## The player's garage
 
-Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Coins come from race results and hits and are saved in the browser.
+The menu is a place: the chosen car stands in a garage of the player's own. It starts old and gloomy, with a roof that drips, peeling walls and an armchair without its stuffing, and stars put it right corner by corner. HOME shows the whole room with prices over the broken things.
 
-**Stickers**: 245 of them in 28 packs, all drawn in code. Eight packs of 15 follow the cars, but every sticker fits every car; 30 classics; 19 themes of 5 (holidays, seasons, space, rock, dinosaurs and so on). A tap tries a sticker on, buying is a separate button.
+| Repair | Stars | | Repair | Stars |
+| --- | --- | --- | --- | --- |
+| Junk goes out | 60 | | New gate | 300 |
+| Roof, coloured lights | 90 | | Sofa, rug and popcorn | 360 |
+| Tiled floor | 120 | | Turning stage for the car | 420 |
+| Painted walls, a window | 160 | | Shelf with cups | 500 |
+| Lamps | 200 | | Neon sign | 600 |
+| Workbench | 250 | | Aquarium | 800 |
+
+- Three repairs can be chosen at a time, every fourth one brings a surprise box.
+- The room gets lighter and the sky outside friendlier with every repair.
+- The aquarium comes with a first fish, four more cost 300 to 900. Once a day they are hungry and pay 20 stars for their food.
+- Nothing in the garage changes a race.
+
+## Paint and stickers
+
+Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Stars come from race results, hits, tasks and boxes and are saved in the browser.
+
+**Stickers**: 245 of them in 28 packs, all drawn in code. In the shop and in the surprise boxes they are 3D toys made from the same drawing, on a car they are printed flat. Eight packs of 15 follow the cars, but every sticker fits every car; 30 classics; 19 themes of 5 (holidays, seasons, space, rock, dinosaurs and so on). A tap tries a sticker on, buying is a separate button.
 
 | Rarity | Price |
 | --- | --- |
@@ -91,9 +110,9 @@ Free repainting in 12 colours and a sticker shop for the hood and the doors. A c
 | Rare | 1000 |
 | Epic | 2000 |
 | Legendary | 4000 |
-| Video | free for a video, or 900 coins |
+| Video | free for a video, or 900 stars |
 
-A race pays 25 to 120 coins and 5 for every hit. When coins are missing for a sticker, a video gives 100 more; there is a minute between two videos. On the game's own page a five second pause stands in for the video, real ones come with CrazyGames.
+A race pays 25 to 120 stars and 5 for every hit. When stars are missing for a sticker or a repair, a video gives 100 more; there is a minute between two videos. On the game's own page a five second pause stands in for the video, real ones come with CrazyGames.
 
 ## Controls
 
@@ -142,11 +161,11 @@ Every time the game opens, the car and the map are dealt at random, never the sa
 
 `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track, `?car=tank` opens a car.
 
-MAPS → BUILD opens the school desk from above (first version): pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Things are free for now. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
+`?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 4 open the tabs, B opens the desk. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and SHIFT opens the menu.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, B opens the desk. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and SHIFT opens the menu.
 
-Next: building in the other two worlds, prices for things, tracks of friends, music, online races, CrazyGames release.
+Next: more speed, roads that climb walls and turn upside down, worlds of five tracks passed one after another (four sprints and a final of two laps), music, records of friends, CrazyGames release.
 
 ## Run locally
 
@@ -167,6 +186,7 @@ src/
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
   career/    cups, leagues, tasks of the day, surprise boxes
+  home/      the player's garage: repairs, room, aquarium
   builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map
   ai/        rival driving and tactics

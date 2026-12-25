@@ -1,6 +1,6 @@
 import { sound } from '../audio/sounds';
 import { boxes, openBox } from '../career/box';
-import { TIERS, stickerImage, stickerOf } from '../garage/stickers';
+import { TIERS, stickerOf, stickerToy } from '../garage/stickers';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 
@@ -31,7 +31,7 @@ function open(): void {
     const sticker = stickerOf(prize.sticker);
     const { name, color } = TIERS[sticker?.tier ?? 1];
     card.style.setProperty('--tier', color);
-    card.replaceChildren(stickerImage(prize.sticker, 256), Object.assign(document.createElement('b'), { textContent: name.toUpperCase() }));
+    card.replaceChildren(stickerToy(prize.sticker), Object.assign(document.createElement('b'), { textContent: name.toUpperCase() }));
     el('#gift-title').textContent = sticker?.name ?? '';
   }
   el('#gift-box').innerHTML = iconImage('boxopen');

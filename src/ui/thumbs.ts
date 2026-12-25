@@ -6,10 +6,12 @@ const url = (name: string): string => pictures[`../assets/thumbs/${name}.webp`] 
 
 export const carThumb = (car: string): string => url(car.toLowerCase());
 /** What stands on a tab: the chosen car itself, or a toy. */
-export const tabToy = (tab: 'maps' | 'paint' | 'stickers' | 'cars', car: string): string => url(`tab_${tab === 'cars' ? car.toLowerCase() : tab}`);
+export const tabToy = (tab: 'home' | 'maps' | 'paint' | 'stickers' | 'cars', car: string): string => url(`tab_${tab === 'cars' ? car.toLowerCase() : tab}`);
 export const logo = (): string => url('logo');
 export const mapThumb = ({ theme }: TrackPlan): string => url(theme);
 
+/** A repair of the player's garage or a fish. */
+export const homeThumb = (id: string): string => url(id === 'walls' ? 'tab_paint' : id === 'roof' ? 'tab_bulbs' : `home_${id}`);
 export const thingThumb = (id: string): string => url(`thing_${id}`);
 
 const drawn = new WeakMap<TrackPlan, string>();

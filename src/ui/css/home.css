@@ -1,0 +1,20 @@
+/* The garage of the player: price tags over broken things, cards of repairs, the way to a whole garage */
+#overlay[data-open=home] { background: linear-gradient(#1d1c2650, #0000 20%, #0000 70%, #1d1c2690); }
+#marks { position: absolute; inset: 0; pointer-events: none; }
+.mark { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 3px; padding: 2px 11px 4px 6px; border: 3px solid var(--ink); border-radius: 12px; background: linear-gradient(165deg, #ffffff80, #0000 55%), var(--yellow); box-shadow: 0 4px 0 var(--ink); color: #fff; font-size: clamp(14px, 4.4vh, 21px); font-weight: 800; font-style: italic; line-height: 1.1; paint-order: stroke fill; -webkit-text-stroke: .24em var(--ink); pointer-events: auto; }
+.mark::before { content: ''; position: absolute; left: 50%; bottom: -13px; margin-left: -8px; border: 8px solid #0000; border-top-color: var(--ink); border-bottom: 0; }
+.mark::after { content: ''; position: absolute; inset: -8px; } /* a finger is larger than the tag */
+.mark .coin { width: 1.25em; height: 1.25em; }
+[data-tab=home].waiting span::after { content: ''; position: absolute; right: -4px; top: calc(var(--w) * -.86); /* on the picture, the button itself has the key hint */ width: 15px; height: 15px; border: 3px solid var(--ink); border-radius: 50%; background: #ff3b2c; animation: poke 1s ease-in-out infinite alternate; }
+
+.option.repair { --wide: 1.18; background: linear-gradient(#0000 72%, #8d8798 72%), radial-gradient(#fff, var(--paint)); overflow: hidden; }
+.option.repair.affordable, .option.feed { background: linear-gradient(#0000 72%, #3fae3a 72%), radial-gradient(#fff, var(--paint)); }
+.option.repair.active { overflow: visible; }
+.option.repair img { width: 100%; height: 74%; object-fit: contain; border-radius: 0; }
+.option.repair .price { bottom: 3px; color: var(--yellow); }
+.option.repair.feed .price { color: #fff; }
+.option.repair .coin { vertical-align: -.25em; margin-left: 2px; }
+.home-way { padding: 8px 12px 9px; }
+.home-way p { margin-top: 7px; }
+.about { margin: 7px 12px 0; }
+@media (prefers-reduced-motion: reduce) { [data-tab=home].waiting span::after { animation: none; } }

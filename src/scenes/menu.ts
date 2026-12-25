@@ -1,5 +1,6 @@
 import { cupsOf, league } from '../career/cups';
 import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
+import { homeReady, showHome } from '../home/home';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { el } from '../ui/dom';
@@ -11,12 +12,13 @@ import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { buildPickups } from '../weapons/pickups';
 import { dealtCar, dealtMap } from './deal';
+import { homeCalls, homeOptions, leaveHomeTab } from './homeTab';
 import { cupImage, drawLeagueButton } from './league';
 import { mapOptions } from './mapShelf';
 import { closeShowroom, showCar } from './showroom';
 import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
 
-type Tab = 'maps' | 'cars' | 'paint' | 'stickers';
+type Tab = 'home' | 'maps' | 'cars' | 'paint' | 'stickers';
 let tab: Tab = 'cars';
 /** The order on the shelf. Saved numbers of cars follow SPECS, so that list keeps its own order. */
 const SHELF = ['Military', 'Tank', 'Drifter', 'Nightrider', 'Pirate', 'Rebel', 'Cute', 'Speedster'].map((name) => SPECS.findIndex((s) => s.name === name));
@@ -93,16 +95,21 @@ function refresh(): void {
     buildPickups();
     waitForFiles();
   }
+  showHome(tab !== 'maps');
   dress(spec().name);
-  const lists: Record<Tab, () => HTMLElement[]> = { maps: () => mapOptions(map, pickMap, onBuild), cars: carOptions, paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
-  if (tab !== 'stickers') stopTrying();
-  if (tab !== 'stickers') el('#info').innerHTML = tab === 'cars' ? carCard(spec()) : tab === 'maps' ? mapCard(map) : '';
+  const lists: Record<Tab, () => HTMLElement[]> = { home: () => homeOptions(refresh), maps: () => mapOptions(map, pickMap, onBuild), cars: carOptions, paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
+  if (tab !== 'home') leaveHomeTab();
+  if (tab !== 'stickers') {
+    stopTrying();
+    el('#info').innerHTML = tab === 'cars' ? carCard(spec()) : tab === 'maps' ? mapCard(map) : '';
+  }
   el('#overlay').dataset.open = tab;
   fillShelf(lists[tab]());
   el('#coins').textContent = String(coins());
   drawLeagueButton();
   el<HTMLImageElement>('[data-tab=cars] img').src = tabToy('cars', spec().name);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  el('[data-tab=home]').classList.toggle('waiting', homeCalls());
   document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === shopSpot()));
   showCar(spec(), tab === 'stickers' ? shopSpot() : null, wearing(spec().name));
 }
@@ -143,11 +150,13 @@ export function openMenu(): void {
 }
 
 /** The chosen car and its map are there. */
-export const menuReady = (): Promise<unknown> => Promise.allSettled([loadCar(spec()), mapReady()]);
+export const menuReady = (): Promise<unknown> => Promise.allSettled([loadCar(spec()), mapReady(), homeReady()]);
 
 export function closeMenu(): void {
   el('#overlay').classList.add('hidden');
   stopTrying();
+  leaveHomeTab();
+  showHome(false);
   closeShowroom();
 }
 

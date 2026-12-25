@@ -164,8 +164,9 @@ function finishRace(player: Racer): void {
   document.body.classList.add('finished');
   const place = state.finishOrder.indexOf(player) + 1;
   sound(place === 1 ? 'win' : 'finish');
+  const prize = payPrize(place, state.hits);
   countGains({ car: player.spec.name, map: plan.name, own: !isMain(plan), place, hits: state.hits, ...state.deeds });
-  showResults(place, payPrize(place, state.hits));
+  showResults(place, prize);
 }
 
 /** The race goes on without the player: the others arrive one by one and the table fills up. */

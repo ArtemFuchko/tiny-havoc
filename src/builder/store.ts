@@ -8,6 +8,9 @@ export const MOST_THINGS = 60;
 export interface OwnTrack { number: number; drawn: Line; plan: TrackPlan }
 interface World { things: Placed[]; tracks: OwnTrack[] }
 
+/** Building is hidden from players until it has a place in the game, `?build` brings it back. It is also the quickest way to try a new road. */
+export const BUILDING = new URLSearchParams(location.search).has('build');
+
 const KEY = 'tiny-havoc-desk';
 const COLORS = ['#ff5fa4', '#3f9bff', '#4bbf58', '#a35bff', '#ff8a1e'] as const;
 
@@ -43,8 +46,8 @@ function save(): void {
   }
 }
 
-export const things = (): readonly Placed[] => world.things;
-export const ownTracks = (): readonly OwnTrack[] => world.tracks;
+export const things = (): readonly Placed[] => (BUILDING ? world.things : []);
+export const ownTracks = (): readonly OwnTrack[] => (BUILDING ? world.tracks : []);
 /** Puts a thing down in a new place, or takes it away. `index` is its old number, -1 for a new one. */
 export function moveThing(index: number, to: Placed | null): void {
   world.things = [...world.things.filter((_, i) => i !== index), ...(to ? [to] : [])];
