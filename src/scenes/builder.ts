@@ -82,7 +82,7 @@ function putDown(): void {
   if (!held) return;
   if (held.fits) {
     moveThing(held.index, held.placed);
-    sound('land');
+    sound('put');
   }
   letGo();
 }

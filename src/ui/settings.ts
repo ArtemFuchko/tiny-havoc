@@ -1,4 +1,4 @@
-import { isMuted, toggleMute } from '../audio/sounds';
+import { isMuted, toggleMute } from '../audio/mixer';
 import { quality, setQuality, type Quality } from '../core/quality';
 import { buttonLayout, rememberLayout, type Layout } from '../garage/profile';
 import { el } from './dom';

@@ -1,4 +1,4 @@
-import { engineSound } from '../audio/sounds';
+import { engineSound } from '../audio/engine';
 import { releaseAll } from '../core/input';
 import { state } from '../core/state';
 import { platform } from '../platform';

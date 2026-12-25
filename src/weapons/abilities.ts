@@ -30,7 +30,7 @@ export function nearestAhead(car: Racer, range: number): Racer | undefined {
 
 function straight(car: Racer, kind: 'plasma' | 'spikes' | 'tyre' | 'ball'): boolean {
   shootStraight(car, kind);
-  sound('shot', car);
+  sound(kind, car);
   return true;
 }
 
@@ -38,7 +38,7 @@ function homing(car: Racer, kind: 'heart' | 'rocket'): boolean {
   const target = nearestAhead(car, HOMING_RANGE);
   if (target) shootHoming(car, kind, target);
   else shootStraight(car, kind);
-  sound('rocket', car);
+  sound(kind, car);
   return true;
 }
 
@@ -56,7 +56,7 @@ const ACTIONS: Record<ActionId, (car: Racer) => boolean> = {
   rocket: (car) => homing(car, 'rocket'),
   mine(car) {
     dropMine(car);
-    sound('oil', car);
+    sound('mine', car);
     return true;
   },
 };
@@ -103,11 +103,12 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
       owner.pulled = 1.8;
       if (owner.isPlayer) state.hits++;
     });
-    sound('rocket', car);
+    sound('harpoon', car);
     return true;
   },
   carousel(car) {
     for (let i = 0; i < 8; i++) shootStraight(car, 'tyre', (i / 8) * Math.PI * 2 || 0.001);
+    sound('whirl', car);
     return true;
   },
   hearts(car) {
@@ -118,23 +119,25 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
       r.confused = CONFUSE_TIME;
       sparkle({ x: r.x, y: r.y + 1.6, z: r.z }, '#ff5fa8');
     }
+    sound('charm', car);
     return true;
   },
   broadside(car) {
     for (const turn of [-0.14, 0.001, 0.14, 1.3, 1.7, -1.3, -1.7]) shootStraight(car, 'ball', turn);
-    sound('explosion', car);
+    sound('volley', car);
     return true;
   },
   airstrike(car) {
     const target = standings().find((r) => r !== car && !r.finished);
     if (!target) return false;
     callStrike(car, target);
+    sound('raid');
     return true;
   },
   ram(car) {
     car.ram = RAM_TIME;
     car.confused = 0;
-    sound('turbo', car);
+    sound('ram', car);
     return true;
   },
 };
@@ -163,6 +166,7 @@ function plough(tank: Racer, victim: Racer): void {
 
 /** A charging Tank throws everybody it touches. */
 export function ramContact(a: Racer, b: Racer): void {
+  if (a.isPlayer || b.isPlayer) sound('bump');
   if (a.ram > 0 && b.ram <= 0) plough(a, b);
   if (b.ram > 0 && a.ram <= 0) plough(b, a);
 }

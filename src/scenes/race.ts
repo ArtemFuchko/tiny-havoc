@@ -1,4 +1,5 @@
-import { engineSound, sound } from '../audio/sounds';
+import { engineSound } from '../audio/engine';
+import { sound } from '../audio/sounds';
 import { admireCar, followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
@@ -56,6 +57,7 @@ function fallIn(car: Racer): void {
   if (!plan.jumps.some(({ at, gap, wet }) => wet && metres > at - 5 && metres < at + gap + 5)) return;
   if (plan.dirt === 'snow') freeze();
   else if (!soaked) splash(plan.dirt, 5, 1.1);
+  if (!soaked) sound('splash');
   soaked = true;
 }
 
@@ -140,11 +142,19 @@ function countDown(real: number): void {
   updateCountdown(state.countdown);
 }
 
+let laps = 0;
+/** A bell for every new lap. */
+function passLine(player: Racer): void {
+  const now = Math.floor(player.progress / TRACK_LENGTH);
+  if (now > laps && now > 0 && !player.finished) sound('lap');
+  laps = now;
+}
+
 function finishRace(player: Racer): void {
   endDriving();
   document.body.classList.add('finished');
-  sound('finish');
   const place = state.finishOrder.indexOf(player) + 1;
+  sound(place === 1 ? 'win' : 'finish');
   showResults(place, payPrize(place, state.hits));
 }
 
@@ -162,6 +172,7 @@ export function updateRace(dt: number, real: number): void {
   if (!state.running || !player) return;
   if (state.countdown > 0) {
     countDown(real);
+    engineSound(player, real);
     animate(dt);
     updateTags(player);
     return;
@@ -178,7 +189,8 @@ export function updateRace(dt: number, real: number): void {
   followCar(player, time, headroom(player, TRACK_LENGTH));
   dirtyGlass(player, dt);
   aimSun(player.x, player.z, player.road);
-  engineSound(player.speed);
+  engineSound(player, time);
+  passLine(player);
   updateHud(player);
   updateTags(player);
   if (player.finished) finishRace(player);

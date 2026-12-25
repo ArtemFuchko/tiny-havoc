@@ -1,6 +1,7 @@
 import { VIDEO_COINS, buySticker, changeLook, coins, lookOf, ownedStickers, owns, rewardVideo, videoWait, type Look, type Spot } from '../garage/profile';
 import { PACKS } from '../garage/packs';
 import { TIERS, stickerOf, stickerThumb, type StickerId } from '../garage/stickers';
+import { sound } from '../audio/sounds';
 import { platform } from '../platform';
 import { el } from '../ui/dom';
 
@@ -74,6 +75,7 @@ function offer(car: string, refresh: () => void): void {
   }
   const { id, name, tier, price } = sticker;
   const got = (): void => {
+    sound('buy');
     trying = null;
     changeLook(car, { [spot]: id });
     refresh();

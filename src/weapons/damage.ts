@@ -51,7 +51,8 @@ export function hit(car: Racer, by: Racer): boolean {
   if (untouchable(car)) return false;
   if (car.shield <= 0) {
     explode({ x: car.x, y: car.y + 0.8, z: car.z }, '#ff7a1f', 1);
-    sound('explosion', car);
+    sound('hit', car);
+    sound('bang', car);
     if (car.isPlayer) splash(plan.dirt, 2, 0.8);
   }
   if (car.armor <= 1) return spin(car, by);
