@@ -7,7 +7,6 @@
 #builder-hint { padding: .22em .9em .3em; border: 4px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 var(--ink); font-size: clamp(13px, 4.3vh, 21px); font-weight: 800; font-style: italic; line-height: 1.15; text-align: center; }
 #builder-hint.bad { background: #ffd2cc; animation: refuse .3s; }
 @keyframes refuse { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
-#track-name { width: clamp(190px, 34vw, 330px); padding: .16em .6em .22em; border: 4px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: italic 800 clamp(16px, 4.8vh, 24px)/1.1 Kanit, system-ui, sans-serif; text-align: center; user-select: text; -webkit-user-select: text; }
 .host-buttons #builder-back { top: calc(clamp(4px, 1.6vh, 14px) + 44px); }
 
 #builder-tracks { position: absolute; left: calc(var(--safe-x) + 6px); top: calc(clamp(46px, 14.5vh, 74px) * 1.2 + 6px); bottom: calc(var(--safe-bottom) + clamp(74px, 22vh, 116px) + 26px); display: flex; flex-flow: column wrap; align-content: flex-start; gap: clamp(5px, 1.8vh, 10px); }

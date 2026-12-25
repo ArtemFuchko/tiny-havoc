@@ -1,5 +1,5 @@
 import { DESK_THINGS, type Thing } from '../builder/catalog';
-import type { OwnTrack } from '../builder/store';
+import { numberAt, type OwnTrack } from '../builder/store';
 import { el } from './dom';
 import { picture, thingThumb } from './thumbs';
 
@@ -10,17 +10,17 @@ const LABELS: Record<Act, string> = { new: 'NEW TRACK', race: 'RACE', edit: 'EDI
 const SIGNS: Record<Thing['kind'], string> = { road: 'RIDE OVER', jump: 'JUMP', wall: 'GO AROUND' };
 
 export interface PanelState { hint: string; bad: boolean; acts: readonly Act[]; shelf: boolean; tracks: readonly OwnTrack[]; picked: number; open: number }
-interface Handlers { act: (act: Act) => void; take: (thing: Thing) => void; pick: (index: number) => void; rename: (name: string) => void }
+interface Handlers { act: (act: Act) => void; take: (thing: Thing) => void; pick: (index: number) => void }
 let on: Handlers;
 
-interface Moment { held: boolean; fits: boolean; drawing: boolean; trouble: string | undefined; draft: boolean; picked: boolean; tracks: number }
-/** One line that says what to do next. */
+interface Moment { held: boolean; fits: boolean; drawing: boolean; trouble: string | undefined; draft: boolean; picked: string | undefined; tracks: number }
+/** One line that says what to do next, or the name of the chosen track. */
 export function hintFor({ held, fits, drawing, trouble, draft, picked, tracks }: Moment): string {
   if (held) return fits ? 'DRAG IT TO ITS PLACE AND PRESS OK' : 'IT DOES NOT FIT HERE';
   if (drawing) return 'DRAW A LOOP. TWO FINGERS ZOOM';
   if (trouble) return trouble;
   if (draft) return 'LOOKS GOOD! PRESS OK';
-  if (picked) return 'TAP THE NAME TO CHANGE IT';
+  if (picked) return picked;
   return tracks ? 'ADD THINGS OR DRAW ANOTHER TRACK' : 'PUT THINGS ON THE DESK, THEN DRAW A TRACK';
 }
 
@@ -37,12 +37,6 @@ export function bindPanel(handlers: Handlers): void {
     return card;
   }));
   el('#things').addEventListener('wheel', (e) => void (el('#things').scrollLeft += e.deltaY + e.deltaX), { passive: true });
-  const name = el<HTMLInputElement>('#track-name');
-  name.onchange = () => on.rename(name.value.trim());
-  name.onkeydown = (e) => {
-    e.stopPropagation(); // letters are not steering here
-    if (e.key === 'Enter') name.blur();
-  };
 }
 
 export function showPanel(on_: boolean): void {
@@ -64,15 +58,13 @@ export function drawPanel({ hint, bad, acts, shelf, tracks, picked, open }: Pane
   line.classList.toggle('bad', bad);
   el('#things').classList.toggle('hidden', !shelf);
   el('#builder-acts').replaceChildren(...acts.map((act, i) => plate(act, i === acts.length - 1)));
-  const name = el<HTMLInputElement>('#track-name');
-  name.classList.toggle('hidden', picked < 0 || open >= 0);
-  if (document.activeElement !== name) name.value = tracks[picked]?.plan.name ?? '';
-  const count = Math.max(tracks.length, open + 1);
-  el('#builder-tracks').replaceChildren(...Array.from({ length: count }, (_, i) => {
+  // A new track stands at its number right away: 3 comes between 2 and 4.
+  const row = Array.from({ length: Math.max(tracks.length, open + 1) }, (_, i) => i).sort((a, b) => numberAt(a) - numberAt(b));
+  el('#builder-tracks').replaceChildren(...row.map((i) => {
     const track = tracks[i];
     const chip = document.createElement('button');
     chip.className = 'chip';
-    chip.textContent = String(i + 1);
+    chip.textContent = String(numberAt(i));
     chip.disabled = !track || open >= 0;
     chip.classList.toggle('active', i === (open >= 0 ? open : picked));
     chip.setAttribute('aria-label', track ? track.plan.name : 'New track');

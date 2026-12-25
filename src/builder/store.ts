@@ -4,17 +4,32 @@ import { layGrid, type Grid, type Line, type Placed } from './grid';
 // What the player has built on the desk: things and up to five tracks. Lives in the browser, like the rest of the profile.
 export const MOST_TRACKS = 5;
 export const MOST_THINGS = 60;
-/** `drawn` is the line of the finger; the road is made from it again when things under it move. */
-export interface OwnTrack { drawn: Line; plan: TrackPlan }
+/** `number` is all a player's track is called by; `drawn` is the line of the finger, the road is made from it again when things under it move. */
+export interface OwnTrack { number: number; drawn: Line; plan: TrackPlan }
 interface World { things: Placed[]; tracks: OwnTrack[] }
 
 const KEY = 'tiny-havoc-desk';
 const COLORS = ['#ff5fa4', '#3f9bff', '#4bbf58', '#a35bff', '#ff8a1e'] as const;
 
+const NUMBERS = Array.from({ length: MOST_TRACKS }, (_, i) => i + 1);
+/** Names are given by the game, nobody can type a rude one: the world and a number. Whose track it is says whose world it is. */
+const nameOf = (number: number): string => `School desk ${number}`;
+const freeNumber = (tracks: readonly OwnTrack[]): number => NUMBERS.find((n) => !tracks.some((t) => t.number === n)) ?? MOST_TRACKS;
+
+/** Tracks of the first version had names typed by the player: they get a number, the rest keep theirs. */
+function numbered(tracks: OwnTrack[]): OwnTrack[] {
+  for (const track of tracks) track.number ??= NUMBERS.find((n) => nameOf(n) === track.plan.name) ?? 0;
+  for (const track of tracks) {
+    track.number ||= freeNumber(tracks);
+    track.plan.name = nameOf(track.number);
+  }
+  return tracks.sort((a, b) => a.number - b.number);
+}
+
 function load(): World {
   try {
     const { things = [], tracks = [] } = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<World>;
-    return { things, tracks: tracks.slice(0, MOST_TRACKS) };
+    return { things, tracks: numbered(tracks.slice(0, MOST_TRACKS)) };
   } catch {
     return { things: [], tracks: [] };
   }
@@ -35,27 +50,24 @@ export function moveThing(index: number, to: Placed | null): void {
   world.things = [...world.things.filter((_, i) => i !== index), ...(to ? [to] : [])];
   save();
 }
-export function keepTrack(track: OwnTrack, index: number): void {
-  world.tracks[Math.min(index, world.tracks.length)] = track;
+/** Keeps a new or changed track and says where it stands in the row now. */
+export function keepTrack(track: OwnTrack): number {
+  world.tracks = [...world.tracks.filter((t) => t.number !== track.number), track].sort((a, b) => a.number - b.number);
   save();
-}
-export function renameTrack(index: number, name: string): void {
-  const track = world.tracks[index];
-  if (track && name) track.plan.name = name;
-  save();
+  return world.tracks.indexOf(track);
 }
 export function dropTrack(index: number): void {
   world.tracks.splice(index, 1);
   save();
 }
 
-/** The next free name and colour: School desk 1, 2, 3... */
-export function freshLook(): Pick<TrackPlan, 'name' | 'color'> {
+/** The number that a track has or that a new one will get, the others never change theirs. */
+export const numberAt = (index: number): number => world.tracks[index]?.number ?? freeNumber(world.tracks);
+/** Name and colour of a track, for a new one the next that are free. */
+export function lookAt(index: number): Pick<TrackPlan, 'name' | 'color'> {
+  const known = world.tracks[index]?.plan.color;
   const taken = new Set(world.tracks.map(({ plan }) => plan.color));
-  for (let n = 1; ; n++) {
-    const name = `School desk ${n}`;
-    if (!world.tracks.some(({ plan }) => plan.name === name)) return { name, color: COLORS.find((c) => !taken.has(c)) ?? COLORS[0] };
-  }
+  return { name: nameOf(numberAt(index)), color: known ?? COLORS.find((c) => !taken.has(c)) ?? COLORS[0] };
 }
 
 const lineOf = ({ plan }: OwnTrack): Line => plan.layout.map(([x, z]) => [x, z] as const);

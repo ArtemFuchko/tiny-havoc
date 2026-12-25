@@ -3,7 +3,7 @@ import type { Thing } from '../builder/catalog';
 import { carries, cellAt, ownerOf, thingAt, type Grid } from '../builder/grid';
 import type { Spot } from '../builder/line';
 import { TROUBLE, makeRoute, type Route } from '../builder/route';
-import { MOST_THINGS, MOST_TRACKS, dropTrack, freshLook, gridNow, keepTrack, moveThing, ownTracks, renameTrack, things } from '../builder/store';
+import { MOST_THINGS, MOST_TRACKS, dropTrack, gridNow, keepTrack, lookAt, moveThing, numberAt, ownTracks, things } from '../builder/store';
 import { groundAt, land, middle } from '../core/bird';
 import { markLine, markPlace, markTrouble, showMarks } from '../maps/desk/marks';
 import { showRoads, showThings } from '../maps/desk/own';
@@ -43,7 +43,7 @@ function refresh(word = ''): void {
   redraw();
   const bad = !!word || !!(held && !held.fits) || troubles().length > 0;
   const [trouble] = troubles();
-  const hint = word || hintFor({ held: !!held, fits: !!held?.fits, drawing, trouble: trouble && TROUBLE[trouble.kind], draft: !!draft, picked: picked >= 0, tracks: ownTracks().length });
+  const hint = word || hintFor({ held: !!held, fits: !!held?.fits, drawing, trouble: trouble && TROUBLE[trouble.kind], draft: !!draft, picked: ownTracks()[picked]?.plan.name, tracks: ownTracks().length });
   drawPanel({ hint, bad, acts: acts(), shelf: !held && !drawing && picked < 0, tracks: ownTracks(), picked, open });
   showMarks(working, !!held || drawing);
   markPlace(held && standing(held, grid), !!held?.fits);
@@ -62,8 +62,7 @@ function rebuild(roads = false): void {
 
 /** Makes the road for a drawn line and shows it right away. */
 function plan(drawn: Spot[], without: Spot[] = []): Route {
-  const old = ownTracks()[open]?.plan;
-  const route = makeRoute(drawn, grid, old ? { name: old.name, color: old.color } : freshLook(), without);
+  const route = makeRoute(drawn, grid, lookAt(open), without);
   draft = { drawn, route };
   showRoads([route.plan], grid, true);
   return route;
@@ -152,8 +151,7 @@ function finish(): void {
   const route = tryOut(draft.route, (without) => plan(drawn, without));
   if (!route) return refresh('THE CARS GOT STUCK. DRAW IT A BIT WIDER');
   if (route.problems.length) return refresh();
-  const index = open;
-  keepTrack({ drawn: drawn.map(({ x, z }) => [Math.round(x), Math.round(z)] as const), plan: route.plan }, index);
+  const index = keepTrack({ number: numberAt(open), drawn: drawn.map(({ x, z }) => [Math.round(x), Math.round(z)] as const), plan: route.plan });
   sound('finish');
   endChange();
   choose(index);
@@ -188,7 +186,7 @@ const DO: Record<Act, () => void> = {
 
 export function bindBuilder(onLeave: typeof leave): void {
   leave = onLeave;
-  bindPanel({ act: (act) => DO[act](), take, pick: choose, rename: (name) => renameTrack(picked, name) });
+  bindPanel({ act: (act) => DO[act](), take, pick: choose });
   let last: Spot = { x: 0, z: 0 };
   bindGestures(el('#game'), isBuilding, {
     down: (x, y) => {
