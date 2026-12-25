@@ -6,7 +6,7 @@ import './ui/css/race.css';
 import './ui/css/menu.css';
 import './ui/css/panels.css';
 import './ui/css/builder.css';
-import { unlockAudio } from './audio/sounds';
+import { bindSounds, unlockAudio } from './audio/sounds';
 import { bindInput } from './core/input';
 import { drawLens } from './core/lens';
 import { startLoop } from './core/loop';
@@ -44,6 +44,7 @@ const play = (car: number): void => {
 await Promise.allSettled([document.fonts.load('800 40px Kanit', '?'), document.fonts.load('italic 800 40px Kanit', 'TINY')]);
 watchOrientation();
 bindInput();
+bindSounds();
 bindSettings();
 joinTelegram();
 resize();
