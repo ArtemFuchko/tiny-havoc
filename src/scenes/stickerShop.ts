@@ -1,4 +1,4 @@
-import { buySticker, changeLook, coins, earnSticker, lookOf, ownedStickers, owns, videoWait, type Look, type Spot } from '../garage/profile';
+import { VIDEO_COINS, buySticker, changeLook, coins, lookOf, ownedStickers, owns, rewardVideo, videoWait, type Look, type Spot } from '../garage/profile';
 import { PACKS } from '../garage/packs';
 import { TIERS, stickerOf, stickerThumb, type StickerId } from '../garage/stickers';
 import { platform } from '../platform';
@@ -10,6 +10,7 @@ let spot: Spot = 'hood';
 let pack = PACKS[0]?.id ?? MINE;
 let trying: StickerId | null = null; // on the car, but not paid for
 let busy = false; // a video is playing
+let alarm = 0;
 
 export const shopSpot = (): Spot => spot;
 export const stopTrying = (): void => void (trying = null);
@@ -76,31 +77,40 @@ function offer(car: string, refresh: () => void): void {
     changeLook(car, { [spot]: id });
     refresh();
   };
-  const button = (text: string, able: boolean, onPress: () => void): HTMLButtonElement => {
+  const button = (text: string, size: 'mid' | 'short', able: boolean, onPress: () => void): HTMLButtonElement => {
     const b = document.createElement('button');
-    b.className = `plate ${tier === 0 ? 'short' : 'mid'}`; // two buttons stand beside each other for a video sticker
+    b.className = `plate ${size}`;
     b.innerHTML = `<span>${text}</span>`;
     b.disabled = !able;
     b.onclick = onPress;
     return b;
   };
-  card.innerHTML = `<h2 class="card-title">${name}</h2><p class="tier" style="--tier:${TIERS[tier].color}">${TIERS[tier].name}</p><div class="offer"></div>`;
-  const row = card.lastElementChild as HTMLElement;
-  if (tier === 0) {
-    const wait = videoWait();
-    row.append(button(`<i class="play"></i>${wait ? `${Math.ceil(wait / 60)} MIN` : 'WATCH'}`, !wait && !busy, () => {
+  const wait = videoWait();
+  clearTimeout(alarm);
+  if (wait) alarm = window.setTimeout(() => trying && refresh(), wait * 1000 + 100); // the button wakes up by itself
+  const watch = (reward: string, size: 'mid' | 'short', onWatched: () => void): HTMLButtonElement =>
+    button(`<i class="play"></i>${wait ? `${Math.ceil(wait / 60)} MIN` : reward}`, size, !wait && !busy, () => {
       busy = true;
       refresh();
       void platform.rewardedAd().then((watched) => {
         busy = false;
-        if (!watched) return refresh();
-        earnSticker(id);
-        got();
+        if (watched) onWatched();
+        else refresh();
       });
-    }));
-  }
+    });
   const missing = price - coins();
-  row.append(button(missing > 0 ? `<i class="coin"></i>${missing} MORE` : `BUY<i class="coin"></i>${price}`, missing <= 0 && !busy, () => buySticker(id, price) && got()));
+  const buy = (size: 'mid' | 'short'): HTMLButtonElement => button(`BUY<i class="coin"></i>${price}`, size, missing <= 0 && !busy, () => buySticker(id, price) && got());
+  card.innerHTML = `<h2 class="card-title">${name}</h2><p class="tier" style="--tier:${TIERS[tier].color}">${TIERS[tier].name}</p>${missing > 0 ? `<p class="missing">You need <i class="coin"></i>${missing} more</p>` : ''}<div class="offer"></div>`;
+  const row = card.lastElementChild as HTMLElement;
+  if (tier === 0) row.append(watch('WATCH', 'short', () => {
+    rewardVideo(id);
+    got();
+  }), buy('short'));
+  else if (missing > 0) row.append(watch(`+${VIDEO_COINS}<i class="coin"></i>`, 'mid', () => {
+    rewardVideo();
+    refresh();
+  }));
+  else row.append(buy('mid'));
 }
 
 /** Draws the tab and returns the pictures of the chosen pack. */

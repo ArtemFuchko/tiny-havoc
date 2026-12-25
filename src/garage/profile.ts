@@ -3,7 +3,9 @@ import type { StickerId } from './stickers';
 /** How the player dressed one car. No paint means the factory colour, `null` means no sticker. */
 export interface Look { paint?: string; hood?: StickerId | null; doors?: StickerId | null }
 export type Spot = 'hood' | 'doors';
-interface Profile { coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string; nextVideo: number }
+/** Where the buttons stand on a phone. */
+export type Layout = 'split' | 'left';
+interface Profile { layout: Layout; coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string; nextVideo: number }
 
 export const PAINTS = ['#dc1c17', '#ff7a10', '#ffc107', '#7cc51e', '#13884a', '#12a7b8', '#1257e6', '#6a1fd0', '#f73fa2', '#f2f0ea', '#8a8f9c', '#25242b'] as const;
 
@@ -13,7 +15,7 @@ const HIT_BONUS = 5;
 
 /** Storage may be blocked inside an iframe; the game then simply forgets things after a reload. */
 function load(): Profile {
-  const fresh: Profile = { coins: 100, owned: [], looks: {}, car: -1, map: '', nextVideo: 0 };
+  const fresh: Profile = { layout: 'split', coins: 100, owned: [], looks: {}, car: -1, map: '', nextVideo: 0 };
   try {
     return { ...fresh, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>) };
   } catch {
@@ -36,6 +38,13 @@ export const owns = (id: StickerId): boolean => profile.owned.includes(id);
 export const ownedStickers = (): readonly StickerId[] => profile.owned;
 export const lookOf = (car: string): Look => profile.looks[car] ?? {};
 export const lastCar = (): number => profile.car;
+
+export const buttonLayout = (): Layout => (profile.layout === 'left' ? 'left' : 'split');
+
+export function rememberLayout(layout: Layout): void {
+  profile.layout = layout;
+  save();
+}
 
 export const lastMap = (): string => profile.map;
 
@@ -63,14 +72,16 @@ export function buySticker(id: StickerId, price: number): boolean {
   return true;
 }
 
-const VIDEO_PAUSE = 3 * 60_000; // milliseconds between two stickers for a video
+const VIDEO_PAUSE = 60_000; // milliseconds between two videos
+export const VIDEO_COINS = 100;
 
-/** Seconds until the next sticker for a video, 0 when it is possible now. */
+/** Seconds until the next video, 0 when it is possible now. */
 export const videoWait = (): number => Math.max(0, Math.ceil((profile.nextVideo - Date.now()) / 1000));
 
-/** The player has watched a video to the end. */
-export function earnSticker(id: StickerId): void {
-  if (!owns(id)) profile.owned.push(id);
+/** The player has watched a video to the end: a sticker, or coins when no sticker is named. */
+export function rewardVideo(id?: StickerId): void {
+  if (!id) profile.coins += VIDEO_COINS;
+  else if (!owns(id)) profile.owned.push(id);
   profile.nextVideo = Date.now() + VIDEO_PAUSE;
   save();
 }

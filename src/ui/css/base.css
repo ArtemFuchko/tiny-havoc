@@ -45,10 +45,11 @@ button.plate:disabled { filter: grayscale(.85) brightness(.8); cursor: default; 
 .icon.brake { background-image: var(--icon-brake); }
 .icon.pause { background-image: var(--icon-pause); }
 .icon.speaker { background-image: var(--icon-sound); }
+.icon.gear { background-image: var(--icon-gear); }
 .muted .icon.speaker { background-image: var(--icon-mute); }
-[data-setting=quality] { --h: clamp(46px, 14.4vh, 74px); --text: .24; }
-[data-setting=sound] { --w: clamp(42px, 13.4vh, 68px); }
-[data-setting=sound] .icon { font-size: calc(var(--w) * .5); margin-bottom: 8%; }
+
+.round-setting { --w: clamp(42px, 13.4vh, 68px); }
+.round-setting .icon { font-size: calc(var(--w) * .5); margin-bottom: 8%; }
 
 /* Paper card, as on a toy box */
 .card { border: 4px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 0 var(--ink); }
@@ -60,6 +61,7 @@ button.plate:disabled { filter: grayscale(.85) brightness(.8); cursor: default; 
 .shields i.on { filter: none; }
 .touch-hint { display: none; }
 @media (pointer: coarse) { .touch-hint { display: inline; } .keys-hint, #controls kbd { display: none; } }
+@media (pointer: fine) { .touch-only { display: none !important; } }
 
 /* "Rotate your phone" screen */
 #rotate { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: #1d1c26; }

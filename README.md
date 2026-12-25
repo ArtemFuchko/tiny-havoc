@@ -82,9 +82,9 @@ Free repainting in 12 colours and a sticker shop for the hood and the doors. A c
 | Rare | 1000 |
 | Epic | 2000 |
 | Legendary | 4000 |
-| Video | free for a video, at most one in 3 minutes, or 900 coins |
+| Video | free for a video, or 900 coins |
 
-A race pays 25 to 120 coins and 5 for every hit. On the game's own page a five second pause stands in for the video, real ones come with CrazyGames.
+A race pays 25 to 120 coins and 5 for every hit. When coins are missing for a sticker, a video gives 100 more; there is a minute between two videos. On the game's own page a five second pause stands in for the video, real ones come with CrazyGames.
 
 ## Controls
 
@@ -101,11 +101,13 @@ Phones play in landscape: an upright phone is asked to rotate.
 
 After the finish an autopilot drives the player's car on, the camera walks around it and a table fills up with the time of everybody who arrives.
 
-The race also pauses by itself when the player leaves the tab. The pause screen has restart, menu, sound and graphics.
+The race also pauses by itself when the player leaves the tab. The pause screen has restart, menu, sound and settings.
+
+**Settings**: arrows on both sides of the phone or both on the left with the attacks on the right.
 
 **The interface wears the chosen car**: rusty iron with spikes for the Tank, neon for the Nightrider, planks for the Pirate, candy with a bow for the Cute and so on. The buttons stay in the same places.
 
-**Graphics** in the menu and on the pause screen: HIGH always draws the best picture, AUTO makes it simpler while the game is slow and brings it back when it runs smoothly again.
+**Graphics** in the settings: HIGH always draws the best picture, AUTO makes it simpler while the game is slow and brings it back when it runs smoothly again.
 
 ## Effects on the screen
 
