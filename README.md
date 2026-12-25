@@ -133,7 +133,7 @@ Every time the game opens, the car and the map are dealt at random, never the sa
 
 `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track, `?car=tank` opens a car.
 
-MAPS → BUILD opens the school desk from above (first version): put books, pencils and other things on it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, saved in the browser. Things are free for now.
+MAPS → BUILD opens the school desk from above (first version): put books, pencils and other things on it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Things are free for now.
 
 Next: building in the other two worlds, prices for things, tracks of friends, music, online races, CrazyGames release.
 

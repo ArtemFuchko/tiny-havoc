@@ -80,7 +80,7 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
   await page.mouse.up();
   await expect(page.locator('#builder-hint')).toContainText('LOOKS GOOD');
   await page.locator('[data-act=ok]').click();
-  await expect(page.locator('#track-name')).toHaveValue('School desk 1');
+  await expect(page.locator('#builder-hint')).toHaveText('School desk 1');
   await page.locator('[data-act=race]').click();
   await expect(page.locator('#countdown')).toBeVisible({ timeout: SLOW });
   expect((await snap(page)).running).toBe(true);
@@ -89,6 +89,26 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
   await page.goto('/?track=school&car=military');
   await page.locator('[data-tab=maps]').click();
   await expect(page.getByRole('button', { name: 'School desk 1' })).toBeAttached();
+  // Five tracks, two of them from the time when players typed the names. A new one takes the number that is missing.
+  await page.evaluate(() => {
+    const world = JSON.parse(localStorage.getItem('tiny-havoc-desk') ?? '{}');
+    const [{ drawn, plan }] = world.tracks;
+    world.tracks = ['School desk 1', 'My road', 'School desk 5', 'School desk 2', 'Another'].map((name) => ({ drawn, plan: { ...plan, name } }));
+    localStorage.setItem('tiny-havoc-desk', JSON.stringify(world));
+  });
+  await page.goto('/?track=school&car=military');
+  await page.locator('[data-tab=maps]').click();
+  await page.locator('.option.build').click();
+  await expect(page.locator('#builder')).toBeVisible({ timeout: SLOW });
+  const chips = page.locator('#builder-tracks .chip');
+  await expect(chips).toHaveText(['1', '2', '3', '4', '5']);
+  await chips.nth(2).click();
+  await expect(page.locator('#builder-hint')).toHaveText('School desk 3');
+  await page.locator('[data-act=delete]').click();
+  await expect(chips).toHaveText(['1', '2', '4', '5']);
+  await page.locator('[data-act=new]').click();
+  await expect(chips).toHaveText(['1', '2', '3', '4', '5']);
+  await expect(page.locator('#builder-tracks .chip.active')).toHaveText('3');
 });
 
 for (const [track, title] of [['snowy', 'the snowy street works'], ['school', 'the school desk works'], ['stadium', 'the hidden stadium still works']] as const) {
