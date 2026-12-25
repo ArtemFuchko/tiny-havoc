@@ -1,25 +1,25 @@
 import * as THREE from 'three';
 import { reflections } from '../../core/renderer';
-import { canvasTexture, seeded } from '../textures';
+import { blurred, canvasTexture, seeded } from '../textures';
 
 type Ink = CanvasRenderingContext2D;
 
 /** Soft spots; every spot is repeated over the borders, so the picture has no seams. */
 function blots(c: Ink, w: number, h: number, count: number, seed: number, paint: (random: () => number) => { color: string; rx: number; ry: number }, blur = 6): void {
   const random = seeded(seed);
-  c.filter = `blur(${blur}px)`;
-  for (let i = 0; i < count; i++) {
-    const [x, y] = [random() * w, random() * h];
-    const { color, rx, ry } = paint(random);
-    c.fillStyle = color;
-    for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) {
-      if (x + dx < -rx || x + dx > w + rx || y + dy < -ry || y + dy > h + ry) continue;
-      c.beginPath();
-      c.ellipse(x + dx, y + dy, rx, ry, 0, 0, Math.PI * 2);
-      c.fill();
+  blurred(c, blur, (l, pad) => {
+    for (let i = 0; i < count; i++) {
+      const [x, y] = [random() * w, random() * h];
+      const { color, rx, ry } = paint(random);
+      l.fillStyle = color;
+      for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) {
+        if (x + dx < -rx - pad || x + dx > w + rx + pad || y + dy < -ry - pad || y + dy > h + ry + pad) continue;
+        l.beginPath();
+        l.ellipse(x + dx, y + dy, rx, ry, 0, 0, Math.PI * 2);
+        l.fill();
+      }
     }
-  }
-  c.filter = 'none';
+  });
 }
 
 /** Dark wet asphalt, ice, tyre tracks and snow blown over it. One tile is 26 m long. */
@@ -179,13 +179,14 @@ export const eveningSky = (): THREE.CanvasTexture => canvasTexture(1024, 512, (c
     const r = 0.5 + random() * 1.1;
     c.fillRect(random() * w, random() * h * 0.36, r * 2, r * 2);
   }
-  c.filter = 'blur(12px)';
-  for (let i = 0; i < 26; i++) {
-    c.fillStyle = 'rgba(170,200,255,.12)';
-    c.beginPath();
-    c.ellipse(random() * w, h * (0.22 + random() * 0.24), 60 + random() * 130, 8 + random() * 16, 0, 0, Math.PI * 2);
-    c.fill();
-  }
+  blurred(c, 12, (l) => {
+    for (let i = 0; i < 26; i++) {
+      l.fillStyle = 'rgba(170,200,255,.12)';
+      l.beginPath();
+      l.ellipse(random() * w, h * (0.22 + random() * 0.24), 60 + random() * 130, 8 + random() * 16, 0, 0, Math.PI * 2);
+      l.fill();
+    }
+  });
 });
 
 /** Far houses with lit windows, transparent above the roofs. */

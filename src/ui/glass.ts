@@ -19,6 +19,7 @@ function picture(w: number, h: number, paint: (c: Ink) => void): string {
 const COLORS: Record<Splash, { body: string; dark: string; shine: string }> = {
   snow: { body: '#eef4ff', dark: '#a9c2f2', shine: '#ffffff' },
   oil: { body: '#17131f', dark: '#050408', shine: '#5b4b8c' },
+  ink: { body: '#2536a8', dark: '#111a63', shine: '#6d86f0' },
   mud: { body: '#6b4524', dark: '#3a2412', shine: '#a87a4a' },
 };
 

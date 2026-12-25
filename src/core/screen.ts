@@ -2,7 +2,7 @@ import { clamp, damp } from './math';
 import { isBoosting, type Racer } from './types';
 
 // What happens on the glass between the player and the race. Pure data: `lens`, `streaks` and `ui/glass` draw it, the race never reads it.
-export type Splash = 'snow' | 'oil' | 'mud';
+export type Splash = 'snow' | 'oil' | 'mud' | 'ink';
 
 export const screen = {
   rush: 0, // blur at the edges: 1 while boosted, a little of it at top speed

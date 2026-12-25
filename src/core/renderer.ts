@@ -56,9 +56,14 @@ export function setShadows(on: boolean): void {
   sun.castShadow = on;
 }
 
+/** Size of the picture on the page. The window size is not the same thing: phones with a notch report it without the area beside the notch. */
+export const view = { width: 1, height: 1 };
+
 export function resize(): void {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
+  const { clientWidth, clientHeight } = renderer.domElement;
+  Object.assign(view, { width: clientWidth || innerWidth, height: clientHeight || innerHeight });
+  renderer.setSize(view.width, view.height, false);
+  camera.aspect = view.width / view.height;
   camera.updateProjectionMatrix();
 }
 

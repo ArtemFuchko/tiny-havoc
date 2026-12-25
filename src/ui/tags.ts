@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { sound } from '../audio/sounds';
-import { camera } from '../core/renderer';
+import { camera, view } from '../core/renderer';
 import { angleDelta } from '../core/math';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
@@ -18,7 +18,7 @@ let lastTime = 0;
 function onScreen(car: Racer, height: number): { x: number; y: number } | null {
   point.set(car.x, car.y + height, car.z).project(camera);
   if (point.z > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.1) return null;
-  return { x: ((point.x + 1) / 2) * innerWidth, y: ((1 - point.y) / 2) * innerHeight };
+  return { x: ((point.x + 1) / 2) * view.width, y: ((1 - point.y) / 2) * view.height };
 }
 
 export const pips = (left: number, all: number): string => Array.from({ length: all }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('');

@@ -5,7 +5,7 @@ from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
 
 from bodywork import SHIFT
-from kit import PARTS, STATIC, V
+from kit import KEEP, PARTS, STATIC, V
 from studio import every_placement
 
 
@@ -77,7 +77,7 @@ def seen_faces():
         places = [Matrix(), *part.copies]
         places = [places[i] for i in sorted({0, len(places) // 2, len(places) - 1})]
         for poly in part.mesh.polygons:
-            ok = moves
+            ok = moves or part.name in KEEP
             if not ok:
                 shares = (0.85,) if poly.area < 1 else (0.85, 0.7, 0.55, 0.4, 0.25, 0.1)  # something small may hide the middle of a big wall
                 pts = [poly.center] + [poly.center.lerp(part.mesh.vertices[i].co, k) for k in shares for i in poly.vertices]

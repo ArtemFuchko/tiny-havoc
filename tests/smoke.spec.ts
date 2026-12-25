@@ -33,7 +33,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
-for (const [track, title] of [['snowy', 'the snowy street works'], ['stadium', 'the hidden stadium still works']] as const) {
+for (const [track, title] of [['snowy', 'the snowy street works'], ['school', 'the school desk works'], ['stadium', 'the hidden stadium still works']] as const) {
   test(title, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'one screen size is enough');
     const errors: string[] = [];

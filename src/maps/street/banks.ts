@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { reflections } from '../../core/renderer';
 import { HALF, forkHere } from '../road';
+import { buildArrows, rampSides } from '../jumps';
 import { buildPlanks } from '../shortcuts';
 import { beside, sweep, type Rib } from '../sweep';
 import { RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
@@ -50,9 +51,9 @@ function buildJumps(): void {
   const stone = new THREE.MeshLambertMaterial({ map: wall, side: THREE.DoubleSide });
   const ice = new THREE.MeshLambertMaterial({ color: '#b9d2ff', emissive: '#1d3570', side: THREE.DoubleSide });
   const EDGE = RAIL + 2.2;
-  plan.jumps.forEach(({ at, gap, ramp = 15, lift = 2.3 }) => {
+  rampSides(ice, EDGE);
+  plan.jumps.forEach(({ at, gap, lift = 2.3 }) => {
     const overTunnel = Math.abs(at + gap / 2 - CROSSING.high) < HOLE.half;
-    for (const s of [-1, 1]) sweep([[s * EDGE, 0.05, 0], [s * (EDGE + 0.6), -lift - 0.8, 1]], ice, { tile: 9, from: at - ramp, to: at });
     for (const metres of [at, at + gap]) {
       let edge = metres;
       while (!pointAt(edge).solid) edge += metres === at ? -0.25 : 0.25;
@@ -63,23 +64,6 @@ function buildJumps(): void {
       face.rotation.y = Math.atan2(-p.tz, p.tx) + Math.PI / 2;
     }
   });
-}
-
-/** Bright arrows on the last metres of every ramp. */
-function buildArrows(): void {
-  const paint = new THREE.MeshBasicMaterial({ color: '#ffc02e', polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide });
-  for (const { at, ramp = 15 } of plan.jumps) {
-    for (const k of [0.12, 0.42, 0.72]) {
-      const start = at - ramp + ramp * k;
-      for (const s of [-1, 1]) {
-        const position: number[] = [];
-        for (const [m, o] of [[0, 7.5], [2.4, 7.5], [3.6, 0], [6, 0]] as const) position.push(...beside(pointAt(Math.min(at - 0.2, start + m)), s * o, 0.06).toArray());
-        const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-        geometry.setIndex([0, 1, 2, 1, 3, 2]);
-        add(new THREE.Mesh(geometry, paint));
-      }
-    }
-  }
 }
 
 function iceSheet(w: number, d: number): THREE.Mesh {
@@ -133,7 +117,7 @@ function buildPlank(route: number, snow: THREE.MeshLambertMaterial): void {
 export function buildBorders(snow: THREE.MeshLambertMaterial): void {
   buildBanks(snow);
   buildJumps();
-  buildArrows();
+  buildArrows('#ffc02e');
   buildIce();
   plan.shortcuts.forEach(({ kind }, i) => (kind === 'planks' ? buildPlank(i + 1, snow) : buildLane(i + 1)));
 }

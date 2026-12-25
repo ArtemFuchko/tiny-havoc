@@ -24,6 +24,20 @@ export function canvasTexture(w: number, h: number, paint: Paint): THREE.CanvasT
   return texture;
 }
 
+/** Paints on a layer of its own and blurs it once. A blur on every stroke would take a phone many seconds. */
+export function blurred(c: CanvasRenderingContext2D, radius: number, paint: (layer: CanvasRenderingContext2D, pad: number) => void): void {
+  const pad = Math.ceil(radius * 3); // room around the picture, so its edges fit together when it is repeated
+  const layer = document.createElement('canvas');
+  Object.assign(layer, { width: c.canvas.width + pad * 2, height: c.canvas.height + pad * 2 });
+  const l = layer.getContext('2d') as CanvasRenderingContext2D;
+  l.translate(pad, pad);
+  paint(l, pad);
+  c.save();
+  c.filter = `blur(${radius}px)`;
+  c.drawImage(layer, -pad, -pad);
+  c.restore();
+}
+
 /** Asphalt with worn driving lines, white edges and two dashed lanes. One tile is 26 m long. */
 export const asphalt = (): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h) => {
   const random = seeded(7);

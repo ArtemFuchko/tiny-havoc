@@ -30,6 +30,7 @@ class Part:
 PARTS: list[Part] = []
 PIVOTS: dict[str, Vector] = {}
 MARKS: dict[str, tuple] = {}
+KEEP: set[str] = set()  # parts whose hidden faces stay, such as the inside of a tunnel
 STATIC: set[str] = set()  # nodes of their own that never move, such as props on a map
 
 
@@ -38,6 +39,7 @@ def reset():
     PIVOTS.clear()
     MARKS.clear()
     STATIC.clear()
+    KEEP.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
