@@ -49,15 +49,15 @@ function buildLamps(props: Props): void {
 function buildWrench(props: Props): void {
   const route = plan.shortcuts.findIndex(({ kind }) => kind === 'wrench') + 1;
   if (!route) return;
-  const { from, to } = routeInfo(route);
+  const { own: { from, to } } = routeInfo(route);
   const at = (k: number): THREE.Vector3 => beside(pointAt(from + (to - from) * k, route), 0);
-  const [a, b] = [at(0.1), at(0.9)];
-  const size = a.distanceTo(b) / 10.9;
+  const [a, b] = [at(0.04), at(0.96)];
+  const size = a.distanceTo(b) / 10;
   const middle = a.clone().add(b).multiplyScalar(0.5);
   const turn = (Math.atan2(-(b.z - a.z), b.x - a.x) * 180) / Math.PI;
   const lean = (Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)) * 180) / Math.PI;
-  put(props, 'wrench', [spot(middle.x, middle.y - 0.26 * size, middle.z, size, turn, lean)]);
-  boxes(timber(1, 3), [0.3, 0.72].map((k) => {
+  put(props, 'wrench', [spot(middle.x, middle.y - 0.24 * size, middle.z, size, turn, lean)]);
+  boxes(timber(1, 3), [0.28, 0.72].map((k) => {
     const p = at(k);
     return [p.x, (p.y - 4 + FLOOR) / 2, p.z, 9, p.y - 4 - FLOOR, 9] as const;
   }));

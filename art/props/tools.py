@@ -51,10 +51,10 @@ def wrench():
     jaw = lambda s: [(s * x, y) for x, y in ((3.3, .34), (3.75, .48), (4.05, .92), (4.55, 1.12), (5.2, 1.0), (5.55, .72), (5.30, .50), (4.72, .52), (4.50, .30), (4.44, 0), (4.50, -.30), (4.72, -.52), (5.30, -.50), (5.55, -.72), (5.2, -1.0), (4.55, -1.12), (4.05, -.92), (3.75, -.48), (3.3, -.34))]
     for s in (1, -1):
         pts = jaw(s)
-        deck('jaw', [(o.x + x, o.y + y) for x, y in (pts if s > 0 else pts[::-1])], .02, t + .05, st, bevel=.06, seg=3, node='wrench')
-    hull('handle', [o + V(x, y, z) for x in (-3.7, 3.7) for y, z in ((-.42, .02), (.42, .02), (-.42, t), (.42, t))], st, bevel=.05, seg=2, node='wrench')
+        deck('jaw', [(o.x + x, o.y + y) for x, y in (pts if s > 0 else pts[::-1])], .02, t + .006, st, bevel=.06, seg=3, node='wrench')
+    hull('handle', [o + V(x, y, z) for x in (-3.7, 3.7) for y, z in ((-.48, .02), (.48, .02), (-.48, t), (.48, t))], st, bevel=.05, seg=2, node='wrench')  # flush with the jaws: cars drive over it
     rim = surface('wrench_rim', '#6a6872', rough=.5, metal=.7, edge=1.0, edge_color='#ffffff', wear=.3, rust=.3, tone=.2)
-    ring_ = [(-3.1, -.27), (3.1, -.27), (3.25, 0), (3.1, .27), (-3.1, .27), (-3.25, 0)]
+    ring_ = [(-3.1, -.36), (3.1, -.36), (3.25, 0), (3.1, .36), (-3.1, .36), (-3.25, 0)]
     tube('groove', [o + V(x, y, t + .01) for x, y in ring_], .035, rim, corner=.1, sides=6, closed=True, node='wrench')
 
 

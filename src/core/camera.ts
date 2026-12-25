@@ -16,6 +16,7 @@ const smooth = (t: number): number => t * t * (3 - 2 * t);
 
 let yaw = 0;
 let floor = 0; // smoothed height the camera stands on
+let height = UP; // of the camera over the road
 let shake = 0;
 const target = new Vector3();
 
@@ -29,15 +30,17 @@ export function shakeCamera(power: number): void {
   shake = Math.max(shake, power);
 }
 
-export function followCar(car: Racer, dt: number, snap = false): void {
+/** `room` is the height left under a roof, the camera goes lower there. */
+export function followCar(car: Racer, dt: number, room = Infinity, snap = false): void {
   yaw += angleDelta(yaw, car.heading) * (snap ? 1 : damp(4.2, dt));
   // Rises with a jump, but does not follow a car into a hole.
   floor += (car.road + Math.max(0, car.y - car.road) * 0.55 - floor) * (snap ? 1 : damp(7, dt));
+  height += (Math.min(UP, room) - height) * (snap ? 1 : damp(6, dt));
   const fx = Math.cos(yaw);
   const fz = -Math.sin(yaw);
   shake *= 1 - damp(7, dt);
   const jolt = (): number => (Math.random() - 0.5) * shake;
-  camera.position.set(car.x - fx * BACK + jolt(), floor + UP + jolt(), car.z - fz * BACK + jolt());
+  camera.position.set(car.x - fx * BACK + jolt(), floor + height + jolt(), car.z - fz * BACK + jolt());
   target.set(car.x + fx * LOOK_AHEAD, floor + LOOK_HEIGHT + clamp(car.slope, -0.3, 0.3) * LOOK_AHEAD, car.z + fz * LOOK_AHEAD);
   camera.lookAt(target);
   setFov(camera, snap ? FOV : camera.fov + ((isBoosting(car) ? BOOST_FOV : FOV) - camera.fov) * damp(4, dt));
@@ -51,13 +54,13 @@ function makeRoom(share: number): void {
 }
 
 /** After the finish the camera leaves its place behind the car and slowly walks around it. `since` is the time after the finish. */
-export function admireCar(car: Racer, since: number, dt: number): void {
+export function admireCar(car: Racer, since: number, dt: number, room = Infinity): void {
   const share = smooth(clamp(since / 1.6, 0, 1));
   yaw += angleDelta(yaw, car.heading) * damp(4.2, dt);
   floor += (car.road - floor) * damp(7, dt);
   const angle = yaw + Math.max(0, since - 0.6) * WALK;
   const back = BACK + (13 - BACK) * share;
-  camera.position.set(car.x - Math.cos(angle) * back, floor + UP + (5.4 - UP) * share, car.z + Math.sin(angle) * back);
+  camera.position.set(car.x - Math.cos(angle) * back, floor + Math.min(room, UP + (5.4 - UP) * share), car.z + Math.sin(angle) * back);
   camera.lookAt(car.x + Math.cos(yaw) * LOOK_AHEAD * (1 - share), floor + LOOK_HEIGHT, car.z - Math.sin(yaw) * LOOK_AHEAD * (1 - share));
   setFov(camera, camera.fov + (46 - camera.fov) * damp(3, dt));
   makeRoom(share);

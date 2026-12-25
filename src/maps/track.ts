@@ -2,20 +2,14 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import { clamp } from '../core/math';
 import type { TrackPlan } from './plan';
 import { GARAGE } from './plans/garage';
+import { joinLane, type Join } from './forks';
 import { heightLine } from './heights';
+import { WALL, type TrackSample } from './sizes';
 
 // Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
-export const TRACK_WIDTH = 26;
-export const CURB_WIDTH = 1.7;
-export const RAIL = 17.6; // guardrail distance from the centre line
-export const WALL = RAIL - 1.7; // how far a car centre can get
-export const GRASS = TRACK_WIDTH / 2 + CURB_WIDTH; // past this the car slows down
-const FORK = 30; // metres around the ends of a shortcut where a car can change over
-
-/** `y` goes on over a hole as if there was a road, `solid` tells whether there really is one. */
-export interface TrackSample { x: number; y: number; z: number; tx: number; tz: number; slope: number; solid: boolean }
+export * from './sizes';
 export interface TrackSpot extends TrackSample { sample: number; offset: number; along: number; route: number }
-interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number }
+interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number; join: Join; own: { from: number; to: number } }
 
 /** Route 0 is the main loop, the rest are shortcuts. */
 let routes: Route[] = [];
@@ -35,7 +29,7 @@ function sampleLine(line: readonly (readonly [number, number, number?])[], close
   const samples = Array.from({ length: closed ? count : count + 1 }, (_, i) => {
     const p = curve.getPointAt(i / count);
     const t = curve.getTangentAt(i / count);
-    return { x: p.x, z: p.z, tx: t.x, tz: t.z, ...height(i * step) };
+    return { x: p.x, z: p.z, tx: t.x, tz: t.z, bank: 0, ...height(i * step) };
   });
   return { samples, length };
 }
@@ -57,20 +51,22 @@ export function useTrack(next: TrackPlan): void {
   LAPS = next.laps;
   const { samples, length } = sampleLine(plan.layout, true, plan.jumps);
   TRACK_LENGTH = length;
-  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: WALL, open: false, lure: 0 }];
+  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: WALL, open: false, lure: 0, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
+  const bare = sampleLine(plan.layout, true, []).samples;
   for (const { layout, half, open, lure } of plan.shortcuts) {
     const line = sampleLine(layout, false, []);
     const [first, last] = [layout[0], layout[layout.length - 1]] as [readonly number[], readonly number[]];
-    routes.push({
-      samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure,
-      from: nearestMain(first[0] as number, first[1] as number), to: nearestMain(last[0] as number, last[1] as number),
-    });
+    const [from, to] = [nearestMain(first[0] as number, first[1] as number), nearestMain(last[0] as number, last[1] as number)];
+    const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half);
+    const at = (sample: number): number => from + ((to - from) * sample) / (line.samples.length - 1);
+    const own = { from: at(join.apart[0]), to: at(join.apart[1]) };
+    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure, from, to, join, own });
   }
 }
 
 const lap = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 export const routeCount = (): number => routes.length;
-export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure'>> => routes[route] as Route;
+export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure' | 'own'>> => routes[route] as Route;
 /** Is this place of the lap covered by the shortcut? */
 export const onRoute = (metres: number, route: number): boolean => lap(metres) >= routeInfo(route).from && lap(metres) <= routeInfo(route).to;
 
@@ -89,7 +85,7 @@ export function pointAt(metres: number, route = 0): TrackSample {
   const b = pick(r, i + 1);
   const k = f - i;
   const mix = (p: number, q: number): number => p + (q - p) * k;
-  return { x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), tx: mix(a.tx, b.tx), tz: mix(a.tz, b.tz), slope: mix(a.slope, b.slope), solid: a.solid && b.solid };
+  return { x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), tx: mix(a.tx, b.tx), tz: mix(a.tz, b.tz), slope: mix(a.slope, b.slope), bank: mix(a.bank, b.bank), solid: a.solid && b.solid };
 }
 
 export const headingAt = (metres: number, route = 0): number => {
@@ -115,9 +111,17 @@ export function locate(x: number, z: number, near: number, route = 0, reach = 12
   const ahead = clamp(dx * s.tx + dz * s.tz, -r.step, r.step);
   const share = (best * r.step + ahead) / ((route ? r.samples.length - 1 : r.samples.length) * r.step);
   const next = pick(r, best + (ahead < 0 ? -1 : 1));
-  const y = s.y + (next.solid === s.solid ? (next.y - s.y) * Math.abs(ahead / r.step) : 0);
+  const offset = dz * s.tx - dx * s.tz;
+  const y = s.y + (next.solid === s.solid ? (next.y - s.y) * Math.abs(ahead / r.step) : 0) + s.bank * offset;
   const sample = route ? best : ((best % r.samples.length) + r.samples.length) % r.samples.length;
-  return { ...s, y, sample, route, offset: dz * s.tx - dx * s.tz, along: lap(r.from + share * (r.to - r.from)) };
+  return { ...s, y, sample, route, offset, along: lap(r.from + share * (r.to - r.from)) };
+}
+
+/** Can a car change between the main road and this shortcut here? Only where the two touch. */
+function touching(r: Route, sample: number, onLane: boolean): boolean {
+  const { apart, gates } = r.join;
+  if (onLane) return sample < apart[0] || sample > apart[1];
+  return (sample >= indexAt(r.from) - 4 && sample < gates[0]) || (sample > gates[1] && sample <= indexAt(r.to) + 4);
 }
 
 /** Like `locate`, but near a fork it also decides which of the two roads the car is on. */
@@ -127,12 +131,11 @@ export function follow(x: number, z: number, near: number, route: number): Track
   let bestShare = Math.abs(best.offset) / routeInfo(route).half;
   for (let other = 0; other < routes.length; other++) {
     if (other === route || (other && route)) continue;
-    const { from, to } = routeInfo(other || route);
-    if (Math.min(Math.abs(best.along - from), Math.abs(best.along - to)) > FORK) continue;
+    if (!touching(routes[other || route] as Route, best.sample, route > 0)) continue;
     const r = routes[other] as Route;
     const spot = locate(x, z, Math.round(indexOn(r, clamp(best.along, r.from, r.to - 0.01))), other, 40);
     const share = Math.abs(spot.offset) / r.half;
-    const end = other && (spot.sample === 0 || spot.sample === r.samples.length - 1);
+    const end = other && (spot.sample === 0 || spot.sample === r.samples.length - 1 || !touching(r, spot.sample, true));
     // A little stubborn, so a car between two roads does not flicker from one to the other.
     if (!end && (share < bestShare * 0.75 || (bestShare > 1 && share < bestShare))) [best, bestShare] = [spot, share];
   }

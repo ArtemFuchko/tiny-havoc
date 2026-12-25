@@ -17,7 +17,7 @@ export interface SweepOptions {
 const CHUNK = 90; // short pieces, so the renderer can leave out what is behind the camera
 
 /** Side vector of the road is (-tz, tx): positive offsets are on the right. */
-export const beside = (p: TrackSample, offset: number, up = 0): THREE.Vector3 => new THREE.Vector3(p.x - p.tz * offset, p.y + up, p.z + p.tx * offset);
+export const beside = (p: TrackSample, offset: number, up = 0): THREE.Vector3 => new THREE.Vector3(p.x - p.tz * offset, p.y + p.bank * offset + up, p.z + p.tx * offset);
 
 function piece(ribs: readonly Rib[], material: THREE.Material, stops: readonly number[], options: SweepOptions): void {
   const { tile, route = 0, shadow = false, wave } = options;

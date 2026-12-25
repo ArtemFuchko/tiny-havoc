@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { crossed, onMainRoad } from '../borders';
+import { laneEdge } from '../forks';
 import { loadProps, placing, put, spot, type Place, type PropName, type Props } from '../kit';
 import { halo } from '../pieces';
-import { forkHere } from '../road';
+import { addRoof } from '../roofs';
 import { beside } from '../sweep';
 import { RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
 import { onTick } from '../world';
@@ -9,6 +11,8 @@ import { supports } from './deck';
 import { DRAWER, TOP } from './room';
 
 const THICK = 0.62; // of a book, in its own size
+const RULER = 10.6; // wide enough for a car
+const CASE = 12;
 const CLIFF = 14; // size of the books that carry the road
 
 /** Things around the track. */
@@ -17,7 +21,7 @@ const PLACES: Partial<Record<PropName, readonly Place[]>> = {
   desklamp: [spot(262, 0, 92, 12.5, 150)],
   cup: [spot(96, 0, 190, 10.5, 40), spot(268, 0, -128, 12, 200), spot(-128, 0, 56, 10, 70)],
   clock: [spot(196, 0, 46, 11, 172), spot(-292, 0, -60, 13, 0)],
-  apple: [spot(92, 0, -58, 9, 205), spot(-62, 0, -92, 10, 140)],
+  apple: [spot(74, 0, -66, 9, 205), spot(-62, 0, -92, 10, 140)],
   notebook: [spot(-110, 0, 168, 13, 4), spot(-160, 0, -96, 17, 10)],
   textbook: [spot(-262, 0, 168, 13, 12), spot(-70, 0, -176, 14, -8)],
   calculator: [spot(-52, 0, 166, 11, 24), spot(-240, 0, -130, 13, -30)],
@@ -57,30 +61,38 @@ function stackBooks(): void {
   });
 }
 
-/** Pencils lie end to end along the road instead of a guardrail. */
-function layPencils(): void {
-  const SIZE = 2.7;
-  const LONG = 6.4 * SIZE;
+const PENCIL = 2.7; // size of the pencils beside the main road; sharp bends of the shortcut need short ones
+
+/** Pencils lie end to end along a road instead of a guardrail. */
+function layPencils(route: number, line: number, first: number, last: number, size: number, skip: (metres: number) => boolean): void {
+  let k = line > 0 ? 0 : 1;
+  let from = beside(pointAt(first, route), line);
+  for (let metres = first + 1; metres < last; metres++) {
+    const p = pointAt(metres, route);
+    const to = beside(p, line);
+    if (!p.solid || skip(metres)) from = to; // an opening: begin again behind it
+    const long = from.distanceTo(to);
+    if (long < 6.4 * size) continue;
+    const back = k % 4 > 1;
+    const middle = from.clone().add(to).multiplyScalar(0.5);
+    const lean = (Math.asin((to.y - from.y) / long) * 180) / Math.PI;
+    more(k % 2 ? 'pencil' : 'pencil_red', spot(middle.x, middle.y, middle.z, size, (Math.atan2(-(to.z - from.z), to.x - from.x) * 180) / Math.PI + (back ? 180 : 0), back ? -lean : lean));
+    k++;
+    from = to;
+  }
+}
+
+/** Both sides of the main road, and the way through the pencil case up to the case itself. */
+function layBorders(): void {
   for (const s of [-1, 1]) {
-    let k = s > 0 ? 0 : 1;
-    let start = 0;
-    let from = beside(pointAt(0), s * (RAIL - 1));
-    for (let metres = 1; metres < TRACK_LENGTH; metres++) {
-      const p = pointAt(metres);
-      const to = beside(p, s * (RAIL - 1));
-      if (!p.solid) [start, from] = [metres, to];
-      const long = from.distanceTo(to);
-      if (long < LONG) continue;
-      const open = [0, 0.25, 0.5, 0.75, 1].some((t) => forkHere(start + (metres - start) * t, s));
-      const back = k % 4 > 1;
-      if (!open) {
-        const middle = from.clone().add(to).multiplyScalar(0.5);
-        const lean = (Math.asin((to.y - from.y) / long) * 180) / Math.PI;
-        more(k % 2 ? 'pencil' : 'pencil_red', spot(middle.x, middle.y, middle.z, SIZE, (Math.atan2(-(to.z - from.z), to.x - from.x) * 180) / Math.PI + (back ? 180 : 0), back ? -lean : lean));
-      }
-      k++;
-      [start, from] = [metres, to];
-    }
+    const line = s * (RAIL + 1);
+    layPencils(0, line, 0, TRACK_LENGTH, PENCIL, (metres) => crossed(metres, line, 1));
+    plan.shortcuts.forEach(({ kind, half }, i) => {
+      if (kind !== 'case') return;
+      const { from, to } = routeInfo(i + 1);
+      const aside = s * (laneEdge(half) + 1);
+      layPencils(i + 1, aside, from, to, PENCIL * 0.66, (metres) => Math.abs(metres - (from + to) / 2) < CASE * 3.1 || onMainRoad(metres, i + 1, aside, 1));
+    });
   }
 }
 
@@ -100,18 +112,19 @@ function fillDrawer(): void {
 /** The pencil case and the ruler lie along their shortcuts. */
 function placeShortcuts(): void {
   plan.shortcuts.forEach(({ kind }, i) => {
-    const { from, to } = routeInfo(i + 1);
-    const along = (name: PropName, a: THREE.Vector3, b: THREE.Vector3, size: number, sink: number): void => {
+    const { from, to, own } = routeInfo(i + 1);
+    const along = (name: PropName, a: THREE.Vector3, b: THREE.Vector3, size: number, long = 1, sink = 0.1): void => {
       const middle = a.clone().add(b).multiplyScalar(0.5);
       const turn = (Math.atan2(-(b.z - a.z), b.x - a.x) * 180) / Math.PI;
       const lean = (Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)) * 180) / Math.PI;
-      more(name, spot(middle.x, middle.y - sink * size, middle.z, size, turn, lean));
+      more(name, { ...spot(middle.x, middle.y - sink * size, middle.z, size, turn, lean), long });
     };
     const at = (metres: number): THREE.Vector3 => beside(pointAt(metres, i + 1), 0);
-    if (kind === 'case') along('pencilcase', at((from + to) / 2 - 28), at((from + to) / 2 + 28), 15.6, 0.1);
+    if (kind === 'case') along('pencilcase', at((from + to) / 2 - 20), at((from + to) / 2 + 20), CASE, 0.9, 0.125);
+    if (kind === 'case') addRoof({ route: i + 1, from: (from + to) / 2 - 34, to: (from + to) / 2 + 34, half: CASE * 0.9, spring: 0, top: CASE * 1.2 });
     if (kind !== 'ruler') return;
-    const [a, b] = [at(from + 24), at(to - 42)];
-    along('ruler', a, b, a.distanceTo(b) / 9.6, 0.1);
+    const [a, b] = [at(own.from + (own.to - own.from) * 0.04), at(own.to - (own.to - own.from) * 0.04)];
+    along('ruler', a, b, RULER, a.distanceTo(b) / 9.6 / RULER);
   });
 }
 
@@ -144,7 +157,7 @@ export async function buildProps(): Promise<void> {
   for (const [name, places] of Object.entries(PLACES) as [PropName, readonly Place[]][]) places.forEach((place) => more(name, { ...place, y: place.y + TOP }));
   more('ink', spot(44, TOP, 172, 10, 76));
   stackBooks();
-  layPencils();
+  layBorders();
   fillDrawer();
   placeShortcuts();
   all.forEach((places, name) => put(props, name, places, LIGHT.has(name) || places.length > 12));

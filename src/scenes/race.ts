@@ -7,7 +7,8 @@ import { clearScreen, freeze, raceTime, splash, updateScreen } from '../core/scr
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
-import { GRASS, plan } from '../maps/track';
+import { headroom } from '../maps/roofs';
+import { GRASS, TRACK_LENGTH, plan } from '../maps/track';
 import { platform } from '../platform';
 import { drawGlass, wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
@@ -97,7 +98,7 @@ export function startRace(selected: number): void {
   document.body.classList.add('racing');
   leaveOrbit();
   aimSun(player.x, player.z, player.road);
-  followCar(player, 0, true);
+  followCar(player, 0, Infinity, true);
   setupHud(player);
   updateHud(player);
   platform.gameplayStart();
@@ -139,7 +140,7 @@ function finishRace(player: Racer): void {
 function watchOthers(player: Racer, dt: number): void {
   stepRace(dt, readDriver);
   animate(dt);
-  admireCar(player, state.elapsed - player.time, dt);
+  admireCar(player, state.elapsed - player.time, dt, headroom(player, TRACK_LENGTH));
   aimSun(player.x, player.z, player.road);
   updateResults();
 }
@@ -162,7 +163,7 @@ export function updateRace(dt: number, real: number): void {
   const time = raceTime(dt, real);
   stepRace(time, readDriver);
   animate(time);
-  followCar(player, time);
+  followCar(player, time, headroom(player, TRACK_LENGTH));
   dirtyGlass(player, dt);
   aimSun(player.x, player.z, player.road);
   engineSound(player.speed);

@@ -28,7 +28,7 @@ export interface Jump {
 /** Another way between two places of the loop. */
 export interface Shortcut {
   kind: 'planks' | 'pipe' | 'wrench' | 'boot' | 'case' | 'ruler'; // what it looks like
-  layout: readonly (readonly [x: number, z: number, y?: number])[]; // open line that starts and ends on the main road
+  layout: readonly (readonly [x: number, z: number])[]; // open line that starts and ends on the main road and takes its heights from there
   half: number; // half width a car centre may use
   open: boolean; // no barriers: a car that leaves the road falls
   lure: number; // share of rivals that dare to take it, 0..1

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { scene } from '../core/renderer';
+import { clearRoofs } from './roofs';
 
 /** Everything that belongs to the current map hangs here, so another map can take its place. */
 export const world = new THREE.Group();
@@ -28,6 +29,7 @@ export function clearWorld(): void {
     if (o instanceof THREE.InstancedMesh) o.dispose();
   });
   world.clear();
+  clearRoofs();
   ticks = [];
 }
 

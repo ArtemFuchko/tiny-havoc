@@ -20,8 +20,8 @@ const SETS = {
 } as const;
 type SetName = keyof typeof SETS;
 export type PropName = (typeof SETS)[SetName][number];
-/** Where a copy stands: place, size, turn around the vertical axis, lean along and across, in degrees. */
-export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number }
+/** Where a copy stands: place, size, turn around the vertical axis, lean along and across, in degrees; `long` stretches it lengthwise. */
+export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number; long?: number }
 export const spot = (x: number, y: number, z: number, size: number, turn = 0, lean = 0, roll = 0): Place => ({ x, y, z, size, turn, lean, roll });
 
 interface Prop { node: THREE.Object3D; paint: THREE.Material }
@@ -49,8 +49,8 @@ export async function loadProps(sets: readonly SetName[]): Promise<Props> {
 }
 
 const DEGREE = Math.PI / 180;
-export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0 }: Place): THREE.Matrix4 =>
-  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size, size, size));
+export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1 }: Place): THREE.Matrix4 =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size * long, size, size));
 
 /** Puts copies of a prop on the map; `light` takes the version with fewer triangles. Returns the painted meshes. */
 export function put(props: Props, name: PropName, spots: readonly Place[], light = false): THREE.InstancedMesh[] {

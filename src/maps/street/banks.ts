@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { reflections } from '../../core/renderer';
-import { HALF, forkHere } from '../road';
+import { crossed, freePart, onMainRoad } from '../borders';
+import { laneEdge } from '../forks';
+import { HALF } from '../road';
 import { buildArrows, rampSides } from '../jumps';
 import { buildPlanks } from '../shortcuts';
 import { beside, sweep, type Rib } from '../sweep';
@@ -25,20 +27,20 @@ function buildBanks(snow: THREE.MeshLambertMaterial): void {
     return [(bumps(metres + seed, rib * 7, 5) - 0.5) * 1.1, drop + ((bumps(metres, seed + rib, 7) * 1.7 + bumps(metres, seed, 23) * 1.2 - 0.9) * Math.min(1, lap / 8) * near) / 8];
   };
   for (const s of [-1, 1]) {
-    // Flat shoulder first: it hides the gap between the curb and the snow around.
-    sweep([[s * (HALF + 1.5), 0.04, 0], [s * RAIL, 0.16, 0.12], [s * (RAIL + 2.2), -1.6, 0.2]], plain, { tile: 46, skip: (metres) => forkHere(metres, s) });
-    const ribs: readonly Rib[] = [[s * (RAIL - 1.1), 0, 0], [s * (RAIL - 0.4), 1.1, 0.03], [s * (RAIL + 0.9), 1.9, 0.07], [s * (RAIL + 2.6), 1.3, 0.11], [s * (RAIL + 4.6), -2.2, 0.2]];
-    const skip = (metres: number): boolean => inTunnel(metres) || forkHere(metres, s) || !pointAt(metres).solid;
+    // Flat shoulder first: it hides the gap between the curb and the snow around, and carries the cars where a shortcut begins.
+    sweep([[s * (HALF - 0.1), -0.09, 0], [s * (RAIL + 1.6), -0.09, 0.12], [s * (RAIL + 3.6), -1.8, 0.2]], plain, { tile: 46 });
+    const ribs: readonly Rib[] = [[s * (RAIL + 0.1), -0.1, 0], [s * (RAIL + 0.8), 1.1, 0.03], [s * (RAIL + 2.1), 1.9, 0.07], [s * (RAIL + 3.8), 1.3, 0.11], [s * (RAIL + 5.8), -2.2, 0.2]];
+    const skip = (metres: number): boolean => inTunnel(metres) || crossed(metres, s * (RAIL + 2.4), 2.4) || !pointAt(metres).solid;
     sweep(ribs, plain, { tile: 46, shadow: true, wave: lumps(s * 40 + 60, ribs, skip), skip });
   }
   plan.shortcuts.forEach(({ kind }, i) => {
     if (kind !== 'boot') return;
     const { from, to, half } = routeInfo(i + 1);
     const share = (metres: number): number => (metres - from) / (to - from);
-    const skip = (metres: number): boolean => share(metres) < 0.16 || share(metres) > 0.86 || (share(metres) > 0.28 && share(metres) < 0.72);
     for (const s of [-1, 1]) {
-      const h = half + 1.4;
-      const ribs: readonly Rib[] = [[s * h, 0, 0], [s * (h + 0.6), 1, 0.03], [s * (h + 1.7), 1.6, 0.07], [s * (h + 3), 0.9, 0.1], [s * (h + 4.6), -2, 0.2]];
+      const h = laneEdge(half) + 0.1;
+      const skip = (metres: number): boolean => (share(metres) > 0.28 && share(metres) < 0.72) || onMainRoad(metres, i + 1, s * (h + 2), 3);
+      const ribs: readonly Rib[] = [[s * h, -0.1, 0], [s * (h + 0.6), 1, 0.03], [s * (h + 1.7), 1.6, 0.07], [s * (h + 3), 0.9, 0.1], [s * (h + 4.6), -2, 0.2]];
       sweep(ribs, plain, { tile: 46, route: i + 1, from, to, shadow: true, wave: lumps(s * 9 + 20, ribs, skip), skip });
     }
   });
@@ -94,22 +96,23 @@ function buildIce(): void {
 /** Narrow road of the way through the boot. */
 function buildLane(route: number): void {
   const { from, to, half } = routeInfo(route);
-  const w = half + 2;
+  const w = laneEdge(half) + 1;
   const road = icyAsphalt();
   road.side = THREE.DoubleSide;
-  sweep([[-w, -1.2, 0.2], [-w, 0.05, 0.24], [w, 0.05, 0.76], [w, -1.2, 0.8]], road, { tile: 26, route, from: from + 1, to: to - 1 });
+  sweep([[-w, -1.2, 0.2], [-w, -0.04, 0.24], [w, -0.04, 0.76], [w, -1.2, 0.8]], road, { tile: 26, route, from: from + 1, to: to - 1 });
 }
 
 /** Frozen boards with snow along both edges. */
 function buildPlank(route: number, snow: THREE.MeshLambertMaterial): void {
   buildPlanks(route, '#b08468', 0.4);
-  const { from, to, half } = routeInfo(route);
+  const { half } = routeInfo(route);
+  const { from, to } = freePart(route, 1);
   const plain = snow.clone();
   Object.assign(plain, { vertexColors: false, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
     const w = half + 0.5;
     sweep([[s * (w - 1.7), 0.03, 0], [s * (w - 0.9), 0.35, 0.02], [s * w, 0.3, 0.04], [s * (w + 0.25), -0.5, 0.06]], plain, {
-      tile: 46, route, from: from + 12, to: to - 12, wave: (metres, rib) => [rib < 2 ? -s * bumps(metres, rib + s * 9, 4) * 1.4 : 0, 0],
+      tile: 46, route, from, to, wave: (metres, rib) => [rib < 2 ? -s * bumps(metres, rib + s * 9, 4) * 1.4 : 0, 0],
     });
   }
 }
