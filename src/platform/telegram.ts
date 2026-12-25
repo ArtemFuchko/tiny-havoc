@@ -1,8 +1,12 @@
 // The game as a Telegram Mini App. Telegram listens to simple messages, so its script is not needed.
 // Protocol: https://docs.telegram-mini-apps.com/platform/methods
+import { touchMode } from '../core/input';
+
+interface Ear { receiveEvent(name: string, data: unknown): void }
 interface TelegramWindow extends Window {
   TelegramWebviewProxy?: { postEvent(name: string, data: string): void };
-  Telegram?: { WebView: { receiveEvent(name: string, data: unknown): void } };
+  Telegram?: { WebView: Ear }; // Android and desktop talk to this one
+  TelegramGameProxy?: Ear; // and iPhones to this one
 }
 const host = window as TelegramWindow;
 const inTelegram = host.TelegramWebviewProxy !== undefined || location.hash.includes('tgWebApp');
@@ -12,22 +16,24 @@ function tell(name: string, data: Record<string, unknown> = {}): void {
   else window.parent.postMessage(JSON.stringify({ eventType: name, eventData: data }), 'https://web.telegram.org');
 }
 
-/** On the whole screen Telegram keeps its own buttons in the upper corners, the page moves out of their way. */
-function hear(name: string, data: unknown): void {
-  if (name !== 'content_safe_area_changed') return;
-  const top = Number((data as { top?: unknown } | null)?.top) || 0;
-  document.body.classList.toggle('host-buttons', top > 0);
+/** On the whole screen Telegram keeps its own buttons in the upper corners, the page moves out of their way. On phones they are always there. */
+const leaveCorners = (yes: boolean): boolean => document.body.classList.toggle('host-buttons', yes || touchMode);
+
+function receiveEvent(name: string, data: unknown): void {
+  if (name === 'content_safe_area_changed') leaveCorners(Number((data as { top?: unknown } | null)?.top) > 0);
 }
 
 /** Opens on the whole screen, and a swipe down steers instead of closing the game. */
 export function joinTelegram(): void {
   if (!inTelegram) return;
-  host.Telegram = { WebView: { receiveEvent: hear } };
+  leaveCorners(false);
+  host.Telegram = { WebView: { receiveEvent } };
+  host.TelegramGameProxy = { receiveEvent };
   addEventListener('message', ({ source, data }) => {
     if (source !== window.parent || typeof data !== 'string') return;
     try {
       const { eventType, eventData } = JSON.parse(data) as { eventType: string; eventData: unknown };
-      hear(eventType, eventData);
+      receiveEvent(eventType, eventData);
     } catch {
       // some other message, not for the game
     }
