@@ -1,4 +1,5 @@
 import type { Part } from '../pen';
+import { CUTE } from './cute';
 import { DRIFTER } from './drifter';
 import { NIGHTRIDER } from './nightrider';
 import { PIRATE } from './pirate';
@@ -10,4 +11,4 @@ export type Tier = 0 | 1 | 2 | 3 | 4;
 export type Drawn = readonly [id: string, name: string, tier: Tier, parts: readonly Part[]];
 export interface Pack { id: string; name: string; color: string; stickers: readonly Drawn[] }
 
-export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE];
+export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE];
