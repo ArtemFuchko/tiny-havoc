@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1d1c26">
 <title>TINY HAVOC: Grab. Blast. Last.</title>
+<meta name="description" content="Tiny toy cars, big weapons. Eight cars race and blast each other across a garage, a snowy street and a school desk.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Tiny Havoc">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="TINY HAVOC">
+<meta property="og:description" content="Tiny toy cars, big weapons. Race, blast, be the last.">
+<meta property="og:image" content="https://artemfuchko.github.io/tiny-havoc/icons/cover.jpg">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -47,10 +56,10 @@
 
 <section id="overlay" class="hidden">
   <header>
-    <h1><span>TINY</span> HAVOC</h1>
+    <h1 id="logo" aria-label="Tiny Havoc"></h1>
     <span class="wallet"><i class="coin"></i><b id="coins">0</b></span>
-    <button class="chip" data-setting="quality"></button>
-    <button class="chip" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="plate mid" data-setting="quality"></button>
+    <button class="knob" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
   </header>
   <nav class="tabs">
     <button data-tab="cars"></button>
@@ -64,8 +73,8 @@
   <div class="shelf">
     <div id="shop">
       <div class="spots">
-        <button class="chip" data-spot="hood">HOOD</button>
-        <button class="chip" data-spot="doors">DOORS</button>
+        <button class="plate small-plate" data-spot="hood">HOOD</button>
+        <button class="plate small-plate" data-spot="doors">DOORS</button>
       </div>
       <div id="packs"></div>
     </div>
@@ -82,8 +91,8 @@
     <button id="leave" class="plate mid">MENU</button>
   </div>
   <div class="row">
-    <button class="chip" data-setting="quality"></button>
-    <button class="chip" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="plate mid" data-setting="quality"></button>
+    <button class="knob" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
   </div>
   <small class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super</small>
   <small class="touch-hint">The gas is automatic: just steer and attack</small>

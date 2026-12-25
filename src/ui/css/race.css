@@ -10,6 +10,8 @@
 .place { --w: clamp(76px, 24vh, 160px); position: absolute; top: 4px; right: calc(var(--safe-x) + 10px); }
 .place b { font-size: calc(var(--w) * .52); --stroke: .16em; padding-bottom: .12em; }
 .place i { position: absolute; right: -8%; bottom: 4%; font-size: calc(var(--w) * .25); }
+.host-buttons .hud .left { left: calc(var(--safe-x) + 104px); }
+.host-buttons .place { right: calc(var(--safe-x) + 108px); }
 .dash { position: absolute; bottom: var(--safe-bottom); left: 50%; transform: translateX(-50%); text-align: center; font-size: clamp(15px, 4.4vh, 26px); }
 .dash .shields { font-size: clamp(17px, 5.4vh, 34px); margin-bottom: 2px; }
 .shields.shielded i { filter: drop-shadow(0 0 4px #7fd4ff) drop-shadow(0 0 2px #fff); }

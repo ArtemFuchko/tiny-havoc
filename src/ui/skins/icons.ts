@@ -9,7 +9,7 @@ const fire = (x: number, y: number, s: number): Part[] => [
 const tyre = (x: number, y: number, r: number): Part[] => [[K, E(x, y, r)], [DK, E(x, y, r * 0.76), 2.4], [ST, E(x, y, r * 0.5)], [K, S(x, y, r * 0.4, r * 0.18, 5), 0]];
 const ball = (x: number, y: number, r: number): Part[] => [[DK, E(x, y, r)], [GY, E(x - r * 0.3, y - r * 0.34, r * 0.3, r * 0.22, -40), 0]];
 
-const ICONS: Record<ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 'cars' | 'maps' | 'paint' | 'stickers' | 'shield', readonly Part[]> = {
+const ICONS: Record<ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 'shield', readonly Part[]> = {
   turbo: [...fire(28, 70, 1), ...fire(72, 70, 1), ...fire(50, 78, 1.1), [ST, P(16, 46, 36, 46, 40, 12, 12, 12)], [ST, P(64, 46, 84, 46, 88, 12, 60, 12)], [DK, L(14, 24, 38, 24), 4], [DK, L(62, 24, 86, 24), 4]],
   plasma: [['#8b45e0', 'M4 50Q28 24 60 28L96 50L60 72Q28 76 4 50Z'], ['#ff9dff', 'M24 50Q40 36 62 40L82 50L62 60Q40 64 24 50Z', 0], [W, E(64, 50, 9, 6), 0], [YE, S(20, 18, 11, 4, 4), 0], [YE, S(22, 84, 9, 3, 4), 0]],
   spikes: [24, 50, 76].flatMap((x, i) => [[ST, P(x - 11, 84, x, i === 1 ? 4 : 18, x + 11, 84)] as const, ['#8d93a3', P(x, i === 1 ? 4 : 18, x + 11, 84, x, 84), 0] as const, [RD, R(x - 13, 80, 26, 13, 3)] as const]),
@@ -30,10 +30,6 @@ const ICONS: Record<ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 
   pause: both([YE, R(20, 12, 23, 76, 5)]),
   sound: [[W, 'M6 36H26L52 12V88L26 64H6Z'], [W, 'M66 34Q78 50 66 66M78 20Q100 50 78 80', -7]],
   mute: [[W, 'M6 36H26L52 12V88L26 64H6Z'], [RD, L(66, 36, 94, 64), -8], [RD, L(94, 36, 66, 64), -8]],
-  cars: [[RD, 'M6 62Q8 44 26 42L38 24H66Q74 26 80 42Q94 44 96 62V74H6Z'], [SK, P(42, 30, 52, 30, 52, 42, 34, 42), 0], [SK, P(57, 30, 65, 30, 72, 42, 57, 42), 0], ...tyre(28, 74, 14), ...tyre(74, 74, 14)],
-  maps: [['#f2c88e', 'M6 20L34 10L66 20L94 10V80L66 90L34 80L6 90Z'], [GR, 'M12 30Q28 20 30 40Q26 54 12 48Z', 0], [K, 'M34 10V80M66 20V90', 2.4], [RD, 'M50 74Q32 48 34 38Q36 24 50 24Q64 24 66 38Q68 48 50 74Z'], [W, E(50, 39, 6), 0]],
-  paint: [[ST, 'M12 38H72V84Q72 92 64 92H20Q12 92 12 84Z'], [BL, 'M12 38Q42 28 72 38V58Q66 66 60 58Q54 50 48 60V70Q42 78 36 70V58Q28 50 22 58Q12 62 12 52Z'], [BR, L(58, 44, 88, 10), -8], [YE, 'M46 44L62 30L70 42L56 54Q44 60 40 56Z']],
-  stickers: [[W, 'M10 14H66L90 38V90H10Z'], ['#c6ccd9', P(66, 14, 90, 38, 66, 38)], [YE, S(46, 58, 27, 11, 5)]],
   shield: [[BL, 'M50 4Q70 16 92 16Q94 72 50 96Q6 72 8 16Q30 16 50 4Z'], [SK, 'M50 14Q34 24 18 25Q20 64 50 84Z', 0]],
 };
 export type IconId = keyof typeof ICONS;

@@ -39,16 +39,20 @@ function option(id: StickerId | null, car: string, refresh: () => void): HTMLEle
   const sticker = id ? stickerOf(id) : undefined;
   const button = document.createElement('button');
   const worn = lookOf(car)[spot] ?? null;
-  button.className = 'option sticker';
+  const paid = !id || owns(id);
+  button.className = `option sticker ${paid ? '' : 'on-sale'}`; // what is already owned has no price and no place for it
   button.classList.toggle('active', trying ? trying === id : worn === id);
   button.setAttribute('aria-label', sticker?.name ?? 'No sticker');
   if (!sticker || !id) button.textContent = 'NONE';
   else {
     button.style.setProperty('--tier', TIERS[sticker.tier].color);
-    const tag = document.createElement('b');
-    tag.className = owns(id) ? 'mine' : sticker.tier === 0 ? 'video' : 'price';
-    tag.textContent = owns(id) ? 'MINE' : sticker.tier === 0 ? 'FREE' : String(sticker.price);
-    button.append(stickerThumb(id), tag);
+    button.append(stickerThumb(id));
+    if (!paid) {
+      const tag = document.createElement('b');
+      tag.className = sticker.tier === 0 ? 'video' : 'price';
+      tag.textContent = sticker.tier === 0 ? 'FREE' : String(sticker.price);
+      button.append(tag);
+    }
   }
   button.onclick = () => {
     trying = id && !owns(id) ? id : null;
@@ -72,10 +76,10 @@ function offer(car: string, refresh: () => void): void {
     changeLook(car, { [spot]: id });
     refresh();
   };
-  const button = (text: string, className: string, able: boolean, onPress: () => void): HTMLButtonElement => {
+  const button = (text: string, able: boolean, onPress: () => void): HTMLButtonElement => {
     const b = document.createElement('button');
-    b.className = className;
-    b.innerHTML = text;
+    b.className = `plate ${tier === 0 ? 'short' : 'mid'}`; // two buttons stand beside each other for a video sticker
+    b.innerHTML = `<span>${text}</span>`;
     b.disabled = !able;
     b.onclick = onPress;
     return b;
@@ -84,7 +88,7 @@ function offer(car: string, refresh: () => void): void {
   const row = card.lastElementChild as HTMLElement;
   if (tier === 0) {
     const wait = videoWait();
-    row.append(button(wait ? `NEXT VIDEO IN ${Math.ceil(wait / 60)} MIN` : '<i class="play"></i>WATCH', 'buy video', !wait && !busy, () => {
+    row.append(button(`<i class="play"></i>${wait ? `${Math.ceil(wait / 60)} MIN` : 'WATCH'}`, !wait && !busy, () => {
       busy = true;
       refresh();
       void platform.rewardedAd().then((watched) => {
@@ -96,7 +100,7 @@ function offer(car: string, refresh: () => void): void {
     }));
   }
   const missing = price - coins();
-  row.append(button(missing > 0 ? `<i class="coin"></i>${missing} MORE` : `BUY <i class="coin"></i>${price}`, 'buy', missing <= 0 && !busy, () => buySticker(id, price) && got()));
+  row.append(button(missing > 0 ? `<i class="coin"></i>${missing} MORE` : `BUY<i class="coin"></i>${price}`, missing <= 0 && !busy, () => buySticker(id, price) && got()));
 }
 
 /** Draws the tab and returns the pictures of the chosen pack. */
