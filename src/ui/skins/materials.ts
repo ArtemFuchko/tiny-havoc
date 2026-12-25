@@ -66,6 +66,19 @@ export const neon: Paint = (c, w, h, { accent }) => {
 /** White body with a teal wedge and tyre marks. */
 export const drift: Paint = (c, w, h, { accent }) => {
   const s = h / 100;
+  if (w > h * 1.5) { // white letters stand on a long plate, so it is mostly turquoise
+    c.fillStyle = accent;
+    c.fillRect(0, 0, w, h);
+    for (const [from, color] of [[0.8, '#222630'], [0.84, '#f4f2ee']] as const) {
+      c.fillStyle = color;
+      c.beginPath();
+      for (const [x, y] of [[w * from, h], [w * from + h * 0.5, 0], [w, 0], [w, h]] as const) c.lineTo(x, y);
+      c.fill();
+    }
+    c.fillStyle = 'rgba(255,255,255,.28)';
+    c.fillRect(0, h * 0.1, w * 0.8, h * 0.16);
+    return;
+  }
   c.fillStyle = accent;
   c.beginPath();
   c.moveTo(w * 0.5, h);
