@@ -44,6 +44,25 @@
 .maps .option { --wide: 1.75; }
 .maps .option.build { position: sticky; left: 6px; z-index: 1; --wide: 1.05; padding-bottom: 16px; }
 .maps .option.build img { object-fit: contain; }
+#options.maps { padding-top: 17px; }
+
+/* A world with own tracks is a stack of cards with two arrows at its side. */
+.world { position: relative; z-index: 0; flex: none; display: flex; --edge: clamp(38px, 11vh, 54px); }
+.world::before, .world::after { content: ''; position: absolute; z-index: -1; height: 40px; border: 4px solid var(--ink); border-radius: 13px; background: var(--paper); }
+.world::before { left: 7px; right: calc(var(--edge) + 7px); top: -6px; }
+.world::after { z-index: -2; left: 15px; right: calc(var(--edge) + 15px); top: -11px; background: #dccfae; }
+.world:has(.active) { transform: translateY(-4px); }
+.world .option.active { transform: none; }
+.world div { width: var(--edge); margin-left: 5px; display: grid; gap: 4px; }
+.flip { position: relative; border: 4px solid var(--ink); border-radius: 11px; background: linear-gradient(165deg, #ffffff80, #0000 55%), var(--yellow); box-shadow: 0 4px 0 var(--ink); }
+.flip::before { content: ''; position: absolute; inset: 0; margin: auto; width: 0; height: 0; border: clamp(7px, 2.2vh, 10px) solid #0000; border-bottom-color: var(--ink); translate: 0 -25%; }
+.flip.down::before { rotate: 180deg; translate: 0 25%; }
+.flip::after { content: ''; position: absolute; inset: -6px -8px; }
+.flip:active { transform: translateY(2px) scale(.95); }
+.from-below img { animation: rise .2s ease-out; --from: 100%; }
+.from-above img { animation: rise .2s ease-out; --from: -100%; }
+@keyframes rise { from { translate: 0 var(--from); } }
+.world .option { overflow: hidden; }
 .paint .option { --tall: clamp(54px, 16vh, 88px); --wide: .86; border-radius: 48% 52% 46% 54% / 56% 52% 48% 44%; }
 .paint .option:first-child { --wide: 1.2; }
 .paint .option b { bottom: 38%; font-size: clamp(11px, 3vh, 14px); }
@@ -88,7 +107,7 @@
   .tabs { bottom: calc(var(--safe-bottom) + 120px); }
   #start { left: 50%; right: auto; max-width: none; margin-left: calc(var(--h) * -1.887); }
 }
-@media (prefers-reduced-motion: reduce) { #start::before, #info { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #start::before, #info, .world img { animation: none !important; } }
 
 #test-ad { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; text-align: center; background: #15141cf5; }
 #test-ad b { font-size: 90px; font-style: italic; color: var(--yellow); }
