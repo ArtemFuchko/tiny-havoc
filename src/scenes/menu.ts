@@ -1,5 +1,5 @@
-import { PAINTS, changeLook, coins, lastCar, lastMap, lookOf, rememberCar, rememberMap } from '../garage/profile';
-import { MAPS, mapFromAddress, mapReady, openMap } from '../maps/circuit';
+import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
+import { MAPS, mapReady, openMap } from '../maps/circuit';
 import { el } from '../ui/dom';
 import { carCard, mapCard } from '../ui/infoCard';
 import { dress } from '../ui/skins/dress';
@@ -7,16 +7,16 @@ import { carThumb, logo, mapThumb, picture, tabToy } from '../ui/thumbs';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { buildPickups } from '../weapons/pickups';
+import { dealtCar, dealtMap } from './deal';
 import { closeShowroom, showCar } from './showroom';
 import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
 
 type Tab = 'maps' | 'cars' | 'paint' | 'stickers';
 let tab: Tab = 'cars';
-/** The order on the shelf, the first car is for new players. Saved numbers of cars follow SPECS, so that list keeps its own order. */
+/** The order on the shelf. Saved numbers of cars follow SPECS, so that list keeps its own order. */
 const SHELF = ['Military', 'Tank', 'Drifter', 'Nightrider', 'Pirate', 'Rebel', 'Cute', 'Speedster'].map((name) => SPECS.findIndex((s) => s.name === name));
-let selected = SPECS[lastCar()] ? lastCar() : SHELF[0] ?? 0;
-
-let map = mapFromAddress() ?? MAPS.find(({ name }) => name === lastMap()) ?? MAPS[0]!;
+let selected = dealtCar();
+let map = dealtMap();
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 

@@ -13,7 +13,7 @@ import { buildStreet } from './street';
 import { useTrack } from './track';
 import { clearWorld } from './world';
 
-/** Maps the player can choose, the first one is where a new player starts. The Stadium is being reworked and comes back later. */
+/** Maps the player can choose. The Stadium is being reworked and comes back later. */
 export const MAPS: readonly TrackPlan[] = [GARAGE, STREET, DESK];
 
 const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void | Promise<void> }> = {

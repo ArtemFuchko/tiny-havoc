@@ -10,7 +10,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-  await page.goto('/');
+  await page.goto('/?track=garage&car=military');
   if (info.project.name === 'mobile') {
     // An upright phone gets the "rotate" screen instead of the game.
     await expect(page.locator('#rotate')).toBeVisible();
@@ -40,6 +40,24 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('gameplay.png') });
   await info.attach('gameplay', { path: info.outputPath('gameplay.png'), contentType: 'image/png' });
   expect(errors).toEqual([]);
+});
+
+test('every visit brings another car and another map', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  const seen: string[][] = [];
+  for (let visit = 0; visit < 3; visit++) {
+    await page.goto('/');
+    const car = await page.locator('.option.active').getAttribute('aria-label');
+    await page.locator('[data-tab=maps]').click();
+    const map = await page.locator('.option.active').getAttribute('aria-label');
+    seen.push([car ?? '', map ?? '']);
+  }
+  for (const [i, [car, map]] of seen.entries()) {
+    expect(car).toBeTruthy();
+    expect(map).toBeTruthy();
+    expect(car).not.toBe(seen[i - 1]?.[0]);
+    expect(map).not.toBe(seen[i - 1]?.[1]);
+  }
 });
 
 for (const [track, title] of [['snowy', 'the snowy street works'], ['school', 'the school desk works'], ['stadium', 'the hidden stadium still works']] as const) {
