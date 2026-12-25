@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { camera } from '../../core/renderer';
 import { glowTexture } from '../textures';
 import { add, onTick } from '../world';
-import { eveningSky, skyline } from './surfaces';
+import { eveningSky, skyline } from './skies';
 
 /** Sky and far houses travel with the camera, so they never come closer. */
 export function buildSky(): void {
