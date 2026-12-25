@@ -31,7 +31,7 @@ h1 { font-size: clamp(26px, 9.4vh, 74px); color: var(--yellow); --stroke: .17em;
 .knob { flex: none; display: grid; place-items: center; width: var(--w, 90px); height: calc(var(--w, 90px) * 1.06); background: var(--part-round) center / 100% 100% no-repeat; }
 .knob.arrow { background-image: var(--part-arrow); }
 .knob.right { transform: scaleX(-1); }
-.knob img { width: 52%; margin-bottom: 6%; pointer-events: none; }
+.knob img { width: 62%; margin-bottom: 6%; pointer-events: none; }
 .plate { flex: none; display: grid; place-items: center; height: var(--h); width: calc(var(--h) * var(--long)); padding: 0 0 calc(var(--h) * .09); color: #fff; font-size: calc(var(--h) * var(--text, .36)); background: center / 100% 100% no-repeat; }
 .plate.long { --long: 3.774; background-image: var(--plate-long); }
 .plate.mid { --long: 2.542; background-image: var(--plate-mid); }
@@ -49,15 +49,15 @@ button.plate:disabled { filter: grayscale(.85) brightness(.8); cursor: default; 
 .muted .icon.speaker { background-image: var(--icon-mute); }
 
 .round-setting { --w: clamp(42px, 13.4vh, 68px); }
-.round-setting .icon { font-size: calc(var(--w) * .5); margin-bottom: 8%; }
+.round-setting .icon { font-size: calc(var(--w) * .6); margin-bottom: 8%; }
 
 /* Paper card, as on a toy box */
 .card { border: 4px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 0 var(--ink); }
 .card-title { margin: -1px -1px 0; padding: .1em .55em .16em; border-radius: 9px 9px 0 0; background: linear-gradient(var(--skin-light), var(--skin) 60%); color: #fff; border-bottom: 4px solid var(--ink); font-size: clamp(18px, 6vh, 32px); line-height: 1.15; font-style: italic; font-weight: 800; text-transform: uppercase; paint-order: stroke fill; -webkit-text-stroke: .2em var(--ink); }
 .wallet { display: inline-flex; align-items: center; gap: 5px; font-size: clamp(18px, 5.6vh, 28px); --stroke: .2em; }
-.coin { flex: none; display: inline-block; width: .86em; height: .86em; border-radius: 50%; border: .1em solid var(--ink); background: radial-gradient(#ffe88a 30%, #e08a00 34% 52%, var(--yellow) 56%); }
+.coin { flex: none; display: inline-block; width: 1.15em; height: 1.15em; background: var(--icon-coin) center / contain no-repeat; }
 .shields { display: inline-flex; gap: 2px; }
-.shields i { width: 1.2em; height: 1.2em; background: var(--icon-shield) center / contain no-repeat; filter: grayscale(1) brightness(.42); }
+.shields i { width: 1.3em; height: 1.3em; background: var(--icon-shield) center / contain no-repeat; filter: grayscale(1) brightness(.42); }
 .shields i.on { filter: none; }
 .touch-hint { display: none; }
 @media (pointer: coarse) { .touch-hint { display: inline; } .keys-hint, #controls kbd { display: none; } }

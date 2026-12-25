@@ -3,7 +3,7 @@ import { SKINS, paintPart, type Skin } from './index';
 
 // Hands the parts of the chosen car to CSS: --part-round, --part-arrow and plates in four proportions.
 const PLATES = { long: [320, 66], mid: [200, 62], short: [124, 46], tiny: [92, 42] } as const;
-const SHARED: readonly IconId[] = ['shield', 'brake', 'pause', 'sound', 'mute', 'gear'];
+const SHARED: readonly IconId[] = ['shield', 'brake', 'pause', 'sound', 'mute', 'gear', 'coin'];
 interface Outfit { values: readonly (readonly [name: string, value: string])[]; pictures: readonly HTMLImageElement[]; ready: Promise<unknown> }
 const outfits = new Map<string, Outfit>();
 let wanted = '';

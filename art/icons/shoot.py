@@ -1,13 +1,15 @@
-"""Photographs the toys for the menu tabs: python shoot.py [maps paint stickers] -> src/assets/thumbs/tab_<name>.webp
+"""Photographs the toys: python shoot.py [names] -> src/assets/thumbs/tab_<name>.webp for the tabs, src/assets/icons/<name>.webp for the buttons.
 Without a background, with the same ink line around them as every button has."""
 import math
 import os
 import sys
 
 import tabs  # noqa: F401  (finds the other folders and loads bpy)
+from skills import SKILLS
+from supers import SUPERS
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from PIL import Image, ImageFilter
 
 import bodywork
@@ -15,9 +17,11 @@ import paint
 import studio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', '..', 'src', 'assets', 'thumbs')
-SIZE, BIG, LINE = 208, 416, 17  # the picture in the game, the photograph, the ink line on the photograph
+OUT = os.path.join(HERE, '..', '..', 'src', 'assets')
+BIG, LINE = 416, 17  # the photograph and the ink line on it
 INK = (34, 28, 38)
+TOYS = {**tabs.TOYS, **SKILLS, **SUPERS}
+ASIDE = (10, 2.4, 3.2)  # where the camera stands for the buttons
 EYES = {'maps': (9, 1.2, 7.2), 'paint': (10, .8, 4.6), 'stickers': (10, .9, 1.6)}
 
 
@@ -33,9 +37,11 @@ def light(kind, energy, turn, **kw):
 
 def photograph(name, path):
     s = bpy.context.scene
-    points = [v.co.copy() for part in studio.PARTS for v in part.mesh.vertices]
+    points = []
     for part in studio.PARTS:
-        studio._link(part.mesh)
+        for place in [Matrix(), *part.copies]:
+            studio._link(part.mesh, place)
+            points += [place @ v.co for v in part.mesh.vertices]
     world = bpy.data.worlds.new('w')
     s.world = world
     world.use_nodes = True
@@ -51,7 +57,7 @@ def photograph(name, path):
     cam = bpy.data.cameras.new('c')
     cam.type = 'ORTHO'
     ob = bpy.data.objects.new('c', cam)
-    eye = Vector(EYES[name])
+    eye = Vector(EYES.get(name, ASIDE))
     ob.rotation_euler = (-eye).to_track_quat('-Z', 'Y').to_euler()
     turn = ob.rotation_euler.to_matrix().transposed()
     seen = [turn @ p for p in points]  # the toy fills the picture
@@ -64,7 +70,7 @@ def photograph(name, path):
     bpy.ops.render.render(write_still=True)
 
 
-def ink(path):
+def ink(path, size):
     """Adds the thick dark line and shrinks the picture."""
     toy = Image.open(path).convert('RGBA')
     alpha = np.pad(np.asarray(toy.split()[3], np.float32) / 255, LINE)
@@ -78,15 +84,17 @@ def ink(path):
     out = Image.new('RGBA', toy.size, (*INK, 0))
     out.putalpha(line)
     out.alpha_composite(toy)
-    return out.resize((SIZE, SIZE), Image.LANCZOS)
+    return out.resize((size, size), Image.LANCZOS)
 
 
-for name in sys.argv[1:] or tabs.TOYS:
+for name in sys.argv[1:] or TOYS:
     bodywork.fresh()
     paint.SAMPLES['ao'] = 4
-    tabs.TOYS[name]()
-    raw = f'/tmp/tab_{name}.png'
+    TOYS[name]()
+    raw = f'/tmp/toy_{name}.png'
     photograph(name, raw)
-    file = os.path.join(OUT, f'tab_{name}.webp')
-    ink(raw).save(file, quality=88, method=6)
+    tab = name in tabs.TOYS
+    file = os.path.join(OUT, 'thumbs' if tab else 'icons', f'{"tab_" if tab else ""}{name}.webp')
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    ink(raw, 208 if tab else 176).save(file, quality=88, method=6)
     print(name, f'{os.path.getsize(file) / 1024:.1f} KB')
