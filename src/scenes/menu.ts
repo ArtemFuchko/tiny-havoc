@@ -1,3 +1,4 @@
+import { quality, setQuality } from '../core/quality';
 import { PAINTS, buySticker, changeLook, coins, lastCar, lastMap, lookOf, owns, rememberCar, rememberMap, type Spot } from '../garage/profile';
 import { STICKERS, stickerImage, type Sticker } from '../garage/stickers';
 import { ABILITY_INFO, abilityIcon } from '../ui/abilityInfo';
@@ -140,6 +141,14 @@ export function buildMenu(onStart: (car: number) => void): void {
   }));
   el('[data-tab=maps]').hidden = MAPS.length < 2; // nothing to choose yet
   el('#start').onclick = () => onStart(selected);
+  const showQuality = (): void => {
+    el('#quality').innerHTML = `<small>GRAPHICS</small>${quality().toUpperCase()}`;
+  };
+  el('#quality').onclick = () => {
+    setQuality(quality() === 'auto' ? 'high' : 'auto');
+    showQuality();
+  };
+  showQuality();
 }
 
 export function openMenu(): void {

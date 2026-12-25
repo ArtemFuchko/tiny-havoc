@@ -44,8 +44,9 @@ export function updateShowroom(dt: number): void {
   if (!model) return;
   angle += dt * 0.35;
   animateParts(model, 6, Math.sin(angle * 3) * 0.06, 0, dt); // a light breeze
-  // Turns to the part that is being decorated, otherwise swings around the car.
+  // Turns to the part that is being decorated, otherwise swings around the car. 0 is right in front of it.
   const aim = focus === 'hood' ? 0.45 : focus === 'doors' ? 1.35 : 0.75 + Math.sin(angle) * 0.9;
   view += (aim - view) * damp(4, dt);
-  orbit(model.root.position.x, model.root.position.y, model.root.position.z, view, focus === 'hood' ? 6.4 : 4.4);
+  const { position, rotation } = model.root;
+  orbit(position.x, position.y, position.z, view - rotation.y, focus === 'hood' ? 6.4 : 4.4);
 }
