@@ -20,14 +20,17 @@ export function readDriver(): DriveInput {
 export const actionHeld = (): boolean => down('Space', 'action') === 1;
 export const superHeld = (): boolean => down('ShiftLeft', 'ShiftRight', 'super') === 1;
 
+/** Forgets every button that is still held. */
+export const releaseAll = (): void => held.clear();
+
 export function bindInput(): void {
   addEventListener('keydown', (e) => {
     held.add(e.code);
     if (GAME_KEYS.includes(e.code)) e.preventDefault();
   });
   addEventListener('keyup', (e) => held.delete(e.code));
-  addEventListener('blur', () => held.clear()); // no stuck keys after switching tabs
-  document.querySelectorAll<HTMLButtonElement>('#mobile button').forEach((button) => {
+  addEventListener('blur', releaseAll); // no stuck keys after switching tabs
+  document.querySelectorAll<HTMLButtonElement>('#controls button').forEach((button) => {
     const key = button.dataset.key ?? '';
     button.addEventListener('pointerdown', (e) => {
       e.preventDefault();

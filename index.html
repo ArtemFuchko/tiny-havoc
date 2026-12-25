@@ -16,17 +16,12 @@
 <div class="hud">
   <div class="left">
     <canvas id="minimap"></canvas>
-    <div class="lap">LAP <b id="lap">1</b><i id="laps">/4</i></div>
+    <div class="plate short lap">LAP <span id="lap">1/3</span></div>
   </div>
-  <div class="big-stat right"><span>POS</span><b id="position">1</b><i id="field">/8</i></div>
+  <div class="knob place"><b id="position">1</b><i id="field">/8</i></div>
   <div class="dash">
-    <div id="armor" class="pips"></div>
+    <div id="armor" class="shields"></div>
     <div class="speed"><b id="speed">0</b> KM/H</div>
-    <div class="bar"><em></em></div>
-    <div class="keys">
-      <span><kbd>SPACE</kbd> <u id="action-name"></u> <span id="charges" class="pips"></span></span>
-      <span><kbd>SHIFT</kbd> <u id="super-name"></u></span>
-    </div>
   </div>
 </div>
 <div id="tags"></div>
@@ -34,59 +29,77 @@
   <svg viewBox="0 0 48 48"><path d="M24 3 47 44H1zM21 18v13h6V18zm0 16v6h6v-6z" fill-rule="evenodd"/></svg>
   <svg id="warning-arrow" viewBox="0 0 48 48"><path d="M24 4 42 26H31v18H17V26H6z"/></svg>
 </div>
-<div id="countdown" class="hidden">3</div>
+<div id="countdown" class="hidden"><b>3</b></div>
 <div id="damage"></div>
 
-<div id="mobile">
+<div id="controls">
   <div class="cluster left-hand">
-    <button data-key="left" aria-label="Steer left"><svg viewBox="0 0 48 48"><path d="M31 7 13 24l18 17V31l-7-7 7-7z"/></svg></button>
-    <button data-key="super" id="super-button" aria-label="Super attack"><span id="super-icon"></span></button>
-    <button data-key="brake" class="small" aria-label="Brake">BRAKE</button>
+    <button data-key="left" class="knob arrow" aria-label="Steer left"></button>
+    <button data-key="super" id="super-button" class="ability" aria-label="Super attack"><span class="knob empty"></span><span class="knob full"></span><kbd>SHIFT</kbd></button>
+    <button data-key="brake" class="knob small" aria-label="Brake"><i class="icon brake"></i></button>
   </div>
   <div class="cluster right-hand">
-    <button data-key="action" id="action-button" aria-label="Attack"><span id="action-icon"></span><span id="charges-touch" class="pips"></span></button>
-    <button data-key="right" aria-label="Steer right"><svg viewBox="0 0 48 48"><path d="m17 7 18 17-18 17V31l7-7-7-7z"/></svg></button>
+    <button data-key="action" id="action-button" class="ability" aria-label="Attack"><span class="knob"></span><span id="charges" class="pips"></span><kbd>SPACE</kbd></button>
+    <button data-key="right" class="knob arrow right" aria-label="Steer right"></button>
   </div>
 </div>
+<button id="pause-button" class="knob" aria-label="Pause"><i class="icon pause"></i></button>
 
 <section id="overlay" class="hidden">
-  <div class="panel">
+  <header>
     <h1><span>TINY</span> HAVOC</h1>
-    <nav class="tabs">
-      <button data-tab="cars">CARS</button>
-      <button data-tab="maps">MAPS</button>
-      <button data-tab="paint">PAINT</button>
-      <button data-tab="stickers">STICKERS</button>
-      <span class="wallet"><i></i><b id="coins">0</b></span>
-    </nav>
-    <div id="spots" class="tabs small hidden">
-      <button data-spot="hood">HOOD</button>
-      <button data-spot="doors">DOORS</button>
+    <span class="wallet"><i class="coin"></i><b id="coins">0</b></span>
+    <button class="chip" data-setting="quality"></button>
+    <button class="chip" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+  </header>
+  <nav class="tabs">
+    <button data-tab="cars"></button>
+    <button data-tab="maps"></button>
+    <button data-tab="paint"></button>
+    <button data-tab="stickers"></button>
+  </nav>
+  <button id="previous" class="knob arrow" aria-label="Previous car"></button>
+  <button id="next" class="knob arrow right" aria-label="Next car"></button>
+  <aside id="info" class="card"></aside>
+  <div class="shelf">
+    <div id="shop">
+      <div class="spots">
+        <button class="chip" data-spot="hood">HOOD</button>
+        <button class="chip" data-spot="doors">DOORS</button>
+      </div>
+      <div id="packs"></div>
     </div>
-    <div id="packs" class="hidden"></div>
     <div id="options"></div>
-    <div class="choices">
-      <button id="start" class="primary">START RACE</button>
-      <button id="quality" class="secondary"></button>
-    </div>
-    <small><span class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super</span><span class="touch-hint">The gas is automatic: just steer and attack</span></small>
   </div>
-  <div id="stats"></div>
+  <button id="start" class="plate long">START RACE</button>
+</section>
+
+<section id="pause" class="hidden">
+  <h1>PAUSE</h1>
+  <button id="resume" class="plate long">RESUME</button>
+  <div class="row">
+    <button id="restart" class="plate mid">RESTART</button>
+    <button id="leave" class="plate mid">MENU</button>
+  </div>
+  <div class="row">
+    <button class="chip" data-setting="quality"></button>
+    <button class="chip" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+  </div>
+  <small class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super</small>
+  <small class="touch-hint">The gas is automatic: just steer and attack</small>
 </section>
 
 <section id="result" class="hidden">
-  <div class="panel">
-    <h1 id="result-title"></h1>
-    <p><span id="result-copy"></span> <span class="wallet"><i></i><b id="result-coins"></b></span></p>
+  <h1 id="result-title"></h1>
+  <div class="card">
+    <h2 class="card-title">RESULTS <span class="wallet">+<b id="result-coins"></b><i class="coin"></i></span></h2>
     <ol id="result-table"></ol>
-    <div class="choices">
-      <button id="again" class="primary">RACE AGAIN</button>
-      <button id="menu" class="secondary">MENU</button>
-    </div>
+  </div>
+  <div class="row choices">
+    <button id="again" class="plate mid">RACE AGAIN</button>
+    <button id="menu" class="plate mid">MENU</button>
   </div>
 </section>
-
-<button id="mute" aria-label="Sound on or off"><svg viewBox="0 0 48 48"><path d="M4 17h9L25 6v36L13 31H4z"/><path class="waves" d="M30 15a12 12 0 0 1 0 18M35 8a21 21 0 0 1 0 32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path class="cross" d="M31 17l13 14M44 17 31 31" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
 
 <section id="rotate" role="alert">
   <svg viewBox="0 0 120 120"><rect x="38" y="16" width="44" height="88" rx="8"/><path d="M55 95h10"/></svg>

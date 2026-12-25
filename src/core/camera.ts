@@ -46,10 +46,10 @@ export function followCar(car: Racer, dt: number, room = Infinity, snap = false)
   setFov(camera, snap ? FOV : camera.fov + ((isBoosting(car) ? BOOST_FOV : FOV) - camera.fov) * damp(4, dt));
 }
 
-/** Moves the middle of the picture aside, because a panel covers a part of the screen. */
-function makeRoom(share: number): void {
+/** Moves the middle of the picture by a share of the screen, because panels cover a part of it. */
+function makeRoom(share: number, right = 0.24, down = 0): void {
   const { width, height } = view;
-  if (width > height) camera.setViewOffset(width, height, -width * 0.24 * share, 0, width, height);
+  if (width > height) camera.setViewOffset(width, height, -width * right * share, -height * down * share, width, height);
   else camera.setViewOffset(width, height, 0, height * 0.3 * share, width, height);
 }
 
@@ -66,12 +66,12 @@ export function admireCar(car: Racer, since: number, dt: number, room = Infinity
   makeRoom(share);
 }
 
-/** Slow orbit around the car in the menu; the car sits in the free right half of the screen. */
+/** Slow orbit around the car in the menu; the car sits between the tabs, the card and the shelf. */
 export function orbit(x: number, y: number, z: number, angle: number, up: number): void {
   const wide = view.width > view.height;
-  makeRoom(1);
+  makeRoom(1, -0.11, -0.1);
   setFov(camera, 34);
-  const r = wide ? 11.5 : 17;
+  const r = wide ? 13.4 : 17;
   camera.position.set(x + Math.cos(angle) * r, y + up, z + Math.sin(angle) * r);
   camera.lookAt(x, y + 0.7, z);
 }

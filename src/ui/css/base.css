@@ -1,0 +1,73 @@
+/* Things every screen uses: ink outlines, plates and knobs cut out of the chosen car, paper cards. */
+:root {
+  --ink: #221c26;
+  --paper: #fff6e2;
+  --yellow: #ffc21c;
+  --safe-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --safe-bottom: max(12px, env(safe-area-inset-bottom));
+  font-family: Kanit, system-ui, sans-serif;
+  color: #fff;
+  background: #1d1c26;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+button { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+button.plate:focus-visible, button.knob:focus-visible, .ability:focus-visible { outline: none; filter: brightness(1.12) drop-shadow(0 0 5px #fff); }
+p, h1, h2 { margin: 0; }
+#game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.hidden { display: none !important; }
+
+/* Toy lettering: thick ink around every letter */
+h1, .plate, .knob b, .knob i, .hud, .outline, #countdown, .tag, .wallet, .tabs, .option b, #controls kbd {
+  font-style: italic; font-weight: 800; line-height: 1; white-space: nowrap;
+  paint-order: stroke fill; -webkit-text-stroke: var(--stroke, .24em) var(--ink); stroke-linejoin: round;
+}
+h1 { font-size: clamp(26px, 9.4vh, 74px); color: var(--yellow); --stroke: .17em; filter: drop-shadow(0 .06em 0 var(--ink)); }
+h1 span { color: #fff; }
+
+/* Parts of the car. The pictures have room for spikes and bows around them, that is why they are a bit larger than the part. */
+.knob { flex: none; display: grid; place-items: center; width: var(--w, 90px); height: calc(var(--w, 90px) * 1.06); background: var(--part-round) center / 100% 100% no-repeat; }
+.knob.arrow { background-image: var(--part-arrow); }
+.knob.right { transform: scaleX(-1); }
+.knob img { width: 52%; margin-bottom: 6%; pointer-events: none; }
+.plate { flex: none; display: grid; place-items: center; height: var(--h); width: calc(var(--h) * var(--long)); padding: 0 0 calc(var(--h) * .09); font-size: calc(var(--h) * var(--text, .36)); background: center / 100% 100% no-repeat; }
+.plate.long { --long: 3.774; background-image: var(--plate-long); }
+.plate.mid { --long: 2.542; background-image: var(--plate-mid); }
+.plate.short { --long: 2.03; background-image: var(--plate-short); }
+button.plate, button.knob { transition: transform .08s, filter .08s; }
+button.plate:hover { filter: brightness(1.08); }
+button.plate:active { transform: translateY(4%) scale(.97); }
+button.plate:disabled { filter: grayscale(.85) brightness(.8); cursor: default; }
+.icon { display: block; width: 1em; height: 1em; background: center / contain no-repeat; }
+.icon.brake { background-image: var(--icon-brake); }
+.icon.pause { background-image: var(--icon-pause); }
+.icon.speaker { background-image: var(--icon-sound); }
+.muted .icon.speaker { background-image: var(--icon-mute); }
+
+/* Paper card, as on a toy box */
+.card { border: 4px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 0 var(--ink); }
+.card-title { margin: -1px -1px 0; padding: .1em .55em .16em; border-radius: 9px 9px 0 0; background: linear-gradient(var(--skin-light), var(--skin) 60%); color: #fff; border-bottom: 4px solid var(--ink); font-size: clamp(18px, 6vh, 32px); line-height: 1.15; font-style: italic; font-weight: 800; text-transform: uppercase; paint-order: stroke fill; -webkit-text-stroke: .2em var(--ink); }
+.chip { flex: none; display: grid; place-items: center; min-height: 34px; padding: 2px 12px; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 var(--ink); font-size: 14px; line-height: 1; font-weight: 800; font-style: italic; }
+.chip small { display: block; color: inherit; font-size: 11px; line-height: 1.1; font-weight: 400; font-style: normal; }
+.chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.chip .icon { font-size: 22px; }
+.chip[data-setting=sound] { background: var(--yellow); }
+.muted .chip[data-setting=sound] { background: var(--paper); }
+.wallet { display: inline-flex; align-items: center; gap: 5px; font-size: clamp(18px, 5.6vh, 28px); --stroke: .2em; }
+.coin { flex: none; display: inline-block; width: .86em; height: .86em; border-radius: 50%; border: .1em solid var(--ink); background: radial-gradient(#ffe88a 30%, #e08a00 34% 52%, var(--yellow) 56%); }
+.shields { display: inline-flex; gap: 2px; }
+.shields i { width: 1.2em; height: 1.2em; background: var(--icon-shield) center / contain no-repeat; filter: grayscale(1) brightness(.42); }
+.shields i.on { filter: none; }
+.touch-hint { display: none; }
+@media (pointer: coarse) { .touch-hint { display: inline; } .keys-hint, #controls kbd { display: none; } }
+
+/* "Rotate your phone" screen */
+#rotate { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: #1d1c26; }
+.needs-rotation #rotate { display: flex; }
+#rotate svg { width: 150px; fill: none; stroke: var(--yellow); stroke-width: 6; stroke-linecap: round; animation: turn 2.4s ease-in-out infinite; }
+#rotate h2 { font-size: 30px; font-style: italic; }
+@keyframes turn { 0%, 20% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { #rotate svg { animation: none; transform: rotate(-90deg); } }

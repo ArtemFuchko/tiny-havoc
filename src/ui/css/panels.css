@@ -1,0 +1,36 @@
+.row { display: flex; align-items: center; gap: 12px; }
+
+/* Pause */
+#pause { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1.8vh, 16px); background: color-mix(in srgb, var(--skin-dark) 34%, #120f18d8); }
+#pause h1 { font-size: clamp(44px, 17vh, 130px); transform: rotate(-3deg); margin-bottom: .06em; }
+#resume { --h: clamp(74px, 23vh, 124px); --text: .38; }
+#pause .mid { --h: clamp(60px, 18vh, 96px); --text: .3; }
+#pause .row { gap: 6px; }
+#pause .row:last-of-type { gap: 12px; margin-top: 4px; }
+#pause > small { font-size: 13px; color: #e6e0ee; }
+
+/* Finish */
+#result { position: fixed; inset: 0; padding: 8px 0 8px max(var(--safe-x), 3vw); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(4px, 1.6vh, 16px); background: linear-gradient(90deg, #1d1c26a0, #1d1c2600 60%); animation: appear .5s ease-out .5s both; }
+@keyframes appear { from { opacity: 0; transform: translateX(-24px); } }
+#result h1 { font-size: clamp(32px, 12vh, 96px); transform: rotate(-2deg); }
+#result .card { width: min(47vw, 560px); }
+#result .card-title { display: flex; justify-content: space-between; font-size: clamp(15px, 4.6vh, 26px); }
+#result .wallet { font-size: 1em; -webkit-text-stroke: .2em var(--ink); }
+#result-table { margin: 0; padding: 3px 6px 5px; list-style: none; font-weight: 800; font-style: italic; font-size: clamp(13px, 3.9vh, 21px); }
+#result-table li { display: grid; grid-template-columns: 1.7em 2.6em 1fr auto; align-items: center; gap: 8px; height: 1.62em; padding: 0 10px 0 3px; border-radius: 7px; }
+#result-table li + li { border-top: 1px dashed #22182638; }
+#result-table b { justify-self: center; display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paint); color: #fff; font-size: .86em; line-height: 1; paint-order: stroke fill; -webkit-text-stroke: .22em var(--ink); }
+#result-table img { display: block; width: 2.9em; margin: -.35em 0; }
+#result-table time { font-style: normal; font-variant-numeric: tabular-nums; }
+#result-table .me { background: var(--yellow); box-shadow: 0 0 0 2.5px var(--ink); border-color: #0000; }
+#result-table .racing-on { opacity: .5; }
+#result-table .racing-on time { font-weight: 400; }
+#result-table .fresh { animation: arrive .45s ease-out; }
+@keyframes arrive { from { transform: translateX(-18px); background: #fff; } }
+.choices { gap: 4px; margin-left: -8px; animation: wake 1.3s step-end; } /* a thumb that was still steering must not press them */
+.choices .plate { --h: clamp(60px, 18vh, 100px); --text: .28; }
+@keyframes wake { from { visibility: hidden; } }
+@media (orientation: portrait) {
+  #result { justify-content: flex-end; align-items: center; padding: 20px; background: linear-gradient(0deg, #1d1c26d0, #1d1c2600 60%); }
+  #result .card { width: 100%; }
+}

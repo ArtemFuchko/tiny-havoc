@@ -1,11 +1,12 @@
-import { quality, setQuality } from '../core/quality';
 import { PAINTS, changeLook, coins, lastCar, lastMap, lookOf, rememberCar, rememberMap } from '../garage/profile';
-import { ABILITY_INFO, abilityIcon } from '../ui/abilityInfo';
+import { MAPS, mapFromAddress, mapReady, openMap } from '../maps/circuit';
 import { el } from '../ui/dom';
-import { pips } from '../ui/tags';
+import { carCard, mapCard } from '../ui/infoCard';
+import { dress } from '../ui/skins/dress';
+import { iconImage, type IconId } from '../ui/skins/icons';
+import { carThumb, mapThumb, picture } from '../ui/thumbs';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
-import { MAPS, mapFromAddress, mapReady, openMap } from '../maps/circuit';
 import { buildPickups } from '../weapons/pickups';
 import { closeShowroom, showCar } from './showroom';
 import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
@@ -18,13 +19,14 @@ let map = mapFromAddress() ?? MAPS.find(({ name }) => name === lastMap()) ?? MAP
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 
-/** One choice in the current tab. */
-function option(label: string, active: boolean, onPick: () => void, className = ''): HTMLButtonElement {
+/** One card on the shelf of the current tab. */
+function option(label: string, active: boolean, paint: string, onPick: () => void, className = ''): HTMLButtonElement {
   const button = document.createElement('button');
   button.className = `option ${className}`;
   button.classList.toggle('active', active);
   button.setAttribute('aria-pressed', String(active));
   button.setAttribute('aria-label', label);
+  button.style.setProperty('--paint', paint);
   button.onclick = () => {
     onPick();
     refresh();
@@ -32,26 +34,28 @@ function option(label: string, active: boolean, onPick: () => void, className = 
   return button;
 }
 
+const named = (text: string): HTMLElement => Object.assign(document.createElement('b'), { textContent: text });
+
 function mapOptions(): HTMLElement[] {
   return MAPS.map((plan) => {
-    const button = option(plan.name, plan === map, () => {
+    const button = option(plan.name, plan === map, plan.color, () => {
       map = plan;
       rememberMap(plan.name);
     });
-    button.style.setProperty('--paint', plan.color);
-    button.textContent = plan.name;
+    button.append(picture(mapThumb(plan)), named(plan.name));
     return button;
   });
 }
 
+function pickCar(index: number): void {
+  selected = (index + SPECS.length) % SPECS.length;
+  rememberCar(selected);
+}
+
 function carOptions(): HTMLElement[] {
   return SPECS.map((s, i) => {
-    const button = option(s.name, i === selected, () => {
-      selected = i;
-      rememberCar(i);
-    });
-    button.style.setProperty('--paint', lookOf(s.name).paint ?? s.color);
-    button.textContent = s.name;
+    const button = option(s.name, i === selected, lookOf(s.name).paint ?? s.color, () => pickCar(i));
+    button.append(picture(carThumb(s.name)), named(s.name));
     return button;
   });
 }
@@ -59,18 +63,10 @@ function carOptions(): HTMLElement[] {
 function paintOptions(): HTMLElement[] {
   const now = lookOf(spec().name).paint;
   return [undefined, ...PAINTS].map((paint) => {
-    const button = option(paint ?? 'Factory colour', paint === now, () => changeLook(spec().name, { paint }), 'swatch');
-    button.style.setProperty('--paint', paint ?? spec().color);
-    if (!paint) button.textContent = 'FACTORY';
+    const button = option(paint ?? 'Factory colour', paint === now, paint ?? spec().color, () => changeLook(spec().name, { paint }));
+    if (!paint) button.append(named('FACTORY'));
     return button;
   });
-}
-
-/** Speed, armor and both buttons of the chosen car. */
-function statsCard({ speed, armor, action, super: ultimate }: CarSpec): string {
-  const row = (kind: string, id: typeof action | typeof ultimate): string =>
-    `<div class="stat-row ${kind}">${abilityIcon(id)}<p><b>${ABILITY_INFO[id].title}.</b> ${ABILITY_INFO[id].hint}</p></div>`;
-  return `<div class="stat-row">SPEED ${speed} <span>ARMOR</span> <span class="pips">${pips(armor, 4)}</span></div>${row('', action)}${row('super', ultimate)}`;
 }
 
 /** All eight cars race and the map has its own models, so START waits until everything has arrived. */
@@ -86,39 +82,57 @@ function waitForFiles(): void {
   });
 }
 
+/** Puts new cards on the shelf, the chosen one is always in sight. The shelf stays where it was while the tab is the same. */
+function fillShelf(cards: HTMLElement[]): void {
+  const shelf = el('#options');
+  const kept = shelf.className === tab ? shelf.scrollLeft : 0;
+  shelf.className = tab;
+  shelf.replaceChildren(...cards);
+  shelf.scrollLeft = kept;
+  const chosen = shelf.querySelector<HTMLElement>('.active');
+  if (!chosen || tab === 'stickers') return;
+  const [left, right] = [chosen.offsetLeft, chosen.offsetLeft + chosen.offsetWidth];
+  if (left < shelf.scrollLeft) shelf.scrollLeft = left - 20;
+  else if (right > shelf.scrollLeft + shelf.clientWidth) shelf.scrollLeft = right - shelf.clientWidth + 20;
+}
+
 function refresh(): void {
   if (openMap(map)) {
     buildPickups();
     waitForFiles();
   }
+  dress(spec().name);
   const lists: Record<Tab, () => HTMLElement[]> = { maps: mapOptions, cars: carOptions, paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
   if (tab !== 'stickers') stopTrying();
-  el('#stats').innerHTML = tab === 'cars' ? statsCard(spec()) : '';
-  el('#options').className = tab;
-  el('#options').replaceChildren(...lists[tab]());
+  if (tab !== 'stickers') el('#info').innerHTML = tab === 'cars' ? carCard(spec()) : tab === 'maps' ? mapCard(map) : '';
+  el('#overlay').dataset.open = tab;
+  fillShelf(lists[tab]());
   el('#coins').textContent = String(coins());
-  for (const id of ['#spots', '#packs']) el(id).classList.toggle('hidden', tab !== 'stickers');
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === shopSpot()));
   showCar(spec(), tab === 'stickers' ? shopSpot() : null, wearing(spec().name));
 }
 
 export function buildMenu(onStart: (car: number) => void): void {
-  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => (b.onclick = () => {
-    tab = b.dataset.tab as Tab;
-    refresh();
-  }));
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
+    const name = b.dataset.tab as Tab;
+    b.innerHTML = `${iconImage(name satisfies IconId)}<span>${name.toUpperCase()}</span>`;
+    b.onclick = () => {
+      tab = name;
+      refresh();
+    };
+  });
   bindShop(refresh);
-  el('[data-tab=maps]').hidden = MAPS.length < 2; // nothing to choose yet
+  for (const [id, step] of [['#previous', -1], ['#next', 1]] as const) el(id).onclick = () => {
+    pickCar(selected + step);
+    refresh();
+  };
+  // A mouse wheel moves the shelf sideways.
+  el('#options').addEventListener('wheel', (e) => {
+    el('#options').scrollLeft += e.deltaY + e.deltaX;
+    e.preventDefault();
+  }, { passive: false });
   el('#start').onclick = () => onStart(selected);
-  const showQuality = (): void => {
-    el('#quality').innerHTML = `<small>GRAPHICS</small>${quality().toUpperCase()}`;
-  };
-  el('#quality').onclick = () => {
-    setQuality(quality() === 'auto' ? 'high' : 'auto');
-    showQuality();
-  };
-  showQuality();
 }
 
 export function openMenu(): void {
