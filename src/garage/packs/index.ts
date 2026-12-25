@@ -1,6 +1,7 @@
 import type { Part } from '../pen';
 import { CUTE } from './cute';
 import { DRIFTER } from './drifter';
+import { FOOD, MONSTERS, SCHOOL, SPORT } from './fun';
 import { GENERAL } from './general';
 import { BIKERS, CLIMBERS, ROCK, WEST } from './hobbies';
 import { BIRTHDAY, HALLOWEEN, NEW_YEAR } from './holidays';
@@ -18,4 +19,4 @@ export type Tier = 0 | 1 | 2 | 3 | 4;
 export type Drawn = readonly [id: string, name: string, tier: Tier, parts: readonly Part[]];
 export interface Pack { id: string; name: string; color: string; stickers: readonly Drawn[] }
 
-export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL, NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, ROCK, BIKERS, CLIMBERS, SUMMER, AUTUMN, SPRING, SPACE, SEA, DINOS, JUNGLE, FAIRY];
+export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL, NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, ROCK, BIKERS, CLIMBERS, SUMMER, AUTUMN, SPRING, SPACE, SEA, DINOS, JUNGLE, FAIRY, FOOD, SPORT, SCHOOL, MONSTERS];
