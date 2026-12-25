@@ -116,7 +116,7 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 
 **The interface wears the chosen car**: rusty iron with spikes for the Tank, neon for the Nightrider, planks for the Pirate, candy with a bow for the Cute and so on. The buttons stay in the same places.
 
-**Graphics** in the settings: HIGH always draws the best picture, AUTO makes it simpler while the game is slow and brings it back when it runs smoothly again.
+**Graphics** in the settings: HIGH (the default) always draws the best picture, AUTO makes it simpler while the game is slow and brings it back when it runs smoothly again.
 
 ## Effects on the screen
 

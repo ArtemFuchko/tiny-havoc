@@ -5,6 +5,16 @@ const SLOW = 120_000; // CI draws on the CPU and moves a car by 40 ms of race pe
 type Snap = { running: boolean; progress: number };
 const snap = (page: Page): Promise<Snap> => page.evaluate(() => (window as unknown as { __havoc: () => Snap }).__havoc());
 
+// Without a graphics card HIGH would take minutes, so the tests play with AUTO.
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('tiny-havoc-quality', 'auto')));
+
+test('a new player gets the best picture', async ({ context }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  const page = await context.newPage();
+  await page.goto('/?track=garage&car=military');
+  await expect(page.locator('[data-quality=high]')).toHaveAttribute('aria-pressed', 'true', { timeout: SLOW });
+});
+
 test('game loads, starts and the car drives', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
