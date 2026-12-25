@@ -1,12 +1,5 @@
 """Toys for the menu tabs: a piece of track with a pin, a bucket of paint, stickers. Every toy stands at the origin."""
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'props'))
-
-from paper import *
-
-import bmesh  # after bpy
+from forms import *
 
 
 def track():
@@ -95,22 +88,6 @@ def flat(name, outline, z0, z1, mat, curl_=None, m=None, **kw):
     if m is not None:
         part.mesh.transform(m)
     return part
-
-
-def rounded(points, r, steps=5):
-    """Outline with round corners."""
-    p = [V(x, y, 0) for x, y in points]
-    out = []
-    for i, q in enumerate(p):
-        a, b = (p[i - 1] - q), (p[(i + 1) % len(p)] - q)
-        d = min(r, a.length * .48, b.length * .48)
-        s, e = q + a.normalized() * d, q + b.normalized() * d
-        out += [tuple((s * (1 - t) ** 2 + q * 2 * t * (1 - t) + e * t * t)[:2]) for t in (j / steps for j in range(steps + 1))]
-    return out
-
-
-def star(R, r, turn=90):
-    return [(math.cos(a) * q, math.sin(a) * q) for a, q in ((math.radians(turn + i * 36), R if i % 2 == 0 else r) for i in range(10))]
 
 
 def stickers():
