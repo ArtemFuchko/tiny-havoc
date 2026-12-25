@@ -30,7 +30,7 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
   const authority = 1 - clamp((outward - 0.35) / 0.55, 0, 0.92);
   const bite = clamp(car.speed / 12, -1, 1); // no turning on the spot, reversed in reverse
   car.heading -= car.steer * TURN_RATE * authority * bite * (car.air ? AIR_CONTROL : 1) * dt;
-  if (!car.isPlayer || car.speed < 8 || Math.abs(away) > 1.2) return;
+  if (!car.isPlayer || car.finished || car.speed < 8 || Math.abs(away) > 1.2) return;
   const bend = angleDelta(headingAt(car.progress, car.route), headingAt(car.progress + 6, car.route)) / 6;
   car.heading += bend * car.speed * ROAD_ASSIST * dt;
   if (input.steer === 0) car.heading -= away * damp(1.9, dt); // hands off: line up with the road

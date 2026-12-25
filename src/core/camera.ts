@@ -10,6 +10,9 @@ const LOOK_AHEAD = 6;
 const LOOK_HEIGHT = 0.8;
 const FOV = 56;
 const BOOST_FOV = 66;
+const WALK = 0.24; // radians per second around the car after the finish
+
+const smooth = (t: number): number => t * t * (3 - 2 * t);
 
 let yaw = 0;
 let floor = 0; // smoothed height the camera stands on
@@ -40,12 +43,30 @@ export function followCar(car: Racer, dt: number, snap = false): void {
   setFov(camera, snap ? FOV : camera.fov + ((isBoosting(car) ? BOOST_FOV : FOV) - camera.fov) * damp(4, dt));
 }
 
+/** Moves the middle of the picture aside, because a panel covers a part of the screen. */
+function makeRoom(share: number): void {
+  const { width, height } = view;
+  if (width > height) camera.setViewOffset(width, height, -width * 0.24 * share, 0, width, height);
+  else camera.setViewOffset(width, height, 0, height * 0.3 * share, width, height);
+}
+
+/** After the finish the camera leaves its place behind the car and slowly walks around it. `since` is the time after the finish. */
+export function admireCar(car: Racer, since: number, dt: number): void {
+  const share = smooth(clamp(since / 1.6, 0, 1));
+  yaw += angleDelta(yaw, car.heading) * damp(4.2, dt);
+  floor += (car.road - floor) * damp(7, dt);
+  const angle = yaw + Math.max(0, since - 0.6) * WALK;
+  const back = BACK + (13 - BACK) * share;
+  camera.position.set(car.x - Math.cos(angle) * back, floor + UP + (5.4 - UP) * share, car.z + Math.sin(angle) * back);
+  camera.lookAt(car.x + Math.cos(yaw) * LOOK_AHEAD * (1 - share), floor + LOOK_HEIGHT, car.z - Math.sin(yaw) * LOOK_AHEAD * (1 - share));
+  setFov(camera, camera.fov + (46 - camera.fov) * damp(3, dt));
+  makeRoom(share);
+}
+
 /** Slow orbit around the car in the menu; the car sits in the free right half of the screen. */
 export function orbit(x: number, y: number, z: number, angle: number, up: number): void {
-  const { width, height } = view;
-  const wide = width > height;
-  if (wide) camera.setViewOffset(width, height, -width * 0.24, 0, width, height);
-  else camera.setViewOffset(width, height, 0, height * 0.3, width, height);
+  const wide = view.width > view.height;
+  makeRoom(1);
   setFov(camera, 34);
   const r = wide ? 11.5 : 17;
   camera.position.set(x + Math.cos(angle) * r, y + up, z + Math.sin(angle) * r);

@@ -1,5 +1,6 @@
 import { steerRival } from '../ai/rivals';
 import { useButtons } from '../ai/tactics';
+import { clamp } from '../core/math';
 import { standings, state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
 import { LAPS, TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
@@ -14,6 +15,7 @@ import { clearShots, updateShots } from '../weapons/projectiles';
 const GRID_LANES = [-2.6, 2.6, -7.8, 7.8] as const;
 const BOT_SKILL = 0.955; // rivals drive slightly below what the car can do
 const BOT_SPREAD = 0.012;
+const LAP_OF_HONOUR = 3; // the player's car stays in the middle of the road, there the camera has room to go around it
 
 function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
   const lane = GRID_LANES[slot % 4] ?? 0;
@@ -24,7 +26,7 @@ function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
     spec, isPlayer,
     x: p.x - p.tz * lane, y: p.y, z: p.z + p.tx * lane, heading: headingAt(progress),
     vx: 0, vy: 0, vz: 0, speed: 0, top: (spec.speed / 5) * skill, steer: 0, throttle: 0,
-    sample: indexAt(progress), offset: lane, progress, finished: false,
+    sample: indexAt(progress), offset: lane, progress, finished: false, time: 0,
     route: 0, road: p.y, slope: p.slope, air: false, bump: 0, detour: 0,
     lane: lane * 1.15 + (slot > 3 ? 1.8 : -0.6), line: lane,
     armor: spec.armor, charges: 1, superMeter: 0, corner: 0, cooldown: 0,
@@ -43,22 +45,28 @@ export function setGrid(playerCar: CarSpec | null): void {
   Object.assign(state, { elapsed: 0, finishOrder: [], damageFlash: 0, hits: 0 });
 }
 
+/** Behind the finish an autopilot drives every car on, so the late ones have somebody to race. */
+function finish(car: Racer): void {
+  car.finished = true;
+  car.time = state.elapsed;
+  car.detour = 0;
+  car.confused = 0;
+  if (car.isPlayer) car.lane = clamp(car.lane, -LAP_OF_HONOUR, LAP_OF_HONOUR);
+  state.finishOrder.push(car);
+}
+
 /** Moves the whole race forward. `readPlayer` is asked for the human's steering. */
 export function stepRace(dt: number, readPlayer: () => DriveInput): void {
   state.elapsed += dt;
   state.damageFlash = Math.max(0, state.damageFlash - dt);
   standings().forEach((car, place) => updateAbilities(car, place, dt));
   for (const car of state.racers) {
-    drive(car, car.isPlayer ? readPlayer() : steerRival(car, dt), dt);
+    drive(car, car.isPlayer && !car.finished ? readPlayer() : steerRival(car, dt), dt);
     if (!car.isPlayer && !car.finished) useButtons(car, dt);
   }
   collide(state.racers, dt, ramContact);
   updateShots(dt);
   updateHazards(dt);
   updatePickups(dt);
-  for (const car of state.racers) {
-    if (car.finished || car.progress < LAPS * TRACK_LENGTH) continue;
-    car.finished = true;
-    state.finishOrder.push(car);
-  }
+  for (const car of state.racers) if (!car.finished && car.progress >= LAPS * TRACK_LENGTH) finish(car);
 }

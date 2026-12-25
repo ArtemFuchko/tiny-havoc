@@ -1,5 +1,5 @@
 import { engineSound, sound } from '../audio/sounds';
-import { followCar, leaveOrbit, shakeCamera } from '../core/camera';
+import { admireCar, followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
@@ -15,7 +15,7 @@ import { clearTags, updateTags } from '../ui/tags';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
-import { hideResults, showResults } from './results';
+import { hideResults, showResults, updateResults } from './results';
 import { setGrid, stepRace } from './rules';
 
 const models = new Map<Racer, CarModel>();
@@ -93,6 +93,7 @@ export function startRace(selected: number): void {
   }
   state.running = true;
   state.countdown = 3.2;
+  document.body.classList.remove('finished');
   document.body.classList.add('racing');
   leaveOrbit();
   aimSun(player.x, player.z, player.road);
@@ -102,15 +103,20 @@ export function startRace(selected: number): void {
   platform.gameplayStart();
 }
 
-export function stopRace(): void {
-  state.running = false;
-  document.body.classList.remove('racing');
+/** The player's part is over: no buttons, no effects on the glass. */
+function endDriving(): void {
+  document.body.classList.remove('racing', 'finished');
   engineSound(null);
   state.damageFlash = 0;
   clearScreen();
   wipeGlass();
   clearTags();
   platform.gameplayStop();
+}
+
+export function stopRace(): void {
+  state.running = false;
+  endDriving();
 }
 
 function countDown(real: number): void {
@@ -122,10 +128,20 @@ function countDown(real: number): void {
 }
 
 function finishRace(player: Racer): void {
-  stopRace();
-  updateHud(player);
-  const place = state.finishOrder.findIndex((r) => r.isPlayer) + 1;
-  setTimeout(showResults, 900, place, state.racers.length, payPrize(place, state.hits));
+  endDriving();
+  document.body.classList.add('finished');
+  sound('finish');
+  const place = state.finishOrder.indexOf(player) + 1;
+  showResults(place, payPrize(place, state.hits));
+}
+
+/** The race goes on without the player: the others arrive one by one and the table fills up. */
+function watchOthers(player: Racer, dt: number): void {
+  stepRace(dt, readDriver);
+  animate(dt);
+  admireCar(player, state.elapsed - player.time, dt);
+  aimSun(player.x, player.z, player.road);
+  updateResults();
 }
 
 export function updateRace(dt: number, real: number): void {
@@ -135,6 +151,10 @@ export function updateRace(dt: number, real: number): void {
     countDown(real);
     animate(dt);
     updateTags(player);
+    return;
+  }
+  if (player.finished) {
+    watchOthers(player, dt);
     return;
   }
   if (actionHeld()) useAction(player);
