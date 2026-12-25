@@ -6,8 +6,9 @@ import type { Racer } from '../core/types';
 import { LAPS, TRACK_LENGTH } from '../maps/track';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, spin } from './damage';
-import { callStrike, spillOil } from './hazards';
+import { spillOil } from './hazards';
 import { HOMING_RANGE, dropMine, shootHoming, shootStraight } from './projectiles';
+import { callStrike } from './strike';
 
 export const MAX_CHARGES = 3;
 const SUPER_TIME = 35; // seconds to fill the meter for the leader

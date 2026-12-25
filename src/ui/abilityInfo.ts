@@ -18,6 +18,6 @@ export const ABILITY_INFO: Record<ActionId | SuperId, AbilityInfo> = {
   carousel: { title: 'Carousel', hint: 'Fire tyres in all directions.' },
   hearts: { title: 'Heartbreak', hint: 'Left and right are swapped for the three nearest cars.' },
   broadside: { title: 'Broadside', hint: 'Seven cannonballs ahead and to both sides.' },
-  airstrike: { title: 'Air strike', hint: 'Hits the leader. Watch for the red mark on the road.' },
+  airstrike: { title: 'Air strike', hint: 'Three bombs hunt the leader, one after another.' },
   ram: { title: 'Ram', hint: 'Three unstoppable seconds that throw cars aside.' },
 };

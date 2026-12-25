@@ -15,7 +15,7 @@ const notices = (car: Racer, x: number): boolean => Math.abs(Math.sin(x * 12.989
 function dodgeDanger(car: Racer): number | null {
   for (const h of activeHazards()) {
     const gap = gapTo(h, car);
-    if (h.owner === car || gap < 0 || gap > 48 || !notices(car, h.progress)) continue;
+    if (h.owner === car || h.hunting > 0 || gap < 0 || gap > 48 || !notices(car, h.progress)) continue;
     if (Math.abs(car.line - h.offset) < h.across + 1.6) return h.offset + (h.offset > 0 ? -1 : 1) * (h.across + 2.4);
   }
   for (const s of flying()) {
