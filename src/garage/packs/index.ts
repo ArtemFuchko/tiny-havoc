@@ -8,6 +8,7 @@ import { MILITARY } from './military';
 import { NIGHTRIDER } from './nightrider';
 import { PIRATE } from './pirate';
 import { REBEL } from './rebel';
+import { AUTUMN, SPACE, SPRING, SUMMER } from './seasons';
 import { SPEEDSTER } from './speedster';
 import { TANK } from './tank';
 
@@ -16,4 +17,4 @@ export type Tier = 0 | 1 | 2 | 3 | 4;
 export type Drawn = readonly [id: string, name: string, tier: Tier, parts: readonly Part[]];
 export interface Pack { id: string; name: string; color: string; stickers: readonly Drawn[] }
 
-export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL, NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, ROCK, BIKERS, CLIMBERS];
+export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL, NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, ROCK, BIKERS, CLIMBERS, SUMMER, AUTUMN, SPRING, SPACE];
