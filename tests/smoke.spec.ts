@@ -60,6 +60,24 @@ test('every visit brings another car and another map', async ({ page }, info) =>
   }
 });
 
+test('a computer needs no mouse', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'phones have no keys');
+  await page.goto('/?track=garage&car=military');
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.keyboard.press('Digit1');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#options .active')).toHaveAttribute('aria-label', 'Tank');
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.keyboard.press('Space');
+  await expect(page.locator('#overlay')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pause')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#pause')).toBeHidden();
+  expect((await snap(page)).running).toBe(true);
+});
+
 test('a track drawn on the desk can be raced', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   const errors: string[] = [];
@@ -88,7 +106,8 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
   // It is still there after the page has been opened again.
   await page.goto('/?track=school&car=military');
   await page.locator('[data-tab=maps]').click();
-  await expect(page.getByRole('button', { name: 'School desk 1' })).toBeAttached();
+  await page.locator('.flip.down').click();
+  await expect(page.locator('#options .active')).toHaveAttribute('aria-label', 'School desk 1');
   // Five tracks, two of them from the time when players typed the names. A new one takes the number that is missing.
   await page.evaluate(() => {
     const world = JSON.parse(localStorage.getItem('tiny-havoc-desk') ?? '{}');

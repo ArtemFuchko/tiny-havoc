@@ -62,13 +62,13 @@
     <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </header>
   <nav class="tabs">
-    <button data-tab="cars"></button>
-    <button data-tab="maps"></button>
-    <button data-tab="paint"></button>
-    <button data-tab="stickers"></button>
+    <button data-tab="cars" data-hint="1"></button>
+    <button data-tab="maps" data-hint="2"></button>
+    <button data-tab="paint" data-hint="3"></button>
+    <button data-tab="stickers" data-hint="4"></button>
   </nav>
-  <button id="previous" class="knob arrow" aria-label="Previous car"></button>
-  <button id="next" class="knob arrow right" aria-label="Next car"></button>
+  <button id="previous" class="knob arrow" tabindex="-1" aria-label="Previous car"></button>
+  <button id="next" class="knob arrow right" tabindex="-1" aria-label="Next car"></button>
   <aside id="info" class="card"></aside>
   <div class="shelf">
     <div id="shop">
@@ -80,7 +80,7 @@
     </div>
     <div id="options"></div>
   </div>
-  <button id="start" class="plate long">START RACE</button>
+  <button id="start" class="plate long" data-hint="SPACE">START RACE</button>
 </section>
 
 <section id="builder" class="hidden">
@@ -95,7 +95,7 @@
 
 <section id="pause" class="hidden">
   <h1>PAUSE</h1>
-  <button id="resume" class="plate long">RESUME</button>
+  <button id="resume" class="plate long" data-hint="SPACE">RESUME</button>
   <div class="row">
     <button id="restart" class="plate mid">RESTART</button>
     <button id="leave" class="plate mid">MENU</button>
@@ -104,7 +104,7 @@
     <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
     <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </div>
-  <small class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super</small>
+  <small class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super, ESC goes on</small>
   <small class="touch-hint">The gas is automatic: just steer and attack</small>
 </section>
 
@@ -115,8 +115,8 @@
     <ol id="result-table"></ol>
   </div>
   <div class="row choices">
-    <button id="again" class="plate mid">RACE AGAIN</button>
-    <button id="menu" class="plate mid">MENU</button>
+    <button id="again" class="plate mid" data-hint="SPACE">RACE AGAIN</button>
+    <button id="menu" class="plate mid" data-hint="SHIFT">MENU</button>
   </div>
 </section>
 

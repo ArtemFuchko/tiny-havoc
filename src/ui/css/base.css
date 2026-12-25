@@ -60,7 +60,13 @@ button.plate:disabled { filter: grayscale(.85) brightness(.8); cursor: default; 
 .shields i { width: 1.3em; height: 1.3em; background: var(--icon-shield) center / contain no-repeat; filter: grayscale(1) brightness(.42); }
 .shields i.on { filter: none; }
 .touch-hint { display: none; }
-@media (pointer: coarse) { .touch-hint { display: inline; } .keys-hint, #controls kbd { display: none; } }
+/* Keys of a computer, shown on the buttons they press. */
+.plate { position: relative; }
+.plate[data-hint]:not([data-hint=''])::after, .tabs button::after, .option.build::after { content: attr(data-hint); position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); padding: 2px 7px 3px; border: 3px solid var(--ink); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1; -webkit-text-stroke: 0; }
+.tabs button::after { left: 4px; top: 0; bottom: auto; }
+.option.build::after { content: 'B'; left: 14px; top: -5px; bottom: auto; }
+.tabs button:focus-visible, .option:focus-visible { outline: 4px solid #fff; outline-offset: 3px; border-radius: 14px; }
+@media (pointer: coarse) { .touch-hint { display: inline; } .keys-hint, #controls kbd, .plate[data-hint]::after, .tabs button::after, .option.build::after { display: none !important; } }
 @media (pointer: fine) { .touch-only { display: none !important; } }
 
 /* "Rotate your phone" screen */

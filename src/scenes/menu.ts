@@ -1,15 +1,16 @@
-import { ownTracks } from '../builder/store';
 import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
-import { MAPS, mapReady, openMap } from '../maps/circuit';
+import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { el } from '../ui/dom';
 import { carCard, mapCard } from '../ui/infoCard';
+import { named, option } from '../ui/option';
 import { dress } from '../ui/skins/dress';
-import { carThumb, logo, mapThumb, picture, tabToy, trackThumb } from '../ui/thumbs';
+import { carThumb, logo, picture, tabToy } from '../ui/thumbs';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { buildPickups } from '../weapons/pickups';
 import { dealtCar, dealtMap } from './deal';
+import { mapOptions } from './mapShelf';
 import { closeShowroom, showCar } from './showroom';
 import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
 
@@ -23,37 +24,15 @@ let onBuild: (track: TrackPlan | null) => void = () => undefined;
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 
-/** One card on the shelf of the current tab. */
-function option(label: string, active: boolean, paint: string, onPick: () => void, className = ''): HTMLButtonElement {
-  const button = document.createElement('button');
-  button.className = `option ${className}`;
-  button.classList.toggle('active', active);
-  button.setAttribute('aria-pressed', String(active));
-  button.setAttribute('aria-label', label);
-  button.style.setProperty('--paint', paint);
-  button.onclick = () => {
-    onPick();
-    refresh();
-  };
-  return button;
-}
-
-const named = (text: string): HTMLElement => Object.assign(document.createElement('b'), { textContent: text });
-
-/** The way to the desk where tracks are made, the maps of the game and the player's own tracks. */
-function mapOptions(): HTMLElement[] {
-  const own = ownTracks().map((t) => t.plan);
-  const build = option('Build your own track', false, '#f0a52a', () => onBuild(own.includes(map) ? map : null), 'build');
-  build.append(picture(tabToy('maps', '')), named('BUILD'));
-  return [build, ...[...MAPS, ...own].map((plan) => {
-    const button = option(plan.name, plan === map, plan.color, () => {
-      map = plan;
-      rememberMap(plan.name);
-    });
-    button.append(picture(own.includes(plan) ? trackThumb(plan) : mapThumb(plan)), named(plan.name));
-    return button;
-  })];
-}
+const picks = (onPick: () => void) => (): void => {
+  onPick();
+  refresh();
+};
+const pickMap = (plan: TrackPlan): void => {
+  map = plan;
+  rememberMap(plan.name);
+  refresh();
+};
 
 function pickCar(index: number): void {
   selected = index;
@@ -63,7 +42,7 @@ function pickCar(index: number): void {
 function carOptions(): HTMLElement[] {
   return SHELF.map((i) => {
     const s = SPECS[i] as CarSpec;
-    const button = option(s.name, i === selected, lookOf(s.name).paint ?? s.color, () => pickCar(i));
+    const button = option(s.name, i === selected, lookOf(s.name).paint ?? s.color, picks(() => pickCar(i)));
     button.append(picture(carThumb(s.name)), named(s.name));
     return button;
   });
@@ -72,7 +51,7 @@ function carOptions(): HTMLElement[] {
 function paintOptions(): HTMLElement[] {
   const now = lookOf(spec().name).paint;
   return [undefined, ...PAINTS].map((paint) => {
-    const button = option(paint ?? 'Factory colour', paint === now, paint ?? spec().color, () => changeLook(spec().name, { paint }));
+    const button = option(paint ?? 'Factory colour', paint === now, paint ?? spec().color, picks(() => changeLook(spec().name, { paint })));
     if (!paint) button.append(named('FACTORY'));
     return button;
   });
@@ -100,9 +79,10 @@ function fillShelf(cards: HTMLElement[]): void {
   shelf.scrollLeft = kept;
   const chosen = shelf.querySelector<HTMLElement>('.active');
   if (!chosen || tab === 'stickers') return;
-  const [left, right] = [chosen.offsetLeft, chosen.offsetLeft + chosen.offsetWidth];
-  if (left < shelf.scrollLeft) shelf.scrollLeft = left - 20;
-  else if (right > shelf.scrollLeft + shelf.clientWidth) shelf.scrollLeft = right - shelf.clientWidth + 30;
+  const [card, box] = [(chosen.closest('.world') ?? chosen).getBoundingClientRect(), shelf.getBoundingClientRect()];
+  const start = shelf.querySelector('.build')?.getBoundingClientRect().right ?? box.left; // BUILD always stays in front
+  if (card.right > box.right) shelf.scrollLeft += card.right - box.right + 30;
+  else if (card.left < start) shelf.scrollLeft += card.left - start - 20;
 }
 
 function refresh(): void {
@@ -111,7 +91,7 @@ function refresh(): void {
     waitForFiles();
   }
   dress(spec().name);
-  const lists: Record<Tab, () => HTMLElement[]> = { maps: mapOptions, cars: carOptions, paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
+  const lists: Record<Tab, () => HTMLElement[]> = { maps: () => mapOptions(map, pickMap, onBuild), cars: carOptions, paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
   if (tab !== 'stickers') stopTrying();
   if (tab !== 'stickers') el('#info').innerHTML = tab === 'cars' ? carCard(spec()) : tab === 'maps' ? mapCard(map) : '';
   el('#overlay').dataset.open = tab;
