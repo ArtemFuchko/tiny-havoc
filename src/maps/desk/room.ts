@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { boxes } from '../pieces';
 import { add } from '../world';
-import { deskWood, drawing, farRoom, sunnyDay, wetInk, type Drawing } from './surfaces';
+import { deskWood, wetInk } from './surfaces';
+import { drawing, farRoom, sunnyDay, wallpaper, type Drawing } from './views';
 
 // The desk stands in a corner of a sunny room. One metre here is about 1.6 cm of a real desk.
 export const TOP = -0.14; // the paper road lies just above the wood
@@ -52,10 +53,23 @@ const PICTURES: readonly (readonly [Drawing, number, number, number, number])[] 
 function buildWalls(): void {
   const { right, back, left, front, top } = WALL;
   const tall = top - FLOOR;
-  const [near, side] = [new THREE.MeshLambertMaterial({ color: '#a6dcf6' }), new THREE.MeshLambertMaterial({ color: '#94d0ef' })];
-  boxes(near, [[(left + right) / 2, FLOOR + tall / 2, back - 3, right - left, tall, 6]], false);
+  const paper = wallpaper();
+  paper.repeat.set(1 / 110, 1 / 110);
+  const [near, side] = [new THREE.MeshBasicMaterial({ map: paper }), new THREE.MeshBasicMaterial({ map: paper, color: '#dfeefa' })];
+  const wall = (material: THREE.Material, turn: number, x: number, z: number, long: number, low: number, high: number): void => {
+    const geometry = new THREE.PlaneGeometry(long, high - low);
+    const uv = geometry.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * long, low + uv.getY(i) * (high - low));
+    const mesh = add(new THREE.Mesh(geometry, material));
+    mesh.position.set(x, (low + high) / 2, z);
+    mesh.rotation.y = turn;
+  };
+  wall(near, 0, (left + right) / 2, back, right - left, FLOOR, top);
   // The right wall has a window: z from -212 to -66, y from 40 to 190.
-  boxes(side, [[right + 3, FLOOR + tall / 2, (front - 66) / 2, 6, tall, front + 66], [right + 3, FLOOR + tall / 2, (back - 212) / 2, 6, tall, -212 - back], [right + 3, (FLOOR + 40) / 2, -139, 6, 40 - FLOOR, 146], [right + 3, (190 + top) / 2, -139, 6, top - 190, 146]], false);
+  wall(side, LEFTWARD, right, (front - 66) / 2, front + 66, FLOOR, top);
+  wall(side, LEFTWARD, right, (back - 212) / 2, -212 - back, FLOOR, top);
+  wall(side, LEFTWARD, right, -139, 146, FLOOR, 40);
+  wall(side, LEFTWARD, right, -139, 146, 190, top);
   picture(sunnyDay(), right + 40, 120, -139, 250, 250, LEFTWARD, 0, true);
   const frame = new THREE.MeshLambertMaterial({ color: '#fdf8ee' });
   boxes(frame, [[right - 2, 115, -62, 8, 164, 9], [right - 2, 115, -216, 8, 164, 9], [right - 2, 194, -139, 8, 9, 160], [right - 6, 35, -139, 16, 9, 172], [right, 115, -139, 6, 150, 6], [right, 130, -139, 6, 4, 146]], false);
