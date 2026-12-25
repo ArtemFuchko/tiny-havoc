@@ -1,5 +1,6 @@
 .hud, #controls, #pause-button { display: none; }
-.racing .hud, .racing #pause-button { display: block; }
+.racing .hud { display: block; }
+.racing #pause-button { display: grid; }
 .racing #controls { display: flex; }
 
 .hud { position: fixed; inset: 0; pointer-events: none; }
@@ -47,7 +48,7 @@
 .pips i.on { background: radial-gradient(circle at 35% 30%, #fff3b8, var(--yellow) 45%); }
 #controls kbd { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); font-family: inherit; font-size: 13px; padding: 3px 8px 4px; border: 3px solid var(--ink); border-radius: 7px; background: var(--paper); color: var(--ink); -webkit-text-stroke: 0; }
 #pause-button { --w: clamp(48px, 14.5vh, 72px); position: fixed; top: 4px; left: 50%; margin-left: calc(var(--w) / -2); }
-#pause-button .icon { font-size: calc(var(--w) * .52); margin: 15% auto 0; }
+#pause-button .icon { font-size: calc(var(--w) * .45); margin-bottom: 7%; }
 #pause-button:active { transform: scale(.94); }
 @media (pointer: fine) {
   #controls .arrow, #controls .small { display: none; }

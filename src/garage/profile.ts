@@ -37,6 +37,7 @@ export const coins = (): number => profile.coins;
 export const owns = (id: StickerId): boolean => profile.owned.includes(id);
 export const ownedStickers = (): readonly StickerId[] => profile.owned;
 export const lookOf = (car: string): Look => profile.looks[car] ?? {};
+/** What the player had last, so the next visit brings something else. */
 export const lastCar = (): number => profile.car;
 
 export const buttonLayout = (): Layout => (profile.layout === 'left' ? 'left' : 'split');

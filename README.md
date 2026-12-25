@@ -129,7 +129,9 @@ None of them changes the race. Slow devices keep the blur for turbo only, the sl
 
 Done: three maps, Garage, Snowy street and School desk (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
-`?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track.
+Every time the game opens, the car and the map are dealt at random, never the same ones as last time. The player can still choose others.
+
+`?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track, `?car=tank` opens a car.
 
 Next: toy-world tracks, music, online races, CrazyGames release.
 
@@ -147,7 +149,7 @@ npm run balance -- 1500 garage  # bot races on a map, share of wins per car
 ```
 src/
   core/      renderer, camera, loop, input, state, math, effects
-  scenes/    menu, race rules and flow, pause, results
+  scenes/    menu, what a visit starts with, race rules and flow, pause, results
   vehicles/  car roster, physics, model loading, moving parts, repainting
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers

@@ -15,7 +15,7 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | --- | --- | --- |
 | `src/main.ts` | Wiring only | Any game logic |
 | `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects, `screen` (what happens on the glass, pure data), `lens` and `streaks` (draw it over the frame), `models` (loads files made by `art/`) | Game rules |
-| `src/scenes/` | Menu, `stickerShop`, showroom, `pause`, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
+| `src/scenes/` | Menu, `deal` (a random car and map for every visit), `stickerShop`, showroom, `pause`, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
 | `src/vehicles/` | `specs` (roster), `physics` (handling), `flight` (ramps, falls, landing), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
 | `src/maps/` | `plans/` (one file per map: points, heights, jumps, shortcuts), `plan` (what a map can say), `sizes`, `track` (geometry maths), `heights`, `forks` (a shortcut takes its heights from the main road), `borders` (where barriers open), `roofs` (the camera stays under them), `road`, `sweep` (pulls a shape along the road), `gantry`, `jumps` (arrows and sides of ramps), `textures`, `world` (holds the current map), `circuit` (list of maps, swapping), `kit` (props from `art/`), `detail` (fine grain over big props), `pieces` (boxes, light), one folder of surroundings per map (`stadium/`, `garage/`, `street/`, `desk/`) | Cars |
 | `src/garage/` | `profile` (coins, saved paint and stickers), `stickers` (rarity, prices, pictures), `pen` (drawing language, a square of 100 by 100, y down), `packs/` (one file per pack or group of themes) | Car models, menu |
@@ -51,7 +51,7 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - Pictures painted in code: never set a canvas `filter` for every stroke, use `blurred` from `maps/textures` once. Otherwise a map takes many seconds to open.
 - A new map: a file in `plans/`, a folder of surroundings, a line in `circuit.ts`. Shortcuts start and end on the main road and leave it by more than its own width. Everything a map adds goes through `add()` of `world`. Nothing solid stands closer to the middle than `RAIL` (or `laneEdge` on a shortcut), and there is ground up to it.
 - The Stadium is hidden until it is reworked: it is not in `MAPS`, open it with `?track=stadium`. Keep it working.
-- `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track with heights, two jumps and a shortcut.
+- `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track with heights, two jumps and a shortcut. `?car=tank` opens a car. Without them every visit deals a random car and map, so tests and scripts name what they need.
 - Holding a steering button must build the turn up gradually and never spin the car.
 
 ## Workflow
