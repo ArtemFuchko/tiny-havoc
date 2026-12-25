@@ -27,8 +27,7 @@ const ambient = new THREE.HemisphereLight('#d9ecff', '#77704f', 1.5);
 scene.add(ambient);
 const sun = new THREE.DirectionalLight('#ffe9c4', 3);
 sun.castShadow = true;
-sun.shadow.mapSize.setScalar(touchMode ? 1024 : 2048);
-sun.shadow.bias = -0.0006;
+sun.shadow.mapSize.set(1024, 2048).multiplyScalar(touchMode ? 1 : 2);
 sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
 
@@ -45,27 +44,53 @@ export function setMood({ haze, near, far, sky, ground, ambient: soft, sun: colo
   sun.intensity = power;
 }
 
-/** The shadow box follows the action, so shadows stay sharp on a long track. */
-export function aimSun(x: number, z: number, y = 0): void {
-  sun.target.position.set(x, y, z);
-  sun.position.set(x, y, z).add(SUN_OFFSET);
-}
+// The shadow box is long and lies along the view: far ahead, so shadows are there before the car comes, and only a little behind.
+const [SIDE, LONG] = [52, 100]; // metres from its middle to the sides and to the ends
+const LEAD = 78; // its middle is this far in front of the car
+const TURN = Math.PI / 12; // it turns in steps, between them every shadow stands still
+const AWAY = 240; // of the sun from its middle
+const SUN = SUN_OFFSET.clone().normalize();
+const [look, right, up, middle] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+let turn = 0;
 
-const SUN_BOX = 46; // metres to every side
-const [NEAR, FAR] = [1, 190];
-function boxShadows(reach: number, far: number): void {
+function boxShadows(side: number, long: number, far: number, bias: number): void {
   const { shadow } = sun;
-  Object.assign(shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: NEAR, far });
+  shadow.bias = bias;
+  Object.assign(shadow.camera, { left: -side, right: side, top: long, bottom: -long, near: 1, far });
   shadow.camera.updateProjectionMatrix();
 }
-boxShadows(SUN_BOX, FAR);
+const boxAhead = (): void => boxShadows(SIDE, LONG, 440, -0.00026);
+boxAhead();
+
+/** Moves the box in whole points of the shadow picture, otherwise the edges of shadows crawl. */
+function snap(axis: THREE.Vector3, size: number): void {
+  const at = middle.dot(axis);
+  middle.addScaledVector(axis, Math.round(at / size) * size - at);
+}
+
+/** Shadows around a car and in front of the camera, which has to be in its place already. */
+export function aimSun(x: number, z: number, y = 0): void {
+  camera.getWorldDirection(look);
+  const now = Math.atan2(look.z, look.x);
+  if (Math.abs(Math.atan2(Math.sin(now - turn), Math.cos(now - turn))) > TURN * 0.7) turn = Math.round(now / TURN) * TURN;
+  sun.shadow.camera.up.set(Math.cos(turn), 0, Math.sin(turn));
+  middle.set(x, y, z).addScaledVector(sun.shadow.camera.up, LEAD);
+  right.crossVectors(sun.shadow.camera.up, SUN).normalize();
+  up.crossVectors(SUN, right);
+  snap(right, (2 * SIDE) / sun.shadow.mapSize.x);
+  snap(up, (2 * LONG) / sun.shadow.mapSize.y);
+  sun.target.position.copy(middle);
+  sun.position.copy(middle).addScaledVector(SUN, AWAY);
+}
+
 let haze: { near: number; far: number } | null = null; // of the map, while nothing is hidden by it
 
 /** Bird's eye view: no haze, and shadows over the whole picture. They are drawn again only when this is called. */
 export function clearAir(x: number, z: number, reach: number): void {
   haze ??= { near: fog.near, far: fog.far };
   Object.assign(fog, { near: 9000, far: 9999 });
-  boxShadows(reach, reach * 4);
+  boxShadows(reach, reach, reach * 4, -0.0006);
+  sun.shadow.camera.up.set(0, 1, 0);
   sun.target.position.set(x, 0, z);
   sun.position.copy(SUN_OFFSET).setLength(reach * 2).add(sun.target.position);
   renderer.shadowMap.autoUpdate = false;
@@ -75,7 +100,7 @@ export function endClearAir(): void {
   if (!haze) return;
   Object.assign(fog, haze);
   haze = null;
-  boxShadows(SUN_BOX, FAR);
+  boxAhead();
   renderer.shadowMap.autoUpdate = true;
 }
 
