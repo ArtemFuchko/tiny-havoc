@@ -17,7 +17,7 @@ function shortUrl(canvas: HTMLCanvasElement): string {
 function outfitOf(car: string): Outfit {
   const known = outfits.get(car);
   if (known) return known;
-  const { base, dark, light, accent } = SKINS[car] ?? (SKINS.Speedster as Skin);
+  const { base, dark, light, accent, title = [light, base] } = SKINS[car] ?? (SKINS.Speedster as Skin);
   const parts: [string, string][] = [
     ['--part-round', shortUrl(paintPart(car, 'round'))],
     ['--part-arrow', shortUrl(paintPart(car, 'arrow'))],
@@ -25,7 +25,7 @@ function outfitOf(car: string): Outfit {
   ];
   const pictures = parts.map(([, src]) => Object.assign(new Image(), { src }));
   const outfit: Outfit = {
-    values: [...parts.map(([name, src]) => [name, `url(${src})`] as const), ['--skin', base], ['--skin-dark', dark], ['--skin-light', light], ['--skin-accent', accent]],
+    values: [...parts.map(([name, src]) => [name, `url(${src})`] as const), ['--skin', title[1]], ['--skin-light', title[0]], ['--skin-dark', dark], ['--skin-accent', accent]],
     pictures, // kept, so the browser does not throw them away
     ready: Promise.allSettled(pictures.map((picture) => picture.decode())),
   };

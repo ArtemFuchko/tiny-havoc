@@ -5,13 +5,13 @@ import { EXTRAS } from './extras';
 import { arrowShape, barShape, roundShape, type Cut } from './shapes';
 
 // The interface wears the style of the chosen car: the same buttons, cut and painted like its body.
-export interface Skin { cut: Cut; base: string; light: string; dark: string; accent: string; text: string; paint: Paint; well: string; glow?: boolean }
+export interface Skin { cut: Cut; base: string; light: string; dark: string; accent: string; text: string; paint: Paint; well: string; glow?: boolean; title?: readonly [light: string, base: string] }
 
 export const SKINS: Record<string, Skin> = {
   Speedster: { cut: 'slant', base: '#e0261f', light: '#ff6a4d', dark: '#8f1010', accent: '#ffd02e', text: '#ffffff', paint: gloss, well: 'rgba(70,4,8,.5)' },
   Tank: { cut: 'iron', base: '#7d7280', light: '#a99fae', dark: '#3f3844', accent: '#ffb02e', text: '#fff1dc', paint: rust, well: 'rgba(32,24,36,.62)' },
   Nightrider: { cut: 'hex', base: '#2b1a52', light: '#4a2f86', dark: '#130a2c', accent: '#d24dff', text: '#ffffff', paint: neon, well: 'rgba(0,0,0,0)', glow: true },
-  Drifter: { cut: 'tyre', base: '#f4f2ee', light: '#ffffff', dark: '#9aa3ad', accent: '#17bda6', text: '#ffffff', paint: drift, well: '#ffffff' },
+  Drifter: { cut: 'tyre', base: '#f4f2ee', light: '#ffffff', dark: '#9aa3ad', accent: '#17bda6', text: '#ffffff', paint: drift, well: '#ffffff', title: ['#4fe0cc', '#17a998'] },
   Pirate: { cut: 'plank', base: '#a8683a', light: '#d3945c', dark: '#5a3015', accent: '#f2b21f', text: '#fff1d0', paint: wood, well: 'rgba(52,24,8,.42)' },
   Cute: { cut: 'candy', base: '#ff6fb0', light: '#ffb3d6', dark: '#c22f78', accent: '#ffffff', text: '#ffffff', paint: candy, well: 'rgba(255,240,248,.86)' },
   Rebel: { cut: 'can', base: '#f2ad1c', light: '#ffd766', dark: '#a86a08', accent: '#26222b', text: '#ffffff', paint: canister, well: 'rgba(70,40,4,.42)' },
