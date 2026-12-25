@@ -28,6 +28,15 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   if (info.project.name === 'desktop') await page.keyboard.down('KeyW');
   await expect.poll(async () => (await snap(page)).progress - before.progress, { timeout: SLOW }).toBeGreaterThan(3);
 
+  // The race stands still on the pause screen.
+  await page.locator('#pause-button').click();
+  await expect(page.locator('#pause')).toBeVisible();
+  const paused = await snap(page);
+  await page.waitForTimeout(1000);
+  expect((await snap(page)).progress).toBe(paused.progress);
+  await page.locator('#resume').click();
+  await expect(page.locator('#pause')).toBeHidden();
+
   await page.screenshot({ path: info.outputPath('gameplay.png') });
   await info.attach('gameplay', { path: info.outputPath('gameplay.png'), contentType: 'image/png' });
   expect(errors).toEqual([]);
