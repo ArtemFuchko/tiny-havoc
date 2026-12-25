@@ -64,6 +64,8 @@
 .option.sticker .price { color: var(--yellow); }
 .option.sticker .video::before { content: ''; display: inline-block; margin-right: 4px; border-left: .8em solid #fff; border-block: .45em solid #0000; }
 .tier { margin: 8px 12px 0; padding: 1px 9px 2px; width: fit-content; border-radius: 6px; background: color-mix(in srgb, var(--tier) 88%, #000); color: #fff; font-weight: 800; font-style: italic; }
+.missing { margin: 6px 12px 0; font-weight: 800; font-style: italic; }
+.missing .coin { margin: 0 .15em; vertical-align: -.1em; }
 .offer { display: flex; justify-content: center; gap: 2px; padding: 3px 4px 5px; }
 .offer .mid { --h: clamp(62px, 19vh, 96px); --text: .27; }
 .offer .short { --h: clamp(50px, 15.6vh, 80px); --text: .26; }

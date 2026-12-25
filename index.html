@@ -20,7 +20,7 @@
 
 <div id="frost"></div>
 <div id="glass"></div>
-<div id="gold"></div>
+<div id="charge"></div>
 <div id="flash"></div>
 <div class="hud">
   <div class="left">
@@ -58,8 +58,8 @@
   <header>
     <h1 id="logo" aria-label="Tiny Havoc"></h1>
     <span class="wallet"><i class="coin"></i><b id="coins">0</b></span>
-    <button class="plate mid" data-setting="quality"></button>
-    <button class="knob" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </header>
   <nav class="tabs">
     <button data-tab="cars"></button>
@@ -91,8 +91,8 @@
     <button id="leave" class="plate mid">MENU</button>
   </div>
   <div class="row">
-    <button class="plate mid" data-setting="quality"></button>
-    <button class="knob" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </div>
   <small class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super</small>
   <small class="touch-hint">The gas is automatic: just steer and attack</small>
@@ -108,6 +108,21 @@
     <button id="again" class="plate mid">RACE AGAIN</button>
     <button id="menu" class="plate mid">MENU</button>
   </div>
+</section>
+
+<section id="settings" class="hidden">
+  <div class="card">
+    <h2 class="card-title">SETTINGS</h2>
+    <div class="setting touch-only"><b>BUTTONS</b>
+      <button class="picture-choice" data-layout="split" aria-label="Arrows on both sides"></button>
+      <button class="picture-choice" data-layout="left" aria-label="Both arrows on the left, attacks on the right"></button>
+    </div>
+    <div class="setting"><b>GRAPHICS</b>
+      <button class="plate short" data-quality="auto">AUTO</button>
+      <button class="plate short" data-quality="high">HIGH</button>
+    </div>
+  </div>
+  <button id="settings-done" class="plate mid">DONE</button>
 </section>
 
 <section id="rotate" role="alert">

@@ -1,4 +1,4 @@
-import { BL, BR, DK, E, GO, GR, GY, H, K, L, OR, P, PK, R, RD, S, SK, ST, W, YE, both, draw, type Part } from '../../garage/pen';
+import { BL, BR, DK, E, GO, GR, GY, H, K, L, NV, OR, P, PK, R, RD, S, SK, ST, W, YE, both, draw, type Part } from '../../garage/pen';
 import type { ActionId, SuperId } from '../../vehicles/specs';
 
 // Pictures for the buttons, drawn like the stickers.
@@ -9,7 +9,10 @@ const fire = (x: number, y: number, s: number): Part[] => [
 const tyre = (x: number, y: number, r: number): Part[] => [[K, E(x, y, r)], [DK, E(x, y, r * 0.76), 2.4], [ST, E(x, y, r * 0.5)], [K, S(x, y, r * 0.4, r * 0.18, 5), 0]];
 const ball = (x: number, y: number, r: number): Part[] => [[DK, E(x, y, r)], [GY, E(x - r * 0.3, y - r * 0.34, r * 0.3, r * 0.22, -40), 0]];
 
-const ICONS: Record<ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 'shield', readonly Part[]> = {
+/** A phone that lies on its side: two arrows and two buttons. */
+const PHONE = (one: string, two: string, x1: number, x2: number): Part[] => [[DK, R(2, 22, 96, 56, 10)], [NV, R(8, 28, 84, 44, 4), 0], [W, one, 0], [W, two, 0], [OR, E(x1, 59, 7.5), 0], [YE, E(x2, 59, 7.5), 0]];
+
+const ICONS: Record<ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 'shield' | 'gear' | 'split' | 'left', readonly Part[]> = {
   turbo: [...fire(28, 70, 1), ...fire(72, 70, 1), ...fire(50, 78, 1.1), [ST, P(16, 46, 36, 46, 40, 12, 12, 12)], [ST, P(64, 46, 84, 46, 88, 12, 60, 12)], [DK, L(14, 24, 38, 24), 4], [DK, L(62, 24, 86, 24), 4]],
   plasma: [['#8b45e0', 'M4 50Q28 24 60 28L96 50L60 72Q28 76 4 50Z'], ['#ff9dff', 'M24 50Q40 36 62 40L82 50L62 60Q40 64 24 50Z', 0], [W, E(64, 50, 9, 6), 0], [YE, S(20, 18, 11, 4, 4), 0], [YE, S(22, 84, 9, 3, 4), 0]],
   spikes: [24, 50, 76].flatMap((x, i) => [[ST, P(x - 11, 84, x, i === 1 ? 4 : 18, x + 11, 84)] as const, ['#8d93a3', P(x, i === 1 ? 4 : 18, x + 11, 84, x, 84), 0] as const, [RD, R(x - 13, 80, 26, 13, 3)] as const]),
@@ -30,6 +33,9 @@ const ICONS: Record<ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 
   pause: both([YE, R(20, 12, 23, 76, 5)]),
   sound: [[W, 'M6 36H26L52 12V88L26 64H6Z'], [W, 'M66 34Q78 50 66 66M78 20Q100 50 78 80', -7]],
   mute: [[W, 'M6 36H26L52 12V88L26 64H6Z'], [RD, L(66, 36, 94, 64), -8], [RD, L(94, 36, 66, 64), -8]],
+  gear: [[ST, S(50, 50, 46, 34, 8, 0)], [DK, E(50, 50, 17)]],
+  split: PHONE(P(11, 59, 25, 47, 25, 71), P(89, 59, 75, 47, 75, 71), 37, 63),
+  left: PHONE(P(11, 59, 25, 47, 25, 71), P(46, 59, 32, 47, 32, 71), 65, 82),
   shield: [[BL, 'M50 4Q70 16 92 16Q94 72 50 96Q6 72 8 16Q30 16 50 4Z'], [SK, 'M50 14Q34 24 18 25Q20 64 50 84Z', 0]],
 };
 export type IconId = keyof typeof ICONS;

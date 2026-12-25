@@ -6,8 +6,21 @@
 #resume { --h: clamp(74px, 23vh, 124px); --text: .38; }
 #pause .mid { --h: clamp(60px, 18vh, 96px); --text: .3; }
 #pause .row { gap: 6px; }
-#pause .row:last-of-type { gap: 12px; margin-top: 4px; }
+#pause .round-setting { --w: clamp(54px, 17vh, 84px); }
 #pause > small { font-size: 13px; color: #e6e0ee; }
+
+/* Settings, over the menu or the pause */
+#settings { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; background: color-mix(in srgb, var(--skin-dark) 34%, #120f18e6); }
+#settings .card { width: min(92vw, 470px); }
+.setting { display: flex; align-items: center; gap: 8px; margin: 0 14px; padding: clamp(5px, 2vh, 14px) 0; }
+.setting + .setting { border-top: 2px dashed #22182630; }
+.setting > b { flex: 1; font-size: clamp(16px, 5vh, 24px); font-style: italic; }
+.setting .plate { --h: clamp(50px, 15.5vh, 74px); --text: .27; }
+.setting .plate:not(.active) { filter: grayscale(.9) brightness(.62); }
+.picture-choice { flex: none; width: clamp(92px, 29vh, 132px); height: clamp(58px, 18vh, 82px); border: 4px solid var(--ink); border-radius: 12px; background: #e9e4f2; overflow: hidden; opacity: .62; }
+.picture-choice img { display: block; width: 100%; margin-top: -19%; }
+.picture-choice.active { opacity: 1; box-shadow: 0 0 0 4px var(--yellow); }
+#settings-done { --h: clamp(60px, 18vh, 96px); --text: .3; }
 
 /* Finish */
 #result { position: fixed; inset: 0; padding: 8px 0 8px max(var(--safe-x), 3vw); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(4px, 1.6vh, 16px); background: linear-gradient(90deg, #1d1c26a0, #1d1c2600 60%); animation: appear .5s ease-out .5s both; }

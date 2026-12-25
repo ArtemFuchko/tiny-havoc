@@ -10,6 +10,7 @@
 .place { --w: clamp(76px, 24vh, 160px); position: absolute; top: 4px; right: calc(var(--safe-x) + 10px); }
 .place b { font-size: calc(var(--w) * .52); --stroke: .16em; padding-bottom: .12em; }
 .place i { position: absolute; right: -8%; bottom: 4%; font-size: calc(var(--w) * .25); }
+@media (max-height: 365px) { .hud .left { display: flex; align-items: flex-start; } } /* the lap must not touch the brake */
 .host-buttons .hud .left { left: calc(var(--safe-x) + 104px); }
 .host-buttons .place { right: calc(var(--safe-x) + 108px); }
 .dash { position: absolute; bottom: var(--safe-bottom); left: 50%; transform: translateX(-50%); text-align: center; font-size: clamp(15px, 4.4vh, 26px); }
@@ -69,8 +70,8 @@
 /* What happens on the glass */
 #damage { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 110px #ff2a1c; transition: opacity .1s; }
 #damage.show { opacity: 1; }
-#frost, #glass, #gold, #flash { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-#frost, #gold, #flash { opacity: 0; }
+#frost, #glass, #charge, #flash { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#frost, #charge, #flash { opacity: 0; }
 #frost { background: center / 100% 100% no-repeat; }
 #glass i { position: absolute; aspect-ratio: 192 / 224; background: center / contain no-repeat; transform-origin: 50% 20%; animation: slide 1.3s ease-in both; }
 @keyframes slide {
@@ -82,12 +83,27 @@
 #flash { background: radial-gradient(#f0d4ff70, #7b2cffb8); }
 #flash.show { animation: flash .45s ease-out; }
 @keyframes flash { 0%, 12% { opacity: 1; } 100% { opacity: 0; } }
-#gold { box-shadow: inset 0 0 12vh #ffb81c, inset 0 0 3vh #fff3b8; transition: opacity .3s; }
-.racing.super-ready #gold { opacity: .5; animation: gold 1.1s ease-out; }
-@keyframes gold { 12% { opacity: 1; } 35% { opacity: .35; } 55% { opacity: .9; } }
+
+/* The super is ready: the frame of the car bursts in and then lives in its own rhythm */
+#charge { background: center / 100% 100% no-repeat; transform: scale(1.12); transition: opacity .25s, transform .25s; }
+.racing.super-ready #charge { opacity: 1; transform: none; animation: burst .55s ease-out, var(--life, throb) var(--rhythm, 1.1s) .55s ease-in-out infinite alternate; }
+#charge[data-car=Speedster] { --life: flicker; --rhythm: .32s; }
+#charge[data-car=Tank] { --life: rattle; --rhythm: .5s; }
+#charge[data-car=Nightrider] { --life: buzz; --rhythm: 1.6s; }
+#charge[data-car=Drifter] { --life: drift; --rhythm: 1.8s; }
+#charge[data-car=Cute] { --life: heartbeat; --rhythm: 1s; }
+#charge[data-car=Rebel] { --life: rattle; --rhythm: .34s; }
+#charge[data-car=Military] { --life: buzz; --rhythm: 1.1s; }
+@keyframes burst { from { opacity: 0; transform: scale(1.25); } 45% { opacity: 1; transform: scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes throb { from { opacity: .72; } to { opacity: 1; } }
+@keyframes flicker { from { opacity: .8; transform: scale(1.025); } to { opacity: 1; transform: none; } }
+@keyframes rattle { from { transform: scale(1.012) translate(-2px, 1px); } to { transform: scale(1.012) translate(2px, -1px); } }
+@keyframes buzz { 0%, 58% { opacity: 1; } 62% { opacity: .45; } 68% { opacity: 1; } 74% { opacity: .6; } 100% { opacity: 1; } }
+@keyframes drift { from { transform: scale(1.03) translateX(-.9%); } to { transform: scale(1.03) translateX(.9%); } }
+@keyframes heartbeat { 0%, 30% { transform: scale(1.035); } 55% { transform: none; } 75% { transform: scale(1.02); } 100% { transform: none; } }
 .confused #game { animation: wobble .5s ease-in-out infinite alternate; }
 @keyframes wobble { from { filter: hue-rotate(-25deg) saturate(1.5); } to { filter: hue-rotate(35deg) saturate(1.5); } }
 .paused .hud, .paused #tags, .paused #warning, .paused #controls, .paused #pause-button { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
-  #flash.show, .racing.super-ready #gold, .super-ready #super-button .full, #countdown b { animation: none; }
+  #flash.show, .racing.super-ready #charge, .super-ready #super-button .full, #countdown b { animation: none; }
 }
