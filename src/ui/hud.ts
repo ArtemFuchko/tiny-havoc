@@ -3,6 +3,7 @@ import type { Racer } from '../core/types';
 import { LAPS, TRACK_LENGTH } from '../maps/track';
 import { MAX_CHARGES } from '../weapons/abilities';
 import { ABILITY_INFO } from './abilityInfo';
+import { prepareCharge } from './charge';
 import { el } from './dom';
 import { drawMinimap } from './minimap';
 import { dress } from './skins/dress';
@@ -22,6 +23,7 @@ const write = (id: string, text: string): void => when(id, text, () => (el(id).t
 export function setupHud(player: Racer): void {
   const { name, action, super: ultimate } = player.spec;
   dress(name);
+  prepareCharge(name);
   shown.clear();
   el('#action-button .knob').innerHTML = iconImage(action);
   el('#action-button').title = ABILITY_INFO[action].title;
