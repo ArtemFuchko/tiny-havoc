@@ -1,0 +1,91 @@
+.hud, #controls, #pause-button { display: none; }
+.racing .hud, .racing #pause-button { display: block; }
+.racing #controls { display: flex; }
+
+.hud { position: fixed; inset: 0; pointer-events: none; }
+.hud .left { position: absolute; top: 10px; left: var(--safe-x); }
+#minimap { display: block; width: clamp(160px, 42vh, 330px); height: auto; }
+.lap { --h: clamp(40px, 11.6vh, 74px); --text: .33; margin: -2px 0 0 2px; }
+.lap span { display: contents; }
+.place { --w: clamp(76px, 24vh, 160px); position: absolute; top: 4px; right: calc(var(--safe-x) + 10px); }
+.place b { font-size: calc(var(--w) * .52); --stroke: .16em; padding-bottom: .12em; }
+.place i { position: absolute; right: -8%; bottom: 4%; font-size: calc(var(--w) * .25); }
+.dash { position: absolute; bottom: var(--safe-bottom); left: 50%; transform: translateX(-50%); text-align: center; font-size: clamp(15px, 4.4vh, 26px); }
+.dash .shields { font-size: clamp(17px, 5.4vh, 34px); margin-bottom: 2px; }
+.shields.shielded i { filter: drop-shadow(0 0 4px #7fd4ff) drop-shadow(0 0 2px #fff); }
+.speed b { font-size: 2.1em; color: var(--yellow); --stroke: .17em; -webkit-text-stroke-width: .17em; }
+
+#countdown { position: fixed; inset: 0; display: grid; place-items: center; padding-bottom: 32vh; pointer-events: none; font-size: clamp(64px, 24vh, 190px); color: var(--yellow); --stroke: .13em; }
+#countdown b { display: grid; place-items: center; width: 1.5em; height: 1.59em; padding-bottom: .16em; background: var(--part-round) center / contain no-repeat; animation: jump .32s ease-out; }
+@keyframes jump { from { transform: scale(1.7); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } }
+
+/* Buttons. The same places for all cars, only the look changes. */
+#controls { position: fixed; bottom: calc(var(--safe-bottom) - 6px); left: calc(var(--safe-x) - 8px); right: calc(var(--safe-x) - 8px); justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.cluster { position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.4vw, 18px); pointer-events: auto; }
+#controls button { position: relative; touch-action: none; }
+#controls .arrow { --w: clamp(88px, 33vh, 150px); }
+.ability { --w: clamp(82px, 29vh, 132px); }
+.ability .knob { transition: transform .06s; }
+#controls .arrow:active { transform: translateY(4%) scale(.95); }
+#controls .arrow.right:active { transform: translateY(4%) scale(-.95, .95); }
+.ability:active .knob { transform: translateY(4%) scale(.95); }
+#controls .small { --w: clamp(46px, 15.5vh, 68px); position: absolute; left: 4px; bottom: calc(100% + 4px); }
+.small .icon { font-size: calc(var(--w) * .48); margin-bottom: 7%; }
+#super-button .full { position: absolute; inset: 0; clip-path: inset(var(--rest, 100%) -20% -20%); }
+#super-button .empty { filter: grayscale(.9) brightness(.5); }
+.used-up .knob { filter: grayscale(.9) brightness(.55); }
+#super-button::before { content: ''; position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(closest-side, #fff 45%, var(--yellow) 60%, #0000); opacity: 0; }
+.super-ready #super-button::before { animation: ready .7s ease-in-out infinite alternate; }
+.super-ready #super-button .full { animation: beat .7s ease-in-out infinite alternate; }
+@keyframes ready { from { opacity: .35; } to { opacity: .95; } }
+@keyframes beat { to { transform: scale(1.06); } }
+.pips { position: absolute; left: 50%; top: -9%; transform: translateX(-50%); display: flex; gap: 4px; pointer-events: none; }
+.pips i { width: clamp(13px, 4vh, 20px); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: #5b5666; }
+.pips i.on { background: radial-gradient(circle at 35% 30%, #fff3b8, var(--yellow) 45%); }
+#controls kbd { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); font-family: inherit; font-size: 13px; padding: 3px 8px 4px; border: 3px solid var(--ink); border-radius: 7px; background: var(--paper); color: var(--ink); -webkit-text-stroke: 0; }
+#pause-button { --w: clamp(48px, 14.5vh, 72px); position: fixed; top: 4px; left: 50%; margin-left: calc(var(--w) / -2); }
+#pause-button .icon { font-size: calc(var(--w) * .42); margin: 27% auto 0; }
+#pause-button:active { transform: scale(.94); }
+@media (pointer: fine) {
+  #controls .arrow, #controls .small { display: none; }
+  #controls .cluster { padding: 0 14px 8px; }
+}
+
+/* Rivals and danger */
+#tags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; }
+.tag[hidden], #warning[hidden] { display: none; }
+.tag b { font-size: 24px; }
+.tag span { display: flex; gap: 2px; }
+.tag i { width: 12px; height: 9px; border-radius: 3px; border: 2px solid var(--ink); background: #5b5666; }
+.tag i.on { background: #ff4433; }
+.tag.shielded i { background: #3fa9ff; }
+#warning { position: fixed; left: 0; top: 0; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+#warning svg { width: clamp(30px, 10vh, 54px); fill: #ff2a1c; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #000); }
+#warning-arrow { width: clamp(24px, 8vh, 42px) !important; }
+
+/* What happens on the glass */
+#damage { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 110px #ff2a1c; transition: opacity .1s; }
+#damage.show { opacity: 1; }
+#frost, #glass, #gold, #flash { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#frost, #gold, #flash { opacity: 0; }
+#frost { background: center / 100% 100% no-repeat; }
+#glass i { position: absolute; aspect-ratio: 192 / 224; background: center / contain no-repeat; transform-origin: 50% 20%; animation: slide 1.3s ease-in both; }
+@keyframes slide {
+  0% { opacity: 0; transform: rotate(var(--turn)) scale(.2); }
+  7% { opacity: 1; transform: rotate(var(--turn)) scale(1.12); }
+  13%, 40% { opacity: 1; transform: rotate(var(--turn)); }
+  100% { opacity: 0; transform: translateY(30vh) rotate(var(--turn)) scale(.84, 1.5); }
+}
+#flash { background: radial-gradient(#f0d4ff70, #7b2cffb8); }
+#flash.show { animation: flash .45s ease-out; }
+@keyframes flash { 0%, 12% { opacity: 1; } 100% { opacity: 0; } }
+#gold { box-shadow: inset 0 0 12vh #ffb81c, inset 0 0 3vh #fff3b8; transition: opacity .3s; }
+.racing.super-ready #gold { opacity: .5; animation: gold 1.1s ease-out; }
+@keyframes gold { 12% { opacity: 1; } 35% { opacity: .35; } 55% { opacity: .9; } }
+.confused #game { animation: wobble .5s ease-in-out infinite alternate; }
+@keyframes wobble { from { filter: hue-rotate(-25deg) saturate(1.5); } to { filter: hue-rotate(35deg) saturate(1.5); } }
+.paused .hud, .paused #tags, .paused #warning, .paused #controls, .paused #pause-button { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  #flash.show, .racing.super-ready #gold, .super-ready #super-button .full, #countdown b { animation: none; }
+}

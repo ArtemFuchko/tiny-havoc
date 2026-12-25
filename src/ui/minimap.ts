@@ -39,12 +39,12 @@ function makePlan(): Plan {
 
 function drawRoad(c: CanvasRenderingContext2D, { outline, shortcuts, at }: Plan): void {
   c.lineJoin = 'round';
-  for (const [width, color] of [[20, 'rgba(20,20,28,.7)'], [10, '#e0b070']] as const) {
+  for (const [width, color] of [[20, 'rgba(34,28,38,.92)'], [10, '#ffb81c']] as const) {
     c.lineWidth = width;
     c.strokeStyle = color;
     c.stroke(shortcuts);
   }
-  for (const [width, color] of [[34, 'rgba(20,20,28,.7)'], [22, '#c9c7d2']] as const) {
+  for (const [width, color] of [[34, 'rgba(34,28,38,.92)'], [22, '#fffaf0']] as const) {
     c.lineWidth = width;
     c.strokeStyle = color;
     c.stroke(outline);
