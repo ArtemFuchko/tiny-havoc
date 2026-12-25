@@ -17,13 +17,23 @@ export let TRACK_LENGTH = 0;
 export let LAPS = 4;
 export let plan: TrackPlan = GARAGE;
 
-function sampleLine(line: readonly (readonly [number, number, number?])[], closed: boolean, jumps: TrackPlan['jumps']): { samples: TrackSample[]; length: number } {
+const curveOf = (line: readonly (readonly [number, number, number?])[], closed: boolean): CatmullRomCurve3 => {
   const curve = new CatmullRomCurve3(line.map(([x, z]) => new Vector3(x, 0, z)), closed, 'centripetal');
   curve.arcLengthDivisions = 2000;
-  const length = curve.getLength();
-  const parts = closed ? line.length : line.length - 1;
+  return curve;
+};
+/** Metres after the start line for every point of a layout. */
+const metresOf = (curve: CatmullRomCurve3, line: ArrayLike<unknown>, closed: boolean): number[] => {
   const marks = curve.getLengths(2000);
-  const height = heightLine(line.map(([, , y = 0], i) => [marks[Math.round((i / parts) * 2000)] ?? 0, y]), length, closed, jumps);
+  return Array.from(line, (_, i) => marks[Math.round((i / (closed ? line.length : line.length - 1)) * 2000)] ?? 0);
+};
+export const knotMetres = (line: TrackPlan['layout']): number[] => metresOf(curveOf(line, true), line, true);
+
+function sampleLine(line: readonly (readonly [number, number, number?])[], closed: boolean, jumps: TrackPlan['jumps']): { samples: TrackSample[]; length: number } {
+  const curve = curveOf(line, closed);
+  const length = curve.getLength();
+  const metres = metresOf(curve, line, closed);
+  const height = heightLine(line.map(([, , y = 0], i) => [metres[i] as number, y]), length, closed, jumps);
   const count = Math.round(length);
   const step = length / count;
   const samples = Array.from({ length: closed ? count : count + 1 }, (_, i) => {

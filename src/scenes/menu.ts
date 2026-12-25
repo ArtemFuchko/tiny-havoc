@@ -1,9 +1,11 @@
+import { ownTracks } from '../builder/store';
 import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
 import { MAPS, mapReady, openMap } from '../maps/circuit';
+import type { TrackPlan } from '../maps/plan';
 import { el } from '../ui/dom';
 import { carCard, mapCard } from '../ui/infoCard';
 import { dress } from '../ui/skins/dress';
-import { carThumb, logo, mapThumb, picture, tabToy } from '../ui/thumbs';
+import { carThumb, logo, mapThumb, picture, tabToy, trackThumb } from '../ui/thumbs';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { buildPickups } from '../weapons/pickups';
@@ -17,6 +19,7 @@ let tab: Tab = 'cars';
 const SHELF = ['Military', 'Tank', 'Drifter', 'Nightrider', 'Pirate', 'Rebel', 'Cute', 'Speedster'].map((name) => SPECS.findIndex((s) => s.name === name));
 let selected = dealtCar();
 let map = dealtMap();
+let onBuild: (track: TrackPlan | null) => void = () => undefined;
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 
@@ -37,15 +40,19 @@ function option(label: string, active: boolean, paint: string, onPick: () => voi
 
 const named = (text: string): HTMLElement => Object.assign(document.createElement('b'), { textContent: text });
 
+/** The way to the desk where tracks are made, the maps of the game and the player's own tracks. */
 function mapOptions(): HTMLElement[] {
-  return MAPS.map((plan) => {
+  const own = ownTracks().map((t) => t.plan);
+  const build = option('Build your own track', false, '#f0a52a', () => onBuild(own.includes(map) ? map : null), 'build');
+  build.append(picture(tabToy('maps', '')), named('BUILD'));
+  return [build, ...[...MAPS, ...own].map((plan) => {
     const button = option(plan.name, plan === map, plan.color, () => {
       map = plan;
       rememberMap(plan.name);
     });
-    button.append(picture(mapThumb(plan)), named(plan.name));
+    button.append(picture(own.includes(plan) ? trackThumb(plan) : mapThumb(plan)), named(plan.name));
     return button;
-  });
+  })];
 }
 
 function pickCar(index: number): void {
@@ -116,7 +123,14 @@ function refresh(): void {
   showCar(spec(), tab === 'stickers' ? shopSpot() : null, wearing(spec().name));
 }
 
-export function buildMenu(onStart: (car: number) => void): void {
+/** Chooses a map from outside. The desk may have lost the track that was chosen. */
+export function chooseMap(plan: TrackPlan): void {
+  map = plan;
+  tab = 'maps';
+}
+
+export function buildMenu(onStart: (car: number) => void, build: typeof onBuild): void {
+  onBuild = build;
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
     const name = b.dataset.tab as Tab;
     b.append(picture(tabToy(name, spec().name)), Object.assign(document.createElement('span'), { textContent: name.toUpperCase() }));

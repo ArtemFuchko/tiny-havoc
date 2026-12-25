@@ -5,6 +5,7 @@ import { RAIL, pointAt } from './track';
 import { add } from './world';
 
 const HEIGHT = 11;
+let cloth: THREE.MeshStandardMaterial | null = null; // painted once for all maps
 
 /** Steel arch with a checkered banner over the start line. */
 export function buildGantry(): void {
@@ -22,7 +23,7 @@ export function buildGantry(): void {
   const steel = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshStandardMaterial({ color: '#4c4e5c', roughness: 0.55, metalness: 0.3 }));
   steel.castShadow = true;
 
-  const banner = canvasTexture(2048, 160, (c, w, h) => {
+  cloth ??= new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvasTexture(2048, 160, (c, w, h) => {
     const cell = h / 4;
     for (let x = 0; x < w / cell; x++) {
       for (let y = 0; y < 4; y++) {
@@ -39,8 +40,8 @@ export function buildGantry(): void {
     c.fillText('TINY', w * 0.395, h * 0.56);
     c.fillStyle = '#ffa51f';
     c.fillText('HAVOC', w * 0.575, h * 0.56);
-  });
-  const cloth = new THREE.MeshStandardMaterial({ map: banner, roughness: 0.8 });
+  }) });
+  cloth.userData.shared = true;
   const arch = new THREE.Group();
   arch.add(steel);
   for (const s of [-1, 1]) {

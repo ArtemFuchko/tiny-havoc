@@ -15,6 +15,13 @@ export interface SweepOptions {
 }
 
 const CHUNK = 90; // short pieces, so the renderer can leave out what is behind the camera
+let every = 1; // metres between two rings
+/** Roads that lie next to the one in use need fewer rings and longer pieces. */
+export function sparsely(work: () => void): void {
+  every = 3;
+  work();
+  every = 1;
+}
 
 /** Side vector of the road is (-tz, tx): positive offsets are on the right. */
 export const beside = (p: TrackSample, offset: number, up = 0): THREE.Vector3 => new THREE.Vector3(p.x - p.tz * offset, p.y + p.bank * offset + up, p.z + p.tx * offset);
@@ -52,9 +59,11 @@ export function sweep(ribs: readonly Rib[], material: THREE.Material, options: S
   const { from = 0, to = TRACK_LENGTH, route = 0, skip } = options;
   const steps = Math.ceil(to - from);
   let stops: number[] = [];
+  let last: number | null = null; // left out so far, but an edge has to stay where it is
   const flush = (): void => {
+    if (last !== null) stops.push(last);
     if (stops.length > 1) piece(ribs, material, stops, options);
-    stops = [];
+    [stops, last] = [[], null];
   };
   for (let i = 0; i <= steps; i++) {
     const metres = from + ((to - from) * i) / steps;
@@ -62,7 +71,12 @@ export function sweep(ribs: readonly Rib[], material: THREE.Material, options: S
       flush();
       continue;
     }
+    if (i % every && stops.length) {
+      last = metres;
+      continue;
+    }
     stops.push(metres);
+    last = null;
     if (stops.length <= CHUNK) continue;
     flush();
     stops.push(metres);

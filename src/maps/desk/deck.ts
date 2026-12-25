@@ -11,12 +11,6 @@ import { cardboard, paperSheet } from './surfaces';
 const EDGE = RAIL + 2.4;
 const THICK = 2.4;
 
-/** Books carry the straight before the big jump and the place where the cars land. */
-export const onBooks = (metres: number): boolean => {
-  const p = pointAt(metres);
-  return Math.abs(p.z) < 3 && ((p.x > -178 && p.x < 8) || (p.x > 34 && p.x < 96)) && p.y < 21;
-};
-
 /** Thick cardboard under the whole road; the pencils lie on its edges. */
 function buildBoard(): void {
   sweep([[-HALF, -0.09, 0], [-EDGE, -0.09, 0.1], [-EDGE, -THICK, 0.2], [EDGE, -THICK, 0.8], [EDGE, -0.09, 0.9], [HALF, -0.09, 1]], cardboard(), { tile: 40, shadow: true });
@@ -43,8 +37,7 @@ function buildEnds(): void {
 
 /** Paper lanes that lead into the pencil case and onto the ruler. */
 function buildLanes(): void {
-  const paper = paperSheet() as THREE.MeshStandardMaterial;
-  paper.side = THREE.DoubleSide;
+  const paper = paperSheet();
   plan.shortcuts.forEach(({ kind }, i) => {
     const route = i + 1;
     const { from, to, half, own } = routeInfo(route);
@@ -80,14 +73,14 @@ function roadBelow(metres: number, x: number, z: number): boolean {
 }
 
 export interface Support { x: number; z: number; tall: number; turn: number }
-/** Places for the book stacks under the cardboard. */
-export function supports(): Support[] {
+/** Places for the book stacks under the cardboard. `held` tells where something else already carries the road. */
+export function supports(held: (metres: number) => boolean): Support[] {
   const spots: Support[] = [];
   const stand = (metres: number, route: number): void => {
     const p = pointAt(metres, route);
     if (p.solid && p.y > 4 && (route || !roadBelow(metres, p.x, p.z))) spots.push({ x: p.x, z: p.z, tall: p.y - THICK - Math.abs(p.slope) * 13, turn: (Math.atan2(-p.tz, p.tx) * 180) / Math.PI + 90 });
   };
-  for (let metres = 190; metres < TRACK_LENGTH; metres += 36) if (!onBooks(metres)) stand(metres, 0);
+  for (let metres = 10; metres < TRACK_LENGTH; metres += 36) if (!held(metres)) stand(metres, 0);
   plan.shortcuts.forEach(({ kind }, i) => {
     const { from, to } = routeInfo(i + 1);
     if (kind === 'case') for (const k of [-14, 18]) stand((from + to) / 2 + k, i + 1);

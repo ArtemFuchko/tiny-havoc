@@ -2,6 +2,16 @@ import * as THREE from 'three';
 import { reflections } from '../../core/renderer';
 import { blurred, canvasTexture, seeded } from '../textures';
 
+/** These paints take a moment to make and many tracks use them, so they are made once and stay in memory. */
+function once<T extends THREE.Material>(make: () => T): () => T {
+  let made: T | null = null;
+  return () => {
+    made ??= make();
+    made.userData.shared = true;
+    return made;
+  };
+}
+
 /** Squared paper with lanes drawn in marker and grey tyre tracks. One tile is 26 m long. */
 const paperRoad = (): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h) => {
   const random = seeded(5);
@@ -32,10 +42,10 @@ const paperRoad = (): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h)
     c.stroke();
   }
 });
-export const paperSheet = (): THREE.Material => new THREE.MeshStandardMaterial({ map: paperRoad(), roughness: 0.82 });
+export const paperSheet = once(() => new THREE.MeshStandardMaterial({ map: paperRoad(), roughness: 0.82, side: THREE.DoubleSide }));
 
 /** Edge of the paper road: a red line drawn with a marker instead of a curb. */
-export const paperMargin = (): THREE.Material => new THREE.MeshStandardMaterial({
+export const paperMargin = once(() => new THREE.MeshStandardMaterial({
   roughness: 0.82,
   side: THREE.DoubleSide,
   map: canvasTexture(64, 256, (c, w, h) => {
@@ -46,10 +56,10 @@ export const paperMargin = (): THREE.Material => new THREE.MeshStandardMaterial(
     c.fillStyle = 'rgba(255,255,255,.18)';
     for (let y = 0; y < h; y += 32) c.fillRect(0, y, w * 0.52, 12);
   }),
-});
+}));
 
 /** Cardboard: smooth on the outer and inner fifth of the picture, with its waves showing on the two cut sides between them. One tile is 40 m long. */
-export const cardboard = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({
+export const cardboard = once(() => new THREE.MeshStandardMaterial({
   roughness: 0.8,
   side: THREE.DoubleSide,
   map: canvasTexture(1024, 1024, (c, w, h) => {
@@ -79,10 +89,10 @@ export const cardboard = (): THREE.MeshStandardMaterial => new THREE.MeshStandar
       c.fillRect(w * (x + 0.088), 0, w * 0.012, h);
     }
   }),
-});
+}));
 
 /** Green cutting mat with a yellow grid. */
-export const cuttingMat = (): THREE.Material => new THREE.MeshStandardMaterial({
+export const cuttingMat = once(() => new THREE.MeshStandardMaterial({
   roughness: 0.85,
   map: canvasTexture(1024, 1024, (c, w, h) => {
     const random = seeded(15);
@@ -109,7 +119,7 @@ export const cuttingMat = (): THREE.Material => new THREE.MeshStandardMaterial({
     c.fillStyle = '#ffffff';
     for (const x of [1 / 3, 2 / 3]) for (const y of [0.05, 0.55]) c.fillRect(w * x - 6, h * y, 12, h * 0.22);
   }),
-});
+}));
 
 /** Long warm wood grain of the desk; one tile is 130 m. */
 export const deskWood = (light = '#d99a58', dark = '#a9642d'): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h) => {

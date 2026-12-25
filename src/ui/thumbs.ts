@@ -10,6 +10,35 @@ export const tabToy = (tab: 'maps' | 'paint' | 'stickers' | 'cars', car: string)
 export const logo = (): string => url('logo');
 export const mapThumb = ({ theme }: TrackPlan): string => url(theme);
 
+export const thingThumb = (id: string): string => url(`thing_${id}`);
+
+const drawn = new WeakMap<TrackPlan, string>();
+/** The road of a track that the player has drawn. */
+export function trackThumb(plan: TrackPlan): string {
+  const known = drawn.get(plan);
+  if (known) return known;
+  const [w, h] = [240, 150];
+  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const c = canvas.getContext('2d') as CanvasRenderingContext2D;
+  c.fillStyle = '#cf9152';
+  c.fillRect(0, 0, w, h);
+  const [xs, zs] = [plan.layout.map(([x]) => x), plan.layout.map(([, z]) => z)];
+  const [left, back] = [Math.min(...xs), Math.min(...zs)];
+  const [wide, deep] = [Math.max(...xs) - left, Math.max(...zs) - back];
+  const k = Math.min((w - 40) / wide, (h - 58) / deep);
+  const road = new Path2D();
+  plan.layout.forEach(([x, z]) => road.lineTo(w / 2 + (x - left - wide / 2) * k, (h - 22) / 2 + (z - back - deep / 2) * k));
+  road.closePath();
+  c.lineJoin = 'round';
+  for (const [color, line] of [['#221c26', 20], ['#e03a30', 14], ['#fff6e2', 9]] as const) {
+    c.strokeStyle = color;
+    c.lineWidth = line;
+    c.stroke(road);
+  }
+  drawn.set(plan, canvas.toDataURL());
+  return drawn.get(plan) as string;
+}
+
 export function picture(src: string): HTMLImageElement {
   const image = new Image();
   image.src = src;

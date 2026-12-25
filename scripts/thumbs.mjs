@@ -1,5 +1,5 @@
-// Takes the small pictures of cars and maps for the menu from the game itself: src/assets/thumbs/*.webp
-// Usage: node scripts/thumbs.mjs   (after a car or a map has changed its look)
+// Takes the small pictures of cars, maps and things of the desk for the menu from the game itself: src/assets/thumbs/*.webp
+// Usage: node scripts/thumbs.mjs [things]   (after something has changed its look; `things` takes only those of the desk)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { bytes, inStudio } from './studio.mjs';
 
@@ -8,9 +8,11 @@ const VIEWS = {
   street: [[150, 74, 120], [-40, -8, -30]],
   desk: [[-40, 120, 236], [36, 0, 10]],
 };
+const onlyThings = process.argv[2] === 'things';
 await inStudio(480, 300, async (page) => {
-  const pictures = await page.evaluate(async (views) => {
-    const { SPECS, MAPS, openMap, mapReady, carAlone, outlined, look, glass, R } = window.studio;
+  const pictures = await page.evaluate(async ([views, onlyThings]) => {
+    const { SPECS, MAPS, openMap, mapReady, carAlone, propAlone, outlined, look, glass, R } = window.studio;
+    const [{ DESK_THINGS }, { setOf }] = await Promise.all([import('/src/builder/catalog.ts'), import('/src/maps/kit.ts')]);
     const shrink = (source) => {
       const small = Object.assign(document.createElement('canvas'), { width: 240, height: 150 });
       const c = small.getContext('2d');
@@ -19,6 +21,8 @@ await inStudio(480, 300, async (page) => {
       return small.toDataURL('image/webp', 0.82);
     };
     const out = {};
+    for (const { id, prop } of DESK_THINGS) out[`thing_${id}`] = outlined(await propAlone(setOf(prop), prop, id === 'clock' ? -64 : 20), 128, 4.5).toDataURL('image/webp', 0.82);
+    if (onlyThings) return out;
     for (const { name } of SPECS) {
       const file = name.toLowerCase();
       out[file] = shrink(await carAlone(name, [12, 6.2, 9.5], [0.1, 1.05, 0], 18.5));
@@ -32,7 +36,7 @@ await inStudio(480, 300, async (page) => {
       out[map.theme] = shrink(glass);
     }
     return out;
-  }, VIEWS);
+  }, [VIEWS, onlyThings]);
   mkdirSync('src/assets/thumbs', { recursive: true });
   for (const [name, data] of Object.entries(pictures)) {
     writeFileSync(`src/assets/thumbs/${name}.webp`, bytes(data));

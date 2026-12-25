@@ -7,9 +7,10 @@ import { drawing, farRoom, sunnyDay, wallpaper, type Drawing } from './views';
 // The desk stands in a corner of a sunny room. One metre here is about 1.6 cm of a real desk.
 export const TOP = -0.14; // the paper road lies just above the wood
 export const DRAWER = { left: 4, right: 38, back: -78, front: 78, floor: -16 };
-const DESK = { left: -330, right: 330, back: -245, front: 205 };
+/** The first track lies in the right back corner, the rest of the wood is for what the player builds. The cells of `builder/grid` end 4 m before the edge. */
+const DESK = { left: -1134, right: 330, back: -245, front: 655 };
 const FLOOR = -160;
-const WALL = { right: 336, back: -251, left: -540, front: 560, top: 330 };
+const WALL = { right: 336, back: -251, left: -1520, front: 1180, top: 330 };
 
 /** Flat board seen from above; the picture is tied to the place, so neighbours fit together. */
 function board(x0: number, x1: number, z0: number, z1: number, y: number, material: THREE.Material, tile: number): void {
@@ -25,7 +26,7 @@ function buildDesk(): void {
   const d = DRAWER;
   for (const [x0, x1, z0, z1] of [[left, d.left, back, front], [d.right, right, back, front], [d.left, d.right, back, d.back], [d.left, d.right, d.front, front]] as const) board(x0, x1, z0, z1, TOP, wood, 130);
   const edge = new THREE.MeshStandardMaterial({ color: '#b87136', roughness: 0.55 });
-  boxes(edge, [[0, -5.2, front, right - left, 10, 4], [left, -5.2, (back + front) / 2, 4, 10, front - back]]);
+  boxes(edge, [[(left + right) / 2, -5.2, front, right - left, 10, 4], [left, -5.2, (back + front) / 2, 4, 10, front - back]]);
   boxes(new THREE.MeshStandardMaterial({ color: '#8a4f26', roughness: 0.7 }), [[left + 20, -86, front - 20, 26, 150, 26], [right - 20, -86, front - 20, 26, 150, 26], [left + 20, -86, back + 20, 26, 150, 26]]);
 }
 
@@ -48,6 +49,7 @@ function picture(map: THREE.Texture, x: number, y: number, z: number, w: number,
 const LEFTWARD = -Math.PI / 2; // looks at the desk from the right wall
 const PICTURES: readonly (readonly [Drawing, number, number, number, number])[] = [
   ['car', 250, 120, 70, 4], ['house', 170, 92, 62, -5], ['rocket', 170, 152, 62, 3], ['timetable', 60, 124, 116, 0], ['rocket', -60, 116, 66, -4], ['car', -140, 134, 66, 5], ['house', -230, 104, 70, -3],
+  ['rocket', -350, 140, 84, 4], ['timetable', -470, 122, 104, -2], ['car', -600, 146, 88, -4], ['house', -720, 112, 78, 5], ['rocket', -850, 134, 92, -5], ['car', -980, 118, 80, 3], ['house', -1110, 138, 88, 0],
 ];
 
 function buildWalls(): void {
@@ -88,10 +90,15 @@ function buildWalls(): void {
   const paint = (name: Drawing): THREE.Texture => maps.get(name) ?? (maps.set(name, drawing(name)), maps.get(name) as THREE.Texture);
   for (const [name, x, y, w, tilt] of PICTURES) picture(paint(name), x, y, back + 1, w, w * 0.75, 0, (tilt * Math.PI) / 180);
   for (const [name, z, y, w, tilt] of [['timetable', 8, 128, 84, 0], ['rocket', 88, 146, 54, 5], ['house', 96, 92, 54, -4], ['car', 158, 122, 58, 3]] as const) picture(paint(name), right - 1, y, z, w, w * 0.75, LEFTWARD, (tilt * Math.PI) / 180);
-  picture(farRoom(), (left + right) / 2, FLOOR + tall / 2, front, right - left, tall, Math.PI, 0, true);
-  picture(farRoom(), left, FLOOR + tall / 2, (front + back) / 2, front - back, tall, Math.PI / 2, 0, true);
+  const far = (x: number, z: number, long: number, turn: number): void => {
+    const view = farRoom();
+    view.repeat.x = Math.round(long / 880);
+    picture(view, x, FLOOR + tall / 2, z, long, tall, turn, 0, true);
+  };
+  far((left + right) / 2, front, right - left, Math.PI);
+  far(left, (front + back) / 2, front - back, Math.PI / 2);
   board(left, right, back, front, FLOOR, new THREE.MeshLambertMaterial({ map: deskWood('#e6c596', '#c99a68') }), 260);
-  boxes(new THREE.MeshLambertMaterial({ color: '#5fb7a8' }), [[-60, FLOOR + 2, 400, 520, 4, 260]], false);
+  boxes(new THREE.MeshLambertMaterial({ color: '#5fb7a8' }), [[-60, FLOOR + 2, 860, 720, 4, 320]], false);
 }
 
 /** Puddle of ink under the second jump, with a few drops around. */

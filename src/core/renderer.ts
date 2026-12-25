@@ -9,7 +9,7 @@ export const scene = new THREE.Scene();
 const fog = new THREE.Fog('#a9cfe0', 90, 430);
 scene.fog = fog;
 
-export const camera = new THREE.PerspectiveCamera(56, 1, 0.3, 900);
+export const camera = new THREE.PerspectiveCamera(56, 1, 0.3, 2400);
 
 export const renderer = new THREE.WebGLRenderer({ canvas: el<HTMLCanvasElement>('#game'), antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -30,7 +30,6 @@ sun.castShadow = true;
 sun.shadow.mapSize.setScalar(touchMode ? 1024 : 2048);
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.04;
-Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 190 });
 scene.add(sun, sun.target);
 
 /** Light and air of a map. */
@@ -50,6 +49,34 @@ export function setMood({ haze, near, far, sky, ground, ambient: soft, sun: colo
 export function aimSun(x: number, z: number, y = 0): void {
   sun.target.position.set(x, y, z);
   sun.position.set(x, y, z).add(SUN_OFFSET);
+}
+
+const SUN_BOX = 46; // metres to every side
+const [NEAR, FAR] = [1, 190];
+function boxShadows(reach: number, far: number): void {
+  const { shadow } = sun;
+  Object.assign(shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: NEAR, far });
+  shadow.camera.updateProjectionMatrix();
+}
+boxShadows(SUN_BOX, FAR);
+let haze: { near: number; far: number } | null = null; // of the map, while nothing is hidden by it
+
+/** Bird's eye view: no haze, and shadows over the whole picture. They are drawn again only when this is called. */
+export function clearAir(x: number, z: number, reach: number): void {
+  haze ??= { near: fog.near, far: fog.far };
+  Object.assign(fog, { near: 9000, far: 9999 });
+  boxShadows(reach, reach * 4);
+  sun.target.position.set(x, 0, z);
+  sun.position.copy(SUN_OFFSET).setLength(reach * 2).add(sun.target.position);
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+}
+export function endClearAir(): void {
+  if (!haze) return;
+  Object.assign(fog, haze);
+  haze = null;
+  boxShadows(SUN_BOX, FAR);
+  renderer.shadowMap.autoUpdate = true;
 }
 
 export function setShadows(on: boolean): void {

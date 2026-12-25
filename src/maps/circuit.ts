@@ -1,5 +1,7 @@
+import { ownTracks } from '../builder/store';
 import { setMood, type Mood } from '../core/renderer';
 import { buildDesk } from './desk';
+import { useOwn } from './desk/own';
 import { buildGantry } from './gantry';
 import { buildGarage } from './garage';
 import type { TrackPlan } from './plan';
@@ -31,16 +33,22 @@ export const mapReady = (): Promise<void> => ready;
 /** Tears the old map down and puts the new one together. */
 export function openMap(plan: TrackPlan): boolean {
   if (plan === current) return false;
+  const same = plan.theme === 'desk' && current?.theme === 'desk'; // all tracks of the desk stand there together
   current = plan;
+  if (plan.theme === 'desk') useOwn(plan);
+  if (same) {
+    useTrack(plan);
+    return true;
+  }
   clearWorld();
   useTrack(plan);
   const { mood, build } = THEMES[plan.theme];
   setMood(mood);
   ready = Promise.resolve(build());
-  buildGantry();
+  if (plan.theme !== 'desk') buildGantry(); // on the desk every track has its own
   return true;
 }
 
 /** `?track=garage` opens a map directly; so do the hidden ones, `?track=stadium` and `?track=proving` (test track). */
 export const mapFromAddress = (): TrackPlan | undefined =>
-  [...MAPS, STADIUM, PROVING].find(({ name }) => name.toLowerCase().startsWith(new URLSearchParams(location.search).get('track')?.toLowerCase() || '-'));
+  [...MAPS, STADIUM, PROVING, ...ownTracks().map((t) => t.plan)].find(({ name }) => name.toLowerCase().startsWith(new URLSearchParams(location.search).get('track')?.toLowerCase() || '-'));
