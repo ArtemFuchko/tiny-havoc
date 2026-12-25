@@ -26,6 +26,7 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | `src/platform/` | What the place around the game wants: ads (CrazyGames later), `telegram` (whole screen, its buttons in the corners) | |
 | `src/assets/` | Images, 3D models, sounds. `cars/` and `maps/` are generated, never edit them by hand | Code |
 | `public/` | Home screen icons, cover for link previews, `manifest.webmanifest`. `icons/` is cut out of the key art by `art/cover/cut.py` | Code |
+| `bot/` | The Telegram bot in Go: answers /start with a button that opens the game, see `bot/README.md`. No libraries, the token only comes from the environment | Game code |
 | `art/` | Scripts that model, paint and bake cars and map props, `icons/` photographs the toys of the menu tabs, `cover/` holds the key art, see `art/README.md` | Game code |
 
 New system, new module in the folder that owns it. Extend existing modules; never add a second parallel version of the game.

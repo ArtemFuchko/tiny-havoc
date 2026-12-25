@@ -20,6 +20,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: bot/go.mod
+          cache: false
+      - name: Telegram bot
+        working-directory: bot
+        run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
