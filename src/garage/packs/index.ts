@@ -19,4 +19,9 @@ export type Tier = 0 | 1 | 2 | 3 | 4;
 export type Drawn = readonly [id: string, name: string, tier: Tier, parts: readonly Part[]];
 export interface Pack { id: string; name: string; color: string; stickers: readonly Drawn[] }
 
-export const PACKS: readonly Pack[] = [SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL, NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, ROCK, BIKERS, CLIMBERS, SUMMER, AUTUMN, SPRING, SPACE, SEA, DINOS, JUNGLE, FAIRY, FOOD, SPORT, SCHOOL, MONSTERS];
+/** The first eight belong to the cars, but every sticker fits every car. */
+export const PACKS: readonly Pack[] = [
+  SPEEDSTER, TANK, NIGHTRIDER, DRIFTER, PIRATE, CUTE, REBEL, MILITARY, GENERAL,
+  NEW_YEAR, HALLOWEEN, BIRTHDAY, WEST, SUMMER, AUTUMN, SPRING, SPACE, ROCK, BIKERS, CLIMBERS,
+  SEA, DINOS, JUNGLE, FAIRY, FOOD, SPORT, SCHOOL, MONSTERS,
+];

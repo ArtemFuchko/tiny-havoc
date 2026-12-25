@@ -4,7 +4,7 @@ import { aimSun, scene } from '../core/renderer';
 import { headingAt, pointAt } from '../maps/track';
 import { isLoaded, loadCar } from '../vehicles/library';
 import { animateParts, createModel, type CarModel } from '../vehicles/model';
-import { lookOf, type Spot } from '../garage/profile';
+import { lookOf, type Look, type Spot } from '../garage/profile';
 import type { CarSpec } from '../vehicles/specs';
 
 const SPOT = 26; // metres after the start line, so the arch stands in the background
@@ -23,15 +23,15 @@ export function closeShowroom(): void {
 }
 
 /** Parks the chosen car on the track for the menu. */
-export function showCar(spec: CarSpec, spot: Spot | null = null): void {
+export function showCar(spec: CarSpec, spot: Spot | null = null, look: Look = lookOf(spec.name)): void {
   focus = spot;
   closeShowroom();
   wanted = spec;
   if (!isLoaded(spec)) {
-    void loadCar(spec).then(() => wanted === spec && showCar(spec, spot));
+    void loadCar(spec).then(() => wanted === spec && showCar(spec, spot, look));
     return;
   }
-  model = createModel(spec, lookOf(spec.name), true);
+  model = createModel(spec, look, true);
   const p = pointAt(SPOT);
   model.root.position.set(p.x, p.y + 0.02, p.z);
   model.root.rotation.y = headingAt(SPOT);

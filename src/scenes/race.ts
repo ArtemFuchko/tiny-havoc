@@ -7,6 +7,7 @@ import { clearScreen, freeze, raceTime, splash, updateScreen } from '../core/scr
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
+import { rivalLook } from '../garage/stickers';
 import { headroom } from '../maps/roofs';
 import { GRASS, TRACK_LENGTH, plan } from '../maps/track';
 import { platform } from '../platform';
@@ -98,7 +99,7 @@ export function startRace(selected: number): void {
   const { player } = state;
   if (!player) return;
   for (const racer of state.racers) {
-    const model = createModel(racer.spec, racer.isPlayer ? lookOf(racer.spec.name) : {}, racer.isPlayer);
+    const model = createModel(racer.spec, racer.isPlayer ? lookOf(racer.spec.name) : rivalLook(racer.spec.name), racer.isPlayer);
     scene.add(model.root);
     models.set(racer, model);
     animateModel(racer, model, 0);

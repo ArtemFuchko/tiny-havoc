@@ -74,6 +74,18 @@ Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a
 
 Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Coins come from race results and hits and are saved in the browser.
 
+**Stickers**: 245 of them in 28 packs, all drawn in code. Eight packs of 15 follow the cars, but every sticker fits every car; 30 classics; 19 themes of 5 (holidays, seasons, space, rock, dinosaurs and so on). A tap tries a sticker on, buying is a separate button.
+
+| Rarity | Price |
+| --- | --- |
+| Common | 500 |
+| Rare | 1000 |
+| Epic | 2000 |
+| Legendary | 4000 |
+| Video | free for a video, at most one in 3 minutes, or 900 coins |
+
+A race pays 25 to 120 coins and 5 for every hit. On the game's own page a five second pause stands in for the video, real ones come with CrazyGames.
+
 ## Controls
 
 | Action | Desktop | Phone |
