@@ -59,15 +59,59 @@ const icyRoad = (): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h) =
 export const icyAsphalt = (): THREE.Material => new THREE.MeshStandardMaterial({ map: icyRoad(), roughness: 0.42, envMap: reflections, envMapIntensity: 0.35 });
 
 /** Fresh snow: almost white, blue in the hollows. */
-export const snowPicture = (): THREE.CanvasTexture => canvasTexture(512, 512, (c, w, h) => {
-  c.fillStyle = '#e9f0ff';
+export const snowPicture = (): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h) => {
+  c.fillStyle = '#e6eeff';
   c.fillRect(0, 0, w, h);
-  blots(c, w, h, 130, 31, (r) => ({ color: r() > 0.5 ? 'rgba(255,255,255,.16)' : 'rgba(150,180,245,.09)', rx: 14 + r() * 46, ry: 10 + r() * 30 }), 9);
+  blots(c, w, h, 130, 31, (r) => ({ color: r() > 0.5 ? 'rgba(255,255,255,.20)' : 'rgba(140,172,245,.11)', rx: 28 + r() * 92, ry: 20 + r() * 60 }), 16);
+  // Small waves left by the wind: a light crest and a blue shade under it.
   const random = seeded(4);
-  for (let i = 0; i < 700; i++) {
-    c.fillStyle = 'rgba(255,255,255,.9)';
-    c.fillRect(random() * w, random() * h, 1.6, 1.6);
+  blurred(c, 3, (l) => {
+    for (let i = 0; i < 120; i++) {
+      const [x, y, long] = [random() * w, random() * h, 40 + random() * 130];
+      for (const dx of [-w, 0, w]) for (const [dy, color] of [[0, 'rgba(255,255,255,.55)'], [7, 'rgba(128,160,236,.26)']] as const) {
+        l.strokeStyle = color;
+        l.lineWidth = 5;
+        l.beginPath();
+        l.moveTo(x + dx, y + dy);
+        l.quadraticCurveTo(x + dx + long / 2, y + dy - 9, x + dx + long, y + dy + 3);
+        l.stroke();
+      }
+    }
+  });
+  for (let i = 0; i < 1500; i++) {
+    c.fillStyle = random() > 0.25 ? 'rgba(255,255,255,.95)' : 'rgba(150,190,255,.8)';
+    const r = 1.4 + random() * 1.8;
+    c.fillRect(random() * w, random() * h, r, r);
   }
+});
+
+/** One old board with frost on it, grain along the picture. */
+export const frostyBoard = (): THREE.CanvasTexture => canvasTexture(128, 512, (c, w, h) => {
+  const random = seeded(63);
+  c.fillStyle = '#a87a5c';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 150; i++) {
+    c.fillStyle = random() > 0.5 ? `rgba(70,38,28,${0.08 + random() * 0.2})` : `rgba(240,205,170,${0.06 + random() * 0.16})`;
+    c.fillRect(random() * w, random() * h - 120, 1 + random() * 3, 80 + random() * 260);
+  }
+  for (let i = 0; i < 3; i++) for (const [r, color] of [[11, 'rgba(66,34,26,.75)'], [6, 'rgba(38,18,18,.85)']] as const) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(24 + i * 40, 90 + i * 150, r * 0.7, r * 1.7, 0, 0, 7);
+    c.fill();
+  }
+  c.fillStyle = '#3a2430';
+  c.fillRect(0, 0, 5, h);
+  c.fillRect(w - 5, 0, 5, h);
+  c.fillStyle = 'rgba(255,236,214,.5)';
+  c.fillRect(5, 0, 4, h);
+  for (const y of [26, h - 34]) for (const x of [30, 94]) {
+    c.fillStyle = '#4a4654';
+    c.fillRect(x, y, 9, 9);
+    c.fillStyle = '#c9cfe4';
+    c.fillRect(x, y, 5, 4);
+  }
+  blots(c, w, h, 26, 64, (r) => ({ color: `rgba(226,238,255,${0.12 + r() * 0.34})`, rx: 6 + r() * 26, ry: 10 + r() * 46 }), 4);
 });
 
 /** Frozen water: blue, with white cracks and snow blown over it. */
@@ -164,50 +208,5 @@ export const tunnelIce = (): THREE.CanvasTexture => canvasTexture(1024, 512, (c,
       c.lineTo(x + w / 14, y);
     }
     c.stroke();
-  }
-});
-
-/** Evening sky from the horizon up. */
-export const eveningSky = (): THREE.CanvasTexture => canvasTexture(1024, 512, (c, w, h) => {
-  const g = c.createLinearGradient(0, 0, 0, h);
-  for (const [k, color] of [[0, '#0d1e5e'], [0.25, '#17358c'], [0.42, '#2c5cc0'], [0.5, '#6f9ae6'], [1, '#6f9ae6']] as const) g.addColorStop(k, color);
-  c.fillStyle = g;
-  c.fillRect(0, 0, w, h);
-  const random = seeded(77);
-  for (let i = 0; i < 260; i++) {
-    c.fillStyle = `rgba(230,240,255,${0.2 + random() * 0.6})`;
-    const r = 0.5 + random() * 1.1;
-    c.fillRect(random() * w, random() * h * 0.36, r * 2, r * 2);
-  }
-  blurred(c, 12, (l) => {
-    for (let i = 0; i < 26; i++) {
-      l.fillStyle = 'rgba(170,200,255,.12)';
-      l.beginPath();
-      l.ellipse(random() * w, h * (0.22 + random() * 0.24), 60 + random() * 130, 8 + random() * 16, 0, 0, Math.PI * 2);
-      l.fill();
-    }
-  });
-});
-
-/** Far houses with lit windows, transparent above the roofs. */
-export const skyline = (): THREE.CanvasTexture => canvasTexture(2048, 256, (c, w, h) => {
-  const random = seeded(23);
-  c.clearRect(0, 0, w, h);
-  for (const [color, low, high, lit] of [['#3f66b8', 0.45, 0.9, 0.05], ['#2c4a96', 0.25, 0.62, 0.22]] as const) {
-    for (let x = 0; x < w;) {
-      const bw = Math.min(w - x, 46 + random() * 90);
-      const top = h * (1 - low - random() * (high - low));
-      c.fillStyle = color;
-      c.fillRect(x, top, bw + 1, h);
-      c.fillRect(x + bw * 0.2, top - 10 - random() * 12, bw * 0.16, 30);
-      c.fillStyle = 'rgba(225,236,255,.75)';
-      c.fillRect(x, top - 3, bw, 5);
-      for (let y = top + 14; y < h - 12; y += 20) for (let k = x + 8; k < x + bw - 12; k += 17) {
-        if (random() > lit) continue;
-        c.fillStyle = random() > 0.4 ? '#ffd27a' : '#f0a850';
-        c.fillRect(k, y, 7, 10);
-      }
-      x += bw;
-    }
   }
 });

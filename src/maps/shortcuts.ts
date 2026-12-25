@@ -4,11 +4,11 @@ import { pointAt, routeInfo } from './track';
 import { add } from './world';
 
 /** Simple planks for a narrow way; maps with their own bridges do not need it. */
-export function buildPlanks(route: number, color = '#c79352', uneven = 0): void {
+export function buildPlanks(route: number, color = '#c79352', uneven = 0, map: THREE.Texture | null = null): void {
   const { half } = routeInfo(route);
   const { from, to } = freePart(route, -1.5); // from the edge of the asphalt on
   const count = Math.round((to - from) / 2);
-  const planks = add(new THREE.InstancedMesh(new THREE.BoxGeometry(uneven ? 1.85 : 2.1, 0.5, half * 2 + 1), new THREE.MeshStandardMaterial({ color, roughness: 0.7 }), count));
+  const planks = add(new THREE.InstancedMesh(new THREE.BoxGeometry(uneven ? 1.85 : 2.1, 0.5, half * 2 + 1), new THREE.MeshStandardMaterial({ color, map, roughness: 0.7 }), count));
   const m = new THREE.Matrix4();
   for (let k = 0; k < count; k++) {
     const p = pointAt(from + 0.5 + (k / count) * (to - from - 1), route);

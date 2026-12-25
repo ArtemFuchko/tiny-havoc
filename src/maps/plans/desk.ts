@@ -15,7 +15,7 @@ export const DESK: TrackPlan = {
   ],
   jumps: [
     { at: 522, gap: 27, ramp: 18, lift: 2.8 }, // over the open drawer
-    { at: 1131, gap: 20, ramp: 16, lift: 2.6 }, // over spilled ink
+    { at: 1131, gap: 20, ramp: 16, lift: 2.6, wet: true }, // over spilled ink
   ],
   surfaces: [{ from: 14, to: 112, kind: 'mat' }],
   shortcuts: [

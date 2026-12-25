@@ -18,7 +18,7 @@ function buildBenches(): void {
   boxes(timber(2, 2), BENCHES.map(([x, z, w, d, top]) => [x, top - 3, z, w, 6, d] as const));
   const steel = new THREE.MeshStandardMaterial({ color: '#4d5668', roughness: 0.6 });
   boxes(steel, BENCHES.flatMap(([x, z, w, d, top]) => [-1, 1].flatMap((a) => [-1, 1].map((b) => [x + a * (w / 2 - 6), (top - 6 + FLOOR) / 2, z + b * (d / 2 - 6), 7, top - 6 - FLOOR, 7] as const))));
-  boxes(new THREE.MeshStandardMaterial({ color: '#6e4a34', roughness: 0.7 }), BENCHES.map(([x, z, w, d]) => [x, FLOOR + 9, z, w - 16, 3, d - 16] as const));
+  boxes(timber(2, 3), BENCHES.map(([x, z, w, d]) => [x, FLOOR + 9, z, w - 16, 3, d - 16] as const));
 }
 
 const PLACES: Partial<Record<PropName, readonly Place[]>> = {

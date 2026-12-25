@@ -5,13 +5,11 @@ import { HALF } from '../road';
 import { beside, sweep } from '../sweep';
 import { RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
 import { add } from '../world';
-import { paperSheet } from './surfaces';
+import { cardboard, paperSheet } from './surfaces';
 
 // What carries the paper road where it is not lying on the wood.
 const EDGE = RAIL + 2.4;
 const THICK = 2.4;
-
-const cardboard = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color: '#ea9a3c', roughness: 0.7, side: THREE.DoubleSide });
 
 /** Books carry the straight before the big jump and the place where the cars land. */
 export const onBooks = (metres: number): boolean => {
@@ -33,7 +31,10 @@ function buildEnds(): void {
       while (!pointAt(edge).solid) edge += metres === at ? -0.25 : 0.25;
       const p = pointAt(edge);
       const tall = metres === at ? lift + THICK : THICK;
-      const wall = add(new THREE.Mesh(new THREE.PlaneGeometry(EDGE * 2, tall), face));
+      const cut = new THREE.PlaneGeometry(EDGE * 2, tall);
+      const uv = cut.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.1 + uv.getY(i) * 0.1, uv.getX(i) * ((EDGE * 2) / 40)); // the part of the picture with the waves
+      const wall = add(new THREE.Mesh(cut, face));
       wall.position.copy(beside(p, 0, -tall / 2 - 0.02));
       wall.rotation.y = Math.atan2(-p.tz, p.tx) + Math.PI / 2;
     }

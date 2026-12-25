@@ -23,6 +23,7 @@ export interface Jump {
   gap: number; // length of the hole
   ramp?: number; // length of the ramp
   lift?: number; // height of its edge above the road
+  wet?: boolean; // whoever falls in takes some of it along on the glass
 }
 
 /** Another way between two places of the loop. */

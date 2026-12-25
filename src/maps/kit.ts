@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadPicture, loadShape } from '../core/models';
 import { reflections } from '../core/renderer';
+import { addGrain } from './detail';
 import { add } from './world';
 
 // Things from `art/props`. One paint picture per set, copies of a prop share one draw call.
@@ -19,6 +20,8 @@ const SETS = {
   case: ['pencilcase', 'ruler', 'ink'],
 } as const;
 type SetName = keyof typeof SETS;
+/** Under the bright lamps of these maps full red turns pink, so the paint is a little darker. */
+const DIM: Partial<Record<SetName, number>> = { redcar: 0.62, desk: 0.74, school: 0.84, books: 0.84, case: 0.84 };
 export type PropName = (typeof SETS)[SetName][number];
 /** Where a copy stands: place, size, turn around the vertical axis, lean along and across, in degrees; `long` stretches it lengthwise. */
 export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number; long?: number }
@@ -33,7 +36,8 @@ glowing.userData.shared = true;
 
 async function loadSet(set: SetName): Promise<void> {
   const [{ nodes }, map, data] = await Promise.all([loadShape(`maps/${set}`), loadPicture(`maps/${set}_color`, true), loadPicture(`maps/${set}_data`, false)]);
-  const paint = new THREE.MeshStandardMaterial({ map, roughnessMap: data, metalnessMap: data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.6 });
+  const paint = addGrain(new THREE.MeshStandardMaterial({ map, roughnessMap: data, metalnessMap: data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.6 }));
+  paint.color.setScalar(DIM[set] ?? 1);
   paint.userData.shared = true;
   nodes.forEach((node, name) => arrived.set(name, { node, paint }));
 }

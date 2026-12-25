@@ -9,7 +9,7 @@ import { beside, sweep, type Rib } from '../sweep';
 import { RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
 import { add } from '../world';
 import { CROSSING, DRAIN, HOLE, PUDDLE, TUNNEL, bumps } from './ground';
-import { frozenWater, icyAsphalt, wallStones } from './surfaces';
+import { frostyBoard, frozenWater, icyAsphalt, wallStones } from './surfaces';
 
 const inTunnel = (metres: number): boolean => metres > TUNNEL.from - 2 && metres < TUNNEL.to + 2;
 
@@ -104,7 +104,7 @@ function buildLane(route: number): void {
 
 /** Frozen boards with snow along both edges. */
 function buildPlank(route: number, snow: THREE.MeshLambertMaterial): void {
-  buildPlanks(route, '#b08468', 0.4);
+  buildPlanks(route, '#ffffff', 0.3, frostyBoard());
   const { half } = routeInfo(route);
   const { from, to } = freePart(route, 1);
   const plain = snow.clone();
