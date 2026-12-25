@@ -144,6 +144,9 @@ export function openMenu(): void {
   refresh();
 }
 
+/** The chosen car and its map are there. */
+export const menuReady = (): Promise<unknown> => Promise.allSettled([loadCar(spec()), mapReady()]);
+
 export function closeMenu(): void {
   el('#overlay').classList.add('hidden');
   stopTrying();

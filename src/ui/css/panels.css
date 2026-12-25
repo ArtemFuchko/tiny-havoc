@@ -1,3 +1,10 @@
+/* Key art while the first files are loading */
+#splash { position: fixed; inset: 0; z-index: 8; background: #1d1c26 center top / cover no-repeat; transition: opacity .45s, visibility 0s .45s; }
+#splash b { position: absolute; left: 50%; bottom: max(5vh, env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: clamp(20px, 7vh, 44px); font-style: italic; line-height: 1; paint-order: stroke fill; -webkit-text-stroke: .24em var(--ink); }
+#splash b::after { content: '...'; position: absolute; animation: dots 1.2s steps(4, jump-none) infinite; clip-path: inset(-20% 100% -20% -20%); }
+#splash.gone { opacity: 0; visibility: hidden; }
+@keyframes dots { from { clip-path: inset(-20% 100% -20% -20%); } to { clip-path: inset(-20% -30% -20% -20%); } }
+
 .row { display: flex; align-items: center; gap: 12px; }
 
 /* Pause */

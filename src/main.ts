@@ -14,7 +14,7 @@ import { render, resize } from './core/renderer';
 import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
 import { updateWorld } from './maps/world';
-import { buildMenu, closeMenu, openMenu, selectedCar } from './scenes/menu';
+import { buildMenu, closeMenu, menuReady, openMenu, selectedCar } from './scenes/menu';
 import { bindPause, isPaused } from './scenes/pause';
 import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
@@ -23,6 +23,7 @@ import { updateShowroom } from './scenes/showroom';
 import { el } from './ui/dom';
 import { needsRotation, watchOrientation } from './ui/orientation';
 import { bindSettings } from './ui/settings';
+import { liftSplash } from './ui/splash';
 
 const play = (car: number): void => {
   unlockAudio();
@@ -48,6 +49,7 @@ const toMenu = (): void => {
 bindResults(again, toMenu);
 bindPause(again, toMenu);
 openMenu();
+liftSplash(menuReady());
 startLoop((dt, real) => {
   if (needsRotation()) return;
   if (isPaused()) {
