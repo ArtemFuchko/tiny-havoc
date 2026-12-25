@@ -15,7 +15,7 @@ export const STREET: TrackPlan = {
   ],
   jumps: [
     { at: 818, gap: 27, ramp: 18, lift: 3 }, // over the hole in the roof of the tunnel
-    { at: 1148, gap: 23 }, // over a frozen puddle
+    { at: 1148, gap: 23, wet: true }, // over a frozen puddle
   ],
   shortcuts: [
     // Through an old boot: in at the gaping toe, out through the torn heel.

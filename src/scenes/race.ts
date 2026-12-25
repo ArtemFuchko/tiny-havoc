@@ -47,12 +47,23 @@ function touchDown(car: Racer): void {
 }
 
 const FALLEN = 3; // metres under the road
+let soaked = false; // once per fall
+
+/** Cold water freezes the glass, ink runs down it. */
+function fallIn(car: Racer): void {
+  const metres = car.progress % TRACK_LENGTH;
+  if (!plan.jumps.some(({ at, gap, wet }) => wet && metres > at - 5 && metres < at + gap + 5)) return;
+  if (plan.dirt === 'snow') freeze();
+  else if (!soaked) splash(plan.dirt, 5, 1.1);
+  soaked = true;
+}
 
 /** What the player's car throws onto the glass. */
 function dirtyGlass(car: Racer, dt: number): void {
   if (car.air) {
-    if (plan.dirt === 'snow' && car.y < car.road - FALLEN) freeze();
+    if (car.y < car.road - FALLEN) fallIn(car);
   } else if (!car.route && Math.abs(car.offset) > GRASS && car.speed > 22 && Math.random() < dt) splash(plan.dirt, 1, 0.55);
+  if (!car.air) soaked = false;
   updateScreen(car, dt);
   drawGlass();
 }
