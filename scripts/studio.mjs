@@ -64,14 +64,14 @@ export async function inStudio(width, height, work) {
       await loadCar(spec);
       return alone(createModel(spec, {}, false).root, eye, target, fov);
     };
-    /** A prop from art/props, as large as the picture allows. */
-    const propAlone = async (set, name, turn) => {
+    /** A prop from art/props, as large as the picture allows; `up` is how high the camera stands. */
+    const propAlone = async (set, name, turn, up = 1.5) => {
       const props = await kit.loadProps([set]);
       const group = new THREE.Group();
-      within(group, () => kit.put(props, name, [kit.spot(0, 0, 0, 4, turn)]));
+      within(group, () => [name].flat().forEach((one) => kit.put(props, one, [kit.spot(0, 0, 0, 4, turn)])));
       const box = new THREE.Box3().setFromObject(group);
       const [middle, reach] = [box.getCenter(new THREE.Vector3()), box.getSize(new THREE.Vector3()).length()];
-      return alone(group, [middle.x + reach * 0.9, middle.y + reach * 1.5, middle.z + reach * 1.9], middle.toArray(), 25);
+      return alone(group, [middle.x + reach * 0.9, middle.y + reach * up, middle.z + reach * 1.9], middle.toArray(), 25);
     };
     /** The cut picture in the middle of a square with a thick ink line around it. */
     const outlined = (cut, size, line) => {

@@ -1,4 +1,5 @@
-"""Photographs the toys: python shoot.py [names] -> src/assets/thumbs/tab_<name>.webp for the tabs, src/assets/icons/<name>.webp for the buttons.
+"""Photographs the toys: python shoot.py [names] -> src/assets/thumbs/tab_<name>.webp for the tabs, src/assets/icons/<name>.webp for the buttons,
+python shoot.py --stickers /tmp/stickers.json [ids] -> src/assets/stickers/<id>.webp, see stamps.py.
 Without a background, with the same ink line around them as every button has."""
 import math
 import os
@@ -20,10 +21,11 @@ import studio
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'src', 'assets')
 BIG, LINE = 416, 17  # the photograph and the ink line on it
+SAMPLES = 40
 INK = (34, 28, 38)
 TOYS = {**tabs.TOYS, **SKILLS, **SUPERS, **PRIZES}
 ASIDE = (10, 2.4, 3.2)  # where the camera stands for the buttons
-EYES = {**{f'cup{i}': (10, 1.3, 2.8) for i in range(7)}, 'box': (10, 3.4, 4.4), 'boxopen': (10, 3.0, 5.2), 'maps': (9, 1.2, 7.2), 'paint': (10, .8, 4.6), 'stickers': (10, .9, 1.6)}
+EYES = {**{f'cup{i}': (10, 1.3, 2.8) for i in range(7)}, 'box': (10, 3.4, 4.4), 'boxopen': (10, 3.0, 5.2), 'home': (10, 3.6, 3.4), 'maps': (9, 1.2, 7.2), 'paint': (10, .8, 4.6), 'stickers': (10, .9, 1.6)}
 
 
 def light(kind, energy, turn, **kw):
@@ -51,7 +53,7 @@ def photograph(name, path):
     light('sun', 3.0, (38, 22, 20), angle=.15)
     light('rim', 1.3, (60, 0, -120), angle=.3)
     s.render.engine = 'CYCLES'
-    s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = 40, True, 4
+    s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = SAMPLES, True, 4
     s.view_settings.view_transform = 'Standard'
     s.render.film_transparent = True
     s.render.resolution_x = s.render.resolution_y = BIG
@@ -88,14 +90,26 @@ def ink(path, size):
     return out.resize((size, size), Image.LANCZOS)
 
 
-for name in sys.argv[1:] or TOYS:
+def shoot(name, model, folder, size):
     bodywork.fresh()
     paint.SAMPLES['ao'] = 4
-    TOYS[name]()
+    model()
     raw = f'/tmp/toy_{name}.png'
     photograph(name, raw)
-    tab = name in tabs.TOYS
-    file = os.path.join(OUT, 'thumbs' if tab else 'icons', f'{"tab_" if tab else ""}{name}.webp')
+    file = os.path.join(OUT, folder, f'{"tab_" if folder == "thumbs" else ""}{name}.webp')
     os.makedirs(os.path.dirname(file), exist_ok=True)
-    ink(raw, 208 if tab else 176).save(file, quality=88, method=6)
-    print(name, f'{os.path.getsize(file) / 1024:.1f} KB')
+    ink(raw, size).save(file, quality=88, method=6)
+    print(name, f'{os.path.getsize(file) / 1024:.1f} KB', flush=True)
+
+
+names = sys.argv[1:]
+if names[:1] == ['--stickers']:  # all of them, or the ones that are named
+    import stamps
+    drawings = stamps.load(names[1])
+    SAMPLES, ASIDE = 24, (10, 1.5, 2.5)
+    for name in names[2:] or drawings:
+        shoot(name, drawings[name], 'stickers', 240)
+else:
+    for name in names or TOYS:
+        tab = name in tabs.TOYS
+        shoot(name, TOYS[name], 'thumbs' if tab else 'icons', 208 if tab else 176)

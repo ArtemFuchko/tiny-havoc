@@ -13,7 +13,7 @@ import { callStrike } from './strike';
 export const MAX_CHARGES = 3;
 const SUPER_TIME = 35; // seconds to fill the meter for the leader
 const LAST_PLACE_BONUS = 0.4; // the last car fills it this much faster
-const TURBO_TIME = 2;
+const TURBO_TIME = 1;
 const RAM_TIME = 3;
 const THROW = 42; // sideways speed of a car caught by the plough, m/s
 const CONFUSE_TIME = 2;

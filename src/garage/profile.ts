@@ -79,10 +79,12 @@ export const VIDEO_COINS = 100;
 /** Seconds until the next video, 0 when it is possible now. */
 export const videoWait = (): number => Math.max(0, Math.ceil((profile.nextVideo - Date.now()) / 1000));
 
-/** The player has watched a video to the end: a sticker, or coins when no sticker is named. */
-export function rewardVideo(id?: StickerId): void {
-  if (!id) profile.coins += VIDEO_COINS;
-  else giveSticker(id);
+export type VideoPrize = 'coins' | { sticker: StickerId };
+
+/** The player has watched a video to the end. */
+export function rewardVideo(prize: VideoPrize): void {
+  if (prize === 'coins') profile.coins += VIDEO_COINS;
+  else giveSticker(prize.sticker);
   profile.nextVideo = Date.now() + VIDEO_PAUSE;
   save();
 }

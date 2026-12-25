@@ -47,10 +47,10 @@ export function stickerImage(id: StickerId, size = 256): HTMLCanvasElement {
   return picture;
 }
 
-const thumbs = new Map<StickerId, HTMLCanvasElement>();
-/** Small picture for the shop, painted once. */
-export function stickerThumb(id: StickerId): HTMLCanvasElement {
-  const known = thumbs.get(id) ?? stickerImage(id, 144);
-  thumbs.set(id, known);
-  return known;
+const toys = import.meta.glob<string>('../assets/stickers/*.webp', { query: '?url', import: 'default', eager: true });
+/** The same sticker as a toy: what lies in the shop and in the surprise box. On a car it is printed flat. */
+export function stickerToy(id: StickerId): HTMLElement {
+  const url = toys[`../assets/stickers/${id}.webp`];
+  if (!url) return stickerImage(id, 240); // a new sticker without its photograph yet
+  return Object.assign(new Image(), { src: url, alt: '', draggable: false, decoding: 'async' });
 }

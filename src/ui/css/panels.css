@@ -9,7 +9,7 @@
 
 /* Pause */
 #pause { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1.8vh, 16px); background: color-mix(in srgb, var(--skin-dark) 34%, #120f18d8); }
-#pause h1 { font-size: clamp(44px, 17vh, 130px); transform: rotate(-3deg); margin-bottom: .06em; }
+#pause h1 { font-size: clamp(44px, 17vh, 130px); transform: rotate(-3deg); margin-bottom: -.06em; }
 #resume { --h: clamp(74px, 23vh, 124px); --text: .38; }
 #pause .mid { --h: clamp(60px, 18vh, 96px); --text: .3; }
 #pause .row { gap: 6px; }

@@ -90,10 +90,36 @@ test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
   expect(saved[1].coins > 100 || saved[1].owned.length === 1).toBe(true);
 });
 
+test('stars repair the garage', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('tiny-havoc')) localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 100 }));
+  });
+  await page.goto('/?track=garage&car=tank');
+  await expect(page.locator('[data-tab=home]')).toHaveClass(/waiting/, { timeout: SLOW });
+  await page.locator('[data-tab=home]').click();
+  await expect(page.locator('.mark')).toHaveCount(3);
+  await page.locator('#options .repair').first().click();
+  await page.locator('.offer .plate').click();
+  await expect(page.locator('#coins')).toHaveText('40');
+  await expect(page.locator('.home-way b')).toHaveText('1 / 12');
+  await page.locator('#options .repair').first().click();
+  await expect(page.locator('#info .missing')).toContainText('50 more');
+  await page.reload();
+  await page.locator('[data-tab=home]').click();
+  await expect(page.locator('.home-way b')).toHaveText('1 / 12');
+  expect(errors).toEqual([]);
+});
+
 test('a computer needs no mouse', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have no keys');
   await page.goto('/?track=garage&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.keyboard.press('Digit3');
+  await expect(page.locator('#options .repair')).toHaveCount(3);
   await page.keyboard.press('Digit1');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
@@ -112,7 +138,7 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?track=school&car=military');
+  await page.goto('/?track=school&car=military&build');
   await page.locator('[data-tab=maps]').click();
   await page.locator('.option.build').click();
   await expect(page.locator('#builder')).toBeVisible({ timeout: SLOW });
@@ -134,7 +160,7 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
   expect((await snap(page)).running).toBe(true);
   expect(errors).toEqual([]);
   // It is still there after the page has been opened again.
-  await page.goto('/?track=school&car=military');
+  await page.goto('/?track=school&car=military&build');
   await page.locator('[data-tab=maps]').click();
   await page.locator('.flip.down').click();
   await expect(page.locator('#options .active')).toHaveAttribute('aria-label', 'School desk 1');
@@ -145,7 +171,7 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
     world.tracks = ['School desk 1', 'My road', 'School desk 5', 'School desk 2', 'Another'].map((name) => ({ drawn, plan: { ...plan, name } }));
     localStorage.setItem('tiny-havoc-desk', JSON.stringify(world));
   });
-  await page.goto('/?track=school&car=military');
+  await page.goto('/?track=school&car=military&build');
   await page.locator('[data-tab=maps]').click();
   await page.locator('.option.build').click();
   await expect(page.locator('#builder')).toBeVisible({ timeout: SLOW });

@@ -1,4 +1,4 @@
-import { ownTracks } from '../builder/store';
+import { BUILDING, ownTracks } from '../builder/store';
 import { MAPS } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { named, option } from '../ui/option';
@@ -49,9 +49,11 @@ function worldCard(world: TrackPlan, chosen: TrackPlan, pick: (plan: TrackPlan) 
   return stack;
 }
 
-/** The way to the desk where tracks are made, then the worlds. */
+/** The worlds; in front of them the way to the desk where tracks are made. */
 export function mapOptions(chosen: TrackPlan, pick: (plan: TrackPlan) => void, onBuild: (track: TrackPlan | null) => void): HTMLElement[] {
+  const worlds = MAPS.map((world) => worldCard(world, chosen, pick));
+  if (!BUILDING) return worlds;
   const build = option('Build your own track', false, '#f0a52a', () => onBuild(isOwn(chosen) ? chosen : null), 'build');
   build.append(picture(tabToy('maps', '')), named('BUILD'));
-  return [build, ...MAPS.map((world) => worldCard(world, chosen, pick))];
+  return [build, ...worlds];
 }

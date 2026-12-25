@@ -63,9 +63,9 @@
 #gift-prize { display: none; }
 .open #gift-prize { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: clamp(150px, 48vh, 330px); aspect-ratio: 1; border: 6px solid var(--ink); border-radius: 26px; background: radial-gradient(#fff, var(--tier)); box-shadow: 0 9px 0 var(--ink), 0 0 70px var(--tier); animation: prize .55s cubic-bezier(.2, 1.7, .5, 1) .12s both; }
 @keyframes prize { from { transform: translateX(-26vw) scale(.1) rotate(-50deg); } }
-#gift-prize canvas { width: 72%; }
+#gift-prize :is(img, canvas) { width: 80%; margin-bottom: -4%; }
 #gift-prize .coin { width: 52%; height: 52%; }
-#gift-prize b { font-size: clamp(22px, 7.4vh, 46px); font-style: italic; line-height: 1; paint-order: stroke fill; -webkit-text-stroke: .24em var(--ink); }
+#gift-prize b { font-size: clamp(22px, 7.4vh, 46px); font-style: italic; line-height: 1; paint-order: stroke fill; -webkit-text-stroke: .24em var(--ink); padding: .15em .4em; margin: -.15em 0; }
 #gift-go { --h: clamp(64px, 20vh, 108px); --text: .36; }
 @media (orientation: portrait) { .halves { grid-template-columns: 1fr; } #gains { left: 20px; right: 20px; top: 20px; bottom: auto; width: auto; } .open #gift-box { left: 50%; top: 9%; } }
 @media (prefers-reduced-motion: reduce) { #gift::before, .closed #gift-box, .open #gift-box, #league-button::after { animation: none !important; } }
