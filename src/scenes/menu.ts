@@ -1,6 +1,5 @@
 import { quality, setQuality } from '../core/quality';
-import { PAINTS, buySticker, changeLook, coins, lastCar, lastMap, lookOf, owns, rememberCar, rememberMap, type Spot } from '../garage/profile';
-import { STICKERS, stickerImage, type Sticker } from '../garage/stickers';
+import { PAINTS, changeLook, coins, lastCar, lastMap, lookOf, rememberCar, rememberMap } from '../garage/profile';
 import { ABILITY_INFO, abilityIcon } from '../ui/abilityInfo';
 import { el } from '../ui/dom';
 import { pips } from '../ui/tags';
@@ -9,10 +8,10 @@ import { SPECS, type CarSpec } from '../vehicles/specs';
 import { MAPS, mapFromAddress, mapReady, openMap } from '../maps/circuit';
 import { buildPickups } from '../weapons/pickups';
 import { closeShowroom, showCar } from './showroom';
+import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
 
 type Tab = 'maps' | 'cars' | 'paint' | 'stickers';
 let tab: Tab = 'cars';
-let spot: Spot = 'hood';
 let selected = SPECS[lastCar()] ? lastCar() : 0;
 
 let map = mapFromAddress() ?? MAPS.find(({ name }) => name === lastMap()) ?? MAPS[0]!;
@@ -67,33 +66,6 @@ function paintOptions(): HTMLElement[] {
   });
 }
 
-function stickerOption(sticker: Sticker): HTMLElement {
-  const { id, name, price } = sticker;
-  const look = lookOf(spec().name)[spot];
-  const mine = owns(id);
-  const button = option(mine ? name : `${name}, ${price} coins`, look === id, () => {
-    if (mine || buySticker(id, price)) changeLook(spec().name, { [spot]: id });
-  }, 'sticker');
-  const image = document.createElement('img');
-  image.src = stickerImage(id).toDataURL();
-  image.alt = '';
-  button.append(image);
-  if (!mine) {
-    const tag = document.createElement('b');
-    tag.textContent = String(price);
-    button.append(tag);
-    button.disabled = coins() < price;
-  }
-  return button;
-}
-
-function stickerOptions(): HTMLElement[] {
-  const look = lookOf(spec().name)[spot];
-  const none = option('No sticker', !look, () => changeLook(spec().name, { [spot]: null }), 'sticker');
-  none.textContent = 'NONE';
-  return [none, ...STICKERS.map(stickerOption)];
-}
-
 /** Speed, armor and both buttons of the chosen car. */
 function statsCard({ speed, armor, action, super: ultimate }: CarSpec): string {
   const row = (kind: string, id: typeof action | typeof ultimate): string =>
@@ -119,15 +91,16 @@ function refresh(): void {
     buildPickups();
     waitForFiles();
   }
-  const lists: Record<Tab, () => HTMLElement[]> = { maps: mapOptions, cars: carOptions, paint: paintOptions, stickers: stickerOptions };
+  const lists: Record<Tab, () => HTMLElement[]> = { maps: mapOptions, cars: carOptions, paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
+  if (tab !== 'stickers') stopTrying();
+  el('#stats').innerHTML = tab === 'cars' ? statsCard(spec()) : '';
   el('#options').className = tab;
   el('#options').replaceChildren(...lists[tab]());
-  el('#stats').innerHTML = tab === 'cars' ? statsCard(spec()) : '';
   el('#coins').textContent = String(coins());
-  el('#spots').classList.toggle('hidden', tab !== 'stickers');
+  for (const id of ['#spots', '#packs']) el(id).classList.toggle('hidden', tab !== 'stickers');
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === spot));
-  showCar(spec(), tab === 'stickers' ? spot : null);
+  document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === shopSpot()));
+  showCar(spec(), tab === 'stickers' ? shopSpot() : null, wearing(spec().name));
 }
 
 export function buildMenu(onStart: (car: number) => void): void {
@@ -135,10 +108,7 @@ export function buildMenu(onStart: (car: number) => void): void {
     tab = b.dataset.tab as Tab;
     refresh();
   }));
-  document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => {
-    spot = b.dataset.spot as Spot;
-    refresh();
-  }));
+  bindShop(refresh);
   el('[data-tab=maps]').hidden = MAPS.length < 2; // nothing to choose yet
   el('#start').onclick = () => onStart(selected);
   const showQuality = (): void => {
@@ -158,6 +128,7 @@ export function openMenu(): void {
 
 export function closeMenu(): void {
   el('#overlay').classList.add('hidden');
+  stopTrying();
   closeShowroom();
 }
 

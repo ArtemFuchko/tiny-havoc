@@ -3,7 +3,7 @@ import type { StickerId } from './stickers';
 /** How the player dressed one car. No paint means the factory colour, `null` means no sticker. */
 export interface Look { paint?: string; hood?: StickerId | null; doors?: StickerId | null }
 export type Spot = 'hood' | 'doors';
-interface Profile { coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string }
+interface Profile { coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string; nextVideo: number }
 
 export const PAINTS = ['#dc1c17', '#ff7a10', '#ffc107', '#7cc51e', '#13884a', '#12a7b8', '#1257e6', '#6a1fd0', '#f73fa2', '#f2f0ea', '#8a8f9c', '#25242b'] as const;
 
@@ -13,7 +13,7 @@ const HIT_BONUS = 5;
 
 /** Storage may be blocked inside an iframe; the game then simply forgets things after a reload. */
 function load(): Profile {
-  const fresh: Profile = { coins: 100, owned: [], looks: {}, car: 0, map: '' };
+  const fresh: Profile = { coins: 100, owned: [], looks: {}, car: 0, map: '', nextVideo: 0 };
   try {
     return { ...fresh, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>) };
   } catch {
@@ -33,6 +33,7 @@ function save(): void {
 
 export const coins = (): number => profile.coins;
 export const owns = (id: StickerId): boolean => profile.owned.includes(id);
+export const ownedStickers = (): readonly StickerId[] => profile.owned;
 export const lookOf = (car: string): Look => profile.looks[car] ?? {};
 export const lastCar = (): number => profile.car;
 
@@ -60,6 +61,18 @@ export function buySticker(id: StickerId, price: number): boolean {
   profile.owned.push(id);
   save();
   return true;
+}
+
+const VIDEO_PAUSE = 3 * 60_000; // milliseconds between two stickers for a video
+
+/** Seconds until the next sticker for a video, 0 when it is possible now. */
+export const videoWait = (): number => Math.max(0, Math.ceil((profile.nextVideo - Date.now()) / 1000));
+
+/** The player has watched a video to the end. */
+export function earnSticker(id: StickerId): void {
+  if (!owns(id)) profile.owned.push(id);
+  profile.nextVideo = Date.now() + VIDEO_PAUSE;
+  save();
 }
 
 /** Pays for a finished race and returns the amount. */
