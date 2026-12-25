@@ -15,14 +15,14 @@ This is the single source of rules. `CLAUDE.md` only points here. Read it before
 | --- | --- | --- |
 | `src/main.ts` | Wiring only | Any game logic |
 | `src/core/` | Renderer, camera, loop, input, shared state and types, math, effects, `screen` (what happens on the glass, pure data), `lens` and `streaks` (draw it over the frame), `models` (loads files made by `art/`) | Game rules |
-| `src/scenes/` | Menu, `stickerShop`, showroom, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
+| `src/scenes/` | Menu, `stickerShop`, showroom, `pause`, results, `race` (screen side of a race), `rules` (grid and one step of a race, no screen) | Physics, drawing |
 | `src/vehicles/` | `specs` (roster), `physics` (handling), `flight` (ramps, falls, landing), `library` (loads the models), `model` (puts a car together), `moves` (swinging and waving parts), `materials` (paint, repainting, stickers), `exhaust` | Track, weapons |
 | `src/maps/` | `plans/` (one file per map: points, heights, jumps, shortcuts), `plan` (what a map can say), `sizes`, `track` (geometry maths), `heights`, `forks` (a shortcut takes its heights from the main road), `borders` (where barriers open), `roofs` (the camera stays under them), `road`, `sweep` (pulls a shape along the road), `gantry`, `jumps` (arrows and sides of ramps), `textures`, `world` (holds the current map), `circuit` (list of maps, swapping), `kit` (props from `art/`), `detail` (fine grain over big props), `pieces` (boxes, light), one folder of surroundings per map (`stadium/`, `garage/`, `street/`, `desk/`) | Cars |
 | `src/garage/` | `profile` (coins, saved paint and stickers), `stickers` (rarity, prices, pictures), `pen` (drawing language, a square of 100 by 100, y down), `packs/` (one file per pack or group of themes) | Car models, menu |
 | `src/weapons/` | `abilities` (what both buttons do, charges, super meter), `projectiles`, `hazards` (oil, air strike), `damage` (armor, spin, shield), `pickups`, `threats`, `looks` | Driving |
 | `src/audio/` | `sounds`: every effect is synthesised in code | |
 | `src/ai/` | `rivals` (steering, dodging), `tactics` (when to press a button); drives through the same `vehicles/physics` as the player | Its own physics |
-| `src/ui/` | HUD, minimap, `glass` (snow, oil, ice on the screen), `tags` (over cars and the warning), `abilityInfo` (names, icons), rotate screen, styles, DOM helpers | Game rules |
+| `src/ui/` | HUD, minimap, `glass` (snow, oil, ice on the screen), `tags` (over cars and the warning), `abilityInfo` (names, hints), `infoCard`, `settings` (sound, graphics), `thumbs`, rotate screen, `css/` (`base` for everything shared, then `race`, `menu`, `panels`), `skins/` (buttons in the style of every car: `shapes` cut them, `materials` paint them, `extras` add spikes and bows, `icons` are the pictures, `dress` hands them to CSS) | Game rules |
 | `src/platform/` | CrazyGames integration | |
 | `src/assets/` | Images, 3D models, sounds. `cars/` and `maps/` are generated, never edit them by hand | Code |
 | `art/` | Scripts that model, paint and bake cars and map props, see `art/README.md` | Game code |
@@ -37,6 +37,8 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - Two buttons: ACTION costs a charge, SUPER fills by itself. What they do belongs to the car, a crate gives the same charge to everyone. Only Speedster can speed up with ACTION.
 - The weapon must be visible on the body, so a car can be recognised by its look.
 - A new sticker is one line in a pack: id, name, rarity (0 is for a video), parts. Ids are saved in players' browsers, never rename them. No real brands and no known characters.
+- The interface wears the chosen car: buttons and plates are `.knob` and `.plate` with the pictures of `skins/`, everything to read lies on paper (`.card`, `.chip`). Their places are the same for all cars. No plain CSS buttons, no other fonts, no text under 11 px.
+- `node scripts/thumbs.mjs` takes the small pictures of cars and maps again after they have changed.
 - Each car has its own pattern. Paint and stickers (hood and doors only) never change the car's pattern, shape or strength.
 - All cars together stay under 6 MB of downloads and under 25 000 triangles each; far cars use the light version.
 - No power upgrades. After any change to speed, armor, weapons, AI or a map run `npm run balance -- 1500 <map>` for every map: every car should win about 12.5% of bot races (10 to 15% is fine).

@@ -3,6 +3,7 @@ import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf } from '../garage/profile';
 import { el } from '../ui/dom';
+import { carThumb, picture } from '../ui/thumbs';
 
 // The table after the finish. It fills up while the other cars are still arriving.
 const ENDING = ['th', 'st', 'nd', 'rd'] as const;
@@ -28,7 +29,7 @@ function rowOf(car: Racer, place: number, fresh: boolean): HTMLElement {
   row.classList.toggle('fresh', fresh);
   row.style.setProperty('--paint', (car.isPlayer ? lookOf(car.spec.name).paint : undefined) ?? car.spec.color);
   const cell = (tag: string, text: string): HTMLElement => Object.assign(document.createElement(tag), { textContent: text });
-  row.append(cell('b', car.finished ? String(place) : ''), cell('span', car.isPlayer ? `${car.spec.name} (YOU)` : car.spec.name), cell('time', car.finished ? raceClock(car.time) : 'racing'));
+  row.append(cell('b', car.finished ? String(place) : ''), picture(carThumb(car.spec.name)), cell('span', car.isPlayer ? `${car.spec.name} (YOU)` : car.spec.name), cell('time', car.finished ? raceClock(car.time) : 'racing'));
   return row;
 }
 
@@ -47,7 +48,6 @@ export function updateResults(): void {
 
 export function showResults(place: number, prize: number): void {
   el('#result-title').textContent = place === 1 ? 'YOU WIN!' : `${place}${ENDING[place] ?? 'th'} PLACE`;
-  el('#result-copy').textContent = 'You earned';
   el('#result-coins').textContent = String(prize);
   shown = '';
   arrived = 0;
