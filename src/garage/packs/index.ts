@@ -1,8 +1,9 @@
 import type { Part } from '../pen';
+import { SPEEDSTER } from './speedster';
 
 /** How rare a sticker is. 0 costs a video, or coins for those who do not want one. */
 export type Tier = 0 | 1 | 2 | 3 | 4;
 export type Drawn = readonly [id: string, name: string, tier: Tier, parts: readonly Part[]];
 export interface Pack { id: string; name: string; color: string; stickers: readonly Drawn[] }
 
-export const PACKS: readonly Pack[] = [];
+export const PACKS: readonly Pack[] = [SPEEDSTER];
