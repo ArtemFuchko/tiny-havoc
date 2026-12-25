@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 
-/** Runs `work(page)` with `window.studio` ready: the renderer, maps, `carAlone()` and `outlined()`. */
+/** Runs `work(page)` with `window.studio` ready: the renderer, maps, `carAlone()`, `propAlone()` and `outlined()`. */
 export async function inStudio(width, height, work) {
   const server = await createServer({ server: { port: 5197 }, logLevel: 'error' });
   await server.listen();
@@ -21,6 +21,8 @@ export async function inStudio(width, height, work) {
     const { loadCar } = await import('/src/vehicles/library.ts');
     const { createModel } = await import('/src/vehicles/model.ts');
     const circuit = await import('/src/maps/circuit.ts');
+    const kit = await import('/src/maps/kit.ts');
+    const { within } = await import('/src/maps/world.ts');
     R.renderer.setPixelRatio(1);
     R.resize();
     const glass = R.renderer.domElement;
@@ -39,18 +41,15 @@ export async function inStudio(width, height, work) {
       R.camera.updateProjectionMatrix();
       R.aimSun(target[0], target[2], target[1]);
     };
-    /** A car cut out of its background. The same picture on black and on white tells how transparent every point is. */
-    const carAlone = async (name, eye, target, fov) => {
-      const spec = SPECS.find((s) => s.name === name);
-      await loadCar(spec);
-      const model = createModel(spec, {}, false);
-      model.root.traverse((o) => { if (o.material?.transparent) o.visible = false; });
-      R.scene.add(model.root);
+    /** Something cut out of its background. The same picture on black and on white tells how transparent every point is. */
+    const alone = (object, eye, target, fov) => {
+      object.traverse((o) => { if (o.material?.transparent) o.visible = false; });
+      R.scene.add(object);
       R.setMood({ haze: '#000000', near: 900, far: 1000, sky: '#ffffff', ground: '#b0a0a0', ambient: 2.4, sun: '#fff2dc', power: 3 });
       look(eye, target, fov);
       R.aimSun(0, 0, 0);
       const [black, white] = [read('#000000'), read('#ffffff')];
-      R.scene.remove(model.root);
+      R.scene.remove(object);
       for (let i = 0; i < black.data.length; i += 4) {
         const alpha = 255 - Math.max(0, white.data[i + 1] - black.data[i + 1]);
         for (let k = 0; k < 3; k++) black.data[i + k] = alpha ? Math.min(255, (black.data[i + k] * 255) / alpha) : 0;
@@ -59,6 +58,20 @@ export async function inStudio(width, height, work) {
       const cut = Object.assign(document.createElement('canvas'), { width: black.width, height: black.height });
       cut.getContext('2d').putImageData(black, 0, 0);
       return cut;
+    };
+    const carAlone = async (name, eye, target, fov) => {
+      const spec = SPECS.find((s) => s.name === name);
+      await loadCar(spec);
+      return alone(createModel(spec, {}, false).root, eye, target, fov);
+    };
+    /** A prop from art/props, as large as the picture allows. */
+    const propAlone = async (set, name, turn) => {
+      const props = await kit.loadProps([set]);
+      const group = new THREE.Group();
+      within(group, () => kit.put(props, name, [kit.spot(0, 0, 0, 4, turn)]));
+      const box = new THREE.Box3().setFromObject(group);
+      const [middle, reach] = [box.getCenter(new THREE.Vector3()), box.getSize(new THREE.Vector3()).length()];
+      return alone(group, [middle.x + reach * 0.9, middle.y + reach * 1.5, middle.z + reach * 1.9], middle.toArray(), 25);
     };
     /** The cut picture in the middle of a square with a thick ink line around it. */
     const outlined = (cut, size, line) => {
@@ -81,7 +94,7 @@ export async function inStudio(width, height, work) {
       c.drawImage(cut, ...place);
       return out;
     };
-    window.studio = { THREE, R, SPECS, glass, look, carAlone, outlined, ...circuit };
+    window.studio = { THREE, R, SPECS, glass, look, carAlone, propAlone, outlined, ...circuit };
   }, font);
   try {
     await work(page);

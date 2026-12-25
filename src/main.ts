@@ -5,6 +5,7 @@ import './ui/css/base.css';
 import './ui/css/race.css';
 import './ui/css/menu.css';
 import './ui/css/panels.css';
+import './ui/css/builder.css';
 import { unlockAudio } from './audio/sounds';
 import { bindInput } from './core/input';
 import { drawLens } from './core/lens';
@@ -13,9 +14,16 @@ import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
+import { mapReady, openMap } from './maps/circuit';
+import { DESK } from './maps/plans/desk';
 import { updateWorld } from './maps/world';
-import { buildMenu, closeMenu, menuReady, openMenu, selectedCar } from './scenes/menu';
+import { buildMenu, chooseMap, closeMenu, menuReady, openMenu, selectedCar } from './scenes/menu';
+import { bindBuilder, isBuilding, openBuilder } from './scenes/builder';
+import { builderPicture } from './scenes/builderView';
 import { bindPause, isPaused } from './scenes/pause';
+import type { TrackPlan } from './maps/plan';
+import { loadAllCars } from './vehicles/library';
+import { buildPickups } from './weapons/pickups';
 import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
@@ -39,7 +47,24 @@ bindSettings();
 joinTelegram();
 resize();
 new ResizeObserver(resize).observe(el('#game')); // also when a browser bar slides in or out
-buildMenu(play);
+/** The player goes to the desk to build and comes back with a track to race on, or without one. */
+const build = async (track: TrackPlan | null): Promise<void> => {
+  unlockAudio();
+  chooseMap(track ?? DESK);
+  closeMenu();
+  openMap(DESK);
+  buildPickups();
+  document.body.classList.add('fetching');
+  await mapReady();
+  document.body.classList.remove('fetching');
+  openBuilder(track);
+};
+bindBuilder((track, race) => {
+  chooseMap(track ?? DESK);
+  openMenu();
+  if (race) void menuReady().then(loadAllCars).then(() => play(selectedCar()));
+});
+buildMenu(play, (track) => void build(track));
 const again = (): void => play(selectedCar());
 const toMenu = (): void => {
   stopRace();
@@ -52,6 +77,10 @@ openMenu();
 liftSplash(menuReady());
 startLoop((dt, real) => {
   if (needsRotation()) return;
+  if (isBuilding()) {
+    if (builderPicture()) render();
+    return;
+  }
   if (isPaused()) {
     render(); // the picture stays, also when the window changes its size
     drawLens();

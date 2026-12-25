@@ -3,7 +3,7 @@ import { useButtons } from '../ai/tactics';
 import { clamp } from '../core/math';
 import { standings, state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
-import { LAPS, TRACK_LENGTH, headingAt, indexAt, pointAt } from '../maps/track';
+import { LAPS, TRACK_LENGTH, headingAt, indexAt, plan, pointAt } from '../maps/track';
 import { collide, drive } from '../vehicles/physics';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { ramContact, updateAbilities } from '../weapons/abilities';
@@ -32,6 +32,33 @@ function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
     armor: spec.armor, charges: 1, superMeter: 0, corner: 0, cooldown: 0,
     turbo: 0, ram: 0, pulled: 0, stun: 0, jolt: 0, immune: 0, shield: 0, confused: 0,
   };
+}
+
+const WEAK = 0.82; // every second car of the test drive is this much slower
+const TEST = 1 / 40;
+/**
+ * Eight cars drive one lap of the current track without weapons, to find out whether it can be driven.
+ * `falls` counts for every jump who fell into the hole, `stuck` tells that somebody did not come round.
+ */
+export function testDrive(): { falls: number[]; stuck: boolean } {
+  const cars = SPECS.map((spec, slot) => createRacer(spec, slot, false));
+  cars.forEach((car, i) => (car.top *= i % 2 ? WEAK : 1));
+  const falls = plan.jumps.map(() => 0);
+  const down = new Set<Racer>();
+  state.racers = cars;
+  const limit = (TRACK_LENGTH / 20 + 15) / TEST;
+  for (let k = 0; k < limit && cars.some((c) => c.progress < TRACK_LENGTH); k++) for (const car of cars) {
+    drive(car, steerRival(car, TEST), TEST);
+    const fallen = car.air && car.y < car.road - 3.5;
+    if (fallen && !down.has(car)) {
+      const hole = plan.jumps.findIndex(({ at, gap }) => Math.abs((car.progress % TRACK_LENGTH) - at - gap / 2) < gap / 2 + 12);
+      if (hole >= 0) falls[hole] = (falls[hole] ?? 0) + 1;
+      down.add(car);
+    } else if (!car.air) down.delete(car);
+  }
+  const stuck = cars.some((c) => c.progress < TRACK_LENGTH);
+  state.racers = [];
+  return { falls, stuck };
 }
 
 /** All eight cars always race: the player takes one, rivals take the other seven, the grid is random. */

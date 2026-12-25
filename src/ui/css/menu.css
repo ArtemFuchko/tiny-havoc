@@ -42,6 +42,8 @@
 .option b { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: clamp(11px, 3.5vh, 17px); --stroke: .28em; pointer-events: none; }
 .option.active { transform: translateY(-4px); box-shadow: 0 0 0 4px var(--yellow), 0 9px 0 4px var(--ink); }
 .maps .option { --wide: 1.75; }
+.maps .option.build { position: sticky; left: 6px; z-index: 1; --wide: 1.05; padding-bottom: 16px; }
+.maps .option.build img { object-fit: contain; }
 .paint .option { --tall: clamp(54px, 16vh, 88px); --wide: .86; border-radius: 48% 52% 46% 54% / 56% 52% 48% 44%; }
 .paint .option:first-child { --wide: 1.2; }
 .paint .option b { bottom: 38%; font-size: clamp(11px, 3vh, 14px); }

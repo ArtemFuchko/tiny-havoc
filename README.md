@@ -133,7 +133,9 @@ Every time the game opens, the car and the map are dealt at random, never the sa
 
 `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track, `?car=tank` opens a car.
 
-Next: toy-world tracks, music, online races, CrazyGames release.
+MAPS → BUILD opens the school desk from above (first version): put books, pencils and other things on it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, saved in the browser. Things are free for now.
+
+Next: building in the other two worlds, prices for things, tracks of friends, music, online races, CrazyGames release.
 
 ## Run locally
 
@@ -153,6 +155,7 @@ src/
   vehicles/  car roster, physics, model loading, moving parts, repainting
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
+  builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map
   ai/        rival driving and tactics
   ui/        HUD, tags, minimap, styles (`css/`), buttons in the style of every car (`skins/`)

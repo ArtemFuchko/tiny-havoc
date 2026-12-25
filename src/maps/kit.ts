@@ -23,6 +23,8 @@ type SetName = keyof typeof SETS;
 /** Under the bright lamps of these maps full red turns pink, so the paint is a little darker. */
 const DIM: Partial<Record<SetName, number>> = { redcar: 0.62, desk: 0.74, school: 0.84, books: 0.84, case: 0.84 };
 export type PropName = (typeof SETS)[SetName][number];
+/** The set a prop belongs to. */
+export const setOf = (name: PropName): SetName => (Object.keys(SETS) as SetName[]).find((set) => (SETS[set] as readonly string[]).includes(name)) as SetName;
 /** Where a copy stands: place, size, turn around the vertical axis, lean along and across, in degrees; `long` stretches it lengthwise. */
 export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number; long?: number }
 export const spot = (x: number, y: number, z: number, size: number, turn = 0, lean = 0, roll = 0): Place => ({ x, y, z, size, turn, lean, roll });

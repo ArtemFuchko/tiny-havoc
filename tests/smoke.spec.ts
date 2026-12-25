@@ -60,6 +60,37 @@ test('every visit brings another car and another map', async ({ page }, info) =>
   }
 });
 
+test('a track drawn on the desk can be raced', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?track=school&car=military');
+  await page.locator('[data-tab=maps]').click();
+  await page.locator('.option.build').click();
+  await expect(page.locator('#builder')).toBeVisible({ timeout: SLOW });
+  // A book lands in the middle of the picture, on the free part of the desk.
+  await page.locator('.thing').first().click();
+  await page.locator('[data-act=ok]').click();
+  await page.locator('[data-act=new]').click();
+  const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
+  const at = (x: number, y: number): [number, number] => [x * width, y * height];
+  await page.mouse.move(...at(0.2, 0.62));
+  await page.mouse.down();
+  for (const [x, y] of [[0.44, 0.62], [0.48, 0.7], [0.44, 0.78], [0.2, 0.78], [0.16, 0.7], [0.2, 0.63]] as const) await page.mouse.move(...at(x, y), { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator('#builder-hint')).toContainText('LOOKS GOOD');
+  await page.locator('[data-act=ok]').click();
+  await expect(page.locator('#track-name')).toHaveValue('School desk 1');
+  await page.locator('[data-act=race]').click();
+  await expect(page.locator('#countdown')).toBeVisible({ timeout: SLOW });
+  expect((await snap(page)).running).toBe(true);
+  expect(errors).toEqual([]);
+  // It is still there after the page has been opened again.
+  await page.goto('/?track=school&car=military');
+  await page.locator('[data-tab=maps]').click();
+  await expect(page.getByRole('button', { name: 'School desk 1' })).toBeAttached();
+});
+
 for (const [track, title] of [['snowy', 'the snowy street works'], ['school', 'the school desk works'], ['stadium', 'the hidden stadium still works']] as const) {
   test(title, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'one screen size is enough');

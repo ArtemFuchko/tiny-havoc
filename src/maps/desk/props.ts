@@ -1,16 +1,15 @@
 import * as THREE from 'three';
-import { crossed, onMainRoad } from '../borders';
+import { onMainRoad } from '../borders';
 import { laneEdge } from '../forks';
-import { loadProps, placing, put, spot, type Place, type PropName, type Props } from '../kit';
+import { placing, put, spot, type Place, type PropName, type Props } from '../kit';
 import { halo } from '../pieces';
 import { addRoof } from '../roofs';
 import { beside } from '../sweep';
-import { RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
+import { plan, pointAt, routeInfo } from '../track';
 import { onTick } from '../world';
-import { supports } from './deck';
+import { PENCIL, THICK, layBorders, layPencils, more, putPile, stackUnder, type Pile } from './pile';
 import { DRAWER, TOP } from './room';
 
-const THICK = 0.62; // of a book, in its own size
 const RULER = 10.6; // wide enough for a car
 const CASE = 12;
 const CLIFF = 14; // size of the books that carry the road
@@ -39,61 +38,34 @@ const PLACES: Partial<Record<PropName, readonly Place[]>> = {
   book_violet: [spot(286, 27.9, 150, 15, 93), spot(-286, 9.3, -200, 15, -1)],
   book_orange: [spot(286, 37.2, 150, 15, 89), spot(282, 0.0, -196, 15, 80), spot(150, 9.3, -196, 14, 12)],
 };
-/** Many copies, or far from the road: fewer triangles are enough. */
-const LIGHT: ReadonlySet<PropName> = new Set(['paperball', 'scissors', 'eraser', 'sharpener', 'tape', 'calculator']);
+const pile: Pile = new Map();
+const place = (name: PropName, at: Place): void => more(pile, name, at);
 
-const all = new Map<PropName, Place[]>();
-const more = (name: PropName, place: Place): void => void all.set(name, [...(all.get(name) ?? []), place]);
+/** Books carry the straight before the big jump and the place where the cars land. */
+const onBooks = (metres: number): boolean => {
+  const p = pointAt(metres);
+  return Math.abs(p.z) < 3 && ((p.x > -178 && p.x < 8) || (p.x > 34 && p.x < 96)) && p.y < 21;
+};
 
 /** Cliffs of books, and the stacks that hold the cardboard. */
 function stackBooks(): void {
   const T = THICK * CLIFF;
   [-23.4, -85.4, -147.4].forEach((x, i) => {
-    more(i === 1 ? 'book_blue' : 'book_green', spot(x, TOP, [-1.4, 1, -0.8][i] as number, CLIFF, [1.2, -1, 180][i]));
-    more(i === 1 ? 'book_green' : 'book_red', spot(x - 0.4, TOP + T, 0, CLIFF, i === 1 ? 180 : 0));
+    place(i === 1 ? 'book_blue' : 'book_green', spot(x, TOP, [-1.4, 1, -0.8][i] as number, CLIFF, [1.2, -1, 180][i]));
+    place(i === 1 ? 'book_green' : 'book_red', spot(x - 0.4, TOP + T, 0, CLIFF, i === 1 ? 180 : 0));
   });
-  more('book_blue', spot(65.4, TOP, 0, CLIFF));
-  const colors = ['book_green', 'book_red', 'book_blue'] as const;
-  supports().forEach(({ x, z, tall, turn }, n) => {
-    const count = Math.max(1, Math.round((tall - TOP) / (THICK * 7)));
-    const size = (tall - TOP) / count / THICK;
-    for (let k = 0; k < count; k++) more(colors[(k + n) % 3] as PropName, spot(x, TOP + k * THICK * size, z, size, turn + Math.sin(k * 9 + n * 4) * 7 + (k % 2) * 180));
-  });
+  place('book_blue', spot(65.4, TOP, 0, CLIFF));
+  stackUnder(pile, (metres) => metres < 190 || onBooks(metres));
 }
 
-const PENCIL = 2.7; // size of the pencils beside the main road; sharp bends of the shortcut need short ones
-
-/** Pencils lie end to end along a road instead of a guardrail. */
-function layPencils(route: number, line: number, first: number, last: number, size: number, skip: (metres: number) => boolean): void {
-  let k = line > 0 ? 0 : 1;
-  let from = beside(pointAt(first, route), line);
-  for (let metres = first + 1; metres < last; metres++) {
-    const p = pointAt(metres, route);
-    const to = beside(p, line);
-    if (!p.solid || skip(metres)) from = to; // an opening: begin again behind it
-    const long = from.distanceTo(to);
-    if (long < 6.4 * size) continue;
-    const back = k % 4 > 1;
-    const middle = from.clone().add(to).multiplyScalar(0.5);
-    const lean = (Math.asin((to.y - from.y) / long) * 180) / Math.PI;
-    more(k % 2 ? 'pencil' : 'pencil_red', spot(middle.x, middle.y, middle.z, size, (Math.atan2(-(to.z - from.z), to.x - from.x) * 180) / Math.PI + (back ? 180 : 0), back ? -lean : lean));
-    k++;
-    from = to;
-  }
-}
-
-/** Both sides of the main road, and the way through the pencil case up to the case itself. */
-function layBorders(): void {
-  for (const s of [-1, 1]) {
-    const line = s * (RAIL + 1);
-    layPencils(0, line, 0, TRACK_LENGTH, PENCIL, (metres) => crossed(metres, line, 1));
-    plan.shortcuts.forEach(({ kind, half }, i) => {
-      if (kind !== 'case') return;
-      const { from, to } = routeInfo(i + 1);
-      const aside = s * (laneEdge(half) + 1);
-      layPencils(i + 1, aside, from, to, PENCIL * 0.66, (metres) => Math.abs(metres - (from + to) / 2) < CASE * 3.1 || onMainRoad(metres, i + 1, aside, 1));
-    });
-  }
+/** Both sides of the way through the pencil case, up to the case itself. */
+function lineShortcut(): void {
+  for (const s of [-1, 1]) plan.shortcuts.forEach(({ kind, half }, i) => {
+    if (kind !== 'case') return;
+    const { from, to } = routeInfo(i + 1);
+    const aside = s * (laneEdge(half) + 1);
+    layPencils(pile, i + 1, aside, from, to, PENCIL * 0.66, (metres) => Math.abs(metres - (from + to) / 2) < CASE * 3.1 || onMainRoad(metres, i + 1, aside, 1));
+  });
 }
 
 /** The drawer is full, and something tall sticks out on both sides of the jump. */
@@ -102,11 +74,11 @@ function fillDrawer(): void {
   const { left, right, back, front, floor } = DRAWER;
   for (let i = 0; i < 70; i++) {
     const [name, size] = things[i % things.length] as readonly [PropName, number];
-    more(name, spot(left + 8 + ((i * 17.7) % (right - left - 16)), floor + 1 + (i % 5) * 2.5, back + 8 + ((i * 47.3) % (front - back - 16)), size, (i * 137) % 360, Math.sin(i * 3) * 10, Math.cos(i * 5) * 12));
+    place(name, spot(left + 8 + ((i * 17.7) % (right - left - 16)), floor + 1 + (i % 5) * 2.5, back + 8 + ((i * 47.3) % (front - back - 16)), size, (i * 137) % 360, Math.sin(i * 3) * 10, Math.cos(i * 5) * 12));
   }
   for (const [name, x, y, z, size, turn, lean] of [
     ['pencil', 20, 4, -23, 5.6, 90, -82], ['pencil_red', 28, 1, -31, 5.4, 90, -76], ['pencil', 24, 3, 24, 5.6, -90, -84], ['pencil_red', 15, 0, 32, 5.4, -90, -97], ['pencil', 30, 1, 46, 5.4, -90, -80], ['pencil_red', 14, 0, -48, 5.4, 90, -86],
-  ] as const) more(name, spot(x, y, z, size, turn, lean));
+  ] as const) place(name, spot(x, y, z, size, turn, lean));
 }
 
 /** The pencil case and the ruler lie along their shortcuts. */
@@ -117,7 +89,7 @@ function placeShortcuts(): void {
       const middle = a.clone().add(b).multiplyScalar(0.5);
       const turn = (Math.atan2(-(b.z - a.z), b.x - a.x) * 180) / Math.PI;
       const lean = (Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)) * 180) / Math.PI;
-      more(name, { ...spot(middle.x, middle.y - sink * size, middle.z, size, turn, lean), long });
+      place(name, { ...spot(middle.x, middle.y - sink * size, middle.z, size, turn, lean), long });
     };
     const at = (metres: number): THREE.Vector3 => beside(pointAt(metres, i + 1), 0);
     if (kind === 'case') along('pencilcase', at((from + to) / 2 - 20), at((from + to) / 2 + 20), CASE, 0.9, 0.125);
@@ -148,19 +120,17 @@ function flyPlanes(props: Props): void {
   });
 }
 
-/** Loads the models and puts them on the desk, unless the player has already left for another map. */
-export async function buildProps(): Promise<void> {
-  const here = plan;
-  const props = await loadProps(['books', 'desk', 'school', 'case']);
-  if (plan !== here) return;
-  all.clear();
-  for (const [name, places] of Object.entries(PLACES) as [PropName, readonly Place[]][]) places.forEach((place) => more(name, { ...place, y: place.y + TOP }));
-  more('ink', spot(44, TOP, 172, 10, 76));
+/** Everything that belongs to the first track of the desk. */
+export function buildProps(props: Props): void {
+  pile.clear();
+  for (const [name, places] of Object.entries(PLACES) as [PropName, readonly Place[]][]) places.forEach((p) => place(name, { ...p, y: p.y + TOP }));
+  place('ink', spot(44, TOP, 172, 10, 76));
   stackBooks();
-  layBorders();
+  layBorders(pile);
+  lineShortcut();
   fillDrawer();
   placeShortcuts();
-  all.forEach((places, name) => put(props, name, places, LIGHT.has(name) || places.length > 12));
+  putPile(props, pile);
   flyPlanes(props);
   halo(243, 58, 84, 90, '#ffd070', 0.5);
 }
