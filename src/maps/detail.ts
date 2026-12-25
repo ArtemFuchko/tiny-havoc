@@ -51,11 +51,10 @@ const VERTEX = `
 const FRAGMENT = `
 #include <map_fragment>
 {
-  vec3 side = pow(grainSide, vec3(4.0));
-  side /= side.x + side.y + side.z;
   vec3 at = grainPlace / ${TILE.toFixed(1)};
-  float fine = dot(vec3(texture2D(grain, at.zy).r, texture2D(grain, at.xz).r, texture2D(grain, at.xy).r), side) - 0.5;
-  float wide = dot(vec3(texture2D(grain, at.zy * 0.23).g, texture2D(grain, at.xz * 0.23).g, texture2D(grain, at.xy * 0.23).g), side) - 0.62;
+  vec2 spot = grainSide.y > max(grainSide.x, grainSide.z) ? at.xz : grainSide.x > grainSide.z ? at.zy : at.xy; // seen from the side it faces most
+  float fine = texture2D(grain, spot).r - 0.5;
+  float wide = texture2D(grain, spot * 0.23).g - 0.62;
   diffuseColor.rgb *= clamp(1.0 + fine * 0.85 + wide * 0.7, 0.55, 1.45);
 }`;
 
