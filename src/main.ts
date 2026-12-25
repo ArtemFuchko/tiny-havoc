@@ -16,6 +16,7 @@ import { drawStreaks } from './core/streaks';
 import { updateWorld } from './maps/world';
 import { buildMenu, closeMenu, openMenu, selectedCar } from './scenes/menu';
 import { bindPause, isPaused } from './scenes/pause';
+import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
@@ -34,6 +35,7 @@ await Promise.allSettled([document.fonts.load('800 40px Kanit', '?'), document.f
 watchOrientation();
 bindInput();
 bindSettings();
+joinTelegram();
 resize();
 new ResizeObserver(resize).observe(el('#game')); // also when a browser bar slides in or out
 buildMenu(play);
