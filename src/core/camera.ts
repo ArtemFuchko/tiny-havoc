@@ -57,7 +57,7 @@ function makeRoom(share: number, right = 0.24, down = 0): void {
 export function admireCar(car: Racer, since: number, dt: number, room = Infinity): void {
   const share = smooth(clamp(since / 1.6, 0, 1));
   yaw += angleDelta(yaw, car.heading) * damp(4.2, dt);
-  floor += (car.road - floor) * damp(7, dt);
+  floor += (Math.max(car.road, car.y) - floor) * damp(7, dt); // jumps together with the car
   const angle = yaw + Math.max(0, since - 0.6) * WALK;
   const back = BACK + (13 - BACK) * share;
   camera.position.set(car.x - Math.cos(angle) * back, floor + Math.min(room, UP + (5.4 - UP) * share), car.z + Math.sin(angle) * back);
