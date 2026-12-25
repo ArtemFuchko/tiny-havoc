@@ -11,7 +11,7 @@ import type { TrackPlan } from '../maps/plan';
 import { bindPanel, drawPanel, hintFor, showPanel, type Act } from '../ui/builderPanel';
 import { el } from '../ui/dom';
 import { bindGestures } from '../ui/gestures';
-import { emptyHand, grab, grabNew, moveHeld, standing, type Held } from './builderHand';
+import { carryTo, emptyHand, grab, grabNew, moveHeld, standing, type Held } from './builderHand';
 import { tryOut } from './builderTrial';
 import { redraw, seeAll, seeMore, seeTrack } from './builderView';
 
@@ -44,7 +44,7 @@ function refresh(word = ''): void {
   const bad = !!word || !!(held && !held.fits) || troubles().length > 0;
   const [trouble] = troubles();
   const hint = word || hintFor({ held: !!held, fits: !!held?.fits, drawing, trouble: trouble && TROUBLE[trouble.kind], draft: !!draft, picked: ownTracks()[picked]?.plan.name, tracks: ownTracks().length });
-  drawPanel({ hint, bad, acts: acts(), shelf: !held && !drawing && picked < 0, tracks: ownTracks(), picked, open });
+  drawPanel({ hint, bad, acts: acts(), shelf: !drawing && picked < 0, tracks: ownTracks(), picked, open });
   showMarks(working, !!held || drawing);
   markPlace(held && standing(held, grid), !!held?.fits);
   markLine(drawing ? line : []);
@@ -73,16 +73,24 @@ function dropDraft(): void {
 }
 
 // ---------- things ----------
-function take(thing: Thing): void {
+function take(thing: Thing, where: Spot = middle()): void {
+  putDown();
   if (things().length >= MOST_THINGS) return refresh('THE DESK IS FULL');
   picked = -1;
-  held = grabNew(thing.id, middle(), grid);
+  held = grabNew(thing.id, where, grid);
   refresh();
 }
+function carry(x: number, y: number): void {
+  if (held) carryTo(held, grid, groundAt(x, y));
+  refresh();
+}
+/** Nobody has to press OK: a thing goes down by itself as soon as the player does something else. Where it does not fit, it goes back. */
 function putDown(): void {
-  if (!held?.fits) return refresh('IT DOES NOT FIT HERE');
-  moveThing(held.index, held.placed);
-  sound('land');
+  if (!held) return;
+  if (held.fits) {
+    moveThing(held.index, held.placed);
+    sound('land');
+  }
   letGo();
 }
 function letGo(): void {
@@ -93,7 +101,8 @@ function letGo(): void {
 
 /** A tap on the desk takes a thing into the hand or chooses a track. */
 function tap(px: number, py: number): void {
-  if (held || drawing) return;
+  if (drawing) return;
+  putDown();
   const { x, z } = groundAt(px, py, 6);
   const owner = grid.owner[cellAt(x, z)] ?? 0;
   if (owner > 1) return open < 0 ? choose(owner - 2) : undefined;
@@ -113,6 +122,7 @@ function tap(px: number, py: number): void {
 
 // ---------- tracks ----------
 function choose(index: number): void {
+  putDown();
   picked = index;
   const track = ownTracks()[index];
   if (track) seeTrack(track.plan);
@@ -167,7 +177,7 @@ const DO: Record<Act, () => void> = {
   },
   race: () => close(true),
   back: () => close(false),
-  ok: () => (held ? putDown() : finish()),
+  ok: () => (!held ? finish() : held.fits ? putDown() : refresh('IT DOES NOT FIT HERE')),
   again: () => {
     dropDraft();
     drawing = true;
@@ -186,7 +196,7 @@ const DO: Record<Act, () => void> = {
 
 export function bindBuilder(onLeave: typeof leave): void {
   leave = onLeave;
-  bindPanel({ act: (act) => DO[act](), take, pick: choose });
+  bindPanel({ act: (act) => DO[act](), take: (thing, at) => take(thing, at && groundAt(...at)), carry, back: letGo, pick: choose });
   let last: Spot = { x: 0, z: 0 };
   bindGestures(el('#game'), isBuilding, {
     down: (x, y) => {
@@ -227,7 +237,7 @@ export function openBuilder(track: TrackPlan | null): void {
 
 function close(race: boolean): void {
   const chosen = ownTracks()[picked]?.plan ?? null;
-  if (held) letGo();
+  putDown();
   if (open >= 0) endChange();
   working = false;
   showMarks(false);

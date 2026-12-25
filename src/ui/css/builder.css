@@ -19,7 +19,7 @@
 #builder-acts .plate { --h: clamp(50px, 15.4vh, 80px); --text: .29; }
 #builder-acts .plate.main { --h: clamp(60px, 18.4vh, 96px); --text: .34; }
 
-#things { position: absolute; left: calc(var(--safe-x) + 4px); right: calc(var(--safe-x) + clamp(230px, 34vw, 390px)); bottom: var(--safe-bottom); display: flex; gap: 7px; overflow-x: auto; padding: 8px 4px; scrollbar-width: none; touch-action: pan-x; pointer-events: auto; -webkit-mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 26px), #0000); mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 26px), #0000); }
+#things { position: absolute; left: calc(var(--safe-x) + 4px); right: calc(var(--safe-x) + clamp(230px, 34vw, 390px)); bottom: var(--safe-bottom); display: flex; gap: 7px; overflow-x: auto; padding: 8px 4px; scrollbar-width: none; touch-action: none; pointer-events: auto; -webkit-mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 26px), #0000); mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 26px), #0000); }
 #things::-webkit-scrollbar { display: none; }
 .option.thing { --tall: clamp(74px, 22vh, 116px); --wide: 1; padding: 2px 2px 20px; background: #f2ead8; }
 .option.thing img { object-fit: contain; }

@@ -30,7 +30,13 @@ export function moveHeld(held: Held, grid: Grid, dx = 0, dz = 0, turns = 0): voi
   showThing(group, standing(held, grid));
 }
 
-/** A new thing appears in the middle of the picture. */
+/** Carries it to a place, not by a distance. */
+export function carryTo(held: Held, grid: Grid, to: Spot): void {
+  held.exact = { ...to };
+  moveHeld(held, grid);
+}
+
+/** A new thing appears in the middle of the picture or under the finger that pulls it from the shelf. */
 export function grabNew(id: string, middle: Spot, grid: Grid): Held {
   const held: Held = { placed: { id, turn: 0, ...cellsFor(middle, id, 0) }, index: -1, fits: false, exact: { ...middle } };
   moveHeld(held, grid);

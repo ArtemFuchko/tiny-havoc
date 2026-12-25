@@ -1,6 +1,7 @@
 import { DESK_THINGS, type Thing } from '../builder/catalog';
 import { numberAt, type OwnTrack } from '../builder/store';
 import { el } from './dom';
+import { bindShelf } from './shelf';
 import { picture, thingThumb } from './thumbs';
 
 // Buttons and cards around the desk while the player builds.
@@ -10,18 +11,24 @@ const LABELS: Record<Act, string> = { new: 'NEW TRACK', race: 'RACE', edit: 'EDI
 const SIGNS: Record<Thing['kind'], string> = { road: 'RIDE OVER', jump: 'JUMP', wall: 'GO AROUND' };
 
 export interface PanelState { hint: string; bad: boolean; acts: readonly Act[]; shelf: boolean; tracks: readonly OwnTrack[]; picked: number; open: number }
-interface Handlers { act: (act: Act) => void; take: (thing: Thing) => void; pick: (index: number) => void }
+interface Handlers {
+  act: (act: Act) => void;
+  take: (thing: Thing, at?: [x: number, y: number]) => void; // tapped, or pulled out to a place on the screen
+  carry: (x: number, y: number) => void;
+  back: () => void; // dropped on the shelf again
+  pick: (index: number) => void;
+}
 let on: Handlers;
 
 interface Moment { held: boolean; fits: boolean; drawing: boolean; trouble: string | undefined; draft: boolean; picked: string | undefined; tracks: number }
 /** One line that says what to do next, or the name of the chosen track. */
 export function hintFor({ held, fits, drawing, trouble, draft, picked, tracks }: Moment): string {
-  if (held) return fits ? 'DRAG IT TO ITS PLACE AND PRESS OK' : 'IT DOES NOT FIT HERE';
+  if (held) return fits ? 'DRAG IT TO ITS PLACE' : 'IT DOES NOT FIT HERE';
   if (drawing) return 'DRAW A LOOP. TWO FINGERS ZOOM';
   if (trouble) return trouble;
   if (draft) return 'LOOKS GOOD! PRESS OK';
   if (picked) return picked;
-  return tracks ? 'ADD THINGS OR DRAW ANOTHER TRACK' : 'PUT THINGS ON THE DESK, THEN DRAW A TRACK';
+  return tracks ? 'ADD THINGS OR DRAW ANOTHER TRACK' : 'PUT THINGS HERE, THEN DRAW A TRACK';
 }
 
 export function bindPanel(handlers: Handlers): void {
@@ -36,7 +43,8 @@ export function bindPanel(handlers: Handlers): void {
     card.onclick = () => on.take(thing);
     return card;
   }));
-  el('#things').addEventListener('wheel', (e) => void (el('#things').scrollLeft += e.deltaY + e.deltaX), { passive: true });
+  const thingOn = (card: HTMLElement): Thing => DESK_THINGS[[...el('#things').children].indexOf(card)] as Thing;
+  bindShelf(el('#things'), { take: (card, x, y) => on.take(thingOn(card), [x, y]), move: on.carry, back: on.back });
 }
 
 export function showPanel(on_: boolean): void {
