@@ -1,14 +1,15 @@
 import * as THREE from 'three';
+import { laneEdge } from '../forks';
 import { buildArrows, rampSides } from '../jumps';
 import { HALF } from '../road';
 import { beside, sweep } from '../sweep';
-import { CURB_WIDTH, RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
+import { RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
 import { add } from '../world';
 import { paperSheet } from './surfaces';
 
 // What carries the paper road where it is not lying on the wood.
-const EDGE = HALF + CURB_WIDTH;
-const LOW = 1.2; // a road lower than this lies on the desk
+const EDGE = RAIL + 2.4;
+const THICK = 2.4;
 
 const cardboard = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color: '#ea9a3c', roughness: 0.7, side: THREE.DoubleSide });
 
@@ -18,14 +19,9 @@ export const onBooks = (metres: number): boolean => {
   return Math.abs(p.z) < 3 && ((p.x > -178 && p.x < 8) || (p.x > 34 && p.x < 96)) && p.y < 21;
 };
 
-/** Thick cardboard under the raised road. */
+/** Thick cardboard under the whole road; the pencils lie on its edges. */
 function buildBoard(): void {
-  const board = cardboard();
-  const flat = (metres: number): boolean => pointAt(metres).y < LOW || onBooks(metres);
-  sweep([[-EDGE, -0.12, 0], [-RAIL - 1, -0.12, 0.1], [-RAIL - 1, -2.4, 0.2], [RAIL + 1, -2.4, 0.8], [RAIL + 1, -0.12, 0.9], [EDGE, -0.12, 1]], board, { tile: 40, shadow: true, skip: flat });
-  // Thin sides of the sheet on the desk and on the books.
-  const paper = new THREE.MeshStandardMaterial({ color: '#e9dfc4', roughness: 0.85, side: THREE.DoubleSide });
-  for (const s of [-1, 1]) sweep([[s * EDGE, 0.13, 0], [s * (EDGE + 0.15), -0.75, 1]], paper, { tile: 26, skip: (metres) => !flat(metres) });
+  sweep([[-HALF, -0.09, 0], [-EDGE, -0.09, 0.1], [-EDGE, -THICK, 0.2], [EDGE, -THICK, 0.8], [EDGE, -0.09, 0.9], [HALF, -0.09, 1]], cardboard(), { tile: 40, shadow: true });
 }
 
 /** Closing faces at both ends of a hole. */
@@ -36,7 +32,7 @@ function buildEnds(): void {
       let edge = metres;
       while (!pointAt(edge).solid) edge += metres === at ? -0.25 : 0.25;
       const p = pointAt(edge);
-      const tall = metres === at ? lift + 0.9 : Math.min(1.2, p.y + 0.2);
+      const tall = metres === at ? lift + THICK : THICK;
       const wall = add(new THREE.Mesh(new THREE.PlaneGeometry(EDGE * 2, tall), face));
       wall.position.copy(beside(p, 0, -tall / 2 - 0.02));
       wall.rotation.y = Math.atan2(-p.tz, p.tx) + Math.PI / 2;
@@ -50,16 +46,16 @@ function buildLanes(): void {
   paper.side = THREE.DoubleSide;
   plan.shortcuts.forEach(({ kind }, i) => {
     const route = i + 1;
-    const { from, to, half } = routeInfo(route);
-    const w = half + 1.5;
-    const lane = (a: number, b: number): void => sweep([[-w, -0.8, 0.2], [-w, 0.05, 0.24], [w, 0.05, 0.76], [w, -0.8, 0.8]], paper, { tile: 26, route, from: a, to: b });
+    const { from, to, half, own } = routeInfo(route);
+    const w = laneEdge(half) + (kind === 'case' ? 1.6 : 0);
+    const lane = (a: number, b: number): void => sweep([[-w, -0.8, 0.2], [-w, -0.04, 0.24], [w, -0.04, 0.76], [w, -0.8, 0.8]], paper, { tile: 26, route, from: a, to: b });
     if (kind === 'case') {
       lane(from + 1, to - 1);
-      sweep([[-w - 0.4, -0.1, 0], [-w - 0.4, -2.3, 0.2], [w + 0.4, -2.3, 0.8], [w + 0.4, -0.1, 1]], cardboard(), { tile: 40, route, from: from + 18, to: to - 16, shadow: true });
+      sweep([[-w - 0.4, -0.1, 0], [-w - 0.4, -2.3, 0.2], [w + 0.4, -2.3, 0.8], [w + 0.4, -0.1, 1]], cardboard(), { tile: 40, route, from: from + 1, to: to - 1, shadow: true });
       return;
     }
-    lane(from + 1, from + 26);
-    lane(to - 44, to - 1);
+    lane(from + 1, own.from + 8);
+    lane(own.to - 8, to - 1);
   });
 }
 
@@ -88,12 +84,12 @@ export function supports(): Support[] {
   const spots: Support[] = [];
   const stand = (metres: number, route: number): void => {
     const p = pointAt(metres, route);
-    if (p.solid && p.y > 4 && (route || !roadBelow(metres, p.x, p.z))) spots.push({ x: p.x, z: p.z, tall: p.y - 2.4, turn: (Math.atan2(-p.tz, p.tx) * 180) / Math.PI + 90 });
+    if (p.solid && p.y > 4 && (route || !roadBelow(metres, p.x, p.z))) spots.push({ x: p.x, z: p.z, tall: p.y - THICK - Math.abs(p.slope) * 13, turn: (Math.atan2(-p.tz, p.tx) * 180) / Math.PI + 90 });
   };
   for (let metres = 190; metres < TRACK_LENGTH; metres += 36) if (!onBooks(metres)) stand(metres, 0);
   plan.shortcuts.forEach(({ kind }, i) => {
     const { from, to } = routeInfo(i + 1);
-    if (kind === 'case') for (const k of [-22, 24]) stand((from + to) / 2 + k, i + 1);
+    if (kind === 'case') for (const k of [-14, 18]) stand((from + to) / 2 + k, i + 1);
   });
   return spots;
 }

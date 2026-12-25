@@ -52,6 +52,7 @@ function pickRoute(car: Racer, dt: number): void {
   // Pushed onto a shortcut: stay on it. Pushed past its entrance: forget it, otherwise the car would press against the edge of the road.
   if (car.route) car.detour = car.route;
   else if (car.detour && (!onRoute(car.progress + DECIDES, car.detour) || onRoute(car.progress - MISSED, car.detour))) car.detour = 0;
+  if (car.finished) return;
   for (let i = 1; i < routeCount(); i++) {
     const before = routeInfo(i).from - (((car.progress % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH);
     const step = car.speed * dt;

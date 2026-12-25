@@ -19,8 +19,8 @@ export const STREET: TrackPlan = {
   ],
   shortcuts: [
     // Through an old boot: in at the gaping toe, out through the torn heel.
-    { kind: 'boot', layout: [[176, 98.5, 2.1], [198, 66, 4.8], [209, 22, 8.1], [212, -40, 12.4], [196, -90, 15.8]], half: 4.8, open: false, lure: 0.4 },
+    { kind: 'boot', layout: [[176, 98.5], [198, 66], [209, 22], [212, -40], [196, -90]], half: 4.8, open: false, lure: 0.4 },
     // An icy plank over a storm drain, around the second jump.
-    { kind: 'planks', layout: [[-164, 93, 13.8], [-190, 66, 11.6], [-207, 30, 8.8], [-212, -30, 4.2], [-204, -86, 0.6]], half: 4.4, open: true, lure: 0.35 },
+    { kind: 'planks', layout: [[-164, 93], [-190, 66], [-207, 30], [-212, -30], [-204, -86]], half: 4.4, open: true, lure: 0.35 },
   ],
 };

@@ -4,6 +4,7 @@ import { halo } from '../pieces';
 import { beside as at, sweep, type Rib } from '../sweep';
 import { seeded } from '../textures';
 import { pointAt } from '../track';
+import { addRoof } from '../roofs';
 import { add } from '../world';
 import { CROSSING, HOLE, TUNNEL, beside, blanket, bumps, snowAt } from './ground';
 import { frozenWater, tunnelIce, wallStones } from './surfaces';
@@ -129,6 +130,7 @@ function buildLamps(): void {
 }
 
 export function buildTunnel(snow: THREE.Material): void {
+  addRoof({ route: 0, from: TUNNEL.from, to: TUNNEL.to, half: W, spring, top });
   renderer.localClippingEnabled = true;
   buildRoof(snow, holePlanes());
   buildHole();

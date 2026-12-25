@@ -70,7 +70,7 @@ function putStickers(kit: CarKit, look: Look, body: THREE.Group): void {
   for (const [name, id] of Object.entries(spots)) {
     const patch = id && kit.nodes.get(name)?.clone();
     if (!(patch instanceof THREE.Mesh)) continue;
-    patch.material = stickerMaterial(id as NonNullable<typeof id>);
+    patch.material = stickerMaterial(id as NonNullable<typeof id>, name === 'sticker_hood');
     patch.renderOrder = 1;
     body.add(patch);
   }

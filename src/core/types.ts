@@ -30,6 +30,7 @@ export interface Racer {
   offset: number; // signed distance from the centre line, positive is right
   progress: number; // metres driven past the start line, negative on the grid
   finished: boolean;
+  time: number; // race time at the finish, 0 before it
   // AI only
   lane: number; // preferred offset
   line: number; // offset it is steering to right now

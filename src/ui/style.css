@@ -138,14 +138,29 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .primary:active, .secondary:active { transform: translateY(3px); }
 .secondary { background: #4a4858; color: #fff; box-shadow: 0 5px 0 #2b2a35; }
 small { color: #b7b4c6; font-size: 13px; }
-.touch-hint, .panel:has(#options.stickers) small { display: none; }
+.touch-hint, .panel:has(#options.stickers) > small { display: none; }
 @media (pointer: coarse) { .touch-hint { display: inline; } .keys-hint { display: none; } }
-#result { position: fixed; inset: 0; display: grid; place-items: center; background: #1d1c26b0; }
-.card { text-align: center; padding: 20px; }
-.card p { font-size: 22px; margin: 14px 0 20px; }
-.card button { margin: 6px; }
+#result { position: fixed; inset: 0; background: linear-gradient(90deg, #1d1c26f2 0 36%, #1d1c2600 62%); animation: appear .5s ease-out .5s both; }
+@keyframes appear { from { opacity: 0; transform: translateX(-24px); } }
+#result .panel { gap: clamp(5px, 1.8vh, 14px); }
+#result h1 { font-size: clamp(30px, 10vh, 76px); }
+#result p { display: flex; align-items: center; gap: 8px; font-size: clamp(14px, 4vh, 20px); }
+#result .wallet { margin: 0; color: #fff; }
+#result-table { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(2px, .7vh, 5px); max-width: 440px; font-weight: 800; font-style: italic; font-size: clamp(13px, 3.9vh, 19px); line-height: 1.5; }
+#result-table li { display: grid; grid-template-columns: 1.6em 1fr auto; gap: 8px; padding: 0 12px 0 8px; border-radius: 6px; background: #34323f; border-left: 9px solid var(--paint); }
+#result-table time { font-style: normal; font-variant-numeric: tabular-nums; }
+#result-table .me { background: var(--yellow); color: #1d1c26; }
+#result-table .racing-on { opacity: .55; }
+#result-table .racing-on time { font-weight: 400; }
+#result-table .fresh { animation: arrive .45s ease-out; }
+@keyframes arrive { from { transform: translateX(-18px); filter: brightness(2); } }
+.choices { display: flex; gap: 12px; padding-bottom: 5px; }
+#result .choices { animation: wake 1.3s step-end; } /* a thumb that was still steering must not press them */
+@keyframes wake { from { visibility: hidden; } }
+#quality { padding-inline: 16px; font-size: 17px; line-height: 1; }
+#quality small { display: block; margin-bottom: 3px; font-size: 11px; font-weight: 400; font-style: normal; }
 @media (orientation: portrait) {
-  #overlay { background: linear-gradient(0deg, #1d1c26f2 0 48%, #1d1c2600 68%); }
+  #overlay, #result { background: linear-gradient(0deg, #1d1c26f2 0 48%, #1d1c2600 68%); }
   .panel { width: 100%; justify-content: flex-end; padding: 20px; }
 }
 

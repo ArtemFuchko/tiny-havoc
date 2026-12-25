@@ -1,7 +1,9 @@
 import * as THREE from 'three';
-import { HALF, forkHere } from '../road';
+import { freePart } from '../borders';
+import { HALF } from '../road';
 import { beside, sweep, type Rib } from '../sweep';
 import { RAIL, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
+import { addRoof } from '../roofs';
 import { add } from '../world';
 import { FLOOR } from './room';
 import { metalRoad, timber } from './surfaces';
@@ -16,8 +18,8 @@ function buildTable(): void {
   const board = timber(1, 1);
   board.side = THREE.DoubleSide;
   for (const s of [-1, 1]) {
-    const ribs: readonly Rib[] = [[s * (HALF + 1.2), -0.02, 0], [s * EDGE, -0.02, 0.3], [s * EDGE, -THICK, 0.6]];
-    sweep(ribs, board, { tile: 12, shadow: true, skip: (metres) => forkHere(metres, s) });
+    const ribs: readonly Rib[] = [[s * (HALF - 0.1), -0.05, 0], [s * EDGE, -0.05, 0.3], [s * EDGE, -THICK, 0.6]];
+    sweep(ribs, board, { tile: 12, shadow: true });
   }
   sweep([[EDGE, -THICK, 0], [-EDGE, -THICK, 3]], board, { tile: 12 });
 }
@@ -70,22 +72,27 @@ function buildRamps(): void {
 
 /** Metal plates that lead from the road to both ends of the wrench. */
 function buildPlates(route: number, metal: THREE.Material): void {
-  const { from, to, half } = routeInfo(route);
+  const { from, to, half, own } = routeInfo(route);
   const w = half + 0.9;
-  for (const [a, b] of [[0.004, 0.2], [0.8, 0.996]] as const) {
-    sweep([[-w, -1.2, 0], [-w, 0.06, 0.05], [w, 0.06, 0.95], [w, -1.2, 1], [-w, -1.2, 0]], metal, { tile: 24, route, from: from + (to - from) * a, to: from + (to - from) * b, shadow: true });
+  for (const [a, b] of [[from + 1, own.from + 10], [own.to - 10, to - 1]] as const) {
+    sweep([[-w, -1.2, 0], [-w, 0.06, 0.05], [w, 0.06, 0.95], [w, -1.2, 1], [-w, -1.2, 0]], metal, { tile: 24, route, from: a, to: b, shadow: true });
   }
 }
+
+const pipeRadius = (route: number): number => routeInfo(route).half + 2.6;
+/** The pipe starts where it fits beside the main road. */
+export const pipePart = (route: number): { from: number; to: number } => freePart(route, pipeRadius(route) + 0.8);
 
 /** Rusty pipe around a shortcut: a ribbed tunnel with thick lips. */
 function buildPipe(route: number, rust: THREE.Material): void {
   const { from, to, half } = routeInfo(route);
-  const r = half + 2.6;
+  const r = pipeRadius(route);
   const arc = (radius: number, a0: number, a1: number, n: number): Rib[] => Array.from({ length: n + 1 }, (_, i) => {
     const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
     return [Math.cos(a) * radius, Math.sin(a) * radius + 3.4, i / n];
   });
-  const ends = { from: from + (to - from) * 0.17, to: from + (to - from) * 0.84 };
+  const ends = pipePart(route);
+  addRoof({ route, ...ends, half: r, spring: 3.4, top: 3.4 + r });
   sweep(arc(r, -90, 270, 26), rust, { tile: 24, route, ...ends, shadow: true });
   // Collars: thick lips at both mouths and two bands in the middle, closed with flat rings.
   for (const [k, w] of [[0, 5], [0.33, 2.5], [0.66, 2.5], [1, 5]] as const) {
@@ -98,8 +105,9 @@ function buildPipe(route: number, rust: THREE.Material): void {
       ring.rotation.y = Math.atan2(-p.tz, p.tx) + Math.PI / 2;
     }
   }
-  // Flat bottom to drive on, open at both ends.
-  sweep([[-half - 0.7, -2.4, 0], [-half - 0.7, 0.02, 0.05], [half + 0.7, 0.02, 0.95], [half + 0.7, -2.4, 1]], rust, { tile: 24, route, from: from + 1, to: to - 1 });
+  // Flat bottom to drive on, from wall to wall, open at both ends.
+  const w = half + 1.7;
+  sweep([[-w, -2.4, 0], [-w, 0.03, 0.05], [w, 0.03, 0.95], [w, -2.4, 1]], rust, { tile: 24, route, from: from + 1, to: to - 1 });
 }
 
 export function buildDeck(): void {

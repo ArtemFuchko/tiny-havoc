@@ -1,5 +1,5 @@
 import { buildRails, buildRoad } from '../road';
-import { buildDeck } from './deck';
+import { buildDeck, pipePart } from './deck';
 import { buildProps } from './props';
 import { buildRoom } from './room';
 import { metalRoad, woodRoad } from './surfaces';
@@ -8,7 +8,7 @@ import { metalRoad, woodRoad } from './surfaces';
 export function buildGarage(): Promise<void> {
   buildRoom();
   buildRoad({ wood: woodRoad, metal: metalRoad });
-  buildRails('#d79a22', '#4c4a55');
+  buildRails('#d79a22', '#4c4a55', pipePart);
   buildDeck();
   return buildProps();
 }

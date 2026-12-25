@@ -2,7 +2,7 @@ import { state } from '../core/state';
 
 // Every sound is synthesised, there are no audio files. Nothing plays until the player taps START.
 export type SoundName =
-  | 'shot' | 'rocket' | 'explosion' | 'spin' | 'crate' | 'shield' | 'block' | 'turbo' | 'super' | 'ready' | 'swap' | 'oil' | 'alarm' | 'beep' | 'go' | 'bounce' | 'land';
+  | 'shot' | 'rocket' | 'explosion' | 'spin' | 'crate' | 'shield' | 'block' | 'turbo' | 'super' | 'ready' | 'swap' | 'oil' | 'alarm' | 'beep' | 'go' | 'bounce' | 'land' | 'finish' | 'arrive';
 interface Tone { type: OscillatorType; from: number; to: number; time: number; volume: number; delay?: number }
 
 const TONES: Partial<Record<SoundName, readonly Tone[]>> = {
@@ -21,6 +21,8 @@ const TONES: Partial<Record<SoundName, readonly Tone[]>> = {
   beep: [{ type: 'square', from: 440, to: 440, time: 0.14, volume: 0.1 }],
   go: [{ type: 'square', from: 880, to: 880, time: 0.45, volume: 0.1 }],
   bounce: [{ type: 'triangle', from: 260, to: 120, time: 0.12, volume: 0.2 }],
+  finish: [523, 659, 784, 1047].map((note, i) => ({ type: 'triangle' as const, from: note, to: note, time: i < 3 ? 0.18 : 0.6, volume: 0.2, delay: i * 0.13 })),
+  arrive: [{ type: 'triangle', from: 880, to: 900, time: 0.09, volume: 0.09 }],
   land: [{ type: 'sine', from: 120, to: 42, time: 0.22, volume: 0.5 }, { type: 'triangle', from: 260, to: 90, time: 0.1, volume: 0.16 }],
 };
 

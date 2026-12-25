@@ -35,17 +35,21 @@ export function carPaint(kit: CarKit, factory: string, paint?: string): THREE.Me
 /** Lamps, glowing coils and windows: colours are stored in the model. */
 export const glowing = new THREE.MeshBasicMaterial({ vertexColors: true });
 
-const decals = new Map<StickerId, THREE.MeshStandardMaterial>();
+const decals = new Map<string, THREE.MeshStandardMaterial>();
 
-export function stickerMaterial(id: StickerId): THREE.MeshStandardMaterial {
-  const known = decals.get(id);
+/** `forward`: the picture looks ahead, so whoever stands in front of the car sees it upright. */
+export function stickerMaterial(id: StickerId, forward: boolean): THREE.MeshStandardMaterial {
+  const key = `${id}|${forward}`;
+  const known = decals.get(key);
   if (known) return known;
   const map = new THREE.CanvasTexture(stickerImage(id));
   map.colorSpace = THREE.SRGBColorSpace;
   map.flipY = false;
   map.anisotropy = 8;
+  map.center.set(0.5, 0.5);
+  map.rotation = forward ? Math.PI : 0;
   const material = new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.4, envMap: reflections, envMapIntensity: 0.4 });
-  decals.set(id, material);
+  decals.set(key, material);
   return material;
 }
 
