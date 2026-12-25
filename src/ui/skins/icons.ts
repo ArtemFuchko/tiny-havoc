@@ -2,7 +2,7 @@ import { DK, E, NV, OR, P, R, W, YE, draw, type Part } from '../../garage/pen';
 import type { ActionId, SuperId } from '../../vehicles/specs';
 
 // Pictures for the buttons. The toys are modelled and photographed by art/icons, only the two layouts are drawn here.
-type ToyId = ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 'shield' | 'gear' | 'coin';
+type ToyId = ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 'shield' | 'gear' | 'coin' | 'box' | 'boxopen' | 'tasks' | `cup${0 | 1 | 2 | 3 | 4 | 5 | 6}`;
 export type IconId = ToyId | 'split' | 'left';
 
 const toys = import.meta.glob<string>('../../assets/icons/*.webp', { query: '?url', import: 'default', eager: true });

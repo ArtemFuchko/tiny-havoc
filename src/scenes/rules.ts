@@ -14,7 +14,6 @@ import { clearStrikes, updateStrikes } from '../weapons/strike';
 
 // The race itself, without camera, sound or screen. The balance test runs exactly this code.
 const GRID_LANES = [-2.6, 2.6, -7.8, 7.8] as const;
-const BOT_SKILL = 0.955; // rivals drive slightly below what the car can do
 const BOT_SPREAD = 0.012;
 const LAP_OF_HONOUR = 3; // the player's car stays in the middle of the road, there the camera has room to go around it
 
@@ -22,7 +21,7 @@ function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
   const lane = GRID_LANES[slot % 4] ?? 0;
   const progress = -5 - Math.floor(slot / 4) * 9;
   const p = pointAt(progress);
-  const skill = isPlayer ? 1 : BOT_SKILL + (Math.random() * 2 - 1) * BOT_SPREAD;
+  const skill = isPlayer ? 1 : state.rivals.speed + (Math.random() * 2 - 1) * BOT_SPREAD;
   return {
     spec, isPlayer,
     x: p.x - p.tz * lane, y: p.y, z: p.z + p.tx * lane, heading: headingAt(progress),
@@ -71,7 +70,7 @@ export function setGrid(playerCar: CarSpec | null): void {
   const order = SPECS.map((spec) => ({ spec, key: Math.random() })).sort((a, b) => a.key - b.key);
   state.racers = order.map(({ spec }, slot) => createRacer(spec, slot, spec === playerCar));
   state.player = state.racers.find((r) => r.isPlayer) ?? null;
-  Object.assign(state, { elapsed: 0, finishOrder: [], damageFlash: 0, hits: 0 });
+  Object.assign(state, { elapsed: 0, finishOrder: [], damageFlash: 0, hits: 0, deeds: { spins: 0, supers: 0, crates: 0, jumps: 0, shortcuts: 0 } });
 }
 
 /** Behind the finish an autopilot drives every car on, so the late ones have somebody to race. */

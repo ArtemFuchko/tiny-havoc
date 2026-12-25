@@ -82,15 +82,23 @@ export const videoWait = (): number => Math.max(0, Math.ceil((profile.nextVideo 
 /** The player has watched a video to the end: a sticker, or coins when no sticker is named. */
 export function rewardVideo(id?: StickerId): void {
   if (!id) profile.coins += VIDEO_COINS;
-  else if (!owns(id)) profile.owned.push(id);
+  else giveSticker(id);
   profile.nextVideo = Date.now() + VIDEO_PAUSE;
+  save();
+}
+
+export function giveSticker(id: StickerId): void {
+  if (!owns(id)) profile.owned.push(id);
+  save();
+}
+export function payCoins(amount: number): void {
+  profile.coins += amount;
   save();
 }
 
 /** Pays for a finished race and returns the amount. */
 export function payPrize(place: number, hits: number): number {
   const prize = (PRIZES[place - 1] ?? 20) + hits * HIT_BONUS;
-  profile.coins += prize;
-  save();
+  payCoins(prize);
   return prize;
 }

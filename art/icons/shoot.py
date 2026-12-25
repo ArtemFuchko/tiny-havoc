@@ -5,6 +5,7 @@ import os
 import sys
 
 import tabs  # noqa: F401  (finds the other folders and loads bpy)
+from prizes import PRIZES
 from skills import SKILLS
 from supers import SUPERS
 import bpy
@@ -20,9 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'src', 'assets')
 BIG, LINE = 416, 17  # the photograph and the ink line on it
 INK = (34, 28, 38)
-TOYS = {**tabs.TOYS, **SKILLS, **SUPERS}
+TOYS = {**tabs.TOYS, **SKILLS, **SUPERS, **PRIZES}
 ASIDE = (10, 2.4, 3.2)  # where the camera stands for the buttons
-EYES = {'maps': (9, 1.2, 7.2), 'paint': (10, .8, 4.6), 'stickers': (10, .9, 1.6)}
+EYES = {**{f'cup{i}': (10, 1.3, 2.8) for i in range(7)}, 'box': (10, 3.4, 4.4), 'boxopen': (10, 3.0, 5.2), 'maps': (9, 1.2, 7.2), 'paint': (10, .8, 4.6), 'stickers': (10, .9, 1.6)}
 
 
 def light(kind, energy, turn, **kw):

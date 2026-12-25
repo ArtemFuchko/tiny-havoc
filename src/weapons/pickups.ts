@@ -100,6 +100,7 @@ function collect(p: Pickup, car: Racer): void {
   p.respawn = RESPAWN[p.kind];
   p.mesh.visible = false;
   sparkle(p.mesh.position, COLORS[p.kind].glow);
+  if (car.isPlayer) state.deeds.crates++;
   if (car.isPlayer) sound(p.kind === 'charge' ? 'crate' : 'shield');
 }
 

@@ -57,6 +57,7 @@
 <section id="overlay" class="hidden">
   <header>
     <h1 id="logo" aria-label="Tiny Havoc"></h1>
+    <button id="league-button" aria-label="League and tasks"></button>
     <span class="wallet"><i class="coin"></i><b id="coins">0</b></span>
     <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
     <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
@@ -104,6 +105,7 @@
     <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
     <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </div>
+  <small id="leave-cost"></small>
   <small class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super, ESC goes on</small>
   <small class="touch-hint">The gas is automatic: just steer and attack</small>
 </section>
@@ -114,6 +116,7 @@
     <h2 class="card-title">RESULTS <span class="wallet">+<b id="result-coins"></b><i class="coin"></i></span></h2>
     <ol id="result-table"></ol>
   </div>
+  <div id="gains"></div>
   <div class="row choices">
     <button id="again" class="plate mid" data-hint="SPACE">RACE AGAIN</button>
     <button id="menu" class="plate mid" data-hint="SHIFT">MENU</button>
@@ -133,6 +136,35 @@
     </div>
   </div>
   <button id="settings-done" class="plate mid">DONE</button>
+</section>
+
+<section id="league" class="hidden">
+  <div class="card">
+    <h2 id="league-name" class="card-title"></h2>
+    <div class="halves">
+      <div>
+        <div id="league-cup"></div>
+        <div id="league-way" class="way"></div>
+        <div id="league-steps"></div>
+      </div>
+      <div>
+        <div class="today-title">TODAY <small id="today-left"></small></div>
+        <ul id="today"></ul>
+        <div id="box-count"></div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <button id="open-box" class="plate mid">OPEN BOX</button>
+    <button id="league-done" class="plate mid" data-hint="SPACE">DONE</button>
+  </div>
+</section>
+
+<section id="gift" class="hidden">
+  <h1 id="gift-title"></h1>
+  <button id="gift-box" aria-label="Open the box" tabindex="-1"></button>
+  <div id="gift-prize"></div>
+  <button id="gift-go" class="plate mid" data-hint="SPACE">OPEN</button>
 </section>
 
 <div id="splash" style="background-image:url(./icons/cover.jpg)"><b>LOADING</b></div>

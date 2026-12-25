@@ -72,6 +72,13 @@ Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a
 - A red sign over the car warns about an attack, its arrow shows the direction, and it blinks and beeps faster as the danger comes closer.
 - A mine dropped in time destroys the missile behind you.
 
+## Cups, tasks and boxes
+
+- Every car collects its own cups: 10 for a win, less for the next places, and once it has 40 of them the last places cost some. Leaving a race after ten seconds counts as the last place.
+- All cups together decide the league: Cardboard, Wooden, Tin, Bronze, Silver, Golden, Havoc. Every league has better rivals: they drive closer to the limit, see more dangers and shoot sooner.
+- Three tasks a day, the same for everybody, 60 stars each.
+- A surprise box comes for all three tasks, for every third win and for a new league. Inside are 80 to 400 stars or a sticker the player does not have. Boxes cannot be bought.
+
 ## Garage
 
 Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Coins come from race results and hits and are saved in the browser.
@@ -159,6 +166,7 @@ src/
   vehicles/  car roster, physics, model loading, moving parts, repainting
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
+  career/    cups, leagues, tasks of the day, surprise boxes
   builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map
   ai/        rival driving and tactics

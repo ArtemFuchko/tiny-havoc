@@ -14,7 +14,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/tools.py`, `props/parts.py`, `props/redcar.py` | Things in the garage. One script is one paint picture, `spot(name)` starts a new prop |
 | `props/street.py`, `props/winter.py`, `props/boot.py`, `props/bluecar.py`, `props/houses.py` | Things on the snowy street; `props/frost.py` has their snow, icicles, bricks and knitting |
 | `props/books.py`, `props/desk.py`, `props/school.py`, `props/case.py` | Things on the school desk; `props/paper.py` has their covers, pages and squared paper |
-| `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |
+| `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/prizes.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |
 | `cover/key-art.jpg`, `cover/cut.py` | Key art, painted with ChatGPT from pictures of our cars, and the script that cuts the cover and the icon out of it |
 | `ship.mjs` | Adds the light version for far cars and packs the shape |
 

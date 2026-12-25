@@ -60,6 +60,26 @@ test('every visit brings another car and another map', async ({ page }, info) =>
   }
 });
 
+test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('tiny-havoc-career')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ cups: { Tank: 50, Cute: 15 }, best: 1, boxes: 1 }));
+  });
+  await page.goto('/?track=garage&car=tank');
+  await expect(page.locator('#league-button b')).toHaveText('65', { timeout: SLOW });
+  await page.locator('#league-button').click();
+  await expect(page.locator('#league-name')).toHaveText('Wooden league');
+  await expect(page.locator('#today li')).toHaveCount(3);
+  await page.locator('#open-box').click();
+  await page.locator('#gift-go').click();
+  await expect(page.locator('#gift-prize')).toBeVisible();
+  await page.locator('#gift-go').click();
+  await expect(page.locator('#gift')).toBeHidden();
+  const saved = await page.evaluate(() => [localStorage.getItem('tiny-havoc-career') ?? '', localStorage.getItem('tiny-havoc') ?? ''].map((text) => JSON.parse(text)));
+  expect(saved[0].boxes).toBe(0);
+  expect(saved[1].coins > 100 || saved[1].owned.length === 1).toBe(true);
+});
+
 test('a computer needs no mouse', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have no keys');
   await page.goto('/?track=garage&car=military');
