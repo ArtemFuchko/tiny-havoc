@@ -15,7 +15,7 @@ const SCREENS: readonly Screen[] = [
   { id: '#help', main: '#help-done', back: '#help-done' },
   { id: '#settings', main: '#settings-done', first: '[data-quality].active', back: '#settings-done' },
   { id: '#pause', main: '#resume' }, // ESC belongs to the pause itself
-  { id: '#result', main: '#again', back: '#menu', keys: { ShiftLeft: '#menu', ShiftRight: '#menu' } },
+  { id: '#result', main: '#again', back: '#menu', keys: { KeyQ: '#menu' } },
   { id: '#builder', main: '#builder-acts .main', back: '[data-act=cancel], #builder-back', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]' } },
   { id: '#overlay', main: '#overlay[data-open=home] .offer .plate, #start', first: '#options .active, #options .repair', keys: { KeyB: '.build', Digit1: '[data-tab=cars]', Digit2: '[data-tab=maps]', Digit3: '[data-tab=home]', Digit4: '[data-tab=paint]', Digit5: '[data-tab=stickers]' } },
 ];

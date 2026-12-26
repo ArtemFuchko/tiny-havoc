@@ -1,5 +1,6 @@
 import type { DriveInput } from './types';
 
+// SHIFT is not used: five presses in a row open a window of Windows. CTRL and W close the tab.
 // Keyboard codes (KeyW, Space...) and on-screen buttons (left, fire...) share one set.
 const held = new Set<string>();
 const down = (...codes: string[]): number => (codes.some((c) => held.has(c)) ? 1 : 0);
@@ -17,8 +18,8 @@ export function readDriver(): DriveInput {
   };
 }
 
-export const actionHeld = (): boolean => down('Space', 'KeyE', 'action') === 1;
-export const superHeld = (): boolean => down('ShiftLeft', 'ShiftRight', 'KeyQ', 'super') === 1;
+export const actionHeld = (): boolean => down('Space', 'action') === 1;
+export const superHeld = (): boolean => down('KeyQ', 'super') === 1;
 
 /** Forgets every button that is still held. */
 export const releaseAll = (): void => held.clear();

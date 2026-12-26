@@ -44,11 +44,11 @@
 <div id="controls">
   <div class="cluster left-hand">
     <button data-key="left" class="knob arrow" aria-label="Steer left"></button>
-    <button data-key="super" id="super-button" class="ability" aria-label="Super attack"><span class="knob empty"></span><span class="knob full"></span></button>
+    <button data-key="super" id="super-button" class="ability" aria-label="Super attack"><span class="knob empty"></span><span class="knob full"></span><kbd>Q</kbd></button>
     <button data-key="brake" class="knob small" aria-label="Brake"><i class="icon brake"></i></button>
   </div>
   <div class="cluster right-hand">
-    <button data-key="action" id="action-button" class="ability" aria-label="Attack"><span class="knob"></span><span id="charges" class="pips"></span></button>
+    <button data-key="action" id="action-button" class="ability" aria-label="Attack"><span class="knob"></span><span id="charges" class="pips"></span><kbd>SPACE</kbd></button>
     <button data-key="right" class="knob arrow right" aria-label="Steer right"></button>
   </div>
 </div>
@@ -84,7 +84,7 @@
     </div>
     <div id="options"></div>
   </div>
-  <button id="start" class="plate long">START RACE</button>
+  <button id="start" class="plate long" data-hint="SPACE">START RACE</button>
 </section>
 
 <section id="builder" class="hidden">
@@ -99,7 +99,7 @@
 
 <section id="pause" class="hidden">
   <h1>PAUSE</h1>
-  <button id="resume" class="plate long">RESUME</button>
+  <button id="resume" class="plate long" data-hint="SPACE">RESUME</button>
   <div class="row">
     <button id="restart" class="plate mid">RESTART</button>
     <button id="leave" class="plate mid">MENU</button>
@@ -120,8 +120,8 @@
   </div>
   <div id="gains"></div>
   <div class="row choices">
-    <button id="again" class="plate mid">RACE AGAIN</button>
-    <button id="menu" class="plate mid">MENU</button>
+    <button id="again" class="plate mid" data-hint="SPACE">RACE AGAIN</button>
+    <button id="menu" class="plate mid" data-hint="Q">MENU</button>
   </div>
 </section>
 
@@ -147,8 +147,8 @@
       <dl class="keys-only">
         <dt><kbd>&#9664;</kbd><kbd>&#9654;</kbd></dt><dd>Steer, or A and D</dd>
         <dt><kbd>&#9650;</kbd><kbd>&#9660;</kbd></dt><dd>Gas and brake, or W and S</dd>
-        <dt><kbd>SPACE</kbd><kbd>E</kbd></dt><dd>Attack</dd>
-        <dt><kbd>SHIFT</kbd><kbd>Q</kbd></dt><dd>Super</dd>
+        <dt><kbd>SPACE</kbd></dt><dd>Attack</dd>
+        <dt><kbd>Q</kbd></dt><dd>Super</dd>
         <dt><kbd>ESC</kbd></dt><dd>Pause</dd>
       </dl>
       <ul class="touch-only">
@@ -179,7 +179,7 @@
   </div>
   <div class="row">
     <button id="open-box" class="plate mid">OPEN BOX</button>
-    <button id="league-done" class="plate mid">DONE</button>
+    <button id="league-done" class="plate mid" data-hint="SPACE">DONE</button>
   </div>
 </section>
 
@@ -187,7 +187,7 @@
   <h1 id="gift-title"></h1>
   <button id="gift-box" aria-label="Open the box" tabindex="-1"></button>
   <div id="gift-prize"></div>
-  <button id="gift-go" class="plate mid">OPEN</button>
+  <button id="gift-go" class="plate mid" data-hint="SPACE">OPEN</button>
 </section>
 
 <div id="splash" style="background-image:url(./icons/cover.jpg)"><b>LOADING</b></div>

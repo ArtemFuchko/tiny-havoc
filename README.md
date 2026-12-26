@@ -121,11 +121,11 @@ A race pays 25 to 120 stars and 5 for every hit. When stars are missing for a st
 | Steer | A / D or left / right arrows | Left button under the left thumb, right button under the right |
 | Gas | W or up arrow | Automatic |
 | Brake, reverse | S or down arrow | Small button with a stop sign |
-| Action | Space or E | Round button on the right |
-| Super | Shift or Q | Round button on the left, fills with colour while it charges |
+| Action | Space | Round button on the right |
+| Super | Q | Round button on the left, fills with colour while it charges |
 | Pause | Esc or P | Button at the top |
 
-The (i) in the menu and on the pause screen opens a card with the keys and the rules, buttons themselves have no labels.
+The (i) in the menu and on the pause screen opens a card with the keys and the rules. On a computer SPACE and Q are also written on the buttons they press.
 
 Phones play in landscape: an upright phone is asked to rotate.
 
@@ -167,7 +167,7 @@ Every time the game opens, the car and the map are dealt at random, never the sa
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, B opens the desk. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and SHIFT opens the menu.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, B opens the desk. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
 
 Next: more speed, roads that climb walls and turn upside down, worlds of five tracks passed one after another (four sprints and a final of two laps), music, records of friends, CrazyGames release.
 

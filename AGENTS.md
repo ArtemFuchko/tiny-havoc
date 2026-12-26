@@ -64,7 +64,7 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - After a change in `src/builder/` draw many random lines and let `testDrive` try them: nobody may get stuck, and a line that cannot become a road has to say why.
 - The Stadium is hidden until it is reworked: it is not in `MAPS`, open it with `?track=stadium`. Keep it working.
 - `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track with heights, two jumps and a shortcut. `?car=tank` opens a car. Without them every visit deals a random car and map, so tests and scripts name what they need.
-- On a computer everything works without a mouse, `ui/keys` walks over all buttons by itself. A new screen gets a line in `SCREENS` there, a button that opens at once is a tab or an `.option`. Buttons never carry the names of their keys, that looks cheap: keys and rules stand on the card behind the (i), `ui/help`.
+- On a computer everything works without a mouse, `ui/keys` walks over all buttons by itself. A new screen gets a line in `SCREENS` there, a button that opens at once is a tab or an `.option`. SPACE attacks, Q is the super; these two and the main buttons of a screen (`data-hint`) carry a small quiet label with their key, and only on a computer; numbers on tabs and other keys look cheap there. All keys and rules stand on the card behind the (i), `ui/help`.
 - On the desk nobody has to press OK for a thing: it goes down as soon as the player does something else.
 - Shadows are drawn about 170 m ahead (`aimSun` in `core/renderer`), a shadow that appears next to the car is a bug.
 - Holding a steering button must build the turn up gradually and never spin the car.
