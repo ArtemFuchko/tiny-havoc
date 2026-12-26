@@ -173,8 +173,8 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | A hit | Red edges, and what the road is covered with lands on the glass: snow, oil, mud or ink. So do hard landings and driving on the edge |
 | Driving into an oil lake | Drops of oil that run down |
 | The car spins | The colours fade |
-| The player spins a rival nearby | Time slows down for 0.4 seconds, at most once in 3 seconds |
-| The player shoots | Time almost stands still for half a second (0.85 for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
+| The player spins a rival nearby | Time slows down for a moment, at most once in 3 seconds |
+| The player shoots | Time slows down little by little, almost stands still and comes back the same way, one second in all (one and a half for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
 | A swap | Violet flash and ripples |
 | A fall on the snowy map | Ice grows from the edges and melts |
 | SUPER is ready | Golden edges |
