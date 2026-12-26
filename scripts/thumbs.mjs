@@ -25,7 +25,7 @@ await inStudio(...(large ? [1200, 750] : [480, 300]), async (page) => {
     const out = {};
     if (only !== 'things') {
       const [size, line, prefix] = only === 'prizes' ? [560, 19, ''] : [128, 4.5, 'town_'];
-      const parts = only === 'prizes' ? [] : SPECS.flatMap(({ name }) => [...STAGES.map(({ id }) => `${name.toLowerCase()}_${id}`), topOf(name).id]);
+      const parts = only === 'prizes' ? [] : SPECS.flatMap(({ name }) => [...STAGES.map(({ id }) => `${name.toLowerCase()}_${id}`), topOf(name).id, `f_${name.toLowerCase()}`, `g_${name.toLowerCase()}`]);
       for (const id of [...THINGS.map((t) => t.id), ...parts].filter((id) => !names.length || names.includes(id))) out[prefix + id] = outlined(await propAlone(setOf(id), id, -62, id === 'starmat' ? 1.9 : 0.95), size, line).toDataURL('image/webp', 0.82);
     }
     if (only === 'town' || only === 'prizes') return out;

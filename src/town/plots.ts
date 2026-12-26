@@ -4,19 +4,24 @@ import { fits, stepForward, suggest, tidy, type Ground, type Placed } from './pl
 import { THINGS, ownThings, thingOf, type Thing, type ThingId } from './things';
 
 // The eight plots of the town, one for every car: how far its garage and its land have come and what stands there. Pure data, nothing here changes a race.
-interface Plot { stage: number; things: Placed[]; land?: number; hits?: number; bare?: boolean; tidy?: number } // hits: of all races of this car; bare: its weapon has been taken off the roof; tidy: how many things had to move when the fence line came
-interface Town { plots: Record<string, Plot>; stock: Record<string, number>; had: string[] } // stock: owned, but not standing anywhere
+interface Plot { stage: number; things: Placed[]; land?: number; fence?: number; hits?: number; bare?: boolean; levels?: boolean } // hits: of all races of this car; bare: its weapon has been taken off the roof; levels: known since fences have levels
+interface Town { plots: Record<string, Plot>; stock: Record<string, number>; had: string[]; owed?: number } // stock: owned, but not standing anywhere; owed: stars that come back for old pieces of fence
 
 /** What is built for stars, one after another: the garage in three steps, then more land. */
-export interface Step { id: 'walls' | 'gate' | 'roof' | 'land1' | 'land2'; name: string; text: string; price: number }
+export interface Step { id: 'walls' | 'gate' | 'roof' | 'land1' | 'land2' | 'fence1' | 'fence2'; name: string; text: string; price: number }
 export const STAGES: readonly Step[] = [
-  { id: 'walls', name: 'Walls', text: 'A floor, three walls and a fence.', price: 100 },
+  { id: 'walls', name: 'Walls', text: 'A floor, three walls and a simple fence around everything.', price: 100 },
   { id: 'gate', name: 'Gate', text: 'Rolls up when you drive out.', price: 150 },
   { id: 'roof', name: 'Roof', text: 'Now everybody sees whose garage it is.', price: 250 },
 ];
 export const LANDS: readonly Step[] = [
   { id: 'land1', name: 'More land', text: 'The house next door moves away. Your yard gets six metres deeper.', price: 400 },
   { id: 'land2', name: 'All the land', text: 'The last four metres of this block.', price: 800 },
+];
+/** The fence that comes with the walls gets better in two steps. */
+export const FENCES: readonly Step[] = [
+  { id: 'fence1', name: 'Own fence', text: 'A fence that no other car has.', price: 150 },
+  { id: 'fence2', name: 'Great fence', text: 'Something on every post, and a gate over the way.', price: 350 },
 ];
 export const MOST = 30; // things around one garage
 const SAME = 4; // so many of one kind count for a nut
@@ -51,39 +56,50 @@ function save(): void {
   }
 }
 
+/** Pieces of fence were things once and cost stars. */
+const OLD_FENCES: Record<string, number> = { whitefence: 20, woodfence: 20, t_fence: 60, t_gate: 180, xfence: 45, plankfence: 45 };
+
 function plotOf(car: string): Plot {
-  const plot = (town.plots[car] ??= { stage: 0, things: [] });
-  if (plot.tidy === undefined) { // it comes from the time when everything could stand everywhere
-    const { things, left, moved } = tidy({ stage: plot.stage, land: 0, things: plot.things.filter(({ id }) => thingOf(id)) });
+  const plot = (town.plots[car] ??= { stage: 0, things: [], levels: true });
+  if (!plot.levels) { // it comes from the time before that
+    town.owed = (town.owed ?? 0) + plot.things.reduce((sum, { id }) => sum + (OLD_FENCES[id] ?? 0), 0);
+    for (const [id, price] of Object.entries(OLD_FENCES)) {
+      town.owed += price * stockOf(id);
+      delete town.stock[id];
+    }
+    const { things, left } = tidy({ stage: plot.stage, land: plot.land ?? 0, things: plot.things.filter(({ id }) => thingOf(id)).map((placed) => (placed.on === 'drive' ? { ...placed, on: undefined } : placed)) });
     for (const id of left) town.stock[id] = stockOf(id) + 1;
-    Object.assign(plot, { things, tidy: moved + left.length });
+    Object.assign(plot, { things, levels: true });
   }
   return plot;
+}
+/** Pays the stars for the old pieces of fence, once, and tells how many. */
+export function fenceStars(): number {
+  const stars = town.owed ?? 0;
+  if (stars) {
+    payCoins(stars);
+    town.owed = 0;
+    save();
+  }
+  return stars;
 }
 export const stageOf = (car: string): number => plotOf(car).stage;
 export const landOf = (car: string): number => plotOf(car).land ?? 0;
 export const groundOf = (car: string): Ground => ({ stage: stageOf(car), land: landOf(car), things: plotOf(car).things });
+export const fenceLevel = (car: string): number => plotOf(car).fence ?? 0;
 export const nextStep = (car: string): Step | undefined => STAGES[stageOf(car)] ?? LANDS[landOf(car)];
+export const nextFence = (car: string): Step | undefined => (stageOf(car) ? FENCES[fenceLevel(car)] : undefined);
 export const thingsOf = (car: string): readonly Placed[] => plotOf(car).things;
-/** So many things have gone to a better place by themselves; it is told once. */
-export function movedOn(car: string): number {
-  const moved = plotOf(car).tidy ?? 0;
-  if (moved) {
-    plotOf(car).tidy = 0;
-    save();
-  }
-  return moved;
-}
 export const stockOf = (id: string): number => town.stock[id] ?? 0;
 /** Something waits to be put somewhere. */
 export const waiting = (car: string): Thing[] => THINGS.filter((t) => stockOf(t.id) > 0 && (!t.car || t.car === car));
 
-export function build(car: string): Step | null {
-  const step = nextStep(car);
-  if (!step || coins() < step.price) return null;
+export function build(car: string, step = nextStep(car)): Step | null {
+  if (!step || (step !== nextStep(car) && step !== nextFence(car)) || coins() < step.price) return null;
   payCoins(-step.price);
   const plot = plotOf(car);
-  if (STAGES.includes(step)) plot.stage++;
+  if (FENCES.includes(step)) plot.fence = fenceLevel(car) + 1;
+  else if (STAGES.includes(step)) plot.stage++;
   else Object.assign(plot, { things: stepForward(plot.things, landOf(car)), land: landOf(car) + 1 });
   save();
   return step;
@@ -159,7 +175,7 @@ export function nutsOf(car: string): readonly { done: boolean; text: string }[] 
   return [
     { done: stageOf(car) === STAGES.length, text: 'Walls, gate and roof' },
     ...[8, 18, MOST].map((need) => ({ done: count >= need, text: `${count} of ${need} things` })),
-    { done: mine === own.length, text: `${mine} of ${own.length} things that only ${car} has` },
+    { done: mine === own.length && fenceLevel(car) === FENCES.length, text: mine < own.length ? `${mine} of ${own.length} things that only ${car} has` : 'Its great fence with a gate' },
   ];
 }
 export const nutCount = (car: string): number => nutsOf(car).filter(({ done }) => done).length;

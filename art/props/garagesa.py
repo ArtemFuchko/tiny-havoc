@@ -1,43 +1,7 @@
-"""Garages of the Tank, the Pirate, the Nightrider and Cute: walls, gate and roof of each are a separate thing, they are built one after another."""
+"""Garages of the Pirate, the Nightrider and Cute (the one of the Tank is in `garagetank`): walls, gate and roof of each are a separate thing, they are built one after another."""
 from garagekit import *
 
 PICTURE = 1536
-
-
-def tank():
-    rusty = lambda g, b: g.mix(g.mul(g.smooth(.40, .62, g.noise(1.1, 5, .62, vec=g.stretched(1, 1, .3), offset=7)), .9), b, '#9a4a22')
-    ribs = lambda g, b: g.scale(rusty(g, b), g.add(.72, g.mul(g.abs(g.sub(g.math('FRACT', g.mul(g.add(g.split(g.pos)[0], g.split(g.pos)[1]), 2.6)), .5)), .9)))
-    sheet_, plate_ = steel('tank_wall', '#7d6a62', rust=.6, wear=.4, edge=.8, custom=ribs), steel('tank_trim', '#7a7580', rust=.5, wear=.5, edge=.9)
-    beam_ = surface('tank_beam', '#8a4e2a', rough=.7, edge=.8, edge_color='#e8b080', wear=.2, tone=.3, scratch=.4, dirt=.4)
-    o = walls('tank_walls', sheet_, beam_, post=plate_, post_size=.5, foot=haze_warning())
-    k = dict(node='tank_walls')
-    bolts('bolt', [(o + V(L / 2 + .26, -2.2 + i * .55, HIGH + .12), (1, 0, 0)) for i in range(9)], .07, plate_, **k)
-    for s in (-1, 1):
-        window(o, (-.4, s * B / 2, 1.7), 1.3, 1.0, plate_, 'tank_walls', s)
-        for i, (x, z, w, h) in enumerate(((1.7, 1.0, 1.1, 1.3), (-2.0, 2.2, 1.2, .9), (1.9, 2.4, .9, .7))):
-            box('patch', (w, .07, h), o + V(x, s * (B / 2 + .03), z), plate_ if i % 2 else steel('patch', '#b05a2a', rust=.7), rot=(0, 3 - 3 * i, 0), bevel=.02, **k)
-    tyre(o + V(1.6, -3.35, 0), 'tank_walls', stack=2)
-    tyre(o + V(.3, -3.25, 0), 'tank_walls')
-    barrel(o + V(-1.2, -3.3, 0), 'tank_walls', '#c8281e')
-    tuft(o + V(2.7, -3.2, 0), 'tank_walls', seed=2)
-    tuft(o + V(3.4, 3.1, 0), 'tank_walls', seed=4)
-    gate('tank_gate', steel('tank_slat', '#5c5a68', rust=.25, wear=.3, edge=.8))
-    # Roof: overlapping strips of old iron and a row of spikes
-    o, top = arched('tank_roof', steel('tank_roof0', '#6f6a74', rust=.5, wear=.4), rise=.95)
-    k = dict(node='tank_roof')
-    tones = [steel(f'tank_strip{i}', c, rust=r, wear=.4, edge=.8) for i, (c, r) in enumerate((('#8d8a96', .3), ('#a4552c', .7), ('#6e6b78', .5), ('#b9b6c2', .2)))]
-    for i in range(9):
-        y = -2.75 + i * .69
-        for j in range(3):
-            x0 = -3.4 + j * 2.3 + (i % 2) * .4 - .2
-            a, b = V(x0, y, top(y) + .04), V(min(x0 + 2.25, 3.55), y, top(y) + .04)
-            slope = V(0, 1, (top(y + .3) - top(y - .3)) / .6).normalized()
-            beam('strip', o + a, o + b, .66, .07, tones[(i * 2 + j * 3) % 4], up=V(1, 0, 0).cross(slope), bevel=.02, **k)
-    for i in range(5):
-        x = -2.6 + i * 1.3
-        for s in (-1,):
-            spike('spike', o + V(x, s * 2.75, top(2.75) - .05), o + V(x, s * 2.95, top(2.75) + 1.05), .24, steel('spike', '#c2c0cc', rust=.1, wear=.5, edge=1), sides=8, **k)
-    beam('edge', o + V(3.56, -3.1, H - .1), o + V(3.56, -2.2, H + .30), .2, .3, tones[0], **k)
 
 
 def pirate():
@@ -177,7 +141,6 @@ def cute():
 
 
 def build():
-    tank()
     pirate()
     nightrider()
     cute()

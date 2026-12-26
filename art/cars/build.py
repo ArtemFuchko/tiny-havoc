@@ -57,5 +57,6 @@ if 'shape' not in opts:
             if not whole:
                 step(what)
                 continue
-        picture.resize((1024, 1024), Image.LANCZOS).save(os.path.join(game, f'{name}_{what}.webp'), quality=84, method=6)
+        small = car.PICTURE // 2 if what == 'color' and hasattr(car, 'SHARP') else 1024
+        picture.resize((small, small), Image.LANCZOS).save(os.path.join(game, f'{name}_{what}.webp'), quality=84, method=6)
         step(what)

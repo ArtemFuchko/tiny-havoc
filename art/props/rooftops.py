@@ -1,7 +1,7 @@
 """The weapon of every car, two metres large, for the roof of its garage. Won with hits, never sold. Its origin is where its stand meets the roof."""
 from festive import glow_ball
+from garagekit import fire
 from ironkit import *
-from ownthings1 import fire
 
 PICTURE, SHARP = 2048, True
 HEART = [(0, -1.35), (.45, -.95), (.85, -.55), (1.18, -.15), (1.36, .22), (1.36, .60), (1.22, .92), (.96, 1.12), (.66, 1.18), (.40, 1.08), (.18, .92), (0, .62), (-.18, .92), (-.40, 1.08), (-.66, 1.18), (-.96, 1.12), (-1.22, .92), (-1.36, .60), (-1.36, .22), (-1.18, -.15), (-.85, -.55), (-.45, -.95)]

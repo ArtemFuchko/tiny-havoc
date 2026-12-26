@@ -24,8 +24,8 @@ type Row = readonly [id: ThingId, name: string, price: number, left: number, rig
 
 const OWN: Record<string, readonly Row[]> = {
   Tank: [
-    ['t_fence', 'Spiky fence', 60, -0.2, 0.1, -1.6, 1.6, 2.1], ['t_fire', 'Fire barrel', 90, -0.7, 0.7, -0.7, 0.7, 2.9], ['t_flag', 'Skull flag', 120, -0.6, 0.7, -2.3, 0.6, 4.5],
-    ['t_gate', 'Scrap gate', 180, -0.4, 0.5, -1.9, 1.9, 2.9], ['t_scrap', 'Scrap heap', 220, -1.7, 1.7, -2, 2, 2.4], ['t_crane', 'Magnet crane', 420, -1.3, 2.5, -1.3, 1.3, 5.2],
+    ['t_fire', 'Fire barrel', 90, -0.7, 0.7, -0.7, 0.7, 2.8], ['t_flag', 'Gear flag', 120, -0.6, 0.6, -2.3, 0.6, 4.7],
+    ['t_scrap', 'Scrap heap', 220, -1.5, 1.9, -2, 1.8, 2.3], ['t_crane', 'Mace crane', 420, -1.3, 2.7, -1.3, 1.3, 5.3],
   ],
   Pirate: [
     ['p_chest', 'Treasure chest', 90, -0.8, 1.3, -1, 1, 2], ['p_cannon', 'Old cannon', 120, -1, 1.6, -1.5, 0.8, 1.9], ['p_sail', 'Sail', 150, -0.2, 0.6, -1.7, 1.7, 4.6],
@@ -57,8 +57,7 @@ const OWN: Record<string, readonly Row[]> = {
   ],
 };
 const GARDEN: readonly Row[] = [
-  ['sapling', 'Little tree', 25, -0.7, 0.7, -0.7, 0.7, 3.3], ['whitefence', 'White fence', 20, -0.1, 0.1, -1, 1, 1.4], ['woodfence', 'Wooden fence', 20, -0.1, 0.1, -1, 1, 1.4],
-  ['hedge', 'Hedge', 30, -0.6, 0.7, -1.3, 1.3, 1.2], ['planter', 'Flowers', 40, -0.5, 0.5, -1.1, 1.1, 1], ['mailbox', 'Letter box', 45, -0.6, 0.7, -0.4, 0.5, 2.3],
+  ['sapling', 'Little tree', 25, -0.7, 0.7, -0.7, 0.7, 3.3], ['hedge', 'Hedge', 30, -0.6, 0.7, -1.3, 1.3, 1.2], ['planter', 'Flowers', 40, -0.5, 0.5, -1.1, 1.1, 1], ['mailbox', 'Letter box', 45, -0.6, 0.7, -0.4, 0.5, 2],
   ['parkbench', 'Bench', 55, -0.6, 0.6, -1.1, 1.1, 1.6], ['tree', 'Big tree', 70, -1.2, 1.2, -1.2, 1.2, 5.8], ['streetlamp', 'Street lamp', 80, -0.5, 0.5, -0.5, 0.5, 5],
   ['fountain', 'Fountain', 380, -2.5, 2.5, -2.5, 2.5, 3.3],
 ];
@@ -73,11 +72,11 @@ const EVENTS: readonly Row[] = [
 const FROM: Record<WorldId, readonly (readonly [medals: number, size: number, ...row: Row])[]> = {
   winter: [
     [2, 0.6, 'gift_red', 'Red present', 40, -0.8, 0.9, -0.8, 0.9, 1.3], [5, 0.7, 'cane', 'Candy cane', 60, -0.7, 0.7, -0.9, 0.7, 2.9], [9, 0.6, 'gift_violet', 'Violet present', 50, -0.6, 0.7, -0.6, 0.7, 1.8],
-    [14, 0.85, 'xfence', 'Glowing fence', 45, -0.5, 0.5, -1.9, 1.9, 1.3], [20, 0.75, 'snowman', 'Snowman', 120, -1.1, 1.2, -1.3, 1.3, 3.4], [28, 0.7, 'sled', 'Sledge', 140, -1.8, 2.1, -0.8, 0.9, 0.8],
+    [20, 0.75, 'snowman', 'Snowman', 120, -1.1, 1.2, -1.3, 1.3, 3.4], [28, 0.7, 'sled', 'Sledge', 140, -1.8, 2.1, -0.8, 0.9, 0.8],
     [38, 0.85, 'xlamp', 'Frosty lamp', 110, -0.7, 0.7, -0.7, 0.7, 4.5], [50, 0.8, 'xtree', 'Christmas tree', 260, -1.7, 1.7, -1.8, 1.8, 5.6],
   ],
   yard: [
-    [2, 0.75, 'yardblock', 'Striped block', 40, -0.7, 0.9, -1.1, 1.1, 1.6], [5, 0.6, 'plankfence', 'Crooked fence', 45, -0.2, 0.3, -1.5, 1.5, 1.4], [9, 0.65, 'woodcrates', 'Wooden crates', 60, -0.7, 0.6, -1.1, 1.1, 1.9],
+    [2, 0.75, 'yardblock', 'Striped block', 40, -0.7, 0.9, -1.1, 1.1, 1.6], [9, 0.65, 'woodcrates', 'Wooden crates', 60, -0.7, 0.6, -1.1, 1.1, 1.9],
     [14, 0.6, 'tyreheap', 'Heap of tyres', 90, -1.2, 1.2, -2.2, 1.2, 1.6], [20, 0.7, 'toolboxes', 'Tool boxes', 120, -0.9, 0.9, -1.6, 1.5, 1.9], [28, 0.55, 'bigpipe', 'Rusty pipe', 160, -1.1, 1.7, -1.9, 1.9, 2],
     [38, 0.6, 'lookout', 'Look-out', 220, -1.4, 1.4, -1.4, 1.4, 5.1], [50, 0.62, 'oldtruck', 'Old truck', 300, -2.8, 2, -1.3, 1.3, 2.1],
   ],

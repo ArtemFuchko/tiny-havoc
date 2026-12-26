@@ -1,7 +1,7 @@
 """Things that only the garages of the Rebel and the Military can have. +x is the front."""
 from garagekit import *
 from garagesb import camo, lamp_
-from ownthings1 import dockwood, fire
+from ownthings1 import dockwood
 
 PICTURE = 1536
 

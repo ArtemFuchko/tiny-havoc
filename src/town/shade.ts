@@ -1,0 +1,27 @@
+import * as THREE from 'three';
+import { canvasTexture } from '../maps/textures';
+import type { Box } from './zones';
+
+// Soft dark ground under everything that stands on a plot, all of it in one draw call. Without it things seem to float over the grass.
+const SPREAD = 0.42; // metres that the shade reaches beyond a thing
+const MOST = 128;
+const soft = canvasTexture(64, 64, (c, w, h) => {
+  c.filter = 'blur(5px)';
+  c.fillStyle = '#0e1410';
+  c.fillRect(10, 10, w - 20, h - 20);
+});
+export const shades = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), MOST);
+shades.frustumCulled = false;
+shades.count = 0;
+shades.renderOrder = 1;
+
+const [matrix, at, size, flat] = [new THREE.Matrix4(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion()];
+/** `spots`: the ground under every thing and its height, in the town. */
+export function layShades(spots: readonly { box: Box; y: number }[]): void {
+  shades.count = Math.min(MOST, spots.length);
+  spots.slice(0, MOST).forEach(({ box: [left, right, back, front], y }, i) => {
+    const k = 64 / 44; // the picture has a soft border
+    shades.setMatrixAt(i, matrix.compose(at.set((left + right) / 2, y, (back + front) / 2), flat, size.set((right - left + SPREAD) * k, 1, (front - back + SPREAD) * k)));
+  });
+  shades.instanceMatrix.needsUpdate = true;
+}

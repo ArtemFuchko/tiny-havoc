@@ -114,7 +114,7 @@ def drum(at, node, r=.46, h=1.22, color='#cf2a20', band=True, lid=True, detail=1
         return rust_spots(.34, offset=21)(g, base)
     mat = surface('drum' + color + node, color, rough=.42, metal=.15, edge=.95, edge_color='#ffc8b0', wear=.34, wear_color='#b9b2ba', tone=.18, scratch=.6, dirt=.25, ink=.07, custom=paint_)
     dent = lambda t: 1 - .10 * max(0, math.cos(t - 3.9)) ** 14
-    top = [(h - .05, r * .93), (h - .05, .0001)] if lid else [(h - .02, r * .92), (h * .55, r * .90), (h * .55, .0001)]
+    top = [(h - .05, r * .93), (h - .05, .0001)] if lid else [(h - .01, r * .80), (h * .55, r * .78), (h * .55, .0001)]
     lathe('barrel', [(0, r * .94), (.03, r * 1.05), (.09, r * 1.05), (.12, r * .97), (h * .33, r * .97), (h * .345, r * 1.09), (h * .385, r * 1.09), (h * .40, r * .97), (h * .635, r * .97), (h * .65, r * 1.09), (h * .69, r * 1.09), (h * .705, r * .97),
                      (h - .10, r * .97), (h - .08, r * 1.06), (h, r * 1.06), (h + .01, r * .98), *top], mat, origin=at, axis=(0, 0, 1), seg=28, sharp=36, squash=dent, detail=1.5 * detail, node=node)
     if not lid:

@@ -115,11 +115,11 @@ The menu is a place: a toy town with streets, seen from above. Every car has its
 - **A plot starts empty**, only a parking place is painted on the grass. Walls (100), gate (150) and roof (250) build the garage, every car has its own: Tank lives behind rusty plates, Cute under pink icing.
 - **More land** comes after the roof: the house next door moves away and the yard gets six metres deeper (400), then four more (800). It always opens in front of the garage.
 - **30 things** can stand on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
-- **Fences** take the place of pieces of the ready fence, a gate or an arch closes the gap for the car. Lamps, flags and the letter box may stand in the line of the fence too, so they take nothing from the yard. Party lights hang under the edge of the roof.
+- **The fence** comes with the walls and gets better in two steps: first the own fence of the car (150), wavy sheets for Tank, candy canes for Cute, then something on every post and a gate over the way (350). Lamps, flags and the letter box may stand in the line of the fence, so they take nothing from the yard. Party lights hang under the edge of the roof.
 - **The weapon of the car, two metres large**, gets its place on the roof after 50 hits with this car: a mace for Tank, a winged heart for Cute. No star can buy it.
 - One finger or the mouse slides the plot, two fingers or the right button turn it, the wheel brings it closer.
-- **48 things belong to one car only**, six for each: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 14 more are for everybody, and eight come from every world, they open with its medals.
-- **Five nuts** rate a garage: it is built, 8 things, 18 things, all 30 places taken, all six own things. More than four of one kind do not count.
+- **46 things belong to one car only**, six for most: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 12 more are for everybody, and seven come from every world, they open with its medals.
+- **Five nuts** rate a garage: it is built, 8 things, 18 things, all 30 places taken, all own things together with the great fence. More than four of one kind do not count.
 - The cup for all medals of a world and the cup for owning everything stand on the square.
 - Nothing in the town changes a race.
 
