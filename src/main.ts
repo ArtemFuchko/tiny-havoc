@@ -18,6 +18,7 @@ import { render, resize } from './core/renderer';
 import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
 import { isBeginner } from './career/gifts';
+import type { Step } from './career/onward';
 import { career } from './career/store';
 import { mapReady, openMap } from './maps/circuit';
 import { DESK } from './maps/plans/desk';
@@ -111,7 +112,20 @@ const toMap = (): void => {
   if (career.races === 1) openGarage(); // the first present stands there
   else toWorld();
 };
-bindResults(() => openGifts(again), () => openGifts(toMap));
+/** On to the next mode, or over the map of the world to the next track. */
+const onward = ({ track, mode }: Step): void => {
+  state.mode = mode;
+  if (track === selectedMap()) {
+    openWorld(selectedName(), track); // the world remembers where the player is
+    closeWorld();
+    return again();
+  }
+  stopRace();
+  clearRace();
+  openWorld(selectedName(), track);
+  void race();
+};
+bindResults((step) => openGifts(() => onward(step)), () => openGifts(again), () => openGifts(toMap));
 bindPause(again, toMap);
 bindGifts();
 bindLeague(() => openGifts(openMenu));

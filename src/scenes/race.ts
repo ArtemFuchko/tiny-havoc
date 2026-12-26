@@ -16,6 +16,7 @@ import { rivalLook } from '../garage/stickers';
 import { isMain } from '../maps/circuit';
 import { starsTimes } from '../career/daily';
 import { giveMedals, type Result } from '../career/medals';
+import { stepAfter } from '../career/onward';
 import { headroom } from '../maps/roofs';
 import { above } from '../maps/stunts';
 import { onGrass, TRACK_LENGTH, plan } from '../maps/track';
@@ -197,7 +198,7 @@ function finishRace(player: Racer): void {
   const alone = state.mode === 'ghost';
   const prize = payPrize(alone ? (record ? 3 : 5) : place, player.hits, starsTimes(player.spec.name, plan, state.mode));
   countGains({ car: player.spec.name, map: plan.name, mode: state.mode, own: !isMain(plan), place: alone ? 8 : place, hits: player.hits, ...state.deeds }, medals);
-  showResults(place, prize, record);
+  showResults(place, prize, record, stepAfter(plan, state.mode));
 }
 
 /** The race goes on without the player: the others arrive one by one and the table fills up. */

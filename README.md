@@ -201,7 +201,7 @@ Every time the game opens, the car and one of the open tracks are dealt at rando
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
 
 Next: a third world; music; records of friends; CrazyGames release.
 

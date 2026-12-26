@@ -58,7 +58,13 @@
 #result-table .fresh { animation: arrive .45s ease-out; }
 @keyframes arrive { from { transform: translateX(-18px); background: #fff; } }
 .choices { gap: 4px; margin-left: -8px; animation: wake 1.3s step-end; } /* a thumb that was still steering must not press them */
-.choices .plate { --h: clamp(60px, 18vh, 100px); --text: .28; }
+.choices .plate { --h: clamp(46px, min(16.5vh, 7.4vw), 96px); --text: .28; }
+.choices .short { --text: .25; }
+#onward { grid-auto-flow: column; justify-content: center; align-items: center; gap: .15em; --text: .34; }
+#onward img { width: 1.75em; margin: -.4em 0; }
+#onward .lock { width: 1em; height: .78em; margin-top: .4em; border-width: .13em; border-radius: .2em; }
+#onward .lock::before { border-width: .16em; border-bottom: 0; }
+#onward.locked { filter: grayscale(.85) brightness(.85); --text: .26; }
 @keyframes wake { from { visibility: hidden; } }
 @media (orientation: portrait) {
   #result { justify-content: flex-end; align-items: center; padding: 20px; background: linear-gradient(0deg, #1d1c26d0, #1d1c2600 60%); }

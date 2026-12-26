@@ -1,5 +1,6 @@
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
+import { pace } from '../core/pace';
 import { goalsOf, medalsOf } from '../career/medals';
 import { LAPS, RACE, TRACK_LENGTH, plan } from '../maps/track';
 import { HUNT_TIME } from '../modes/modes';
@@ -59,7 +60,7 @@ export function updateHud(player: Racer): void {
   write('#lap-word', word);
   write('#lap', value);
   drawGoals(player);
-  write('#speed', String(Math.round(Math.abs(player.speed) * 5)));
+  write('#speed', String(Math.round((Math.abs(player.speed) * 5) / pace.now)));
   when('armor', `${player.armor}|${player.shield > 0}`, () => {
     el('#armor').innerHTML = pips(player.armor, player.spec.armor);
     el('#armor').classList.toggle('shielded', player.shield > 0);
