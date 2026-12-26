@@ -15,6 +15,8 @@ interface Route { samples: TrackSample[]; step: number; from: number; to: number
 let routes: Route[] = [];
 export let TRACK_LENGTH = 0;
 export let LAPS = 4;
+/** Metres from the start line to the finish. */
+export let RACE = 0;
 export let plan: TrackPlan = GARAGE;
 
 const curveOf = (line: readonly (readonly [number, number, number?])[], closed: boolean): CatmullRomCurve3 => {
@@ -61,7 +63,8 @@ export function useTrack(next: TrackPlan): void {
   LAPS = next.laps;
   const { samples, length } = sampleLine(plan.layout, true, plan.jumps);
   TRACK_LENGTH = length;
-  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: WALL, open: false, lure: 0, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
+  RACE = next.finish ?? LAPS * length;
+  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half ?? WALL, open: false, lure: 0, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
   const bare = sampleLine(plan.layout, true, []).samples;
   for (const { layout, half, open, lure } of plan.shortcuts) {
     const line = sampleLine(layout, false, []);

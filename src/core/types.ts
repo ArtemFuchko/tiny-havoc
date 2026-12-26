@@ -1,5 +1,8 @@
 import type { CarSpec } from '../vehicles/specs';
 
+/** How a race is won, see `src/modes`. */
+export type ModeId = 'race' | 'hunt' | 'ghost' | 'knockout';
+
 /** What a driver (human or AI) asks the car to do this frame. */
 export interface DriveInput {
   steer: number; // -1 left ... 1 right
@@ -31,6 +34,8 @@ export interface Racer {
   progress: number; // metres driven past the start line, negative on the grid
   finished: boolean;
   time: number; // race time at the finish, 0 before it
+  hits: number; // rivals it has hit in this race
+  out: boolean; // blown up, it is not on the road any more
   // AI only
   lane: number; // preferred offset
   line: number; // offset it is steering to right now
@@ -39,6 +44,7 @@ export interface Racer {
   armor: number;
   charges: number; // shots for the ACTION button
   superMeter: number; // 0..1, SUPER is ready at 1
+  load: number; // 0..1, in a hunt charges come by themselves
   corner: number; // Drifter earns charges in corners, 0..1
   cooldown: number;
   // Running effects, in seconds left

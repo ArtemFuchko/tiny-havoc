@@ -102,9 +102,9 @@ export function payCoins(amount: number): void {
   save();
 }
 
-/** Pays for a finished race and returns the amount. */
-export function payPrize(place: number, hits: number): number {
-  const prize = (PRIZES[place - 1] ?? 20) + hits * HIT_BONUS;
+/** Pays for a finished race, `times` for days with double stars, and returns the amount. */
+export function payPrize(place: number, hits: number, times = 1): number {
+  const prize = ((PRIZES[place - 1] ?? 20) + hits * HIT_BONUS) * times;
   payCoins(prize);
   return prize;
 }

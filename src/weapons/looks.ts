@@ -76,7 +76,7 @@ const cableMaterial = new THREE.MeshStandardMaterial({ color: '#3a3843' });
 export const createCable = (): THREE.Mesh => new THREE.Mesh(CABLE, cableMaterial);
 
 export function aimCable(cable: THREE.Mesh, from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }): void {
-  cable.position.set(from.x, from.y + 1, from.z);
-  cable.lookAt(to.x, to.y + 1, to.z);
+  cable.position.set(from.x, from.y, from.z);
+  cable.lookAt(to.x, to.y, to.z);
   cable.scale.z = Math.max(0.01, Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z));
 }

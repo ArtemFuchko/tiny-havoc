@@ -25,7 +25,8 @@
 <div class="hud">
   <div class="left">
     <canvas id="minimap"></canvas>
-    <div class="plate short lap">LAP <span id="lap">1/3</span></div>
+    <div class="plate short lap"><span><span id="lap-word">LAP</span> <span id="lap">1/3</span></span></div>
+    <div id="goals"></div>
   </div>
   <div class="knob place"><b id="position">1</b><i id="field">/8</i></div>
   <div class="dash">
@@ -84,7 +85,26 @@
     </div>
     <div id="options"></div>
   </div>
-  <button id="start" class="plate long" data-hint="SPACE">START RACE</button>
+  <button id="start" class="plate long" data-hint="SPACE">PLAY</button>
+</section>
+
+<section id="world" class="hidden">
+  <div id="world-land"><div id="world-places"></div></div>
+  <header>
+    <button id="world-back" class="knob arrow" aria-label="Back to the garage"></button>
+    <button class="knob arrow turn left" aria-label="Previous world"></button>
+    <h1 id="world-name"></h1>
+    <button class="knob arrow right turn" aria-label="Next world"></button>
+    <span id="world-car" class="count"></span>
+    <span id="world-all" class="count"></span>
+    <span class="wallet"><i class="coin"></i><b id="world-coins">0</b></span>
+  </header>
+  <div id="world-word" class="hidden" role="status"></div>
+  <footer>
+    <div id="world-modes"></div>
+    <div id="world-goals" class="card"></div>
+    <button id="go" class="plate mid" data-hint="SPACE">RACE<span id="world-double">x2 TODAY</span></button>
+  </footer>
 </section>
 
 <section id="builder" class="hidden">

@@ -11,6 +11,8 @@ const SETS = {
   redcar: ['redcar'],
   street: ['hydrant', 'cone', 'coffee', 'bin', 'post'],
   winter: ['snowman', 'mitten', 'sled', 'shovel', 'fir', 'snowballs'],
+  xmas: ['xtree', 'gift_red', 'gift_blue', 'gift_green', 'gift_violet', 'cane', 'xlamp', 'xfence'],
+  cabins: ['cabin', 'chalet', 'beacon', 'xarch'],
   boot: ['boot'],
   bluecar: ['bluecar'],
   houses: ['redhouse', 'bluehouse', 'shop'],
@@ -62,7 +64,7 @@ const DEGREE = Math.PI / 180;
 export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1 }: Place): THREE.Matrix4 =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size * long, size, size));
 
-/** Puts copies of a prop on the map; `light` takes the version with fewer triangles. Returns the painted meshes. */
+/** Puts copies of a prop on the map; `light` takes the version with fewer triangles. Returns its meshes; those that glow have `userData.glows`. */
 export function put(props: Props, name: PropName, spots: readonly Place[], light = false): THREE.InstancedMesh[] {
   const prop = props.get(light ? `${name}_far` : name);
   const full = props.get(name);
@@ -77,7 +79,7 @@ export function put(props: Props, name: PropName, spots: readonly Place[], light
     mesh.castShadow = mesh.receiveShadow = !glows;
     Object.assign(mesh.userData, { shared: true, glows });
     mesh.computeBoundingSphere();
-    if (!glows) painted.push(mesh);
+    painted.push(mesh);
   });
   show(prop.node, light ? 'paint' : 'all');
   if (light) show(full.node, 'glow');

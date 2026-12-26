@@ -4,6 +4,7 @@ import { touchMode } from '../core/input';
 import { camera } from '../core/renderer';
 import { isBoosting, type Racer } from '../core/types';
 import type { Look } from '../garage/profile';
+import { lift } from '../maps/stunts';
 import { SPIN_TIME } from '../weapons/damage';
 import { createExhaust, type Exhaust } from './exhaust';
 import { carKit, sharpPaint, type CarKit, type Hub, type Mark } from './library';
@@ -127,13 +128,13 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   model.root.position.set(car.x, car.y + 0.02, car.z);
   // Nose up on a ramp, slowly down while falling.
   model.pitch += (Math.atan2(car.vy, Math.max(12, Math.abs(car.speed))) * (car.air ? 0.7 : 1) - model.pitch) * damp(car.air ? 5 : 14, dt);
-  model.root.rotation.z = model.pitch;
   model.ground.forEach((o) => (o.visible = !car.air));
   chooseDetail(model);
   // A knocked-out car makes two full turns and slows down towards the end.
   const spun = car.stun / SPIN_TIME;
-  model.root.rotation.y = car.heading + spun * spun * Math.PI * 4;
-  model.root.visible = car.stun > 0 || car.immune <= 0 || car.ram > 0 || Math.sin(car.immune * 34) > -0.5; // blinks while it cannot be hit
+  model.root.rotation.set(0, car.heading + spun * spun * Math.PI * 4, model.pitch);
+  lift(model.root, car.progress, car.route);
+  model.root.visible = !car.out && (car.stun > 0 || car.immune <= 0 || car.ram > 0 || Math.sin(car.immune * 34) > -0.5); // blinks while it cannot be hit
   model.bubble.visible = car.shield > 0 && (car.shield > 2 || Math.sin(car.shield * 20) > 0);
   const push = dt > 0 ? clamp((car.speed - model.lastSpeed) / dt / 40, -1, 1) : 0;
   model.lastSpeed = car.speed;

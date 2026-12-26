@@ -1,6 +1,8 @@
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
-import { LAPS, TRACK_LENGTH } from '../maps/track';
+import { goalsOf, medalsOf } from '../career/medals';
+import { LAPS, RACE, TRACK_LENGTH, plan } from '../maps/track';
+import { HUNT_TIME } from '../modes/modes';
 import { MAX_CHARGES } from '../weapons/abilities';
 import { ABILITY_INFO } from './abilityInfo';
 import { prepareCharge } from './charge';
@@ -31,11 +33,32 @@ export function setupHud(player: Racer): void {
   el('#super-button').title = ABILITY_INFO[ultimate].title;
 }
 
+const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+/** The plate under the map: laps, the way that is left, or the time. */
+function stage(player: Racer): readonly [word: string, value: string] {
+  if (state.mode === 'hunt') return ['TIME', clock(Math.max(0, Math.ceil(HUNT_TIME - state.elapsed)))];
+  if (state.mode === 'knockout') return ['BOOM', String(Math.max(0, Math.ceil(state.fuse)))];
+  if (state.mode === 'ghost') return ['', `${clock(state.elapsed)}.${Math.floor((state.elapsed * 10) % 10)}`];
+  if (LAPS < 2 && plan.finish) return ['', `${Math.max(0, Math.round((RACE - player.progress) / 10) * 10)} M`];
+  return ['LAP', `${Math.min(LAPS, Math.max(0, Math.floor(player.progress / TRACK_LENGTH)) + 1)}/${LAPS}`];
+}
+
+/** What is still missing for the medals that can be counted during the race. */
+function drawGoals(player: Racer): void {
+  const now = { place: 0, hits: player.hits, crates: state.deeds.crates, time: Infinity };
+  const won = medalsOf(player.spec.name, plan.name, state.mode);
+  const rows = goalsOf(plan, state.mode, player.spec.name).flatMap((goal, i) => (goal.icon === 'target' || goal.icon === 'crate') && !won[i]
+    ? [`<span class="${goal.met(now) ? 'met' : ''}">${iconImage(`medal_${goal.icon}`)}${Math.min(goal.need, goal.have(now))}/${goal.need}</span>`] : []);
+  when('goals', rows.join(''), (html) => (el('#goals').innerHTML = html));
+}
+
 export function updateHud(player: Racer): void {
-  const lap = Math.max(0, Math.floor(player.progress / TRACK_LENGTH));
+  const [word, value] = stage(player);
   write('#position', String(standings().indexOf(player) + 1));
   write('#field', `/${state.racers.length}`);
-  write('#lap', `${Math.min(LAPS, lap + 1)}/${LAPS}`);
+  write('#lap-word', word);
+  write('#lap', value);
+  drawGoals(player);
   write('#speed', String(Math.round(Math.abs(player.speed) * 5)));
   when('armor', `${player.armor}|${player.shield > 0}`, () => {
     el('#armor').innerHTML = pips(player.armor, player.spec.armor);

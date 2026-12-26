@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+import { camera } from '../../core/renderer';
+import { canvasTexture, seeded } from '../textures';
+import { add, onTick } from '../world';
+
+// Sky and mountains travel with the camera, so they never come closer.
+export interface Heaven {
+  colors: readonly (readonly [height: number, color: string])[]; // 0 is straight up, 1 the horizon
+  stars?: number;
+  moon?: { turn: number; height: number; color: string };
+  ranges: readonly { peak: string; foot: string; high: number; far: number; rough: number }[]; // mountains, the farthest first
+}
+
+function buildDome({ colors, stars = 0, moon }: Heaven): THREE.Mesh {
+  const map = canvasTexture(2048, 1024, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h / 2);
+    for (const [k, color] of colors) g.addColorStop(k, color);
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    const random = seeded(77);
+    for (let i = 0; i < stars; i++) {
+      const y = random() ** 1.4 * h * 0.46;
+      const r = (0.6 + random() ** 4 * 2.2) * (1 - y / h);
+      c.fillStyle = `rgba(235,242,255,${0.35 + random() * 0.6})`;
+      c.beginPath();
+      c.arc(random() * w, y, r, 0, Math.PI * 2);
+      c.fill();
+    }
+    if (!moon) return;
+    const [x, y] = [moon.turn * w, moon.height * h];
+    const glow = c.createRadialGradient(x, y, 10, x, y, 190);
+    glow.addColorStop(0, 'rgba(210,228,255,.65)');
+    glow.addColorStop(1, 'rgba(160,190,255,0)');
+    c.fillStyle = glow;
+    c.fillRect(x - 200, y - 200, 400, 400);
+    c.fillStyle = moon.color;
+    c.beginPath();
+    c.arc(x, y, 34, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = 'rgba(150,175,225,.55)';
+    for (const [dx, dy, r] of [[-10, -8, 8], [12, 6, 6], [-4, 14, 5], [14, -14, 4]] as const) {
+      c.beginPath();
+      c.arc(x + dx, y + dy, r, 0, Math.PI * 2);
+      c.fill();
+    }
+  });
+  const dome = add(new THREE.Mesh(new THREE.SphereGeometry(840, 40, 20), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false, depthWrite: false })));
+  dome.renderOrder = -4;
+  return dome;
+}
+
+/** A ring of peaks: bright on top, the colour of the haze below. */
+function buildRange({ peak, foot, high, far, rough }: Heaven['ranges'][number], seed: number): THREE.Mesh {
+  const N = 220;
+  const random = seeded(seed * 7919 + 3);
+  const waves = Array.from({ length: 7 }, (_, i) => ({ k: Math.round((3 + i * i * 1.7) * rough), at: random() * 7, much: 1 / (1 + i * 0.75) }));
+  const position: number[] = [];
+  const color: number[] = [];
+  const index: number[] = [];
+  const [top, low] = [new THREE.Color(peak), new THREE.Color(foot)];
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const y = high * (0.42 + 0.58 * Math.abs(waves.reduce((sum, w) => sum + Math.sin(a * w.k + w.at) * w.much, 0) / 2.2));
+    for (const [k, paint] of [[0, low], [0.45, low.clone().lerp(top, 0.35)], [1, top]] as const) {
+      position.push(Math.cos(a) * far, -30 + (y + 30) * k, Math.sin(a) * far);
+      color.push(paint.r, paint.g, paint.b);
+    }
+    if (i === N) break;
+    for (const k of [0, 1]) index.push(i * 3 + k, i * 3 + k + 1, i * 3 + k + 3, i * 3 + k + 1, i * 3 + k + 4, i * 3 + k + 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  geometry.setIndex(index);
+  return add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, depthWrite: false })));
+}
+
+export function buildHeaven(heaven: Heaven): void {
+  const dome = buildDome(heaven);
+  const ranges = heaven.ranges.map((range, i) => {
+    const mesh = buildRange(range, i + 1);
+    mesh.renderOrder = -3 + i * 0.1;
+    mesh.frustumCulled = false;
+    return mesh;
+  });
+  onTick(() => {
+    dome.position.copy(camera.position);
+    for (const range of ranges) range.position.set(camera.position.x, camera.position.y * 0.6, camera.position.z);
+  });
+}

@@ -6,7 +6,9 @@ import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture, glowTexture } from '../maps/textures';
-import { TRACK_LENGTH, pointAt } from '../maps/track';
+import { WALL_WAY, edgesAt, wallAt } from '../maps/curls';
+import { between, lift, real } from '../maps/stunts';
+import { RACE, TRACK_LENGTH, pointAt } from '../maps/track';
 import { MAX_CHARGES } from './abilities';
 
 type Kind = 'charge' | 'shield';
@@ -63,17 +65,32 @@ function crateMaterial(kind: Kind): THREE.Material {
 
 const free = (metres: number, offset: number): boolean => pickups.every((p) => Math.hypot(metres - p.metres, (offset - p.offset) * 2) > APART);
 
+/** It turns and swings above its place. */
+function hang({ mesh, x, y, z, drop, metres }: Pickup): void {
+  mesh.position.set(x, y + drop + Math.sin(time * 2.8 + x) * 0.18, z);
+  mesh.rotation.set(0, time * 1.3 + x, 0);
+  lift(mesh, metres);
+}
+
+/** Distance from the middle of the road; every second crate next to a wall hangs on it. */
+function somewhere(metres: number, spread: number): number {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const [low, high] = edgesAt(metres);
+  if (wallAt(metres, side) > 0.9 && Math.random() < 0.7) return (side < 0 ? low : high) - side * WALL_WAY.reach * (0.15 + Math.random() * 0.6);
+  return Math.max(low + 2, Math.min(high - 2, (Math.random() * 2 - 1) * spread));
+}
+
 /** Finds a place nobody expects: anywhere on the lap, but not over a hole and not next to another crate. */
 function throwDown(p: Pickup, air = false): void {
   for (let tries = 0; tries < 30; tries++) {
-    const metres = FIRST + Math.random() * (TRACK_LENGTH - FIRST);
-    const offset = (Math.random() * 2 - 1) * SPREAD[p.kind];
+    const metres = FIRST + Math.random() * (Math.min(RACE, TRACK_LENGTH) - FIRST);
+    const offset = somewhere(metres, SPREAD[p.kind]);
     const spot = pointAt(metres);
     if (!spot.solid || !pointAt(metres - 9).solid || (tries < 29 && !free(metres, offset))) continue;
     Object.assign(p, { metres, offset, x: spot.x - spot.tz * offset, y: spot.y + HEIGHT, z: spot.z + spot.tx * offset, drop: air ? DROP : 0, respawn: 0 });
     break;
   }
-  p.mesh.position.set(p.x, p.y + p.drop, p.z);
+  hang(p);
   p.mesh.visible = true;
 }
 
@@ -103,6 +120,8 @@ export function buildPickups(): void {
 
 /** Every race finds them in other places. */
 export function resetPickups(): void {
+  for (const p of pickups) p.mesh.visible = false;
+  if (state.mode === 'ghost') return;
   for (const p of pickups) p.metres = -999;
   for (const p of pickups) throwDown(p);
 }
@@ -112,7 +131,7 @@ function collect(p: Pickup, car: Racer): void {
   else car.shield = SHIELD_TIME;
   p.respawn = RESPAWN[p.kind];
   p.mesh.visible = false;
-  sparkle(p.mesh.position, COLORS[p.kind].glow);
+  sparkle(real(p, p.metres), COLORS[p.kind].glow);
   if (car.isPlayer) state.deeds.crates++;
   if (car.isPlayer) sound(p.kind === 'charge' ? 'crate' : 'shield');
 }
@@ -125,10 +144,9 @@ export function updatePickups(dt: number): void {
       if (p.respawn <= 0) throwDown(p, true); // it falls from the sky somewhere else
       continue;
     }
-    p.mesh.rotation.y += dt * 1.3;
     p.drop = Math.max(0, p.drop - dt * 26);
-    p.mesh.position.y = p.y + p.drop + Math.sin(time * 2.8 + p.x) * 0.18;
-    const taker = state.racers.find((r) => !r.finished && r.stun <= 0 && p.drop < 2 && Math.abs(r.y + HEIGHT - p.y) < 3 && Math.hypot(r.x - p.x, r.z - p.z) < (r.spec.action === 'heart' ? WIDE_REACH : REACH));
+    hang(p);
+    const taker = state.racers.find((r) => !r.finished && r.stun <= 0 && p.drop < 2 && Math.abs(r.y + HEIGHT - p.y) < 3 && between(r, p, p.metres) < (r.spec.action === 'heart' ? WIDE_REACH : REACH));
     if (taker) collect(p, taker);
   }
 }

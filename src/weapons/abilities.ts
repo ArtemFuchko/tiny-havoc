@@ -3,9 +3,10 @@ import { sparkle } from '../core/fx';
 import { flashSwap, slowDown } from '../core/screen';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
-import { LAPS, TRACK_LENGTH } from '../maps/track';
+import { above } from '../maps/stunts';
+import { RACE } from '../maps/track';
 import type { ActionId, SuperId } from '../vehicles/specs';
-import { blocks, spin } from './damage';
+import { blocks, hit, spin } from './damage';
 import { spillOil } from './hazards';
 import { HOMING_RANGE, dropMine, shootHoming, shootStraight } from './projectiles';
 import { callStrike } from './strike';
@@ -21,7 +22,7 @@ const CORNER_TIME = 3; // seconds of clean cornering for one Drifter charge
 const SWAP_BAN = 100; // metres before the finish
 
 const gap = (from: Racer, to: Racer): number => to.progress - from.progress;
-const left = (car: Racer): number => LAPS * TRACK_LENGTH - car.progress;
+const left = (car: Racer): number => (state.mode === 'race' ? RACE - car.progress : Infinity);
 
 /** Closest rival in front within `range` metres. */
 export function nearestAhead(car: Racer, range: number): Racer | undefined {
@@ -69,7 +70,7 @@ function swapPlaces(target: Racer, owner: Racer): void {
   const mine = place(owner);
   Object.assign(owner, place(target), { immune: Math.max(owner.immune, 0.6) });
   Object.assign(target, mine);
-  for (const car of [owner, target]) sparkle({ x: car.x, y: car.y + 1.2, z: car.z }, '#c06bff');
+  for (const car of [owner, target]) sparkle(above(car, 1.2), '#c06bff');
   if (owner.isPlayer || target.isPlayer) flashSwap();
   sound('swap', owner);
   if (target.isPlayer) sound('swap');
@@ -83,8 +84,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     return true;
   },
   swap(car) {
-    const order = standings();
-    const target = order[order.indexOf(car) - 1];
+    const target = nearestAhead(car, Infinity);
     if (!target || target.finished || left(target) < SWAP_BAN || left(car) < SWAP_BAN) return false;
     const distance = gap(car, target);
     const time = Math.min(3, Math.max(0.6, distance / 130));
@@ -101,7 +101,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
       caught.jolt = 0.8;
       caught.immune = 0.7;
       owner.pulled = 1.8;
-      if (owner.isPlayer) state.hits++;
+      owner.hits++;
     });
     sound('harpoon', car);
     return true;
@@ -117,7 +117,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     for (const r of near) {
       if (r.ram > 0 || blocks(r)) continue;
       r.confused = CONFUSE_TIME;
-      sparkle({ x: r.x, y: r.y + 1.6, z: r.z }, '#ff5fa8');
+      sparkle(above(r, 1.6), '#ff5fa8');
     }
     sound('charm', car);
     return true;
@@ -143,14 +143,14 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
 };
 
 export function useAction(car: Racer): void {
-  if (car.charges <= 0 || car.cooldown > 0 || car.stun > 0 || !ACTIONS[car.spec.action](car)) return;
+  if (state.mode === 'ghost' || car.charges <= 0 || car.cooldown > 0 || car.stun > 0 || !ACTIONS[car.spec.action](car)) return;
   car.charges--;
   car.cooldown = 0.45;
   if (car.isPlayer && car.spec.action !== 'turbo') slowDown('shot');
 }
 
 export function useSuper(car: Racer): void {
-  if (car.superMeter < 1 || car.stun > 0 || !SUPERS[car.spec.super](car)) return;
+  if (state.mode === 'ghost' || car.superMeter < 1 || car.stun > 0 || !SUPERS[car.spec.super](car)) return;
   car.superMeter = 0;
   if (car.isPlayer) {
     state.deeds.supers++;
@@ -174,6 +174,9 @@ export function ramContact(a: Racer, b: Racer): void {
   if (a.isPlayer || b.isPlayer) sound('bump');
   if (a.ram > 0 && b.ram <= 0) plough(a, b);
   if (b.ram > 0 && a.ram <= 0) plough(b, a);
+  if (state.mode !== 'hunt') return;
+  // Speedster has nothing to shoot with, in a hunt it hits with its nose.
+  for (const [one, other] of [[a, b], [b, a]] as const) if (one.turbo > 0 && one.spec.action === 'turbo' && gap(one, other) > -1) hit(other, one);
 }
 
 const TIMERS = ['turbo', 'ram', 'pulled', 'stun', 'jolt', 'immune', 'shield', 'confused', 'cooldown'] as const;

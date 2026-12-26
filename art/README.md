@@ -14,7 +14,10 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/tools.py`, `props/parts.py`, `props/redcar.py` | Things in the garage. One script is one paint picture, `spot(name)` starts a new prop |
 | `props/street.py`, `props/winter.py`, `props/boot.py`, `props/bluecar.py`, `props/houses.py` | Things on the snowy street; `props/frost.py` has their snow, icicles, bricks and knitting |
 | `props/books.py`, `props/desk.py`, `props/school.py`, `props/case.py` | Things on the school desk; `props/paper.py` has their covers, pages and squared paper |
-| `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/prizes.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |
+| `props/festive.py`, `props/xmas.py`, `props/cabins.py` | The winter world: bulbs, stripes, bows and logs; tree, presents, lantern; houses and the arch |
+| `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/garage.py`, `ground/yard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
+| `worlds/scene.py`, `worlds/winter.py` | The picture of a world for its screen, put together from the props: `python winter.py` in `worlds/` |
+| `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/prizes.py`, `icons/medals.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |
 | `cover/key-art.jpg`, `cover/cut.py` | Key art, painted with ChatGPT from pictures of our cars, and the script that cuts the cover and the icon out of it |
 | `ship.mjs` | Adds the light version for far cars and packs the shape |
 

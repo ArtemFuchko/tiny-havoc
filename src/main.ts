@@ -8,6 +8,7 @@ import './ui/css/panels.css';
 import './ui/css/builder.css';
 import './ui/css/career.css';
 import './ui/css/home.css';
+import './ui/css/world.css';
 import { bindSounds, unlockAudio } from './audio/sounds';
 import { bindInput } from './core/input';
 import { drawLens } from './core/lens';
@@ -20,7 +21,8 @@ import { updateHome } from './home/home';
 import { mapReady, openMap } from './maps/circuit';
 import { DESK } from './maps/plans/desk';
 import { updateWorld } from './maps/world';
-import { buildMenu, chooseMap, closeMenu, menuReady, openMenu, selectedCar } from './scenes/menu';
+import { buildMenu, chooseMap, closeMenu, fetchTrack, menuReady, openMenu, selectedCar, selectedMap, selectedName } from './scenes/menu';
+import { bindWorld, chosenTrack, closeWorld, openWorld } from './scenes/world';
 import { bindBuilder, drawWithKeys, isBuilding, nudge, openBuilder } from './scenes/builder';
 import { builderPicture } from './scenes/builderView';
 import { bindGifts, openGifts } from './scenes/gift';
@@ -74,15 +76,35 @@ bindBuilder((track, race) => {
   openMenu();
   if (race) void menuReady().then(loadAllCars).then(() => play(selectedCar()));
 });
-buildMenu(play, (track) => void build(track));
+const toWorld = (): void => {
+  unlockAudio();
+  openWorld(selectedName(), selectedMap());
+};
+/** From the world into the race. The first drive on a track has to fetch its things. */
+const race = async (): Promise<void> => {
+  unlockAudio();
+  document.body.classList.add('fetching');
+  await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
+  await fetchTrack(chosenTrack());
+  document.body.classList.remove('fetching');
+  closeWorld();
+  play(selectedCar());
+};
+bindWorld(() => void race(), closeWorld);
+buildMenu(toWorld, () => play(selectedCar()), (track) => void build(track));
 const again = (): void => play(selectedCar());
 const toMenu = (): void => {
   stopRace();
   clearRace();
   openMenu();
 };
-bindResults(() => openGifts(again), () => openGifts(toMenu));
-bindPause(again, toMenu);
+/** After a race the world with its new medals comes first, the garage lies behind it. */
+const toMap = (): void => {
+  toMenu();
+  toWorld();
+};
+bindResults(() => openGifts(again), () => openGifts(toMap));
+bindPause(again, toMap);
 bindGifts();
 bindLeague(() => openGifts(openMenu));
 bindKeys(nudge);

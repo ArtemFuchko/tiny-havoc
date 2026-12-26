@@ -1,6 +1,8 @@
 import { angleDelta, clamp, damp } from '../core/math';
 import { isBoosting, type DriveInput, type Racer } from '../core/types';
-import { GRASS, TRACK_LENGTH, follow, headingAt, routeInfo, type TrackSpot } from '../maps/track';
+import { edgesAt, stretchAt, tiltAt } from '../maps/curls';
+import { advance } from '../maps/stunts';
+import { GRASS, TRACK_LENGTH, follow, headingAt, pointAt, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
 
 const BOOST_SPEED = 13; // added to the usual top speed
@@ -18,6 +20,8 @@ const AIR_CONTROL = 0.3; // share of the steering left while flying
 const GRIP = 6.5; // how fast sideways sliding dies out
 const BODY = 1.2; // each car is two circles of this radius
 const TALL = 1.8;
+const SLIDE = 46; // how hard a wall pulls a car down
+const HOLDS = 40; // m/s at which it hardly does any more
 const BODY_REACH = 1.15; // ... this far ahead of and behind its centre
 
 function turn(car: Racer, input: DriveInput, dt: number): void {
@@ -53,25 +57,35 @@ function accelerate(car: Racer, input: DriveInput, dt: number): void {
 /** Keeps the car between the guardrails and updates its place on the track. */
 function settle(car: Racer, dt: number): TrackSpot {
   const spot = follow(car.x, car.z, car.sample, car.route);
-  const { half, open } = routeInfo(spot.route);
+  const { open } = routeInfo(spot.route);
+  const edge = edgesAt(spot.along, spot.route)[spot.offset < 0 ? 0 : 1];
   // Shortest way from the old place to the new one, so crossing the start line keeps counting up.
   const step = (spot.along - car.progress) / TRACK_LENGTH;
   car.progress += (step - Math.round(step)) * TRACK_LENGTH;
   car.sample = spot.sample;
   car.route = spot.route;
   car.offset = spot.offset;
-  if (!car.route && !car.air && Math.abs(car.offset) > GRASS) car.speed *= 1 - 0.6 * dt;
-  if (open || Math.abs(car.offset) <= half) return spot;
+  if (!car.route && !car.air && Math.abs(car.offset) > GRASS && !tiltAt(spot.along, car.offset)) car.speed *= 1 - 0.6 * dt;
+  if (open || Math.abs(car.offset) <= Math.abs(edge)) return spot;
   // Slide along the rail instead of stopping dead.
-  const side = Math.sign(car.offset);
-  const excess = car.offset - side * half;
+  const excess = car.offset - edge;
   car.x += spot.tz * excess;
   car.z -= spot.tx * excess;
-  car.offset = side * half;
+  car.offset = edge;
   const error = angleDelta(car.heading, Math.atan2(-spot.tz, spot.tx));
   if (Math.abs(error) < Math.PI / 2) car.heading += error * damp(5, dt);
   car.speed *= 1 - 0.9 * dt;
   return spot;
+}
+
+/** A wall pulls cars back down to the road: a fast one hardly feels it, a slow one slides. */
+function slideDown(car: Racer, dt: number): void {
+  const tilt = tiltAt(car.progress, car.offset, car.route);
+  if (!tilt || car.air) return;
+  const pull = Math.sin(tilt) * SLIDE * (1.12 - clamp(car.speed / HOLDS, 0, 1)) * dt;
+  const { tx, tz } = pointAt(car.progress);
+  car.vx += tz * pull;
+  car.vz -= tx * pull;
 }
 
 export function drive(car: Racer, input: DriveInput, dt: number): void {
@@ -87,8 +101,8 @@ export function drive(car: Racer, input: DriveInput, dt: number): void {
   const grip = damp(GRIP, dt);
   car.vx += (Math.cos(car.heading) * car.speed - car.vx) * grip;
   car.vz += (-Math.sin(car.heading) * car.speed - car.vz) * grip;
-  car.x += car.vx * dt;
-  car.z += car.vz * dt;
+  slideDown(car, dt);
+  advance(car, car.progress, car.route, dt);
   rideHeights(car, settle(car, dt), dt);
 }
 
@@ -97,15 +111,19 @@ function bump(a: Racer, b: Racer, dt: number, onTouch: (a: Racer, b: Racer) => v
   if (Math.abs(a.y - b.y) > TALL) return; // one flies over the other
   if (Math.hypot(b.x - a.x, b.z - a.z) > (BODY + BODY_REACH) * 2) return;
   let touching = false;
+  // In a loop two cars are further apart than on the flat map.
+  const long = stretchAt(a.progress, a.route);
+  const { tx, tz } = pointAt(a.progress, a.route);
   for (const i of [-BODY_REACH, BODY_REACH]) {
     for (const j of [-BODY_REACH, BODY_REACH]) {
-      const dx = b.x + Math.cos(b.heading) * j - a.x - Math.cos(a.heading) * i;
-      const dz = b.z - Math.sin(b.heading) * j - a.z + Math.sin(a.heading) * i;
+      const spare = ((b.x - a.x) * tx + (b.z - a.z) * tz) * (long - 1);
+      const dx = b.x + tx * spare + Math.cos(b.heading) * j - a.x - Math.cos(a.heading) * i;
+      const dz = b.z + tz * spare - Math.sin(b.heading) * j - a.z + Math.sin(a.heading) * i;
       const distance = Math.hypot(dx, dz) || 0.01;
       const overlap = BODY * 2 - distance;
       if (overlap <= 0) continue;
       touching = true;
-      const push = (overlap / 2) * damp(24, dt) / distance;
+      const push = (overlap / 2) * damp(24, dt) / distance / long;
       a.x -= dx * push;
       a.z -= dz * push;
       b.x += dx * push;

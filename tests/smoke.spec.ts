@@ -29,7 +29,9 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   await expect(page.locator('#rotate')).toBeHidden();
   await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
   await page.locator('#start').click();
-  await expect(page.locator('#overlay')).toBeHidden();
+  await expect(page.locator('#go')).toBeInViewport({ ratio: 1 });
+  await page.locator('#go').click();
+  await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
   expect((await snap(page)).running).toBe(true);
   const before = await snap(page);
   await expect(page.locator('#countdown')).toBeHidden({ timeout: SLOW }); // wait for the actual race start
@@ -56,10 +58,10 @@ test('every visit brings another car and another map', async ({ page }, info) =>
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   const seen: string[][] = [];
   for (let visit = 0; visit < 3; visit++) {
-    await page.goto('/');
+    await page.goto('/?all');
     const car = await page.locator('.option.active').getAttribute('aria-label');
-    await page.locator('[data-tab=maps]').click();
-    const map = await page.locator('.option.active').getAttribute('aria-label');
+    await page.locator('#start').click();
+    const map = await page.locator('.pad.active').getAttribute('aria-label');
     seen.push([car ?? '', map ?? '']);
   }
   for (const [i, [car, map]] of seen.entries()) {
@@ -68,6 +70,29 @@ test('every visit brings another car and another map', async ({ page }, info) =>
     expect(car).not.toBe(seen[i - 1]?.[0]);
     expect(map).not.toBe(seen[i - 1]?.[1]);
   }
+});
+
+test('a world has five tracks and four modes', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.addInitScript(() => localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Cute: { 'First Snow': { race: 5 } } })));
+  await page.goto('/?track=first&car=tank');
+  await page.locator('#start').click();
+  await expect(page.locator('.pad')).toHaveCount(5);
+  await expect(page.locator('#world-all b')).toHaveText('2/480');
+  // A medal opens the next track and the next mode, with any car. The track of the day is always open.
+  await expect(page.locator('.pad:not(.locked)').nth(1)).toHaveAttribute('aria-label', 'Frozen River');
+  await page.locator('.mode.hunt').click();
+  await expect(page.locator('#world-goals li')).toHaveCount(3);
+  await page.locator('#go').click();
+  await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
+  await expect(page.locator('#lap')).toHaveText('1:15');
+  await page.keyboard.down('KeyW');
+  await expect.poll(async () => (await snap(page)).progress, { timeout: SLOW }).toBeGreaterThan(1);
+  await page.screenshot({ path: info.outputPath('winter.png') });
+  expect(errors).toEqual([]);
 });
 
 test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
@@ -130,7 +155,9 @@ test('a computer needs no mouse', async ({ page }, info) => {
   await expect(page.locator('#options .active')).toHaveAttribute('aria-label', 'Tank');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   await page.keyboard.press('Space');
-  await expect(page.locator('#overlay')).toBeHidden();
+  await expect(page.locator('#world')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
   await page.keyboard.press('Escape');
   await expect(page.locator('#pause')).toBeVisible();
   await page.keyboard.press('Space');
@@ -190,7 +217,7 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
   await expect(page.locator('#builder-tracks .chip.active')).toHaveText('3');
 });
 
-for (const [track, title] of [['snowy', 'the snowy street works'], ['school', 'the school desk works'], ['stadium', 'the hidden stadium still works']] as const) {
+for (const [track, title] of [['snowy', 'the hidden snowy street still works'], ['school', 'the hidden school desk still works'], ['stadium', 'the hidden stadium still works']] as const) {
   test(title, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'one screen size is enough');
     const errors: string[] = [];
@@ -198,6 +225,8 @@ for (const [track, title] of [['snowy', 'the snowy street works'], ['school', 't
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(`/?track=${track}`);
     await page.locator('#start').click(); // waits until the models have arrived
+    await page.locator('#go').click();
+    await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
     await page.keyboard.down('KeyW');
     await expect.poll(async () => (await snap(page)).progress, { timeout: SLOW }).toBeGreaterThan(3);
     await page.screenshot({ path: info.outputPath(`${track}.png`) });

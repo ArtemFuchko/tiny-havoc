@@ -7,7 +7,9 @@ import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture } from '../maps/textures';
-import { onRoute, pointAt, routeInfo } from '../maps/track';
+import { edgesAt } from '../maps/curls';
+import { lift, real } from '../maps/stunts';
+import { onRoute, pointAt } from '../maps/track';
 import { spin } from './damage';
 import { createSheet, decal, drape, inside, moveHazard, place, remove, removeSheet, type Hazard, type Spot } from './hazards';
 import { createBomb } from './looks';
@@ -58,8 +60,8 @@ function aim(car: Racer): Spot {
   const route = car.route && onRoute(progress, car.route) ? car.route : 0;
   const here = pointAt(car.progress, car.route);
   const sideways = car.vz * here.tx - car.vx * here.tz;
-  const { half } = routeInfo(route);
-  return { route, progress, offset: clamp(car.offset + sideways * STAND, -half, half) };
+  const [left, right] = edgesAt(progress, route);
+  return { route, progress, offset: clamp(car.offset + sideways * STAND, left, right) };
 }
 
 function drop(raid: Raid, mark: Hazard): void {
@@ -74,8 +76,8 @@ function drop(raid: Raid, mark: Hazard): void {
 }
 
 function land({ mark, raid }: Bomb): void {
-  const { x, y, z } = mark;
-  for (const [dx, dz] of [[0, 0], [3.4, 2.4], [-3.4, 2.4], [1, -3.6]] as const) explode({ x: x + dx, y: y + 0.55, z: z + dz }, '#ff6a1c', 1.4);
+  const { x, y, z, progress, route } = mark;
+  for (const [dx, dz] of [[0, 0], [3.4, 2.4], [-3.4, 2.4], [1, -3.6]] as const) explode(real({ x: x + dx, y: y + 0.55, z: z + dz }, progress, route), '#ff6a1c', 1.4);
   sound('explosion', { x, z });
   const { player } = state;
   if (player && Math.hypot(player.x - x, player.z - z) < LOUD) shakeCamera(0.9);
@@ -115,7 +117,8 @@ export function updateStrikes(dt: number): void {
     const size = RADIUS * clamp(1 - left / STAND, 0.02, 1);
     drape(fill, mark, size, size);
     body.position.set(mark.x, mark.y + Math.max(0, left) * FALL, mark.z);
-    body.rotation.y += dt * 5;
+    body.rotation.set(0, -left * 5, 0);
+    lift(body, mark.progress, mark.route);
     if (left > 0) return true;
     land(bomb);
     clean(bomb);

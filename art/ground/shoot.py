@@ -1,0 +1,16 @@
+"""python shoot.py [names] [--draft] -> src/assets/surfaces/<name>_color.webp and _normal.webp, see tile.py. A draft is four times smaller and goes to /tmp only."""
+import sys
+
+import garage
+import tile
+import yard
+import frozen
+
+PICTURES = {**garage.PICTURES, **frozen.PICTURES, **yard.PICTURES}
+names = [a for a in sys.argv[1:] if not a.startswith('--')] or PICTURES
+draft = '--draft' in sys.argv
+if draft:
+    tile.OUT = '/tmp/surfaces'
+for name in names:
+    model, size, px, *more = PICTURES[name]
+    tile.shoot(name, model, size, tuple(p // (4 if draft else 1) for p in px), **(more[0] if more else {}))

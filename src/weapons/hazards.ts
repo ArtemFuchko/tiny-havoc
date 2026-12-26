@@ -4,6 +4,7 @@ import { splash } from '../core/screen';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture } from '../maps/textures';
+import { real } from '../maps/stunts';
 import { TRACK_LENGTH, TRACK_WIDTH, pointAt } from '../maps/track';
 import { spin } from './damage';
 
@@ -77,7 +78,8 @@ export function drape(mesh: THREE.Mesh, { route, progress, offset }: Spot, along
     const [u, v] = [flat.getX(i), flat.getZ(i)];
     const p = pointAt(progress + u * along * EDGE, route);
     const side = offset + v * across * EDGE;
-    place.setXYZ(i, p.x - p.tz * side, p.y + p.bank * side + 0.06, p.z + p.tx * side);
+    const { x, y, z } = real({ x: p.x - p.tz * side, y: p.y + p.bank * side + 0.06, z: p.z + p.tx * side }, progress + u * along, route);
+    place.setXYZ(i, x, y, z);
     picture.setXY(i, 0.5 + u * c - v * s, 0.5 + u * s + v * c);
   }
   place.needsUpdate = picture.needsUpdate = true;
