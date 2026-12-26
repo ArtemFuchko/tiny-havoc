@@ -15,6 +15,20 @@ def turbo():
         flame((y, z - 1.05), .92, 180, x=.1)
 
 
+def comet():
+    """The nose of Speedster in flames: its turbo in a hunt."""
+    for at, size, turn in (((-.95, -.45), 1.15, 122), ((-.45, -1.0), 1.05, 150), ((-1.15, .30), .95, 104), ((.15, -1.15), .85, 172)):
+        flame(at, size, turn, x=-.5)
+    d, o = V(.25, .80, .54).normalized(), V(.1, .12, .08)
+    lathe('nose', [(-1.05, .0001), (-1.05, .84), (-.90, .96), (.1, .92), (.75, .66), (1.18, .34), (1.36, .0001)], candy('red', '#e8261f', rough=.12), origin=o, axis=d, seg=40, sharp=60)
+    for h, r in ((-.52, .955), (.02, .94)):
+        lathe('band', [(h, r - .02), (h + .03, r + .03), (h + .22, r + .02), (h + .25, r - .03)], candy('white', '#fff6ee'), origin=o, axis=d, seg=40)
+    m = frame(o, d)
+    for a in (-38, 22):
+        t = math.radians(a)
+        ball('lamp', m @ V(.66, math.sin(t) * .66, math.cos(t) * .66), .22, candy('lamp', '#ffe46a', shade=0, rough=.05), seg=(20, 14))
+
+
 def plasma():
     d = V(0, .84, .54)
     blue = candy('plasma', '#19c8ff', rough=.08, edge=.2, shade=.35)
@@ -105,4 +119,4 @@ def oil():
     part.mesh.transform(Matrix.Translation(V(.80, .62, .40)) @ Matrix.Rotation(math.radians(-16), 4, 'Z') @ Matrix.Rotation(math.radians(-14), 4, 'Y') @ Matrix.Rotation(math.radians(-14), 4, 'X') @ Matrix.Diagonal((1, .85, .85, 1)))
 
 
-SKILLS = {'turbo': turbo, 'plasma': plasma, 'spikes': spikes, 'tyre': fire_tyre, 'heart': heart, 'ball': cannonball, 'rocket': rocket, 'mine': mine, 'oil': oil}
+SKILLS = {'turbo': turbo, 'comet': comet, 'plasma': plasma, 'spikes': spikes, 'tyre': fire_tyre, 'heart': heart, 'ball': cannonball, 'rocket': rocket, 'mine': mine, 'oil': oil}

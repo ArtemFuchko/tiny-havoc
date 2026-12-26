@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { canvasTexture } from '../maps/textures';
+import { blurred, canvasTexture } from '../maps/textures';
 import type { Box } from './zones';
 
 // Soft dark ground under everything that stands on a plot, all of it in one draw call. Without it things seem to float over the grass.
 const SPREAD = 0.42; // metres that the shade reaches beyond a thing
 const MOST = 128;
 const soft = canvasTexture(64, 64, (c, w, h) => {
-  c.filter = 'blur(5px)';
-  c.fillStyle = '#0e1410';
-  c.fillRect(10, 10, w - 20, h - 20);
+  blurred(c, 5, (layer) => {
+    layer.fillStyle = '#0e1410';
+    layer.fillRect(10, 10, w - 20, h - 20);
+  });
 });
 export const shades = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), MOST);
 shades.frustumCulled = false;

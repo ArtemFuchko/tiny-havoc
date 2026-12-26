@@ -13,6 +13,7 @@ export const state = {
   mode: 'race' as ModeId,
   fuse: 0, // seconds until the last car of a knockout blows up
   deeds: { spins: 0, supers: 0, crates: 0, jumps: 0, shortcuts: 0 }, // what else the player did, for the tasks of the day
+  news: '', // what has just happened where the player does not look, `ui/tips` says it
   rivals: USUAL as Skill,
 };
 

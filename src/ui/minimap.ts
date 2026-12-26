@@ -1,6 +1,7 @@
 import { standings } from '../core/state';
 import type { Racer } from '../core/types';
 import { TRACK_LENGTH, plan as map, pointAt, routeCount, routeInfo } from '../maps/track';
+import { flying } from '../weapons/projectiles';
 import { el } from './dom';
 
 // The map is the main thing in the corner: every car is a dot in its own colour, the player is an arrow.
@@ -71,6 +72,19 @@ function drawRival(c: CanvasRenderingContext2D, x: number, y: number, car: Racer
   c.fillText(place, x - 1, y + 2);
 }
 
+/** A mine that the player has left behind. */
+function drawMine(c: CanvasRenderingContext2D, x: number, y: number): void {
+  c.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const [a, r] = [(i * Math.PI) / 8, i % 2 ? 9 : 18];
+    c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  c.closePath();
+  Object.assign(c, { lineWidth: 6, strokeStyle: INK, fillStyle: '#ff3a24' });
+  c.stroke();
+  c.fill();
+}
+
 /** White-rimmed arrow that shows where the player is heading. */
 function drawPlayer(c: CanvasRenderingContext2D, x: number, y: number, heading: number): void {
   c.save();
@@ -103,6 +117,8 @@ export function drawMinimap(): void {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   drawRoad(c, plan);
+  const blink = performance.now() % 700 < 450;
+  for (const { kind, owner, x, z } of flying()) if (kind === 'mine' && owner.isPlayer && blink) drawMine(c, ...plan.at(x, z));
   const order = standings();
   const numbers = canvas.clientWidth >= NUMBERS_FROM;
   // Leaders lie on top of the others, the player on top of everybody.

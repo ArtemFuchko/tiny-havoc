@@ -24,11 +24,12 @@ import { platform } from '../platform';
 import { drawGlass, wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
 import { clearTags, updateTags } from '../ui/tags';
+import { clearTips, updateTips } from '../ui/tips';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
 import { countGains } from './gains';
-import { endLessons, startLessons, updateLessons } from './lessons';
+import { endLessons, isLesson, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { setGrid, stepRace } from './rules';
 
@@ -149,6 +150,7 @@ export function startRace(selected: number): void {
 function endDriving(): void {
   document.body.classList.remove('racing', 'finished');
   endLessons();
+  clearTips();
   engineSound(null);
   state.damageFlash = 0;
   clearScreen();
@@ -228,12 +230,13 @@ export function updateRace(dt: number, real: number): void {
   stepRace(time, readDriver);
   animate(time);
   updateGhost(player);
-  followCar(player, time, headroom(player, TRACK_LENGTH), false, screen.slow);
+  followCar(player, time, headroom(player, TRACK_LENGTH), false, screen.lean);
   dull(screen.slow);
   dirtyGlass(player, dt);
   followSun(player);
   engineSound(player, time);
   passLine(player);
+  if (!isLesson()) updateTips(player, real);
   updateLessons(player, time);
   updateHud(player);
   updateTags(player);

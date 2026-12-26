@@ -5,7 +5,9 @@ import { camera } from '../core/renderer';
 import { isBoosting, type Racer } from '../core/types';
 import type { Look } from '../garage/profile';
 import { lift } from '../maps/stunts';
+import { isComet } from '../weapons/abilities';
 import { SPIN_TIME } from '../weapons/damage';
+import { createComet, type Comet } from './comet';
 import { createExhaust, type Exhaust } from './exhaust';
 import { carKit, sharpPaint, type CarKit, type Hub, type Mark } from './library';
 import { carPaint, contactShadow, glowing, stickerMaterial, underglow } from './materials';
@@ -22,6 +24,7 @@ export interface CarModel {
   smoking: readonly Mark[]; // tyres that smoke in a drift
   exhaust: Exhaust;
   bubble: THREE.Mesh; // visible while the shield is on
+  comet: Comet | null; // its nose can burn
   sway: Sway;
   ground: readonly THREE.Object3D[]; // shadow and light patches that stay on the road
   pitch: number;
@@ -100,14 +103,17 @@ export function createModel(spec: CarSpec, look: Look = {}, closeUp = false): Ca
   bubble.position.y = 0.95;
   bubble.visible = false;
   const ground = [contactShadow(), ...(kit.marks.underglow ? [underglow('#19e6dc')] : [])];
+  const comet = spec.action === 'turbo' ? createComet() : null;
+  if (comet) body.add(comet.root);
   root.rotation.order = 'YXZ';
   root.add(body, ...wheels.map((w) => w.turn), ...ground, bubble);
   detail.far.forEach((o) => (o.visible = false));
   const dispose = (): void => {
     paint.dispose();
     exhaust.dispose();
+    comet?.dispose();
   };
-  return { root, body, wheels, moving, detail, smoking: marks('smoke'), exhaust, bubble, sway: calm(), ground, pitch: 0, power: 0, lastSpeed: 0, dispose };
+  return { root, body, wheels, moving, detail, smoking: marks('smoke'), exhaust, bubble, comet, sway: calm(), ground, pitch: 0, power: 0, lastSpeed: 0, dispose };
 }
 
 function chooseDetail({ root, detail }: CarModel): void {
@@ -151,4 +157,5 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   const wanted = isBoosting(car) ? 1 : car.throttle > 0 && car.speed > 3 ? 0.36 : 0;
   model.power += (wanted - model.power) * damp(9, dt);
   model.exhaust.set(model.power);
+  model.comet?.burn(isComet(car), performance.now() / 1000);
 }

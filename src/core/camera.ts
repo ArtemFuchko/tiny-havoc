@@ -1,16 +1,17 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { angleDelta, clamp, damp } from './math';
+import { CLOSER } from './pace';
 import { camera, view } from './renderer';
 import { isBoosting, type Racer } from './types';
 import { flatWay, real, twistAt } from '../maps/stunts';
 
 // Low chase camera behind the car, far enough back to see who is catching up.
-const BACK = 17;
-const UP = 10;
+const BACK = 17 - 4 * CLOSER;
+const UP = 10 - 3.4 * CLOSER;
 const LOOK_AHEAD = 6;
 const LOOK_HEIGHT = 0.8;
-const FOV = 56;
-const BOOST_FOV = 66;
+const FOV = 56 + 6 * CLOSER;
+const BOOST_FOV = 66 + 7 * CLOSER;
 const LEAN = { closer: 4.5, lower: 2.6, fov: 8 }; // while time almost stands still
 const WALK = 0.24; // radians per second around the car after the finish
 
@@ -34,7 +35,7 @@ export function shakeCamera(power: number): void {
   shake = Math.max(shake, power);
 }
 
-/** `room` is the height left under a roof, the camera goes lower there. `lean` 0 to 1 brings it closer to the car. */
+/** `room` is the height left under a roof, the camera goes lower there. `lean` 0 to 1 brings it closer to the car, below 0 further away. */
 export function followCar(car: Racer, dt: number, room = Infinity, snap = false, lean = 0): void {
   yaw += angleDelta(yaw, car.heading) * (snap ? 1 : damp(4.2, dt));
   // Rises with a jump, but does not follow a car into a hole.

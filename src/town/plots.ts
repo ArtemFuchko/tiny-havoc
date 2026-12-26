@@ -4,7 +4,7 @@ import { fits, stepForward, suggest, tidy, type Ground, type Placed } from './pl
 import { THINGS, ownThings, thingOf, type Thing, type ThingId } from './things';
 
 // The eight plots of the town, one for every car: how far its garage and its land have come and what stands there. Pure data, nothing here changes a race.
-interface Plot { stage: number; things: Placed[]; land?: number; fence?: number; hits?: number; bare?: boolean; levels?: boolean } // hits: of all races of this car; bare: its weapon has been taken off the roof; levels: known since fences have levels
+interface Plot { stage: number; things: Placed[]; land?: number; fence?: number; hits?: number; top?: boolean; bare?: boolean; levels?: boolean } // hits: of all races of this car; top: its weapon has been bought; bare: its weapon has been taken off the roof; levels: known since fences have levels
 interface Town { plots: Record<string, Plot>; stock: Record<string, number>; had: string[]; owed?: number } // stock: owned, but not standing anywhere; owed: stars that come back for old pieces of fence
 
 /** What is built for stars, one after another: the garage in three steps, then more land. */
@@ -147,15 +147,24 @@ export function putAway(car: string, index: number): void {
 }
 
 // ---------- the weapon on the roof ----------
-export const HITS = 50; // that a car has to land before its weapon gets a place on the roof
+export const HITS = 50; // that a car has to land before its weapon for the roof is sold
+export const TOP_PRICE = 600;
 export const hitsOf = (car: string): number => Math.min(HITS, plotOf(car).hits ?? 0);
-export const hasTop = (car: string): boolean => hitsOf(car) >= HITS;
-/** Counts the hits of a race and tells whether they have brought the weapon just now. */
+export const topOpen = (car: string): boolean => hitsOf(car) >= HITS;
+export const hasTop = (car: string): boolean => !!plotOf(car).top;
+/** Counts the hits of a race and tells whether the weapon can be bought since just now. */
 export function countHits(car: string, hits: number): boolean {
-  const before = hasTop(car);
+  const before = topOpen(car);
   plotOf(car).hits = (plotOf(car).hits ?? 0) + hits;
   save();
-  return !before && hasTop(car);
+  return !before && topOpen(car);
+}
+export function buyTop(car: string): boolean {
+  if (hasTop(car) || !topOpen(car) || coins() < TOP_PRICE) return false;
+  payCoins(-TOP_PRICE);
+  plotOf(car).top = true;
+  save();
+  return true;
 }
 /** It stands on the finished roof, unless the player has taken it down. */
 export const topStands = (car: string): boolean => hasTop(car) && stageOf(car) === STAGES.length && !plotOf(car).bare;

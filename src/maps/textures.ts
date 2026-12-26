@@ -24,6 +24,21 @@ export function canvasTexture(w: number, h: number, paint: Paint): THREE.CanvasT
   return texture;
 }
 
+/** Blurs a picture by making it small and large again in steps of two. Safari does not know `filter` of a canvas: there it does nothing at all. */
+function soften(picture: HTMLCanvasElement, radius: number): HTMLCanvasElement {
+  let [from, w, h] = [picture, picture.width, picture.height];
+  const scale = (by: number): void => {
+    const to = document.createElement('canvas');
+    Object.assign(to, { width: Math.ceil(w * by), height: Math.ceil(h * by) });
+    (to.getContext('2d') as CanvasRenderingContext2D).drawImage(from, 0, 0, w, h, 0, 0, w * by, h * by);
+    [from, w, h] = [to, w * by, h * by];
+  };
+  const steps = Math.max(1, Math.round(Math.log2(radius * 1.6)));
+  for (let i = 0; i < steps; i++) scale(0.5);
+  for (let i = 0; i < steps; i++) scale(2);
+  return from;
+}
+
 /** Paints on a layer of its own and blurs it once. A blur on every stroke would take a phone many seconds. */
 export function blurred(c: CanvasRenderingContext2D, radius: number, paint: (layer: CanvasRenderingContext2D, pad: number) => void): void {
   const pad = Math.ceil(radius * 3); // room around the picture, so its edges fit together when it is repeated
@@ -32,10 +47,7 @@ export function blurred(c: CanvasRenderingContext2D, radius: number, paint: (lay
   const l = layer.getContext('2d') as CanvasRenderingContext2D;
   l.translate(pad, pad);
   paint(l, pad);
-  c.save();
-  c.filter = `blur(${radius}px)`;
-  c.drawImage(layer, -pad, -pad);
-  c.restore();
+  c.drawImage(soften(layer, radius), -pad, -pad);
 }
 
 /** Asphalt with worn driving lines, white edges and two dashed lanes. One tile is 26 m long. */
@@ -107,7 +119,8 @@ export const glowTexture = (): THREE.CanvasTexture => canvasTexture(128, 128, (c
 
 /** Blurred dark patch under a car. */
 export const contactTexture = (): THREE.CanvasTexture => canvasTexture(128, 80, (c, w, h) => {
-  c.filter = 'blur(8px)';
-  c.fillStyle = '#100e16';
-  c.fillRect(16, 14, w - 32, h - 28);
+  blurred(c, 8, (layer) => {
+    layer.fillStyle = '#100e16';
+    layer.fillRect(16, 14, w - 32, h - 28);
+  });
 });

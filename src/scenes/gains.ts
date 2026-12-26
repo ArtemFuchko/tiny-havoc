@@ -32,7 +32,7 @@ function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, prese
   if (gain?.risen) rows.unshift(line(cupImage(leagueAt(gain.after)), `${LEAGUES[leagueAt(gain.after)]?.name} league!`));
   if (gain?.risen || allDone || winBox) rows.push(line(iconImage('box'), [gain?.risen && 'New league', allDone && 'All tasks', winBox && '3 wins'].filter(Boolean).join(', ')));
   if (event) rows.unshift(line(iconImage('box'), `Event of the week: ${thingOf(eventNow().prize)?.name}!`));
-  if (top) rows.unshift(line(iconImage('medal_target'), `${top} for your roof!`));
+  if (top) rows.unshift(line(iconImage('medal_target'), `${top} for your roof is on sale now!`));
   if (present) rows.push(line(iconImage('box'), 'A present for you'));
   return rows.join('') ? `<ul>${rows.join('')}</ul>` : '';
 }

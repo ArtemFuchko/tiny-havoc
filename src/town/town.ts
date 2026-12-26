@@ -171,7 +171,7 @@ export function visit(car: string, look = false, inHand = -1, close = false): vo
   parkCars();
 }
 /** Something new has been built: it grows while paper flies. */
-export function party(what: { step: Step['id'] } | { placed: Placed }, loud = true): void {
+export function party(what: { step: Step['id'] | 'top' } | { placed: Placed }, loud = true): void {
   if (!props) return;
   const all = props;
   const lot = lotOf(here);
@@ -180,7 +180,8 @@ export function party(what: { step: Step['id'] } | { placed: Placed }, loud = tr
     parkCars();
     if (what.step.startsWith('fence')) return celebrate(null, lot.x + SIZE.x / 2 - 1, LIFT + 1, lot.z + PARKING.z);
     if (what.step.startsWith('land')) return celebrate(null, lot.x, LIFT + 1, lot.z + (frontOf(landOf(here)) + frontOf(landOf(here) - 1)) / 2);
-    const parts = garage.children.filter((o) => o.userData.kind === what.step);
+    if (what.step === 'top') open = false; // it comes onto a roof that is there
+    const parts = garage.children.filter((o) => (what.step === 'top' ? o.userData.name === topOf(here).id : o.userData.kind === what.step));
     garage.remove(...parts);
     fresh.position.copy(garage.position);
     fresh.add(...parts);

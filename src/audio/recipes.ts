@@ -2,7 +2,7 @@ import type { Layer, Recipe } from './synth';
 
 // Every effect of the game. Big sounds have three parts: a crack at the beginning, a body and a tail.
 export type SoundName =
-  | 'plasma' | 'spikes' | 'tyre' | 'ball' | 'heart' | 'rocket' | 'harpoon' | 'mine' | 'oil' | 'volley' | 'whirl' | 'charm' | 'ram' | 'raid' | 'whistle'
+  | 'plasma' | 'spikes' | 'tyre' | 'ball' | 'heart' | 'rocket' | 'harpoon' | 'mine' | 'mineset' | 'oil' | 'volley' | 'whirl' | 'charm' | 'ram' | 'raid' | 'whistle'
   | 'hit' | 'explosion' | 'bang' | 'spin' | 'block' | 'shield' | 'crate' | 'turbo' | 'swap' | 'super' | 'ready' | 'bounce' | 'land' | 'bump' | 'splash'
   | 'beep' | 'go' | 'alarm' | 'win' | 'finish' | 'arrive' | 'tap' | 'choose' | 'buy' | 'no' | 'put' | 'lap';
 
@@ -36,6 +36,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
   rocket: { volume: 0.55, layers: [noise(900, 3400, 0.6, 0.9, { attack: 0.03, bend: 1.5, width: 1.6, fade: 3.2 }), tone('saw', 90, 210, 0.5, 0.5, { low: 900, drive: 0.5, fade: 3 }), noise(5000, 1500, 0.06, 0.7, { width: 3 })] },
   harpoon: { volume: 0.55, layers: [noise(4200, 1500, 0.07, 0.9, { width: 2.5 }), sine(720, 520, 0.4, 0.5, { fm: [1.41, 1.1], fade: 6 }), ...[0.06, 0.1, 0.14, 0.18, 0.22, 0.26].map((at) => noise(3600, 3000, 0.022, 0.5, { at, width: 0.6 }))] },
   mine: { volume: 0.45, layers: [sine(330, 300, 0.35, 0.6, { fm: [2.3, 1.2], fade: 7 }), sine(120, 60, 0.16, 0.9, { bend: 2 }), noise(2600, 900, 0.05, 0.6)] },
+  mineset: { volume: 0.5, layers: [sine(170, 55, 0.2, 1, { bend: 2 }), noise(1800, 500, 0.07, 0.7), sine(1250, 1250, 0.09, 0.5, { at: 0.16 }), sine(1250, 1250, 0.09, 0.5, { at: 0.34 })] },
   oil: { volume: 0.55, layers: [0, 0.09, 0.2, 0.28].map((at, i) => sine(170 + i * 40, 520 - i * 60, 0.13, 0.7, { at, bend: 0.6, fade: 3, attack: 0.02 })).concat(noise(700, 240, 0.5, 0.5, { width: 1.5, attack: 0.05, fade: 3 })) },
   volley: { volume: 0.8, echo: 0.09, layers: [0, 0.05, 0.12, 0.17].flatMap((at) => boom(at, 0.85)) },
   whirl: { volume: 0.6, layers: [noise(400, 2800, 0.7, 0.9, { attack: 0.12, width: 1, fade: 2, beat: [15, 0.7] }), sine(90, 190, 0.6, 0.6, { beat: [15, 0.6], fade: 2, attack: 0.05 })] },
