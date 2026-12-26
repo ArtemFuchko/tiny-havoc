@@ -17,8 +17,8 @@ export function readDriver(): DriveInput {
   };
 }
 
-export const actionHeld = (): boolean => down('Space', 'action') === 1;
-export const superHeld = (): boolean => down('ShiftLeft', 'ShiftRight', 'super') === 1;
+export const actionHeld = (): boolean => down('Space', 'KeyE', 'action') === 1;
+export const superHeld = (): boolean => down('ShiftLeft', 'ShiftRight', 'KeyQ', 'super') === 1;
 
 /** Forgets every button that is still held. */
 export const releaseAll = (): void => held.clear();
