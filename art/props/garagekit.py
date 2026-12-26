@@ -6,11 +6,11 @@ from leafkit import foliage, petals
 L, B, H, GATE, HIGH, T = 6.4, 5.6, 3.0, 3.8, 2.5, .28
 
 
-def tyre(at, node, r=.56, stack=1, rim='#8d8b98'):
+def tyre(at, node, r=.56, stack=1, rim='#8d8b98', lean=None):
     """Tyres with lugs, one on the other; the upper ones lie a little crooked, the last one has a wheel in it."""
     for i in range(stack):
         c = V(at) + V(.05 * math.sin(i * 2.4), .05 * math.cos(i * 1.7), i * r * .74)
-        tread_tyre(c, node, r=r, h=r * .70, turn=i * .3, rim=rim if stack == 1 else None, axis=(.04 * math.sin(i * 2), .04 * math.cos(i * 3), 1), detail=.9)
+        tread_tyre(c, node, r=r, h=r * .70, turn=i * .3, rim=rim if stack == 1 else None, axis=lean or (.04 * math.sin(i * 2), .04 * math.cos(i * 3), 1), detail=.9)
 
 
 def barrel(at, node, color='#d8271f', r=.44, h=1.12, **kw):

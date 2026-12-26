@@ -76,11 +76,19 @@ test('leaving during the countdown takes the numbers away', async ({ page }, inf
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   await page.goto('/?track=garage&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  // The countdown lasts three seconds and CI may need longer for one picture, so the page itself stops the race with the first number.
+  await page.evaluate(() => {
+    const numbers = document.querySelector('#countdown') as HTMLElement;
+    new MutationObserver((_, watcher) => {
+      if (numbers.classList.contains('hidden')) return;
+      watcher.disconnect();
+      document.querySelector<HTMLElement>('#pause-button')?.click();
+    }).observe(numbers, { attributes: true, childList: true });
+  });
   await page.locator('#start').click();
   await page.locator('#go').click();
-  await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
+  await expect(page.locator('#pause')).toBeVisible({ timeout: SLOW });
   await expect(page.locator('#countdown')).toBeVisible();
-  await page.keyboard.press('Escape');
   await page.locator('#leave').click();
   await expect(page.locator('#overlay')).toBeVisible();
   await expect(page.locator('#countdown')).toBeHidden();

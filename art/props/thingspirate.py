@@ -17,7 +17,7 @@ def pool():
     blue = surface('tub', '#2f7fd0', rough=.35, edge=.8, edge_color='#c0e8ff', wear=.15, tone=.14, scratch=.35, dirt=.15)
     k = dict(node='p_pool')
     lathe('tub', [(0, .0001), (0, 2.1), (.1, 2.2), (1.1, 2.35), (1.22, 2.5), (1.32, 2.45), (1.32, 2.2), (.95, 2.12), (.9, .0001)], blue, origin=o, axis=(0, 0, 1), seg=36, sharp=35, **k)
-    lathe('water', [(1.05, .0001), (1.05, 2.18)], water_(), origin=o, axis=(0, 0, 1), seg=36, **k)
+    lathe('water', [(.95, .0001), (.95, 2.19), (1.05, 2.18), (1.05, .0001)], water_(), origin=o, axis=(0, 0, 1), seg=36, **k)
     wood = dockwood()
     for i in range(6):
         box('board', (.40, 1.6, .12), o + V(2.9 - i * .43, .3, 1.48), wood, bevel=.03, **k)

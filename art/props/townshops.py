@@ -183,9 +183,9 @@ def fountain():
         hull('cap', [q(a + math.pi / n + s * w, r, z) for s in (-1, 1) for r, z in ((1.94, .64), (2.54, .64), (2.54, .84), (1.94, .84))], grey, bevel=.05, seg=1, **k)
     lathe('ground', [(0, 2.72), (.12, 2.70), (.12, 2.3)], grey, origin=o, axis=(0, 0, 1), seg=36, sharp=35, **k)
     k = dict(origin=o, axis=(0, 0, 1), node=node, sharp=35)
-    lathe('water', [(.58, .0001), (.58, 2.05)], water, seg=36, **k)
+    lathe('water', [(.40, .0001), (.40, 2.06), (.58, 2.05), (.58, .0001)], water, seg=36, **k)
     lathe('stem', [(.45, .0001), (.45, .66), (.78, .62), (.86, .40), (1.5, .28), (1.70, .42), (1.84, 1.16), (2.06, 1.26), (2.08, 1.06), (1.96, .0001)], grey, seg=26, **k)
-    lathe('water', [(2.0, .0001), (2.0, 1.09)], water, seg=26, **k)
+    lathe('water', [(1.90, .0001), (1.90, 1.10), (2.0, 1.09), (2.0, .0001)], water, seg=26, **k)
     lathe('top', [(1.95, .0001), (1.95, .26), (2.45, .15), (2.62, .20), (2.70, .52), (2.84, .56), (2.86, .44), (2.78, .0001)], grey, seg=20, **k)
     jet = surface('jet', '#7fd0ff', rough=.1, edge=0, wear=0, scratch=0, dirt=0, tone=.3, wheel=True)
     for i in range(8):

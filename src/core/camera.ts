@@ -6,8 +6,8 @@ import { isBoosting, type Racer } from './types';
 import { flatWay, real, twistAt } from '../maps/stunts';
 
 // Low chase camera behind the car, far enough back to see who is catching up.
-const BACK = 17 - 4 * CLOSER;
-const UP = 10 - 3.4 * CLOSER;
+const BACK = 17 - 2.6 * CLOSER;
+const UP = 10 - 2.8 * CLOSER;
 const LOOK_AHEAD = 6;
 const LOOK_HEIGHT = 0.8;
 const FOV = 56 + 6 * CLOSER;
