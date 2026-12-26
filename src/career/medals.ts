@@ -30,6 +30,10 @@ export function goalsOf(plan: TrackPlan, mode: ModeId, car: string): readonly Go
   const spec = SPECS.find(({ name }) => name === car);
   const speed = spec ? speedOf(spec, plan.pace ?? 1) : USUAL_SPEED;
   if (mode === 'ghost') return PACE.map((k) => time(Math.round(((plan.par ?? 60) * k * USUAL_SPEED * 10) / speed) / 10));
+  if (plan.crates) {
+    const [race, hunt, knockout] = plan.crates;
+    return mode === 'hunt' ? [win, hits(6), crates(hunt)] : mode === 'knockout' ? [win, hits(3), crates(knockout)] : [win, hits(3), crates(race)];
+  }
   if (mode === 'hunt') return [win, hits(7), crates(6)];
   if (mode === 'knockout') return [win, hits(4), crates(7)];
   return plan.laps > 1 ? [win, hits(6), crates(12)] : [win, hits(4), crates(8)];

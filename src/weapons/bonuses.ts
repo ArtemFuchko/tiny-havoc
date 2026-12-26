@@ -3,7 +3,7 @@ import { plan, routeInfo } from '../maps/track';
 import { pace } from '../core/pace';
 
 // Crates that wait on every stunt: a charge and a shield. Whoever comes first gets them, the others find nothing.
-export interface Bonus { kind: 'charge' | 'shield'; metres: number; offset: number; route: number; high: number } // `high` over the road
+export interface Bonus { kind: 'charge' | 'shield'; metres: number; offset: number; route: number; high: number; late?: boolean } // `high` over the road; a `late` one comes with the avalanche
 const GRAVITY = 32;
 const USUAL = 44.4; // m/s, top speed of a usual car at the usual pace
 
@@ -24,6 +24,8 @@ export function bonusSpots(): Bonus[] {
     const [first, second] = [gap * 0.55, gap + 9];
     spots.push({ kind: 'charge', metres: at + first, offset: 0, route: 0, high: flight(first, lift, ramp) }, { kind: 'shield', metres: at + second, offset: 0, route: 0, high: flight(second, lift, ramp) });
   }
+  const { slide } = plan;
+  if (slide) for (const [kind, far] of [['charge', 16], ['shield', 40]] as const) spots.push({ kind, metres: slide.at + far, offset: 0, route: 0, high: flight(far, slide.lift, slide.ramp), late: true });
   return spots;
 }
 
@@ -31,6 +33,6 @@ export function bonusSpots(): Bonus[] {
 export function looseRoads(): { route: number; from: number; to: number }[] {
   return plan.shortcuts.flatMap(({ kind }, i) => {
     const { own } = routeInfo(i + 1);
-    return kind === 'lake' || kind === 'bridge' ? [{ route: i + 1, ...own }] : [];
+    return ['lake', 'river', 'bridge', 'tunnel'].includes(kind) ? [{ route: i + 1, ...own }] : [];
   });
 }

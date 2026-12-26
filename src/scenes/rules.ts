@@ -4,6 +4,7 @@ import { useButtons } from '../ai/tactics';
 import { standings, state } from '../core/state';
 import { pace } from '../core/pace';
 import type { DriveInput, Racer } from '../core/types';
+import { resetAvalanche, updateAvalanche } from '../modes/avalanche';
 import { judge, startJudging } from '../modes/referee';
 import { TRACK_LENGTH, WALL, headingAt, indexAt, plan, pointAt, routeInfo } from '../maps/track';
 import { collide, drive } from '../vehicles/physics';
@@ -74,6 +75,7 @@ export function setGrid(playerCar: CarSpec | null): void {
   state.racers = order.map(({ spec }, slot) => createRacer(spec, slot, spec === playerCar));
   state.player = state.racers.find((r) => r.isPlayer) ?? null;
   chooseHunters();
+  resetAvalanche();
   Object.assign(state, { elapsed: 0, finishOrder: [], damageFlash: 0, deeds: { spins: 0, supers: 0, crates: 0, jumps: 0, shortcuts: 0 } });
   startJudging();
 }
@@ -94,5 +96,6 @@ export function stepRace(dt: number, readPlayer: () => DriveInput): void {
   updateStrikes(dt);
   updateHazards(dt);
   if (state.mode !== 'ghost') updatePickups(dt);
+  updateAvalanche(dt);
   judge(dt);
 }

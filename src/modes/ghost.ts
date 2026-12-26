@@ -3,6 +3,7 @@ import { goalsOf, medalsOf } from '../career/medals';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
+import type { TrackPlan } from '../maps/plan';
 import { lift } from '../maps/stunts';
 import { RACE, headingAt, plan, pointAt } from '../maps/track';
 import { createModel, type CarModel } from '../vehicles/model';
@@ -13,8 +14,8 @@ interface Drive { time: number; path: number[]; ways?: number[] } // metres and 
 const EVERY = 0.1;
 const START = 3.5; // seconds a steady drive needs to be at full speed
 
-const keyOf = (car: string, track: string): string => `tiny-havoc-ghost-${car}-${track}`;
-export function bestDrive(car: string, track: string): Drive | null {
+const keyOf = (car: string, { name, road }: TrackPlan): string => `tiny-havoc-ghost-${car}-${name}${road ? `-${road}` : ''}`;
+export function bestDrive(car: string, track: TrackPlan): Drive | null {
   try {
     return JSON.parse(localStorage.getItem(keyOf(car, track)) ?? 'null') as Drive | null;
   } catch {
@@ -40,7 +41,7 @@ export function startGhost(player: Racer): void {
   record = [];
   ways = [];
   if (state.mode !== 'ghost') return;
-  const best = bestDrive(player.spec.name, plan.name);
+  const best = bestDrive(player.spec.name, plan);
   const won = medalsOf(player.spec.name, plan.name, 'ghost');
   const next = goalsOf(plan, 'ghost', player.spec.name).find((_, i) => !won[i]);
   drive = best && (!next || best.time < next.need) ? best : null;
@@ -94,10 +95,10 @@ export const ghostSpot = (): { x: number; z: number } | null => (body ? spot : n
 
 /** Keeps the drive if it is the best one so far. */
 export function keepDrive(player: Racer): boolean {
-  const best = bestDrive(player.spec.name, plan.name);
+  const best = bestDrive(player.spec.name, plan);
   if (state.mode !== 'ghost' || (best && best.time <= player.time)) return false;
   try {
-    localStorage.setItem(keyOf(player.spec.name, plan.name), JSON.stringify({ time: player.time, path: record, ways }));
+    localStorage.setItem(keyOf(player.spec.name, plan), JSON.stringify({ time: player.time, path: record, ways }));
   } catch {
     // No room or no storage: the next drive starts without it.
   }

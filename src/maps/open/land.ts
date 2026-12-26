@@ -4,7 +4,9 @@ import { WALL_WAY, halfAt, reachAt, shiftAt, squeezeAt, wallAt } from '../curls'
 import { TRACK_LENGTH, pointAt, routeCount } from '../track';
 import { add } from '../world';
 import { DEEP, VERGE, canyonAt, pondAt } from './canyons';
+import { hillAt } from './hills';
 import { findLakes, lakeAt } from './lakes';
+import { cutAt, findCuts } from './tunnels';
 import { LIP, groundRoads, measureRoads, nearestRoad, otherRoad, underSpiral, type Mark } from './roads';
 
 // Open country around a long track: hills far away, level ground beside every road, a plateau behind every wall and a canyon under every jump.
@@ -44,6 +46,7 @@ export function rim(metres: number, side: number, route = 0): { aside: number; u
 export function measureLand(): void {
   measureRoads();
   findLakes();
+  findCuts();
 }
 
 export interface Ground { y: number; far: number; metres: number; offset: number; route: number }
@@ -58,7 +61,7 @@ export function landAt(x: number, z: number): Ground {
   const near = p.y + top + rough * smooth(20, 45, far);
   const wild = (bumps(x + 400, z - 90, 95) * 20 + bumps(x, z, 47) * 7 - 7) + rough;
   const k = smooth(46, 150, far);
-  const y = near + (wild - near * 0.6) * k;
+  const y = near + (wild - near * 0.6) * k + hillAt(x, z);
   const lake = lakeAt(x, z);
   return { y: lake.deep ? y + (lake.y - 2.2 - y) * smooth(0, 1, lake.deep) : y, far, metres, offset, route: best.route };
 }
@@ -78,7 +81,7 @@ export function buildLand(material: THREE.Material, tile: number): void {
     const outer = rim(metres, Math.sign(offset) || 1, route);
     const under = smooth(outer.aside + VERGE - 2, outer.aside + VERGE - 12, far);
     const pit = !route && ((canyonAt(metres, 5) && far < outer.aside + VERGE - 5) || Math.abs(offset) < pondAt(metres, 5) + 4 * Math.sign(pondAt(metres, 5))) ? DEEP + 5 : 0;
-    position.set([x, y - under * (2 + outer.up) - pit, z], n * 3);
+    position.set([x, y - under * (2 + outer.up) - pit - cutAt(x, z), z], n * 3);
     uv.set([x / tile, -z / tile], n * 2);
   }
   // Several pieces, so the renderer can leave out what is behind the camera.

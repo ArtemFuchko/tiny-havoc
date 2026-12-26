@@ -44,6 +44,27 @@ export function setMood({ haze, near, far, sky, ground, ambient: soft, sun: colo
   sun.intensity = power;
 }
 
+/** On the way from one light to another, `k` 0 to 1. */
+export function blendMood(a: Mood, b: Mood, k: number): void {
+  const mix = (from: number, to: number): number => from + (to - from) * k;
+  const between = (color: THREE.Color, from: string, to: string): THREE.Color => color.set(from).lerp(far.set(to), k);
+  between(fog.color, a.haze, b.haze);
+  Object.assign(fog, { near: mix(a.near, b.near), far: mix(a.far, b.far) });
+  (scene.background as THREE.Color).copy(fog.color);
+  between(ambient.color, a.sky, b.sky);
+  between(ambient.groundColor, a.ground, b.ground);
+  between(sun.color, a.sun, b.sun);
+  [ambient.intensity, sun.intensity] = [mix(a.ambient, b.ambient), mix(a.power, b.power)];
+}
+const far = new THREE.Color();
+
+/** Darker inside tunnels: `k` 0 is the light of the map, 1 as dark as it gets. */
+export function shade(mood: Mood, k: number): void {
+  ambient.intensity = mood.ambient * (1 - 0.62 * k);
+  sun.intensity = mood.power * (1 - 0.75 * k);
+  fog.color.set(mood.haze).multiplyScalar(1 - 0.8 * k);
+}
+
 // The shadow box is long and lies along the view: far ahead, so shadows are there before the car comes, and only a little behind.
 const [SIDE, LONG] = [52, 100]; // metres from its middle to the sides and to the ends
 const LEAD = 78; // its middle is this far in front of the car

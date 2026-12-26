@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import { groundAt, shapes } from '../curls';
 import { ribbon } from '../ribbon';
+import type { Shortcut } from '../plan';
 import type { Rib } from '../sweep';
 import { plan, pointAt, routeCount, routeInfo } from '../track';
 import { add } from '../world';
 import { BUMPER, roadEdge } from './land';
-import { bridgePart, otherRoad } from './roads';
+import { bridgePart, otherRoad, tunnelPart } from './roads';
 
 // The ways that leave the main road: ice of their own colour, bumpers, bright arrows where they begin, poles under a spiral.
 export interface LaneLook {
-  floor: Partial<Record<'loop' | 'spiral' | 'lake' | 'bridge', THREE.Material>>;
+  floor: Partial<Record<'loop' | 'spiral' | 'lake' | 'river' | 'bridge' | 'tunnel' | 'pink' | 'mint', THREE.Material>>; // by its look or by its kind
   arrows: string;
   pole: THREE.Material;
 }
@@ -42,9 +43,9 @@ function buildLane(route: number, from: number, to: number, floor: THREE.Materia
     const edge = roadEdge(metres, route) * tongue(metres, from, to, route);
     return [-1, -0.5, 0, 0.5, 1].map((k): Rib => [k * edge, RISE, 0.5 + (k * edge) / TILE]);
   }, { tile: TILE, route, from, to });
-  if (plan.shortcuts[route - 1]?.kind === 'lake') return; // banks of snow are enough there
+  if (/lake|river/.test(plan.shortcuts[route - 1]?.kind ?? '')) return; // banks of snow are enough there
   const own = shapes().find((shape) => shape.route === route);
-  const bridge = bridgePart(route);
+  const bridge = bridgePart(route) ?? tunnelPart(route);
   const inside = (part: { from: number; to: number } | null | undefined, metres: number): boolean => !!part && metres > part.from && metres < part.to;
   const ring = (metres: number): boolean => inside(own, metres) || inside(bridge, metres);
   for (const side of [-1, 1]) {
@@ -113,9 +114,10 @@ function buildPoles(material: THREE.Material): void {
 export function buildLanes(rims: Rims & Under, { floor, arrows, pole }: LaneLook): void {
   for (let route = 1; route < routeCount(); route++) {
     const { from, to } = routeInfo(route);
-    const kind = plan.shortcuts[route - 1]?.kind as keyof LaneLook['floor'];
+    const { kind, look } = plan.shortcuts[route - 1] as Shortcut;
+    const ice = look ?? (kind as keyof LaneLook['floor']);
     const spiral = shapes().find((shape) => shape.route === route && shape.kind === 'spiral');
-    buildLane(route, spiral ? spiral.from : from, to, floor[kind] ?? pole, rims);
+    buildLane(route, spiral ? spiral.from : from, to, floor[ice] ?? pole, rims);
     buildDeck(route, rims);
     buildArrows(route, arrows, from);
   }

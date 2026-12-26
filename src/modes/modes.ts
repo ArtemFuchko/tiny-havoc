@@ -14,5 +14,7 @@ export const modeOf = (id: ModeId): Mode => MODES.find((m) => m.id === id) as Mo
 export const HUNT_TIME = 75; // seconds
 /** Seconds for a new charge in a hunt. Weapons that find their target by themselves load slowly, so every car can win. */
 export const HUNT_LOAD: Record<ActionId, number> = { turbo: 1.7, plasma: 1.7, spikes: 2.8, tyre: 11, ball: 1.8, mine: 1.9, heart: 19, rocket: 25 };
+/** The same on fast tracks, where weapons reach further and cars are further apart. */
+export const HUNT_LOAD_FAST: Record<ActionId, number> = { turbo: 6.9, plasma: 1, spikes: 1.7, tyre: 4.5, ball: 1.7, mine: 2.1, heart: 44, rocket: 27.5 };
 export const FIRST_FUSE = 14; // seconds until the first car blows up
 export const FUSE = 10; // and every next one
