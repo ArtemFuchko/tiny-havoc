@@ -46,6 +46,7 @@
 .pips { position: absolute; left: 50%; top: -9%; transform: translateX(-50%); display: flex; gap: 4px; pointer-events: none; }
 .pips i { width: clamp(13px, 4vh, 20px); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: #5b5666; }
 .pips i.on { background: radial-gradient(circle at 35% 30%, #fff3b8, var(--yellow) 45%); }
+#controls kbd { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); font-family: inherit; font-size: 13px; padding: 3px 8px 4px; border: 3px solid var(--ink); border-radius: 7px; background: var(--paper); color: var(--ink); -webkit-text-stroke: 0; pointer-events: none; }
 #pause-button { --w: clamp(48px, 14.5vh, 72px); position: fixed; top: 4px; left: 50%; margin-left: calc(var(--w) / -2); }
 #pause-button .icon { font-size: calc(var(--w) * .45); margin-bottom: 7%; }
 #pause-button:active { transform: scale(.94); }
