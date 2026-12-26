@@ -8,6 +8,9 @@ const CORNER = 0.08; // share of a lane at both ends where its slope begins and 
 const FLAT = 10; // samples after a fork where a lane stops leaning with the main road
 const LOOK = 8; // samples to both sides when following the main road
 
+/** Softly up and down again, 0 to 1 and back. */
+export const hump = (t: number): number => (t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t) ** 2);
+
 export interface Join {
   apart: readonly [first: number, last: number]; // samples of the lane between which it runs on its own
   gates: readonly [end: number, start: number]; // samples of the main road next to them
@@ -18,9 +21,10 @@ const climb = (t: number): number => (t > 0.5 ? 1 - climb(1 - t) : t < CORNER ? 
 
 /**
  * Gives a lane its heights. Where it touches the main road both lie at the same height, otherwise one would cut through the other;
- * in between it goes straight up or down. `main` is the main road without its ramps. A lane that begins on a wall lies beside the main road for `take` samples.
+ * in between it goes straight up or down. `main` is the main road without its ramps. A lane that begins on a wall lies beside the main road for `take` samples,
+ * a bridge is `rise` metres higher in the middle.
  */
-export function joinLane(lane: TrackSample[], main: readonly TrackSample[], start: number, end: number, half: number, mainHalf: number, take = 0): Join {
+export function joinLane(lane: TrackSample[], main: readonly TrackSample[], start: number, end: number, half: number, mainHalf: number, take = 0, rise = 0): Join {
   const n = main.length;
   const middle = Math.floor(lane.length / 2);
   const near = laneEdge(mainHalf) + laneEdge(half);
@@ -49,7 +53,7 @@ export function joinLane(lane: TrackSample[], main: readonly TrackSample[], star
   follow(lane.length - 1, middle - 1, end, 1);
   const [first, last] = apart;
   const [low, high] = [(lane[first] as TrackSample).y, (lane[last] as TrackSample).y];
-  for (let i = first; i <= last; i++) (lane[i] as TrackSample).y = low + (high - low) * climb((i - first) / Math.max(1, last - first));
+  for (let i = first; i <= last; i++) (lane[i] as TrackSample).y = low + (high - low) * climb((i - first) / Math.max(1, last - first)) + rise * hump((i - first) / Math.max(1, last - first));
   lane.forEach((p, i) => {
     const [a, b] = [lane[Math.max(0, i - 1)], lane[Math.min(lane.length - 1, i + 1)]] as [TrackSample, TrackSample];
     p.slope = (b.y - a.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1);

@@ -1,5 +1,5 @@
 import { RING, shapes } from '../rings';
-import { TRACK_LENGTH, pointAt, routeCount, routeInfo, type TrackSample } from '../track';
+import { TRACK_LENGTH, pointAt, raisedAt, routeCount, routeInfo, type TrackSample } from '../track';
 import { Near } from './near';
 
 // Which roads lie on the ground and where they touch: the main one and the ways that leave it.
@@ -9,16 +9,29 @@ export interface Mark { p: TrackSample; metres: number; route: number }
 
 let main = new Near<Mark>();
 let lanes = new Near<Mark>();
-let all = new Near<Mark>(); // also the level ground under the spirals
-let air: { x: number; z: number; wide: number; low: number }[] = []; // under the spirals: how low they hang there
+let all = new Near<Mark>(); // also the level ground under spirals and bridges
+let air: { x: number; z: number; wide: number; low: number }[] = []; // under spirals and bridges: how low they hang there
 
-/** A spiral is a road on the ground only behind the place where it comes down. */
+const LEVEL = 1.2; // metres over the ground where a bridge begins
+/** The part of a bridge that has no ground under it. */
+export function bridgePart(route: number): { from: number; to: number } | null {
+  const { rise, own, scale } = routeInfo(route);
+  if (!rise) return null;
+  let { from, to } = own;
+  while (from < to && raisedAt(from, route) < LEVEL) from += scale;
+  while (to > from && raisedAt(to, route) < LEVEL) to -= scale;
+  return { from, to };
+}
+
+/** A spiral is a road on the ground only behind the place where it comes down, a bridge in front of it and behind it. */
 export function groundRoads(): GroundRoad[] {
   return Array.from({ length: routeCount() }, (_, route) => {
     const { from, to, scale } = routeInfo(route);
     const spiral = shapes().find((shape) => shape.route === route && shape.kind === 'spiral');
-    return { route, from: spiral ? spiral.to - 18 * scale : from, to: route ? to : TRACK_LENGTH, scale };
-  });
+    const bridge = route ? bridgePart(route) : null;
+    const whole = { route, from: spiral ? spiral.to - 18 * scale : from, to: route ? to : TRACK_LENGTH, scale };
+    return bridge ? [{ ...whole, to: bridge.from }, { ...whole, from: bridge.to }] : [whole];
+  }).flat();
 }
 
 /** Measures all roads anew. */
@@ -29,6 +42,16 @@ export function measureRoads(): void {
     const wide = half + LIP + 2;
     frames.forEach(({ p, s }, i) => i % 2 || air.push({ x: p.x, z: p.z, wide: 3 + wide * Math.hypot(s.x, s.z), low: p.y - Math.abs(s.y) * wide - pointAt(from).y }));
     for (let metres = from + 20 * scale; metres < to; metres += 5 * scale) mark(metres, route, all);
+  }
+  for (let route = 1; route < routeCount(); route++) {
+    const bridge = bridgePart(route);
+    const { half, scale } = routeInfo(route);
+    if (bridge) for (let metres = bridge.from; metres < bridge.to; metres += 4 * scale) {
+      const p = pointAt(metres, route);
+      const up = raisedAt(metres, route);
+      air.push({ x: p.x, z: p.z, wide: half + LIP + 3, low: up - 1.6 });
+      all.add(p.x, p.z, { p: { ...p, y: p.y - up }, metres, route });
+    }
   }
   for (const { route, from, to, scale } of groundRoads()) for (let metres = from; metres < to; metres += 2.5 * scale) mark(metres, route, all, route ? lanes : main);
 }
@@ -50,7 +73,7 @@ export function otherRoad(x: number, z: number, route: number): { gap: number; y
   return road && gap < best.gap ? { gap, y: road.what.p.y } : best;
 }
 
-/** Is there a spiral so low over this place that something `high` metres tall would touch it? */
+/** Is there a spiral or a bridge so low over this place that something `high` metres tall would touch it? */
 export const underSpiral = (x: number, z: number, high: number, room = 0): boolean => air.some((a) => a.low < high && Math.hypot(x - a.x, z - a.z) < a.wide + room);
 /** Metres from the middle of the main road, as far as somebody cares. */
 export const distanceToMain = (x: number, z: number): number => main.find(x, z, FAR)?.far ?? FAR;

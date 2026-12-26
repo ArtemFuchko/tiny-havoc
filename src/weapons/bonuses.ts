@@ -1,0 +1,36 @@
+import { shapes } from '../maps/curls';
+import { plan, routeInfo } from '../maps/track';
+import { pace } from '../core/pace';
+
+// Crates that wait on every stunt: a charge and a shield. Whoever comes first gets them, the others find nothing.
+export interface Bonus { kind: 'charge' | 'shield'; metres: number; offset: number; route: number; high: number } // `high` over the road
+const GRAVITY = 32;
+const USUAL = 44.4; // m/s, top speed of a usual car at the usual pace
+
+/** Height of a car that has left a ramp, `far` metres behind its edge. */
+function flight(far: number, lift: number, ramp: number): number {
+  const v = USUAL * pace.now;
+  return Math.max(0, lift + ((2 * lift) / ramp) * far - (GRAVITY * far ** 2) / (2 * v ** 2));
+}
+
+/** Loops and spirals with a road of their own, and jumps that nobody has to take. */
+export function bonusSpots(): Bonus[] {
+  const spots: Bonus[] = [];
+  for (const { route, from, to } of shapes()) if (route) {
+    const at = (share: number): number => from + (to - from) * share;
+    spots.push({ kind: 'charge', metres: at(0.45), offset: 0, route, high: 0 }, { kind: 'shield', metres: at(0.62), offset: 0, route, high: 0 });
+  }
+  for (const { at, gap, half, lift = 2.3, ramp = 15 } of plan.jumps) if (half) {
+    const [first, second] = [gap * 0.55, gap + 9];
+    spots.push({ kind: 'charge', metres: at + first, offset: 0, route: 0, high: flight(first, lift, ramp) }, { kind: 'shield', metres: at + second, offset: 0, route: 0, high: flight(second, lift, ramp) });
+  }
+  return spots;
+}
+
+/** Ways without a stunt get their share of the crates that are thrown at random. */
+export function looseRoads(): { route: number; from: number; to: number }[] {
+  return plan.shortcuts.flatMap(({ kind }, i) => {
+    const { own } = routeInfo(i + 1);
+    return kind === 'lake' || kind === 'bridge' ? [{ route: i + 1, ...own }] : [];
+  });
+}
