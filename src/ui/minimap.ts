@@ -108,7 +108,7 @@ export function drawMinimap(): void {
   // Leaders lie on top of the others, the player on top of everybody.
   for (let i = order.length - 1; i >= 0; i--) {
     const car = order[i] as Racer;
-    if (!car.isPlayer) drawRival(c, ...plan.at(car.x, car.z), car, numbers ? String(i + 1) : '');
+    if (!car.isPlayer && !car.out) drawRival(c, ...plan.at(car.x, car.z), car, numbers ? String(i + 1) : '');
   }
   const player = order.find((car) => car.isPlayer);
   if (player) drawPlayer(c, ...plan.at(player.x, player.z), player.heading);

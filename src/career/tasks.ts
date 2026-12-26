@@ -1,16 +1,18 @@
+import type { ModeId } from '../core/types';
 import { SPECS } from '../vehicles/specs';
+import { WINTER } from '../maps/plans/winter';
 import { career, saveCareer } from './store';
 
 // Three tasks a day, the same for everybody: an easy one, one about driving and one about fighting.
 /** What the player did in one race. */
-export interface Deeds { car: string; map: string; own: boolean; place: number; hits: number; spins: number; supers: number; crates: number; jumps: number; shortcuts: number }
+export interface Deeds { car: string; map: string; mode: ModeId; own: boolean; place: number; hits: number; spins: number; supers: number; crates: number; jumps: number; shortcuts: number }
 export interface Task { id: string; text: string; goal: number; counts: (deeds: Deeds) => number }
 const yes = (is: boolean): number => (is ? 1 : 0);
 
 export const TASK_COINS = 60;
 export const WINS_FOR_BOX = 3;
 
-const MAPS = ['Garage', 'Snowy street', 'School desk'] as const;
+const MAPS = WINTER.map(({ name }) => name);
 const EASY: readonly ((dice: number) => Task)[] = [
   () => ({ id: 'races', text: 'Finish 4 races', goal: 4, counts: () => 1 }),
   () => ({ id: 'cars', text: 'Race with 3 different cars', goal: 3, counts: ({ car }) => yes(!career.cars.includes(car)) }),
@@ -28,7 +30,7 @@ const DRIVING: readonly Task[] = [
   { id: 'podium', text: 'Finish in the top 3 twice', goal: 2, counts: ({ place }) => yes(place <= 3) },
   { id: 'clean', text: 'Finish a race without a spin', goal: 1, counts: ({ spins }) => yes(spins === 0) },
   { id: 'jumps', text: 'Land 10 jumps', goal: 10, counts: ({ jumps }) => jumps },
-  { id: 'shortcuts', text: 'Take 4 shortcuts', goal: 4, counts: ({ shortcuts }) => shortcuts },
+  { id: 'modes', text: 'Finish a hunt, a knockout or a ghost race', goal: 1, counts: ({ mode }) => yes(mode !== 'race') },
 ];
 const FIGHTING: readonly Task[] = [
   { id: 'hits', text: 'Hit rivals 10 times', goal: 10, counts: ({ hits }) => hits },
@@ -37,9 +39,9 @@ const FIGHTING: readonly Task[] = [
   { id: 'five', text: 'Hit rivals 4 times in one race', goal: 1, counts: ({ hits }) => yes(hits >= 4) },
 ];
 
-const today = (): string => new Date().toLocaleDateString('sv'); // 2026-12-25
+export const today = (): string => new Date().toLocaleDateString('sv'); // 2026-12-25
 /** The same number for everybody on the same day. */
-function diceOf(text: string): number {
+export function diceOf(text: string): number {
   let n = 2166136261;
   for (const letter of text) n = Math.imul(n ^ letter.charCodeAt(0), 16777619) >>> 0;
   return (n ^ (n >>> 15)) >>> 0;
@@ -51,7 +53,7 @@ export function tasksOf(day = today()): readonly Task[] {
 }
 
 /** Yesterday's progress is over. */
-function turnPage(): void {
+export function turnPage(): void {
   if (career.day === today()) return;
   Object.assign(career, { day: today(), done: {}, cars: [] });
   saveCareer();

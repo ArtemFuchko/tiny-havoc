@@ -2,6 +2,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { angleDelta, clamp, damp } from './math';
 import { camera, view } from './renderer';
 import { isBoosting, type Racer } from './types';
+import { flatWay, real, twistAt } from '../maps/stunts';
 
 // Low chase camera behind the car, far enough back to see who is catching up.
 const BACK = 17;
@@ -21,6 +22,7 @@ let height = UP; // of the camera over the road
 let shake = 0;
 let lens = FOV; // field of view without the lean
 const target = new Vector3();
+const straightUp = new Vector3(0, 1, 0);
 
 function setFov(view: PerspectiveCamera, fov: number): void {
   if (Math.abs(view.fov - fov) < 0.02) return;
@@ -42,10 +44,14 @@ export function followCar(car: Racer, dt: number, room = Infinity, snap = false,
   const fz = -Math.sin(yaw);
   shake *= 1 - damp(7, dt);
   const jolt = (): number => (Math.random() - 0.5) * shake;
-  const back = BACK - LEAN.closer * lean;
-  camera.position.set(car.x - fx * back + jolt(), floor + height - Math.min(LEAN.lower, height * 0.3) * lean + jolt(), car.z - fz * back + jolt());
-  target.set(car.x + fx * LOOK_AHEAD, floor + LOOK_HEIGHT + clamp(car.slope, -0.3, 0.3) * LOOK_AHEAD, car.z + fz * LOOK_AHEAD);
-  camera.lookAt(target);
+  const back = -flatWay(car.progress, LEAN.closer * lean - BACK, car.route);
+  const ahead = flatWay(car.progress, LOOK_AHEAD, car.route);
+  const eye = target.set(car.x - fx * back + jolt(), floor + height - Math.min(LEAN.lower, height * 0.3) * lean + jolt(), car.z - fz * back + jolt());
+  // Through a loop and along a wall the camera goes the same way as the car.
+  camera.position.copy(real(eye, car.progress - back, car.route, true));
+  camera.up.copy(straightUp).applyQuaternion(twistAt(eye, car.progress - back, car.route, true));
+  target.set(car.x + fx * ahead, floor + LOOK_HEIGHT + clamp(car.slope, -0.3, 0.3) * LOOK_AHEAD, car.z + fz * ahead);
+  camera.lookAt(real(target, car.progress + ahead, car.route));
   lens = snap ? FOV : lens + ((isBoosting(car) ? BOOST_FOV : FOV) - lens) * damp(4, dt);
   setFov(camera, lens - LEAN.fov * lean);
 }
@@ -62,6 +68,7 @@ export function admireCar(car: Racer, since: number, dt: number, room = Infinity
   const share = smooth(clamp(since / 1.6, 0, 1));
   yaw += angleDelta(yaw, car.heading) * damp(4.2, dt);
   floor += (Math.max(car.road, car.y) - floor) * damp(7, dt); // jumps together with the car
+  camera.up.copy(straightUp);
   const angle = yaw + Math.max(0, since - 0.6) * WALK;
   const back = BACK + (13 - BACK) * share;
   camera.position.set(car.x - Math.cos(angle) * back, floor + Math.min(room, UP + (5.4 - UP) * share), car.z + Math.sin(angle) * back);
@@ -72,6 +79,7 @@ export function admireCar(car: Racer, since: number, dt: number, room = Infinity
 
 /** Slow orbit around the car in the menu; the car sits between the tabs, the card and the shelf. */
 export function orbit(x: number, y: number, z: number, angle: number, up: number): void {
+  camera.up.copy(straightUp);
   const wide = view.width > view.height;
   makeRoom(1, -0.11, -0.1);
   setFov(camera, 34);

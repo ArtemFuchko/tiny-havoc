@@ -4,6 +4,7 @@ import { camera, view } from '../core/renderer';
 import { angleDelta } from '../core/math';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
+import { above } from '../maps/stunts';
 import { threatTo } from '../weapons/threats';
 import { el } from './dom';
 
@@ -16,7 +17,7 @@ let lastTime = 0;
 
 /** Screen position of a point above a car, or null when it is behind the camera. */
 function onScreen(car: Racer, height: number): { x: number; y: number } | null {
-  point.set(car.x, car.y + height, car.z).project(camera);
+  point.copy(above(car, height)).project(camera);
   if (point.z > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.1) return null;
   return { x: ((point.x + 1) / 2) * view.width, y: ((1 - point.y) / 2) * view.height };
 }
@@ -39,7 +40,7 @@ function updateRivals(player: Racer): void {
     if (car === player) return;
     const tag = tagOf(car);
     const distance = Math.hypot(car.x - player.x, car.z - player.z);
-    const spot = distance < VISIBLE ? onScreen(car, car.spec.height + 0.4) : null;
+    const spot = distance < VISIBLE && !car.out ? onScreen(car, car.spec.height + 0.4) : null;
     tag.hidden = !spot;
     if (!spot) return;
     const scale = Math.max(0.55, 1.1 - distance / 110);

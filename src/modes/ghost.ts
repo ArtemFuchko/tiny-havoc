@@ -1,0 +1,91 @@
+import { type Material, Mesh, MeshBasicMaterial } from 'three';
+import { goalsOf, medalsOf } from '../career/medals';
+import { scene } from '../core/renderer';
+import { state } from '../core/state';
+import type { Racer } from '../core/types';
+import { lift } from '../maps/stunts';
+import { RACE, headingAt, plan, pointAt } from '../maps/track';
+import { createModel, type CarModel } from '../vehicles/model';
+
+// The see-through car of the ghost mode: the player's own best drive, or before there is one a steady drive in the time of the next medal.
+interface Drive { time: number; path: number[] } // metres and offset ten times a second, both in decimetres
+const EVERY = 0.1;
+const START = 3.5; // seconds a steady drive needs to be at full speed
+const look = new MeshBasicMaterial({ color: '#8fe4ff', transparent: true, opacity: 0.38, depthWrite: false });
+
+const keyOf = (car: string, track: string): string => `tiny-havoc-ghost-${car}-${track}`;
+export function bestDrive(car: string, track: string): Drive | null {
+  try {
+    return JSON.parse(localStorage.getItem(keyOf(car, track)) ?? 'null') as Drive | null;
+  } catch {
+    return null;
+  }
+}
+
+let body: CarModel | null = null;
+let drive: Drive | null = null;
+let steady = 0;
+let record: number[] = [];
+
+/** A steady drive over the whole track in `steady` seconds. */
+function paced(seconds: number): number {
+  const top = (RACE + 5) / (steady - START / 2);
+  return -5 + (seconds < START ? (top * seconds ** 2) / (2 * START) : top * (seconds - START / 2));
+}
+
+export function startGhost(player: Racer): void {
+  clearGhost();
+  record = [];
+  if (state.mode !== 'ghost') return;
+  const best = bestDrive(player.spec.name, plan.name);
+  const won = medalsOf(player.spec.name, plan.name, 'ghost');
+  const next = goalsOf(plan, 'ghost', player.spec.name).find((_, i) => !won[i]);
+  drive = best && (!next || best.time < next.need) ? best : null;
+  steady = next?.need ?? best?.time ?? 60;
+  const model = createModel(player.spec);
+  model.root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    const paint = o.material as Material;
+    if (paint.transparent) o.visible = false;
+    else o.material = look;
+    o.castShadow = false;
+  });
+  scene.add(model.root);
+  body = model;
+  updateGhost(player);
+}
+
+export function updateGhost(player: Racer): void {
+  if (!body) return;
+  const at = state.elapsed / EVERY;
+  while (record.length / 2 <= at && !player.finished) record.push(Math.round(player.progress * 10), Math.round(player.offset * 10));
+  const i = Math.floor(at);
+  const step = (k: number, what: 0 | 1): number => ((drive?.path[Math.min(k, (drive.path.length >> 1) - 1) * 2 + what] ?? 0) / 10);
+  const metres = drive ? step(i, 0) + (step(i + 1, 0) - step(i, 0)) * (at - i) : paced(state.elapsed);
+  const offset = drive ? step(i, 1) + (step(i + 1, 1) - step(i, 1)) * (at - i) : 0;
+  const p = pointAt(metres);
+  body.root.visible = metres < RACE + 30 && Math.abs(metres - player.progress) > 3.5;
+  body.root.position.set(p.x - p.tz * offset, p.y + 0.02, p.z + p.tx * offset);
+  body.root.rotation.set(0, headingAt(metres), Math.atan(p.slope));
+  lift(body.root, metres);
+}
+
+/** Keeps the drive if it is the best one so far. */
+export function keepDrive(player: Racer): boolean {
+  const best = bestDrive(player.spec.name, plan.name);
+  if (state.mode !== 'ghost' || (best && best.time <= player.time)) return false;
+  try {
+    localStorage.setItem(keyOf(player.spec.name, plan.name), JSON.stringify({ time: player.time, path: record }));
+  } catch {
+    // No room or no storage: the next drive starts without it.
+  }
+  return true;
+}
+
+export function clearGhost(): void {
+  if (!body) return;
+  scene.remove(body.root);
+  body.dispose();
+  body = null;
+  drive = null;
+}

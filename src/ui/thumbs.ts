@@ -8,6 +8,8 @@ export const carThumb = (car: string): string => url(car.toLowerCase());
 /** What stands on a tab: the chosen car itself, or a toy. */
 export const tabToy = (tab: 'home' | 'maps' | 'paint' | 'stickers' | 'cars', car: string): string => url(`tab_${tab === 'cars' ? car.toLowerCase() : tab}`);
 export const logo = (): string => url('logo');
+/** The picture of a whole world for its screen. */
+export const worldPicture = (id: string): string => url(`world_${id}`);
 export const mapThumb = ({ theme }: TrackPlan): string => url(theme);
 
 /** A repair of the player's garage or a fish. */

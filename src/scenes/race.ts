@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { SKILLS, USUAL } from '../ai/skill';
 import { engineSound } from '../audio/engine';
 import { dull } from '../audio/mixer';
@@ -8,13 +9,17 @@ import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
 import { league } from '../career/cups';
 import { clearScreen, freeze, raceTime, screen, splash, updateScreen } from '../core/screen';
-import { state } from '../core/state';
+import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
 import { rivalLook } from '../garage/stickers';
 import { isMain } from '../maps/circuit';
+import { starsTimes } from '../career/daily';
+import { giveMedals, type Result } from '../career/medals';
 import { headroom } from '../maps/roofs';
+import { above } from '../maps/stunts';
 import { GRASS, TRACK_LENGTH, plan } from '../maps/track';
+import { clearGhost, keepDrive, startGhost, updateGhost } from '../modes/ghost';
 import { platform } from '../platform';
 import { drawGlass, wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
@@ -35,15 +40,22 @@ function smokeTyres(car: Racer, { smoking, root }: CarModel, dt: number): void {
   const starting = state.countdown > 0 ? state.countdown < BURNOUT : state.elapsed < BURNOUT;
   const sliding = Math.abs(car.steer) > 0.45 && car.speed > 24 && car.stun <= 0;
   if ((!starting && !sliding) || car.air) return;
-  const [cos, sin] = [Math.cos(root.rotation.y), Math.sin(root.rotation.y)];
   for (const { at: [x, , z] } of smoking) {
-    if (Math.random() < dt * (starting ? 34 : 22)) tyreSmoke(car.x + x * cos + z * sin, car.y, car.z - x * sin + z * cos);
+    const wheel = root.localToWorld(new Vector3(x, 0, z));
+    if (Math.random() < dt * (starting ? 34 : 22)) tyreSmoke(wheel.x, wheel.y, wheel.z);
   }
+}
+
+/** Shadows are drawn around the player. */
+function followSun(player: Racer): void {
+  const { x, y, z } = above({ ...player, y: player.road });
+  aimSun(x, z, y);
 }
 
 /** Dust and a thud after a jump. */
 function touchDown(car: Racer): void {
-  for (let i = 0; i < 6 + car.bump * 10; i++) dust(car.x, car.y, car.z);
+  const { x, y, z } = above(car);
+  for (let i = 0; i < 6 + car.bump * 10; i++) dust(x, y, z);
   sound('land', car);
   if (car.isPlayer) {
     state.deeds.jumps++;
@@ -83,7 +95,10 @@ function animate(dt: number): void {
   models.forEach((model, racer) => {
     animateModel(racer, model, dt);
     smokeTyres(racer, model, dt);
-    if (!racer.air && !racer.route && Math.abs(racer.offset) > GRASS && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) dust(racer.x, racer.y, racer.z);
+    if (!racer.air && !racer.route && Math.abs(racer.offset) > GRASS && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) {
+      const { x, y, z } = above(racer);
+      dust(x, y, z);
+    }
     if (racer.bump > 0) touchDown(racer);
   });
 }
@@ -94,6 +109,7 @@ export function clearRace(): void {
     model.dispose();
   }
   models.clear();
+  clearGhost();
   state.racers = [];
   state.player = null;
   clearFx();
@@ -113,12 +129,14 @@ export function startRace(selected: number): void {
     models.set(racer, model);
     animateModel(racer, model, 0);
   }
+  startGhost(player);
   state.running = true;
   state.countdown = 3.2;
   document.body.classList.remove('finished');
   document.body.classList.add('racing');
+  document.body.dataset.mode = state.mode;
   leaveOrbit();
-  aimSun(player.x, player.z, player.road);
+  followSun(player);
   followCar(player, 0, Infinity, true);
   setupHud(player);
   updateHud(player);
@@ -164,19 +182,24 @@ function passLine(player: Racer): void {
 function finishRace(player: Racer): void {
   endDriving();
   document.body.classList.add('finished');
-  const place = state.finishOrder.indexOf(player) + 1;
+  const place = standings().indexOf(player) + 1;
   sound(place === 1 ? 'win' : 'finish');
-  const prize = payPrize(place, state.hits);
-  countGains({ car: player.spec.name, map: plan.name, own: !isMain(plan), place, hits: state.hits, ...state.deeds });
-  showResults(place, prize);
+  const result: Result = { place, hits: player.hits, crates: state.deeds.crates, time: player.time };
+  const record = keepDrive(player);
+  const medals = isMain(plan) ? giveMedals(player.spec.name, plan, state.mode, result) : [];
+  const prize = payPrize(place, player.hits, starsTimes(player.spec.name, plan, state.mode));
+  countGains({ car: player.spec.name, map: plan.name, mode: state.mode, own: !isMain(plan), place, hits: player.hits, ...state.deeds }, medals);
+  showResults(place, prize, record);
 }
 
 /** The race goes on without the player: the others arrive one by one and the table fills up. */
 function watchOthers(player: Racer, dt: number): void {
   stepRace(dt, readDriver);
   animate(dt);
-  admireCar(player, state.elapsed - player.time, dt, headroom(player, TRACK_LENGTH));
-  aimSun(player.x, player.z, player.road);
+  updateGhost(player);
+  const star = player.out ? (standings()[0] as Racer) : player; // nothing is left of a car that has blown up
+  admireCar(star, state.elapsed - player.time, dt, headroom(star, TRACK_LENGTH));
+  followSun(star);
   updateResults();
 }
 
@@ -199,10 +222,11 @@ export function updateRace(dt: number, real: number): void {
   const time = raceTime(dt, real);
   stepRace(time, readDriver);
   animate(time);
+  updateGhost(player);
   followCar(player, time, headroom(player, TRACK_LENGTH), false, screen.slow);
   dull(screen.slow);
   dirtyGlass(player, dt);
-  aimSun(player.x, player.z, player.road);
+  followSun(player);
   engineSound(player, time);
   passLine(player);
   updateHud(player);

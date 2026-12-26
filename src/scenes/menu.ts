@@ -1,3 +1,4 @@
+import { BUILDING } from '../builder/store';
 import { cupsOf, league } from '../career/cups';
 import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
 import { homeReady, showHome } from '../home/home';
@@ -71,8 +72,15 @@ function waitForFiles(): void {
   void loadCar(spec()).then(() => Promise.all([loadAllCars(), mapReady()])).then(() => {
     if (wanted !== map) return;
     start.disabled = false;
-    start.textContent = 'START RACE';
+    start.textContent = 'PLAY';
   });
+}
+
+/** Gets everything for a race on this track. */
+export async function fetchTrack(plan: TrackPlan): Promise<void> {
+  map = plan;
+  if (openMap(map)) buildPickups();
+  await Promise.all([loadCar(spec()), loadAllCars(), mapReady()]);
 }
 
 /** Puts new cards on the shelf, the chosen one is always in sight. The shelf stays where it was while the tab is the same. */
@@ -120,8 +128,9 @@ export function chooseMap(plan: TrackPlan): void {
   tab = 'maps';
 }
 
-export function buildMenu(onStart: (car: number) => void, build: typeof onBuild): void {
+export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof onBuild): void {
   onBuild = build;
+  el('[data-tab=maps]').classList.toggle('hidden', !BUILDING);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
     const name = b.dataset.tab as Tab;
     b.append(picture(tabToy(name, spec().name)), Object.assign(document.createElement('span'), { textContent: name.toUpperCase() }));
@@ -141,7 +150,7 @@ export function buildMenu(onStart: (car: number) => void, build: typeof onBuild)
     el('#options').scrollLeft += e.deltaY + e.deltaX;
     e.preventDefault();
   }, { passive: false });
-  el('#start').onclick = () => onStart(selected);
+  el('#start').onclick = () => (tab === 'maps' ? onOwn() : onStart());
 }
 
 export function openMenu(): void {
@@ -161,3 +170,5 @@ export function closeMenu(): void {
 }
 
 export const selectedCar = (): number => selected;
+export const selectedMap = (): TrackPlan => map;
+export const selectedName = (): string => spec().name;

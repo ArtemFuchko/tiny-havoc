@@ -17,8 +17,10 @@ const SCREENS: readonly Screen[] = [
   { id: '#pause', main: '#resume' }, // ESC belongs to the pause itself
   { id: '#result', main: '#again', back: '#menu', keys: { KeyQ: '#menu' } },
   { id: '#builder', main: '#builder-acts .main', back: '[data-act=cancel], #builder-back', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]' } },
+  { id: '#world', main: '#go', first: '.pad.active', back: '#world-back' },
   { id: '#overlay', main: '#overlay[data-open=home] .offer .plate, #start', first: '#options .active, #options .repair', keys: { KeyB: '.build', Digit1: '[data-tab=cars]', Digit2: '[data-tab=maps]', Digit3: '[data-tab=home]', Digit4: '[data-tab=paint]', Digit5: '[data-tab=stickers]' } },
 ];
+const OPENS = '[data-tab], .option:not(.build, .thing, .feed), .pad:not(.locked), .mode:not(.locked)'; // open as soon as they are reached
 const FINGERS_OFF = 900; // milliseconds after a screen has opened: whoever still hammers on SPACE to shoot must not press anything
 
 let top: Screen | undefined;
@@ -87,7 +89,7 @@ function walk(screen: Screen, side: Side): void {
   if (!next) return;
   if (next.matches('[data-tab]') && !from.matches('[data-tab]')) return settle(screen, shown('[data-tab].active'));
   // Tabs and cards open as soon as they are reached, everything else waits for SPACE.
-  if (next.matches('[data-tab], .option:not(.build, .thing, .feed)')) press(screen, next);
+  if (next.matches(OPENS)) press(screen, next);
   else settle(screen, next);
 }
 
@@ -104,7 +106,7 @@ function onKey(e: KeyboardEvent): void {
   if (e.repeat || performance.now() - opened < (screen.id === '#result' ? FINGERS_OFF : 0)) return;
   if (own) return press(screen, shown(own));
   const at = nudge(0, 0) ? undefined : current(screen); // with a thing in the hand SPACE puts it down
-  const free = at?.matches('[data-tab], .option:not(.build, .thing, .feed)'); // already open, so SPACE is for the main button
+  const free = at?.matches(OPENS); // already open, so SPACE is for the main button
   press(screen, at && !free ? at : shown(screen.main));
 }
 

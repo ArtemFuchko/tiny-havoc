@@ -1,5 +1,5 @@
 import { USUAL, type Skill } from '../ai/skill';
-import type { Racer } from './types';
+import type { ModeId, Racer } from './types';
 
 // One mutable race state shared by all systems.
 export const state = {
@@ -10,13 +10,14 @@ export const state = {
   racers: [] as Racer[],
   finishOrder: [] as Racer[],
   damageFlash: 0,
-  hits: 0, // rivals the player has hit in this race
+  mode: 'race' as ModeId,
+  fuse: 0, // seconds until the last car of a knockout blows up
   deeds: { spins: 0, supers: 0, crates: 0, jumps: 0, shortcuts: 0 }, // what else the player did, for the tasks of the day
   rivals: USUAL as Skill,
 };
 
-/** Everybody by place: finished cars first, then by distance. */
+/** Everybody by place: finished cars first, then by distance. In a hunt hits count, in a knockout whoever has blown up comes last. */
 export function standings(): Racer[] {
-  const racing = state.racers.filter((r) => !r.finished).sort((a, b) => b.progress - a.progress);
-  return [...state.finishOrder, ...racing];
+  const ahead = state.racers.filter((r) => !r.finished).sort((a, b) => (state.mode === 'hunt' ? b.hits - a.hits : 0) || b.progress - a.progress);
+  return state.mode === 'knockout' ? [...ahead, ...[...state.finishOrder].reverse()] : [...state.finishOrder, ...ahead];
 }

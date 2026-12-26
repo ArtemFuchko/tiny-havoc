@@ -1,10 +1,13 @@
 import { angleDelta, clamp, damp } from '../core/math';
 import { state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
-import { WALL, onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH } from '../maps/track';
+import { edgesAt, wallAt, WALL_WAY } from '../maps/curls';
+import { onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH } from '../maps/track';
 import { activeHazards, gapTo } from '../weapons/hazards';
+import { nearestAhead } from '../weapons/abilities';
 import { flying } from '../weapons/projectiles';
 
+const CLIMBERS = 0.42; // share of them, roughly
 const CAR_GAP = 3.4; // sideways room a rival wants when passing
 
 /** The same rival always decides the same way about the same danger. */
@@ -28,8 +31,22 @@ function dodgeDanger(car: Racer): number | null {
   return null;
 }
 
+/** Some rivals like to drive on walls. Whoever does it once does it on the whole wall. */
+function upTheWall(car: Racer): number | null {
+  for (const side of [-1, 1]) {
+    if (wallAt(car.progress + 20, side) < 0.6 || Math.abs(Math.sin(car.lane * 57.3 + car.top * 91 + side * 11 + Math.floor(car.progress / 900) * 7.7)) > CLIMBERS) continue;
+    return side * (routeInfo(0).half + WALL_WAY.reach * (0.25 + 0.4 * Math.abs(Math.sin(car.lane * 31))));
+  }
+  return null;
+}
+
 /** Moves the rival's line sideways when somebody is right in front or beside. */
 function pickLine(car: Racer, dt: number): void {
+  const prey = car.turbo > 0 && state.mode === 'hunt' ? nearestAhead(car, 34) : undefined; // Speedster hits with its nose
+  if (prey) {
+    car.line += (prey.offset - car.line) * damp(9, dt);
+    return;
+  }
   const escape = dodgeDanger(car);
   let push = 0;
   for (const other of state.racers) {
@@ -39,8 +56,9 @@ function pickLine(car: Racer, dt: number): void {
     if (ahead < -3 || ahead > 14 || Math.abs(side) > CAR_GAP) continue;
     push += (side >= 0 ? 1 : -1) * (CAR_GAP - Math.abs(side));
   }
-  const wanted = escape ?? (push === 0 ? car.lane : car.offset + push * 2);
-  car.line += (clamp(wanted, -WALL + 3, WALL - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : 0.7, dt);
+  const wanted = escape ?? (push === 0 ? upTheWall(car) ?? car.lane : car.offset + push * 2);
+  const [low, high] = [0, 14 + car.speed * 0.5].map((ahead) => edgesAt(car.progress + ahead)).reduce(([a, b], [c, d]) => [Math.max(a, c), Math.min(b, d)] as const);
+  car.line += (clamp(wanted, low + 3, high - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : 0.7, dt);
 }
 
 const DECIDES = 45; // metres before a fork where a rival makes up its mind

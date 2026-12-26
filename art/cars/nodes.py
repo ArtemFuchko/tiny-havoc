@@ -6,6 +6,7 @@ import bpy
 from kit import hex_rgb
 
 SAMPLES = {'ao': 8}
+TILE = []  # width and height of a picture whose edges have to meet, see art/ground
 
 
 def lin(h):
@@ -95,7 +96,18 @@ class Graph:
             self.put(s, v)
         return n.outputs[0]
 
+    def around(self, sx=1.0, sy=1.0, offset=0.0):
+        """The place on a ring in both directions: a noise that is read here repeats without a seam."""
+        x, y, _ = self.split(self.pos)
+        out = []
+        for v, size, k in ((x, TILE[0], sx), (y, TILE[1], sy)):
+            turn, r = self.mul(v, math.tau / size), size * k / math.tau
+            out += [self.add(self.mul(self.math('COSINE', turn), r), offset * 3.7), self.mul(self.math('SINE', turn), r)]
+        return self.vec(*out[:3]), out[3]
+
     def stretched(self, sx, sy, sz, rot=(0, 0, 0)):
+        if TILE:
+            return (sy, sx) if abs(rot[2]) > 45 else (sx, sy)
         n = self.node('ShaderNodeMapping')
         self.put(n.inputs['Vector'], self.pos)
         n.inputs['Rotation'].default_value = [math.radians(a) for a in rot]
@@ -104,8 +116,13 @@ class Graph:
 
     def noise(self, scale, detail=4.0, rough=0.55, vec=None, offset=0.0, warp=0.0):
         n = self.node('ShaderNodeTexNoise', noise_dimensions='4D')
-        self.put(n.inputs['Vector'], vec or self.pos)
-        n.inputs['W'].default_value = offset
+        if TILE and (vec is None or isinstance(vec, tuple)):
+            vec, w = self.around(*(vec or ()), offset=offset)
+            self.put(n.inputs['Vector'], vec)
+            self.put(n.inputs['W'], w)
+        else:
+            self.put(n.inputs['Vector'], vec or self.pos)
+            n.inputs['W'].default_value = offset
         n.inputs['Scale'].default_value = scale
         n.inputs['Detail'].default_value = detail
         n.inputs['Roughness'].default_value = rough
@@ -113,7 +130,10 @@ class Graph:
         return n.outputs[0]
 
     def voronoi(self, scale, vec=None, feature='F1', out='Distance'):
-        n = self.node('ShaderNodeTexVoronoi', feature=feature)
+        n = self.node('ShaderNodeTexVoronoi', feature=feature, voronoi_dimensions='4D' if TILE else '3D')
+        if TILE:
+            vec, w = self.around(*(vec or ()))
+            self.put(n.inputs['W'], w)
         self.put(n.inputs['Vector'], vec or self.pos)
         n.inputs['Scale'].default_value = scale
         return n.outputs[out]

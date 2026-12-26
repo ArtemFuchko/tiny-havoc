@@ -11,7 +11,7 @@ const inSights = (car: Racer): boolean => others(car, (gap, side) => gap > 5 && 
 const straightRoad = (car: Racer): boolean => Math.abs(angleDelta(headingAt(car.progress), headingAt(car.progress + 70))) < 0.5;
 
 const ACTION_MOMENT: Record<ActionId, (car: Racer) => boolean> = {
-  turbo: straightRoad,
+  turbo: (car) => (state.mode === 'hunt' ? others(car, (gap, side) => gap > 3 && gap < 24 && side < 5) > 0 : straightRoad(car)),
   plasma: inSights,
   spikes: inSights,
   ball: inSights,
@@ -24,8 +24,7 @@ const ACTION_MOMENT: Record<ActionId, (car: Racer) => boolean> = {
 const SUPER_MOMENT: Record<SuperId, (car: Racer) => boolean> = {
   oil: (car) => others(car, (gap) => gap < -8 && gap > -75) > 0,
   swap(car) {
-    const order = standings();
-    const target = order[order.indexOf(car) - 1];
+    const target = nearestAhead(car, Infinity);
     return target !== undefined && target.progress - car.progress > 12;
   },
   harpoon: (car) => nearestAhead(car, 75) !== undefined,

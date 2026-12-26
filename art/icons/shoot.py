@@ -6,6 +6,7 @@ import os
 import sys
 
 import tabs  # noqa: F401  (finds the other folders and loads bpy)
+from medals import MEDALS
 from prizes import PRIZES
 from skills import SKILLS
 from supers import SUPERS
@@ -23,9 +24,10 @@ OUT = os.path.join(HERE, '..', '..', 'src', 'assets')
 BIG, LINE = 416, 17  # the photograph and the ink line on it
 SAMPLES = 40
 INK = (34, 28, 38)
-TOYS = {**tabs.TOYS, **SKILLS, **SUPERS, **PRIZES}
+TOYS = {**tabs.TOYS, **SKILLS, **SUPERS, **PRIZES, **MEDALS}
 ASIDE = (10, 2.4, 3.2)  # where the camera stands for the buttons
-EYES = {**{f'cup{i}': (10, 1.3, 2.8) for i in range(7)}, 'box': (10, 3.4, 4.4), 'boxopen': (10, 3.0, 5.2), 'home': (10, 3.6, 3.4), 'maps': (9, 1.2, 7.2), 'paint': (10, .8, 4.6), 'stickers': (10, .9, 1.6)}
+EYES = {'nut': (10, 3.2, 7.4), 'nut_none': (10, 3.2, 7.4), **{f'medal_{k}': (10, .5, 1.4) for k in ('cup', 'target', 'crate', 'clock', 'none')}, 'mode_hunt': (10, .8, 1.2), 'mode_ghost': (10, .8, 1.2), 'mode_race': (10, 1.2, 1.4),
+        **{f'cup{i}': (10, 1.3, 2.8) for i in range(7)}, 'box': (10, 3.4, 4.4), 'boxopen': (10, 3.0, 5.2), 'home': (10, 3.6, 3.4), 'maps': (9, 1.2, 7.2), 'paint': (10, .8, 4.6), 'stickers': (10, .9, 1.6)}
 
 
 def light(kind, energy, turn, **kw):

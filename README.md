@@ -44,20 +44,37 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 The numbers come from thousands of simulated bot races (`npm run balance`). With these values every car wins about one race in eight.
 
-## The maps
+## Worlds and tracks
 
-- **Garage**: 1140 m on workbenches in a car repair shop, 3 laps. The road goes from the bench over a pit onto the hood of a big red car and down again.
-  - Two jumps. A car that has just been hit is too slow and falls into the pit; it comes back behind the hole and loses about two seconds.
-  - Two shortcuts: a rusty exhaust pipe (a little shorter, safe) and a giant wrench over the pit (much shorter, no barriers). Rivals use both.
+A world is one theme with five long tracks: four sprints of about a minute and a final over two laps. The cars stay tiny toys, the worlds are out of doors under the open sky.
 
-- **Snowy street**: 1370 m on the sidewalk of a big city on a winter evening, 3 laps. A figure eight: the lower road goes through a tunnel in a snow heap, the upper one flies over a hole in its roof, so there is no way from one to the other.
-  - Two jumps: over the tunnel, and from a high wall over a frozen puddle.
-  - Two shortcuts: through an old boot (safe) and along an icy plank over a storm drain (no barriers).
-- **School desk**: 1240 m on a pupil's desk on a sunny day, 3 laps. Up a cliff of books, once around the globe and over the own road on a cardboard bridge.
-  - Two jumps: over an open drawer full of pencils, and over spilled ink.
-  - Two shortcuts: through a pencil case (safe) and down a steel ruler (no barriers).
+**Winter** is the first one: a snowy town at night with lit windows, decorated trees, presents and candy stripes, everything modelled in Blender.
 
-Next: a child's playroom. After that the **Stadium** (825 m of flat raceway in a forest, 4 laps) comes back reworked; for now it is hidden and opens only with `?track=stadium`.
+| Track | Metres | What it has |
+| --- | --- | --- |
+| First Snow | 2650 | One dead loop, two walls, one jump |
+| Frozen River | 2460 | Three long walls of ice, a loop, a jump |
+| Gift Run | 2340 | Three jumps in a row and a loop behind them |
+| Double Loop | 2420 | Two loops one after another, two walls, a jump |
+| Blizzard Cup | 2 x 2280 | The final with everything |
+
+- **Walls**: beside some bends the road goes up into a wall of ice. Fast cars drive on it, slow ones slide down. Many crates hang there.
+- **Dead loops**: cars go through a ring upside down and keep their speed.
+
+**Modes.** Every track can be driven in four ways:
+
+| Mode | Who wins |
+| --- | --- |
+| Race | The first at the finish |
+| Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves, Speedster hits with its nose |
+| Ghost | Nobody else is there: beat the times, a see-through car shows the next one or the own best drive |
+| Knockout | Every 10 seconds the last car blows up, the one that is left wins |
+
+**Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car. `?all` in the address opens everything, for testing.
+
+**Every day** one track with one mode brings double stars (it is open even if it was not before), and the first race of every car does too.
+
+The older maps are hidden and open only by their address: `?track=garage`, `?track=snowy`, `?track=school`, `?track=stadium`. The garage comes back as a world of its own, a sunny yard of a car repair shop.
 
 ## Rules of combat
 
@@ -158,19 +175,19 @@ None of them changes the race. Slow devices keep the blur for turbo only, the sl
 
 ## Where it is now
 
-Done: three maps, Garage, Snowy street and School desk (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, picture quality HIGH or AUTO.
+Done: the winter world with five tracks, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
 While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
 
-Every time the game opens, the car and the map are dealt at random, never the same ones as last time. The player can still choose others.
+Every time the game opens, the car and one of the open tracks are dealt at random, never the same ones as last time. The player can still choose others.
 
-`?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track, `?car=tank` opens a car.
+`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?all` opens all tracks and modes for good in this browser.
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, B opens the desk. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
 
-Next: more speed, roads that climb walls and turn upside down, worlds of five tracks passed one after another (four sprints and a final of two laps), music, records of friends, CrazyGames release.
+Next: a town where every car has its own garage, built from an empty plot and furnished freely; the yard of the repair shop as the second world; presents for new players; music; records of friends; CrazyGames release.
 
 ## Run locally
 
@@ -178,7 +195,7 @@ Next: more speed, roads that climb walls and turn upside down, worlds of five tr
 npm ci
 npm run dev              # local server
 npm run ci               # rules check, typecheck, build, smoke test
-npm run balance -- 1500 garage  # bot races on a map, share of wins per car
+npm run balance -- 1500 winter1  # bot races on a map, share of wins per car
 ```
 
 ## Project structure
@@ -186,11 +203,12 @@ npm run balance -- 1500 garage  # bot races on a map, share of wins per car
 ```
 src/
   core/      renderer, camera, loop, input, state, math, effects
-  scenes/    menu, what a visit starts with, race rules and flow, pause, results
+  modes/     race, hunt, ghost, knockout: who wins and when
+  scenes/    menu, the screen of a world, what a visit starts with, race rules and flow, pause, results
   vehicles/  car roster, physics, model loading, moving parts, repainting
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
-  career/    cups, leagues, tasks of the day, surprise boxes
+  career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes
   home/      the player's garage: repairs, room, aquarium
   builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map

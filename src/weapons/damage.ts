@@ -4,6 +4,7 @@ import { explode, sparkle } from '../core/fx';
 import { slowDown, splash } from '../core/screen';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
+import { above } from '../maps/stunts';
 import { plan } from '../maps/track';
 
 export const SPIN_TIME = 1.5;
@@ -19,7 +20,7 @@ export function blocks(car: Racer): boolean {
   if (car.shield <= 0) return false;
   car.shield = 0;
   car.immune = Math.max(car.immune, 0.4);
-  sparkle({ x: car.x, y: car.y + 1.4, z: car.z }, '#59c8ff');
+  sparkle(above(car, 1.4), '#59c8ff');
   sound('block', car);
   return true;
 }
@@ -40,8 +41,9 @@ export function spin(car: Racer, by: Racer): boolean {
   Object.assign(car, { turbo: 0, pulled: 0, jolt: 0, confused: 0 });
   sound('spin', car);
   feel(car, 2.4);
-  if (!by.isPlayer || by === car) return true;
-  state.hits++;
+  if (by === car) return true;
+  by.hits++;
+  if (!by.isPlayer) return true;
   const ahead = car.progress - by.progress;
   if (ahead > -8 && ahead < IN_SIGHT) slowDown('hit');
   return true;
@@ -51,7 +53,7 @@ export function spin(car: Racer, by: Racer): boolean {
 export function hit(car: Racer, by: Racer): boolean {
   if (untouchable(car)) return false;
   if (car.shield <= 0) {
-    explode({ x: car.x, y: car.y + 0.8, z: car.z }, '#ff7a1f', 1);
+    explode(above(car, 0.8), '#ff7a1f', 1);
     sound('hit', car);
     sound('bang', car);
     if (car.isPlayer) splash(plan.dirt, 2, 0.8);
@@ -66,6 +68,6 @@ export function hit(car: Racer, by: Racer): boolean {
   car.jolt = 0.6;
   car.immune = SAFE_AFTER_HIT;
   feel(car, 1.8);
-  if (by.isPlayer) state.hits++;
+  by.hits++;
   return true;
 }

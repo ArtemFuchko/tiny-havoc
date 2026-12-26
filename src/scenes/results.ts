@@ -8,7 +8,7 @@ import { carThumb, picture } from '../ui/thumbs';
 // The table after the finish. It fills up while the other cars are still arriving.
 const ENDING = ['th', 'st', 'nd', 'rd'] as const;
 let shown = '';
-let arrived = 0;
+let arrived = new Set<Racer>();
 
 export function bindResults(onAgain: () => void, onMenu: () => void): void {
   el('#again').onclick = onAgain;
@@ -29,7 +29,8 @@ function rowOf(car: Racer, place: number, fresh: boolean): HTMLElement {
   row.classList.toggle('fresh', fresh);
   row.style.setProperty('--paint', (car.isPlayer ? lookOf(car.spec.name).paint : undefined) ?? car.spec.color);
   const cell = (tag: string, text: string): HTMLElement => Object.assign(document.createElement(tag), { textContent: text });
-  row.append(cell('b', car.finished ? String(place) : ''), picture(carThumb(car.spec.name)), cell('span', car.isPlayer ? `${car.spec.name} (YOU)` : car.spec.name), cell('time', car.finished ? raceClock(car.time) : 'racing'));
+  const told = !car.finished ? 'racing' : state.mode === 'hunt' ? `${car.hits} ${car.hits === 1 ? 'hit' : 'hits'}` : state.mode === 'knockout' && place === 1 ? 'the last one' : raceClock(car.time);
+  row.append(cell('b', car.finished ? String(place) : ''), picture(carThumb(car.spec.name)), cell('span', car.isPlayer ? `${car.spec.name} (YOU)` : car.spec.name), cell('time', told));
   return row;
 }
 
@@ -38,19 +39,19 @@ export function updateResults(): void {
   const order = standings();
   const now = order.map((car) => `${car.spec.name}${car.finished}`).join();
   if (now === shown) return;
-  const done = state.finishOrder.length;
-  const news = done > arrived;
-  if (news && arrived > 0) sound('arrive');
-  el('#result-table').replaceChildren(...order.map((car, i) => rowOf(car, i + 1, news && car.finished && i >= arrived)));
+  const news = arrived.size > 0;
+  if (news && state.finishOrder.length > arrived.size) sound('arrive');
+  el('#result-table').replaceChildren(...order.map((car, i) => rowOf(car, i + 1, news && car.finished && !arrived.has(car))));
   shown = now;
-  arrived = done;
+  arrived = new Set(state.finishOrder);
 }
 
-export function showResults(place: number, prize: number): void {
-  el('#result-title').textContent = place === 1 ? 'YOU WIN!' : `${place}${ENDING[place] ?? 'th'} PLACE`;
+export function showResults(place: number, prize: number, record: boolean): void {
+  const alone = state.mode === 'ghost';
+  el('#result-title').textContent = alone ? (record ? 'BEST TIME!' : 'FINISH') : place === 1 ? 'YOU WIN!' : `${place}${ENDING[place] ?? 'th'} PLACE`;
   el('#result-coins').textContent = String(prize);
   shown = '';
-  arrived = 0;
+  arrived = new Set();
   updateResults();
   el('#result').classList.remove('hidden');
 }

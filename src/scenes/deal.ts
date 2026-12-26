@@ -1,12 +1,13 @@
 import { lastCar, lastMap, rememberCar, rememberMap } from '../garage/profile';
-import { MAPS, mapFromAddress } from '../maps/circuit';
+import { WORLDS, trackOpen } from '../career/worlds';
+import { mapFromAddress } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { SPECS } from '../vehicles/specs';
 
 /** Any of the list but the one from last time. */
 function another<T>(list: readonly T[], last: T | undefined): T {
   const rest = list.filter((one) => one !== last);
-  return rest[Math.floor(Math.random() * rest.length)] as T;
+  return (rest[Math.floor(Math.random() * rest.length)] ?? last) as T;
 }
 
 /** Every visit starts with another car. `?car=tank` opens one directly. */
@@ -18,11 +19,12 @@ export function dealtCar(): number {
   return index;
 }
 
-/** Every visit starts on another map, unless the address names one. */
+/** Every visit starts on another open track, unless the address names one. */
 export function dealtMap(): TrackPlan {
   const named = mapFromAddress();
   if (named) return named;
-  const map = another(MAPS, MAPS.find(({ name }) => name === lastMap()));
+  const open = WORLDS.flatMap((world) => world.tracks.filter((_, i) => trackOpen(world, i)));
+  const map = another(open, open.find(({ name }) => name === lastMap()));
   rememberMap(map.name);
   return map;
 }
