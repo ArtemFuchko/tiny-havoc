@@ -287,7 +287,7 @@ test('a track drawn on the desk can be raced', async ({ page }, info) => {
   await expect(page.locator('#builder-tracks .chip.active')).toHaveText('3');
 });
 
-for (const [track, title] of [['snowy', 'the hidden snowy street still works'], ['school', 'the hidden school desk still works'], ['stadium', 'the hidden stadium still works']] as const) {
+for (const [track, title] of [['snow', 'the wide snow track with a loop, a spiral and a lake to choose works'], ['snowy', 'the hidden snowy street still works'], ['school', 'the hidden school desk still works'], ['stadium', 'the hidden stadium still works']] as const) {
   test(title, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'one screen size is enough');
     const errors: string[] = [];

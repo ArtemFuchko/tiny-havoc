@@ -1,7 +1,7 @@
 import { clamp } from '../core/math';
 import { state } from '../core/state';
 import { isBoosting, type Racer } from '../core/types';
-import { GRASS } from '../maps/track';
+import { onGrass } from '../maps/track';
 import { bufferOf, mixer, type Desk } from './mixer';
 import { MOTORS, motorLoop } from './motors';
 import { hear } from './sounds';
@@ -105,7 +105,7 @@ export function engineSound(car: Racer | null, dt = 0): void {
   const sliding = car.stun > 0 ? speed / 30 : speed > 22 ? clamp((Math.abs(car.steer) - 0.45) * 2, 0, 1) : 0;
   to(ride.skid.gain.gain, car.air ? 0 : clamp(sliding, 0, 1) * 0.16, now, 0.04);
   to(ride.skid.dull.frequency, 1050 + speed * 12, now);
-  const edge = !car.route && !car.air && Math.abs(car.offset) > GRASS ? clamp(speed / 30, 0, 1) : 0;
+  const edge = !car.air && onGrass(car) ? clamp(speed / 30, 0, 1) : 0;
   to(ride.edge.gain.gain, edge * (0.3 + 0.25 * Math.sin(car.progress * 2.2)), now, 0.012);
   hearRival(car, desk, now);
 }

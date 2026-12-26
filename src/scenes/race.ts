@@ -18,7 +18,7 @@ import { starsTimes } from '../career/daily';
 import { giveMedals, type Result } from '../career/medals';
 import { headroom } from '../maps/roofs';
 import { above } from '../maps/stunts';
-import { GRASS, TRACK_LENGTH, plan } from '../maps/track';
+import { onGrass, TRACK_LENGTH, plan } from '../maps/track';
 import { clearGhost, keepDrive, startGhost, updateGhost } from '../modes/ghost';
 import { platform } from '../platform';
 import { drawGlass, wipeGlass } from '../ui/glass';
@@ -85,7 +85,7 @@ function fallIn(car: Racer): void {
 function dirtyGlass(car: Racer, dt: number): void {
   if (car.air) {
     if (car.y < car.road - FALLEN) fallIn(car);
-  } else if (!car.route && Math.abs(car.offset) > GRASS && car.speed > 22 && Math.random() < dt) splash(plan.dirt, 1, 0.55);
+  } else if (onGrass(car) && car.speed > 22 && Math.random() < dt) splash(plan.dirt, 1, 0.55);
   if (!car.air) soaked = false;
   updateScreen(car, dt);
   drawGlass();
@@ -97,7 +97,7 @@ function animate(dt: number): void {
   models.forEach((model, racer) => {
     animateModel(racer, model, dt);
     smokeTyres(racer, model, dt);
-    if (!racer.air && !racer.route && Math.abs(racer.offset) > GRASS && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) {
+    if (!racer.air && onGrass(racer) && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) {
       const { x, y, z } = above(racer);
       dust(x, y, z);
     }

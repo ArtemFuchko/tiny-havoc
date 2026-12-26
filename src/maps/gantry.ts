@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTexture } from './textures';
-import { RAIL, pointAt } from './track';
+import { RAIL, pointAt, routeInfo } from './track';
 import { add } from './world';
 
 const HEIGHT = 14.4; // the camera flies under the banner
@@ -13,7 +13,7 @@ export function buildGantry(): void {
   const box = (w: number, h: number, d: number, x: number, y: number, z: number, tilt = 0): void => {
     parts.push(new THREE.BoxGeometry(w, h, d).rotateX(tilt).translate(x, y, z));
   };
-  const reach = RAIL + 1.2;
+  const reach = Math.max(RAIL, routeInfo(0).half + 4) + 1.2;
   for (const s of [-1, 1]) {
     for (const x of [-0.6, 0.6]) box(0.32, HEIGHT, 0.32, x, HEIGHT / 2, s * reach);
     for (let y = 1; y < HEIGHT; y += 1.6) box(1.4, 0.16, 0.2, 0, y, s * reach);

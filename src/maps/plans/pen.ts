@@ -1,18 +1,32 @@
-import type { DeadLoop, Jump, TrackPlan, Wall } from '../plan';
+import type { DeadLoop, Jump, Shortcut, TrackPlan, Wall } from '../plan';
 
 // Draws the middle of a road like a turtle: straight on, a bend to the left or right, up or down. Loops, walls and jumps are parts of the way.
 type Point = [x: number, z: number, y: number];
 const STEP = 22; // metres between two points of the layout
 const LOOP = 170; // straight road a loop takes
+const ON_WALL = 44; // metres a way that begins on a wall goes on beside the main road
+const RUN_UP = 125; // metres to get up that wall
+const WALL_FADES = 36; // ... and behind it until the wall is gone
 const DEGREE = Math.PI / 180;
 
-export interface Drawing extends Pick<TrackPlan, 'layout'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
+/** A way beside the main road: it leaves and comes back this far from the middle, positive on the right. */
+export interface Way extends Omit<Shortcut, 'layout'> { leaves: number; returns: number }
+export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
+
+interface Pose { x: number; z: number; tx: number; tz: number }
+/** Smooth line between two places that knows where to look at both ends, 0 to 1. */
+function curve(from: Pose, to: Pose, reach: number, t: number): [number, number] {
+  const [t2, t3] = [t * t, t * t * t];
+  const [a, b, c, d] = [2 * t3 - 3 * t2 + 1, (t3 - 2 * t2 + t) * reach, 3 * t2 - 2 * t3, (t3 - t2) * reach];
+  return [a * from.x + b * from.tx + c * to.x + d * to.tx, a * from.z + b * from.tz + c * to.z + d * to.tz];
+}
 
 export class Pen {
   private readonly points: Point[] = [];
   private readonly jumps: Jump[] = [];
   private readonly loops: DeadLoop[] = [];
   private readonly walls: Wall[] = [];
+  private readonly ways: Shortcut[] = [];
   private metres = 0;
 
   /** Starts at `x`, `z`, looking along `heading` degrees: 0 is +x, positive turns left. */
@@ -62,6 +76,26 @@ export class Pen {
     return this;
   }
 
+  /** The main road goes on as `draw` says, the way takes the short cut from its beginning to its end. A way that begins on a wall brings that wall along. */
+  way({ leaves, returns, ...way }: Way, draw: (pen: this) => unknown): this {
+    const place = (aside: number): Pose => {
+      const [tx, tz] = [Math.cos(this.heading * DEGREE), -Math.sin(this.heading * DEGREE)];
+      return { x: this.x - tz * aside, z: this.z + tx * aside, tx, tz };
+    };
+    const first = place(leaves);
+    const straight = way.wall ? ON_WALL : 0;
+    if (straight) this.walls.push({ from: this.metres - RUN_UP, to: this.metres + straight + WALL_FADES, side: way.side ?? 1, cut: this.metres + straight - 2 });
+    const from = { ...first, x: first.x + first.tx * straight, z: first.z + first.tz * straight };
+    draw(this);
+    const to = place(returns);
+    const reach = Math.hypot(to.x - from.x, to.z - from.z);
+    const count = Math.max(4, Math.round(reach / STEP));
+    const layout = Array.from({ length: count + 1 }, (_, i): [number, number] => curve(from, to, reach, i / count));
+    if (straight) layout.unshift([first.x, first.z], [first.x + (first.tx * straight) / 2, first.z + (first.tz * straight) / 2]);
+    this.ways.push({ ...way, layout });
+    return this;
+  }
+
   /** Closes the ring with a smooth way back to the start line. A sprint ends `rest` metres before it. */
   home(pull = 1, rest = 230): Drawing {
     const [sx, sz, sy] = this.points[0] as Point;
@@ -71,15 +105,11 @@ export class Pen {
     const reach = Math.hypot(sx - ax, sz - az) * pull;
     const [hx, hz] = [Math.cos(this.heading * DEGREE) * reach, -Math.sin(this.heading * DEGREE) * reach];
     const [ex, ez] = [Math.cos(first) * reach, -Math.sin(first) * reach];
-    const at = (t: number): Point => {
-      const [t2, t3] = [t * t, t * t * t];
-      const [a, b, c, d] = [2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, 3 * t2 - 2 * t3, t3 - t2];
-      return [a * ax + b * hx + c * sx + d * ex, a * az + b * hz + c * sz + d * ez, ay + (sy - ay) * t * t * (3 - 2 * t)];
-    };
+    const at = (t: number): Point => [...curve({ x: ax, z: az, tx: hx, tz: hz }, { x: sx, z: sz, tx: ex, tz: ez }, 1, t), ay + (sy - ay) * t * t * (3 - 2 * t)];
     const count = Math.max(2, Math.round((Math.hypot(sx - ax, sz - az) * 1.25) / STEP));
     for (let i = 1; i < count; i++) this.points.push(at(i / count));
-    const { points, jumps, loops, walls } = this;
+    const { points, jumps, loops, walls, ways } = this;
     const length = points.reduce((sum, [x, z], i) => { const [u, w] = points[(i + 1) % points.length] as Point; return sum + Math.hypot(u - x, w - z); }, 0);
-    return { layout: points, jumps, loops, walls, finish: length - rest };
+    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest };
   }
 }

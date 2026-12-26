@@ -1,6 +1,6 @@
 import type { ModeId } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
-import { SPECS } from '../vehicles/specs';
+import { SPECS, speedOf } from '../vehicles/specs';
 
 // Three medals for every car, track and mode. The numbers come from races of bots: about every second one gets there.
 export interface Result { place: number; hits: number; crates: number; time: number }
@@ -27,7 +27,8 @@ const PACE = [1.04, 1, 0.975] as const; // the first one opens the next mode, so
 const USUAL_SPEED = 222; // of the car those times are for
 
 export function goalsOf(plan: TrackPlan, mode: ModeId, car: string): readonly Goal[] {
-  const speed = SPECS.find(({ name }) => name === car)?.speed ?? USUAL_SPEED;
+  const spec = SPECS.find(({ name }) => name === car);
+  const speed = spec ? speedOf(spec, plan.pace ?? 1) : USUAL_SPEED;
   if (mode === 'ghost') return PACE.map((k) => time(Math.round(((plan.par ?? 60) * k * USUAL_SPEED * 10) / speed) / 10));
   if (mode === 'hunt') return [win, hits(7), crates(6)];
   if (mode === 'knockout') return [win, hits(4), crates(7)];

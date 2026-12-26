@@ -2,7 +2,7 @@ import type { TrackPlan } from '../plan';
 import { Pen, type Drawing } from './pen';
 
 const track = (name: string, drawing: Drawing, more: Partial<TrackPlan> = {}): TrackPlan =>
-  ({ name, color: '#4a86d8', laps: 1, theme: 'winter', dirt: 'snow', half: 12.6, shortcuts: [], ...drawing, ...more });
+  ({ name, color: '#4a86d8', laps: 1, theme: 'winter', dirt: 'snow', half: 12.6, ...drawing, ...more });
 
 /** The five tracks of the winter world: four sprints and a final over two laps. */
 export const WINTER: readonly TrackPlan[] = [

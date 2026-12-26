@@ -80,6 +80,8 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Ghost | Nobody else is there, so it is no win: beat the times, a see-through car shows the next one or the own best drive |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins |
 
+**Ways to choose from.** `?track=snow` is the first track of a new kind, still hidden: a road of 38 m, everybody 1.9 times as fast, and three places where the main road bends around something that can also be driven through. A loop, a spiral that takes cars from high up a wall upside down over the road, and a frozen lake where tyres hardly grip. Each of them saves a second or two and is narrow, so a hit there costs more. Bots choose too.
+
 **Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car. `?all` in the address opens everything, for testing.
 
 **Every day** one track with one mode brings double stars (it is open even if it was not before), and the first race of every car does too.

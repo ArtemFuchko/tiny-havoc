@@ -5,9 +5,9 @@ import { angleDelta, clamp, damp } from '../core/math';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
-import { edgesAt, stretchAt } from '../maps/curls';
-import { above, advance, between, lift } from '../maps/stunts';
-import { follow, headingAt, pointAt } from '../maps/track';
+import { edgesAt } from '../maps/curls';
+import { above, advance, between, lift, paceAt } from '../maps/stunts';
+import { follow, headingAt, meet, pointAt } from '../maps/track';
 import { hit } from './damage';
 import { aimCable, blink, createCable, createShotMesh } from './looks';
 
@@ -103,7 +103,7 @@ export function throwMine(owner: Racer): void {
 /** Flies along the road until it lies there. Returns false when there is no road under it. */
 function moveMine(shot: Shot, dt: number): boolean {
   const flies = shot.age < TOSS.time;
-  if (flies) shot.progress += (shot.speed * dt) / stretchAt(shot.progress, shot.route);
+  if (flies) shot.progress += shot.speed * dt * paceAt(shot.progress, shot.route);
   const p = pointAt(shot.progress, shot.route);
   const t = Math.min(1, shot.age / TOSS.time);
   Object.assign(shot, { x: p.x - p.tz * shot.offset, z: p.z + p.tx * shot.offset, y: p.y + p.bank * shot.offset, high: TOSS.from * (1 - t) + 4 * TOSS.high * t * (1 - t) });
@@ -119,7 +119,7 @@ function moveMine(shot: Shot, dt: number): boolean {
 }
 
 function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
-  shot.progress += (shot.speed * dt) / stretchAt(shot.progress, target.route);
+  shot.progress += shot.speed * dt * paceAt(shot.progress, target.route);
   const left = target.progress - shot.progress;
   shot.offset += (target.offset - shot.offset) * damp(left < 25 ? 9 : 2.2, dt);
   const p = pointAt(shot.progress, target.route);
@@ -166,7 +166,7 @@ function moveStraight(shot: Shot, dt: number): boolean {
 function findVictim(shot: Shot): Racer | undefined {
   const { reach } = STATS[shot.kind];
   if (shot.kind === 'mine' && shot.age < 0.35) return undefined;
-  return state.racers.find((r) => r !== shot.owner && !r.finished && r.stun <= 0 && Math.abs(r.y - shot.y) < TALL && between(r, shot, shot.progress, shot.route) < reach);
+  return state.racers.find((r) => r !== shot.owner && !r.finished && r.stun <= 0 && Math.abs(r.y - shot.y) < TALL && meet(r, shot) && between(r, shot, shot.progress, shot.route) < reach);
 }
 
 function step(shot: Shot, dt: number): void {

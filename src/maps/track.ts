@@ -1,17 +1,20 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { clamp } from '../core/math';
+import { setPace } from '../core/pace';
 import type { TrackPlan } from './plan';
 import { GARAGE } from './plans/garage';
 import { joinLane, type Join } from './forks';
-import { heightLine } from './heights';
-import { WALL, type TrackSample } from './sizes';
+import { heightLine, humpAt } from './heights';
+import { GRASS, WALL, type TrackSample } from './sizes';
 
 // Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
 export * from './sizes';
 export interface TrackSpot extends TrackSample { sample: number; offset: number; along: number; route: number }
-interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number; join: Join; own: { from: number; to: number } }
+interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number; grip: number; scale: number; join: Join; own: { from: number; to: number } }
 
-/** Route 0 is the main loop, the rest are shortcuts. */
+const NO_HUMP = { up: 0, steep: 0, hole: false };
+const TAKE = 40; // metres a way that begins on a wall can be reached from it
+/** Route 0 is the main loop, the rest are shortcuts. `scale` is how many metres of the race one metre of a shortcut is worth. */
 let routes: Route[] = [];
 export let TRACK_LENGTH = 0;
 export let LAPS = 4;
@@ -61,25 +64,28 @@ function nearestMain(x: number, z: number): number {
 export function useTrack(next: TrackPlan): void {
   plan = next;
   LAPS = next.laps;
-  const { samples, length } = sampleLine(plan.layout, true, plan.jumps);
+  setPace(next.pace);
+  const { samples, length } = sampleLine(plan.layout, true, plan.jumps.filter(({ half }) => !half));
   TRACK_LENGTH = length;
   RACE = next.finish ?? LAPS * length;
-  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half ?? WALL, open: false, lure: 0, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
+  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half ?? WALL, open: false, lure: 0, grip: 1, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
   const bare = sampleLine(plan.layout, true, []).samples;
-  for (const { layout, half, open, lure } of plan.shortcuts) {
+  for (const { layout, half, open, lure, grip = 1, wall } of plan.shortcuts) {
     const line = sampleLine(layout, false, []);
     const [first, last] = [layout[0], layout[layout.length - 1]] as [readonly number[], readonly number[]];
     const [from, to] = [nearestMain(first[0] as number, first[1] as number), nearestMain(last[0] as number, last[1] as number)];
-    const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half);
+    const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half, routeInfo(0).half, wall ? TAKE : 0);
     const at = (sample: number): number => from + ((to - from) * sample) / (line.samples.length - 1);
     const own = { from: at(join.apart[0]), to: at(join.apart[1]) };
-    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure, from, to, join, own });
+    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure, grip, scale: (to - from) / line.length, from, to, join, own });
   }
 }
 
 const lap = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 export const routeCount = (): number => routes.length;
-export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure' | 'own'>> => routes[route] as Route;
+export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure' | 'grip' | 'scale' | 'own'>> => routes[route] as Route;
+/** Beside the road, where cars get slower. Tracks that say how wide they are have nothing there but a bumper. */
+export const onGrass = ({ route, offset }: { route: number; offset: number }): boolean => !route && !plan.half && Math.abs(offset) > GRASS;
 /** Is this place of the lap covered by the shortcut? */
 export const onRoute = (metres: number, route: number): boolean => lap(metres) >= routeInfo(route).from && lap(metres) <= routeInfo(route).to;
 
@@ -126,8 +132,10 @@ export function locate(x: number, z: number, near: number, route = 0, reach = 12
   const next = pick(r, best + (ahead < 0 ? -1 : 1));
   const offset = dz * s.tx - dx * s.tz;
   const y = s.y + (next.solid === s.solid ? (next.y - s.y) * Math.abs(ahead / r.step) : 0) + s.bank * offset;
+  const along = lap(r.from + share * (r.to - r.from));
+  const { up, steep, hole } = route ? NO_HUMP : humpAt(plan.jumps, along, offset);
   const sample = route ? best : ((best % r.samples.length) + r.samples.length) % r.samples.length;
-  return { ...s, y, sample, route, offset, along: lap(r.from + share * (r.to - r.from)) };
+  return { ...s, y: y + up, slope: s.slope + steep, solid: s.solid && !hole, sample, route, offset, along };
 }
 
 /** Can a car change between the main road and this shortcut here? Only where the two touch. */
@@ -136,6 +144,10 @@ function touching(r: Route, sample: number, onLane: boolean): boolean {
   if (onLane) return sample < apart[0] || sample > apart[1];
   return (sample >= indexAt(r.from) - 4 && sample < gates[0]) || (sample > gates[1] && sample <= indexAt(r.to) + 4);
 }
+
+/** Can these two touch? Not when one of them is on a shortcut away from the main road: a way through the air crosses it on the flat map. */
+export const meet = (a: { route: number; sample: number }, b: { route: number; sample: number }): boolean =>
+  a.route === b.route || [a, b].every(({ route, sample }) => !route || touching(routes[route] as Route, sample, true));
 
 /** Like `locate`, but near a fork it also decides which of the two roads the car is on. */
 export function follow(x: number, z: number, near: number, route: number): TrackSpot {
@@ -160,7 +172,7 @@ export function follow(x: number, z: number, near: number, route: number): Track
 /** First place with a road under it, starting from `metres`. */
 export function solidFrom(metres: number, route = 0): number {
   let at = metres;
-  while (!pointAt(at, route).solid && at < metres + 200) at++;
+  while ((!pointAt(at, route).solid || (!route && humpAt(plan.jumps, lap(at), 0).hole)) && at < metres + 200) at++;
   return at;
 }
 

@@ -35,3 +35,14 @@ export function heightLine(knots: readonly (readonly [number, number])[], length
   };
   return (s) => ({ y: whole(s), slope: (whole(s) - whole(s - 0.5)) / 0.5, solid: !jumps.some((j) => s > j.at && s < j.at + j.gap) });
 }
+
+/** What a jump in the middle of the road adds at this place: beside it the road goes on as if there was nothing. */
+export function humpAt(jumps: readonly Jump[], metres: number, offset: number): { up: number; steep: number; hole: boolean } {
+  for (const { at, gap, ramp = RAMP, lift = LIFT, half } of jumps) {
+    if (!half || Math.abs(offset) > half || metres <= at - ramp || metres >= at + gap) continue;
+    if (metres > at) return { up: 0, steep: 0, hole: true };
+    const share = (metres - at) / ramp + 1;
+    return { up: lift * share ** 2, steep: (2 * lift * share) / ramp, hole: false };
+  }
+  return { up: 0, steep: 0, hole: false };
+}

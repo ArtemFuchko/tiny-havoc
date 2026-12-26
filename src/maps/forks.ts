@@ -18,12 +18,12 @@ const climb = (t: number): number => (t > 0.5 ? 1 - climb(1 - t) : t < CORNER ? 
 
 /**
  * Gives a lane its heights. Where it touches the main road both lie at the same height, otherwise one would cut through the other;
- * in between it goes straight up or down. `main` is the main road without its ramps.
+ * in between it goes straight up or down. `main` is the main road without its ramps. A lane that begins on a wall lies beside the main road for `take` samples.
  */
-export function joinLane(lane: TrackSample[], main: readonly TrackSample[], start: number, end: number, half: number): Join {
+export function joinLane(lane: TrackSample[], main: readonly TrackSample[], start: number, end: number, half: number, mainHalf: number, take = 0): Join {
   const n = main.length;
   const middle = Math.floor(lane.length / 2);
-  const near = RAIL + laneEdge(half);
+  const near = laneEdge(mainHalf) + laneEdge(half);
   const apart: [number, number] = [middle, middle];
   const gates: [number, number] = [start, end];
   const follow = (from: number, to: number, first: number, side: 0 | 1): void => {
@@ -39,7 +39,7 @@ export function joinLane(lane: TrackSample[], main: readonly TrackSample[], star
       const far = away(at);
       p.y = q.y;
       p.bank = q.slope * (p.tx * q.tz - p.tz * q.tx); // a lane leaves at an angle, so its two edges lie at different heights
-      if (far <= near) continue;
+      if (side === 0 && take ? i < take : far <= near) continue;
       for (let k = 1; k < FLAT; k++) (lane[i + k * step] as TrackSample).bank = p.bank * (1 - k / FLAT);
       [apart[side], gates[side]] = [i, at];
       return;

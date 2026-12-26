@@ -9,7 +9,7 @@ import { createModel, type CarModel } from '../vehicles/model';
 import { fadeGhost, ghostEdge, ghostSkin } from './ghostLook';
 
 // The glowing car of the ghost mode: the player's own best drive, or before there is one a steady drive in the time of the next medal.
-interface Drive { time: number; path: number[] } // metres and offset ten times a second, both in decimetres
+interface Drive { time: number; path: number[]; ways?: number[] } // metres and offset ten times a second, both in decimetres, and which way beside the main road it took
 const EVERY = 0.1;
 const START = 3.5; // seconds a steady drive needs to be at full speed
 
@@ -27,6 +27,7 @@ let drive: Drive | null = null;
 let steady = 0;
 let spot = { x: 0, z: 0 }; // on the flat map, also in a loop
 let record: number[] = [];
+let ways: number[] = [];
 
 /** A steady drive over the whole track in `steady` seconds. */
 function paced(seconds: number): number {
@@ -37,6 +38,7 @@ function paced(seconds: number): number {
 export function startGhost(player: Racer): void {
   clearGhost();
   record = [];
+  ways = [];
   if (state.mode !== 'ghost') return;
   const best = bestDrive(player.spec.name, plan.name);
   const won = medalsOf(player.spec.name, plan.name, 'ghost');
@@ -65,20 +67,26 @@ export function startGhost(player: Racer): void {
 export function updateGhost(player: Racer): void {
   if (!body) return;
   const at = state.elapsed / EVERY;
-  while (record.length / 2 <= at && !player.finished) record.push(Math.round(player.progress * 10), Math.round(player.offset * 10));
+  while (record.length / 2 <= at && !player.finished) {
+    record.push(Math.round(player.progress * 10), Math.round(player.offset * 10));
+    ways.push(player.route);
+  }
   const i = Math.floor(at);
   const step = (k: number, what: 0 | 1): number => ((drive?.path[Math.min(k, (drive.path.length >> 1) - 1) * 2 + what] ?? 0) / 10);
   const metres = drive ? step(i, 0) + (step(i + 1, 0) - step(i, 0)) * (at - i) : paced(state.elapsed);
-  const offset = drive ? step(i, 1) + (step(i + 1, 1) - step(i, 1)) * (at - i) : 0;
-  const p = pointAt(metres);
+  const route = drive?.ways?.[i] ?? 0;
+  // Where it changes from one road to another its place in between means nothing.
+  const same = !drive?.ways || drive.ways[i + 1] === route;
+  const offset = drive ? step(i, 1) + (same ? (step(i + 1, 1) - step(i, 1)) * (at - i) : 0) : 0;
+  const p = pointAt(metres, route);
   // Next to the player it fades, otherwise it would hide the own car.
   const seen = Math.min(1, (Math.hypot(metres - player.progress, offset - player.offset) - 2.5) / 3);
   body.root.visible = metres < RACE + 30 && seen > 0;
   fadeGhost(seen);
   spot = { x: p.x - p.tz * offset, z: p.z + p.tx * offset };
   body.root.position.set(spot.x, p.y + 0.02, spot.z);
-  body.root.rotation.set(0, headingAt(metres), Math.atan(p.slope));
-  lift(body.root, metres);
+  body.root.rotation.set(0, headingAt(metres, route), Math.atan(p.slope));
+  lift(body.root, metres, route);
 }
 
 /** Where it drives, for the map. */
@@ -89,7 +97,7 @@ export function keepDrive(player: Racer): boolean {
   const best = bestDrive(player.spec.name, plan.name);
   if (state.mode !== 'ghost' || (best && best.time <= player.time)) return false;
   try {
-    localStorage.setItem(keyOf(player.spec.name, plan.name), JSON.stringify({ time: player.time, path: record }));
+    localStorage.setItem(keyOf(player.spec.name, plan.name), JSON.stringify({ time: player.time, path: record, ways }));
   } catch {
     // No room or no storage: the next drive starts without it.
   }
