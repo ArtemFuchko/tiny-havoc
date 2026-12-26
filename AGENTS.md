@@ -61,7 +61,8 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - Medal goals are measured with bots: about every second race of a good driver gets them.
 - Nothing may assume a flat road: take the height from `car.y`, `car.road` or `pointAt().y`. A jump must be passable at 80% of the top speed of the slowest car; a fall costs about two seconds.
 - Effects on the screen never change the race and never hide the road ahead: they stay at the edges.
-- `slowDown` in `core/screen` stops time for a moment when the player shoots. It works because nobody else plays in the same race; a race with other people has to do without it.
+- In a race on a phone the middle of the screen belongs to the road: the map stands at the left edge, place, way and medals go down the right one, below the buttons of Telegram (`--up`).
+- `slowDown` in `core/screen` stops time for a moment when the player shoots, always gradually: no step between two frames above 0.08. It works because nobody else plays in the same race; a race with other people has to do without it.
 - Every weapon has its own sound and every car its own engine. A new effect is one entry in `audio/recipes`; it must stand out from the engine by about 6 dB and never be longer than two seconds.
 - Pictures painted in code: never set a canvas `filter` for every stroke, use `blurred` from `maps/textures` once. Otherwise a map takes many seconds to open.
 - A new world: five tracks in `plans/`, a folder of surroundings, a theme in `circuit.ts`, a line in `career/worlds`, its picture from `art/worlds` with the places of `PADS`, `trophy_<id>` from `art/icons`, `cup_<id>` for the square and eight things in `town/things`.

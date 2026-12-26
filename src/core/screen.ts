@@ -16,17 +16,18 @@ export const screen = {
 const CRUISE = 0.3; // share of the blur at the usual top speed
 const SWAP_TIME = 0.7;
 const FROST_TIME = 2.6;
-/** Moments when time almost stands still: its speed, how long it takes and the pause before the next one, in real seconds. */
+/** Moments when time almost stands still: its speed at the slowest, then real seconds: until it is slow, how long it stays, until it is back, and the pause before the next one. */
 const MOMENTS = {
-  hit: { speed: 0.28, time: 0.42, pause: 3 }, // the player has spun somebody nearby
-  shot: { speed: 0.2, time: 0.5, pause: 1.5 },
-  super: { speed: 0.16, time: 0.85, pause: 1.5 },
+  hit: { speed: 0.3, into: 0.24, stay: 0.05, back: 0.45, pause: 3 }, // the player has spun somebody nearby
+  shot: { speed: 0.22, into: 0.3, stay: 0.1, back: 0.6, pause: 1.5 },
+  super: { speed: 0.17, into: 0.42, stay: 0.3, back: 0.85, pause: 1.5 },
 } as const;
-const STEP_IN = 0.05; // seconds until time is slow
 
 type Kind = keyof typeof MOMENTS;
 let moment: (typeof MOMENTS)[Kind] = MOMENTS.hit;
-let slowFor = 0;
+let age = Infinity; // of the moment, in real seconds
+let pace = 1; // how fast time runs now
+let paceBefore = 1; // when the moment began: a super may come while a shot is still slow
 let wait: Record<Kind, number> = { hit: 0, shot: 0, super: 0 };
 
 /** Something wet hits the glass; `size` 1 is a big lump. */
@@ -38,18 +39,24 @@ export const freeze = (): void => void (screen.frost = 1);
 
 /** Time almost stops for a moment. Not too often, or it would only annoy: every kind has its own pause. Alone against bots this is fair, the clock of the race slows down too. */
 export function slowDown(kind: Kind): void {
-  if (wait[kind] > 0 || (slowFor > 0 && kind !== 'super')) return;
+  if (wait[kind] > 0 || (pace < 1 && kind !== 'super')) return;
   moment = MOMENTS[kind];
-  slowFor = moment.time;
+  [age, paceBefore] = [0, pace];
   wait[kind] = moment.pause;
 }
 
-/** Race time that passes in this frame. */
+/** From 0 to 1 without a jerk at either end. */
+const ease = (t: number): number => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
+const glide = (from: number, to: number, share: number): number => from + (to - from) * ease(share);
+
+/** Race time that passes in this frame. It slows down and comes back gradually. */
 export function raceTime(dt: number, real: number): number {
   for (const kind of Object.keys(wait) as Kind[]) wait[kind] = Math.max(0, wait[kind] - real);
-  slowFor = Math.max(0, slowFor - real);
-  screen.slow = Math.min(clamp(slowFor / (moment.time * 0.4), 0, 1), clamp((moment.time - slowFor) / STEP_IN, 0, 1)); // the last part speeds up again
-  return dt * (1 - (1 - moment.speed) * screen.slow);
+  const { speed, into, stay, back } = moment;
+  age += real;
+  pace = age < into + stay ? glide(paceBefore, speed, age / into) : age < into + stay + back ? glide(speed, 1, (age - into - stay) / back) : 1;
+  screen.slow = clamp((1 - pace) / (1 - speed), 0, 1);
+  return dt * pace;
 }
 
 export function updateScreen(car: Racer, dt: number): void {
@@ -65,6 +72,6 @@ export function updateScreen(car: Racer, dt: number): void {
 export function clearScreen(): void {
   Object.assign(screen, { rush: 0, grey: 0, swap: 0, frost: 0, slow: 0 });
   screen.splashes.length = 0;
-  slowFor = 0;
+  [age, pace, paceBefore] = [Infinity, 1, 1];
   wait = { hit: 0, shot: 0, super: 0 };
 }
