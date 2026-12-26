@@ -5,7 +5,7 @@ import type { ActionId } from '../vehicles/specs';
 export interface Mode { id: ModeId; name: string; text: string }
 export const MODES: readonly Mode[] = [
   { id: 'race', name: 'Race', text: 'Be the first at the finish.' },
-  { id: 'hunt', name: 'Hunt', text: 'Hit more rivals than anybody else in 75 seconds. Weapons load by themselves, and the turbo of Speedster burns.' },
+  { id: 'hunt', name: 'Hunt', text: 'Hit more rivals than anybody else in 75 seconds. Weapons load by themselves.' },
   { id: 'ghost', name: 'Ghost', text: 'You are alone on the track. Beat the ghost, no weapons.' },
   { id: 'knockout', name: 'Knockout', text: 'Every 10 seconds the last car blows up. Be the one that is left.' },
 ];

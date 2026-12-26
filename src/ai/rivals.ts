@@ -4,7 +4,7 @@ import type { DriveInput, Racer } from '../core/types';
 import { edgesAt, wallAt, WALL_WAY } from '../maps/curls';
 import { onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH } from '../maps/track';
 import { activeHazards, gapTo } from '../weapons/hazards';
-import { nearestAhead } from '../weapons/abilities';
+import { isComet, nearestAhead } from '../weapons/abilities';
 import { flying } from '../weapons/projectiles';
 
 const CLIMBERS = 0.42; // share of them, roughly
@@ -42,7 +42,7 @@ function upTheWall(car: Racer): number | null {
 
 /** Moves the rival's line sideways when somebody is right in front or beside. */
 function pickLine(car: Racer, dt: number): void {
-  const prey = car.turbo > 0 && state.mode === 'hunt' ? nearestAhead(car, 34) : undefined; // Speedster hits with its nose
+  const prey = isComet(car) ? nearestAhead(car, 26) : undefined; // Speedster hits with its nose
   if (prey) {
     car.line += (prey.offset - car.line) * damp(9, dt);
     return;

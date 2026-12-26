@@ -27,9 +27,8 @@ export function setupHud(player: Racer): void {
   dress(name);
   prepareCharge(name);
   shown.clear();
-  const act = action === 'turbo' && state.mode === 'hunt' ? 'comet' : action;
-  el('#action-button .knob').innerHTML = iconImage(act);
-  el('#action-button').title = ABILITY_INFO[act].title;
+  el('#action-button .knob').innerHTML = iconImage(action);
+  el('#action-button').title = ABILITY_INFO[action].title;
   document.querySelectorAll('#super-button .knob').forEach((knob) => (knob.innerHTML = iconImage(ultimate)));
   el('#super-button').title = ABILITY_INFO[ultimate].title;
 }

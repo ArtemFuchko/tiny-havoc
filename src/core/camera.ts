@@ -35,7 +35,7 @@ export function shakeCamera(power: number): void {
   shake = Math.max(shake, power);
 }
 
-/** `room` is the height left under a roof, the camera goes lower there. `lean` 0 to 1 brings it closer to the car, below 0 further away. */
+/** `room` is the height left under a roof, the camera goes lower there. `lean` 0 to 1 brings it closer to the car. */
 export function followCar(car: Racer, dt: number, room = Infinity, snap = false, lean = 0): void {
   yaw += angleDelta(yaw, car.heading) * (snap ? 1 : damp(4.2, dt));
   // Rises with a jump, but does not follow a car into a hole.

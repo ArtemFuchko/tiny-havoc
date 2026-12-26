@@ -5,18 +5,7 @@ HEART = [(0, -1.35), (.85, -.55), (1.36, .22), (1.22, .92), (.66, 1.18), (.18, .
 
 
 def turbo():
-    pipe, inside = chrome('pipe', dirt=0, wear=0), black('inside', '#241a22')
-    for y, z in ((-.78, .25), (.78, .25)):
-        o, up = V(0, y, z), V(-.25, 0, 1)
-        lathe('pipe', [(-.62, .40), (-.66, .50), (-.60, .60), (-.40, .60), (-.20, .46), (.9, .46), (.98, .58), (1.10, .58), (1.16, .48), (1.16, .0001)], pipe, origin=o, axis=up, seg=36)
-        for h in (.05, .55):
-            lathe('band', [(h, .47), (h + .02, .53), (h + .16, .53), (h + .18, .47)], candy('red', '#e8261f'), origin=o, axis=up, seg=36)
-        lathe('inside', [(-.60, .40), (-.3, .3), (-.3, .0001)], inside, origin=o, axis=up, seg=24)
-        flame((y, z - 1.05), .92, 180, x=.1)
-
-
-def comet():
-    """The nose of Speedster in flames: its turbo in a hunt."""
+    """The nose of Speedster in flames: whoever it touches is hit."""
     for at, size, turn in (((-.95, -.45), 1.15, 122), ((-.45, -1.0), 1.05, 150), ((-1.15, .30), .95, 104), ((.15, -1.15), .85, 172)):
         flame(at, size, turn, x=-.5)
     d, o = V(.25, .80, .54).normalized(), V(.1, .12, .08)
@@ -119,4 +108,4 @@ def oil():
     part.mesh.transform(Matrix.Translation(V(.80, .62, .40)) @ Matrix.Rotation(math.radians(-16), 4, 'Z') @ Matrix.Rotation(math.radians(-14), 4, 'Y') @ Matrix.Rotation(math.radians(-14), 4, 'X') @ Matrix.Diagonal((1, .85, .85, 1)))
 
 
-SKILLS = {'turbo': turbo, 'comet': comet, 'plasma': plasma, 'spikes': spikes, 'tyre': fire_tyre, 'heart': heart, 'ball': cannonball, 'rocket': rocket, 'mine': mine, 'oil': oil}
+SKILLS = {'turbo': turbo, 'plasma': plasma, 'spikes': spikes, 'tyre': fire_tyre, 'heart': heart, 'ball': cannonball, 'rocket': rocket, 'mine': mine, 'oil': oil}

@@ -149,6 +149,7 @@ export function startRace(selected: number): void {
 /** The player's part is over: no buttons, no effects on the glass. */
 function endDriving(): void {
   document.body.classList.remove('racing', 'finished');
+  updateCountdown(0); // it may still run when the player leaves
   endLessons();
   clearTips();
   engineSound(null);
@@ -230,7 +231,7 @@ export function updateRace(dt: number, real: number): void {
   stepRace(time, readDriver);
   animate(time);
   updateGhost(player);
-  followCar(player, time, headroom(player, TRACK_LENGTH), false, screen.lean);
+  followCar(player, time, headroom(player, TRACK_LENGTH), false, screen.slow);
   dull(screen.slow);
   dirtyGlass(player, dt);
   followSun(player);

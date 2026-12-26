@@ -9,8 +9,7 @@ export const screen = {
   grey: 0, // colours fade while the car spins
   swap: 0, // 1 at the moment of a swap, then runs out
   frost: 0, // ice at the edges after a fall into cold water
-  slow: 0, // 1 while time almost stands still: sounds get dull
-  lean: 0, // ... and the camera leans in, or back when something happens behind the car
+  slow: 0, // 1 while time almost stands still: the camera leans in and sounds get dull
   splashes: [] as { kind: Splash; size: number }[], // waiting to be drawn
 };
 
@@ -21,11 +20,9 @@ const FROST_TIME = 2.6;
 const MOMENTS = {
   hit: { speed: 0.3, into: 0.24, stay: 0.05, back: 0.45, pause: 3 }, // the player has spun somebody nearby
   shot: { speed: 0.22, into: 0.3, stay: 0.1, back: 0.6, pause: 1.5 },
-  mine: { speed: 0.3, into: 0.24, stay: 0.85, back: 0.75, pause: 2.5 },
+  mine: { speed: 0.28, into: 0.26, stay: 0.8, back: 0.7, pause: 2.5 },
   super: { speed: 0.17, into: 0.42, stay: 0.3, back: 0.85, pause: 1.5 },
 } as const;
-
-const LOOK_BACK = -1.5;
 
 type Kind = keyof typeof MOMENTS;
 let moment: (typeof MOMENTS)[Kind] = MOMENTS.hit;
@@ -60,7 +57,6 @@ export function raceTime(dt: number, real: number): number {
   age += real;
   pace = age < into + stay ? glide(paceBefore, speed, age / into) : age < into + stay + back ? glide(speed, 1, (age - into - stay) / back) : 1;
   screen.slow = clamp((1 - pace) / (1 - speed), 0, 1);
-  screen.lean = screen.slow * (moment === MOMENTS.mine ? LOOK_BACK : 1);
   return dt * pace;
 }
 
@@ -75,7 +71,7 @@ export function updateScreen(car: Racer, dt: number): void {
 
 /** Everything off: before a race and after it. */
 export function clearScreen(): void {
-  Object.assign(screen, { rush: 0, grey: 0, swap: 0, frost: 0, slow: 0, lean: 0 });
+  Object.assign(screen, { rush: 0, grey: 0, swap: 0, frost: 0, slow: 0 });
   screen.splashes.length = 0;
   [age, pace, paceBefore] = [Infinity, 1, 1];
   wait = { hit: 0, shot: 0, mine: 0, super: 0 };

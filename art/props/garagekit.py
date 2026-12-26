@@ -1,20 +1,20 @@
 """What all eight garages share: four walls with a gate in front (+x), a rolling gate, windows, small things at the corners. 6.4 long, 5.6 wide, 3 high."""
 from festive import *
+from ironkit import bolt_mat, drum, tread_tyre
+from leafkit import foliage, petals
 
 L, B, H, GATE, HIGH, T = 6.4, 5.6, 3.0, 3.8, 2.5, .28
 
 
-def tyre(at, node, r=.52, stack=1, lean=None):
-    dark_ = rubber('tyre', '#2e2c36')
+def tyre(at, node, r=.56, stack=1, rim='#8d8b98'):
+    """Tyres with lugs, one on the other; the upper ones lie a little crooked, the last one has a wheel in it."""
     for i in range(stack):
-        c = V(at) + V(.05 * math.sin(i * 2.4), .05 * math.cos(i * 1.7), .19 + i * .36)
-        ring('tyre', c, lean or (0, 0, 1), r * .70, r * .33, dark_, seg=20, sides=10, node=node)
-        ring('rim', c, lean or (0, 0, 1), r * .40, .035, steel('rim', '#8d8b98', rust=.2), seg=16, sides=6, node=node)
+        c = V(at) + V(.05 * math.sin(i * 2.4), .05 * math.cos(i * 1.7), i * r * .74)
+        tread_tyre(c, node, r=r, h=r * .70, turn=i * .3, rim=rim if stack == 1 else None, axis=(.04 * math.sin(i * 2), .04 * math.cos(i * 3), 1), detail=.9)
 
 
-def barrel(at, node, color='#d8271f', r=.40, h=1.05, rings=True):
-    mat = surface('barrel' + color, color, rough=.4, metal=.2, edge=.8, edge_color='#ffd0c0', wear=.3, tone=.16, scratch=.5, dirt=.25)
-    lathe('barrel', [(0, .0001), (0, r), (.05, r * 1.04), (h * .33, r * 1.02), (h * .35, r * 1.09), (h * .38, r * 1.02), (h * .66, r * 1.02), (h * .68, r * 1.09), (h * .71, r * 1.02), (h - .05, r * 1.04), (h, r), (h - .04, r * .92), (h - .04, .0001)], mat, origin=at, axis=(0, 0, 1), seg=20, sharp=30, node=node)
+def barrel(at, node, color='#d8271f', r=.44, h=1.12, **kw):
+    drum(at, node, r=r, h=h, color=color, band=False, detail=.9)
 
 
 def tuft(at, node, size=.4, seed=0):
@@ -25,12 +25,15 @@ def tuft(at, node, size=.4, seed=0):
         spike('blade', V(at) + V(math.cos(a) * size * .15, math.sin(a) * size * .15, 0), tip, size * .16, leaf, sides=4, node=node)
 
 
-def bush(at, node, r=.5, seed=0):
-    leaf = surface('bush', '#3f8f2a', rough=.85, edge=.9, edge_color='#a8e05a', wear=0, scratch=0, dirt=0, tone=.36, custom=lambda g, b: g.scale(b, g.add(.70, g.mul(g.smooth(.1, .5, g.voronoi(5.0)), .6))))
-    for i in range(5):
-        a = math.tau * i / 5 + seed
-        k = 0 if i == 4 else .5
-        ball('bush', V(at) + V(math.cos(a) * r * k, math.sin(a) * r * k, r * (.95 if i == 4 else .55)), r * (.62 + .1 * math.sin(i + seed)), leaf, (1, 1, .9), seg=(12, 9), node=node)
+def bush(at, node, r=.5, seed=0, flowers=('#ff5f90', '#fff4f8')):
+    """Round bush at a wall, with some flowers in it."""
+    o = V(at)
+    lumps = [(math.cos(a) * r * k, math.sin(a) * r * k, r * z, r * (.60 + .08 * math.sin(i * 2.1 + seed))) for i, (a, k, z) in enumerate(((seed, .55, .58), (seed + 2.1, .55, .52), (seed + 4.2, .55, .62), (0, .05, 1.02)))]
+    foliage(o, lumps, node, 'bush', r * .44, seed=int(seed * 10) + 3, painted=2)
+    for i in range(5 if flowers else 0):
+        x, y, z, q = lumps[i % 4]
+        d = V(.75, -.55 + .5 * (i % 3), .75).normalized()
+        petals(frame(o + V(x, y, z) + d * q * 1.02, d), node, flowers[i % len(flowers)], r * .2)
 
 
 def haze_warning(color='#f2b01c'):
@@ -39,60 +42,89 @@ def haze_warning(color='#f2b01c'):
 
 
 def window(o, at, w, h, frame_, node, side, round_=False, lit=False):
-    """In a side wall: `side` -1 or 1 along y."""
+    """In a side wall: `side` -1 or 1 along y. A fat frame with bolts, a sill, a cross."""
     p = o + V(at)
-    glass_ = surface('garage_glass', '#4aa8e8', rough=.15, edge=.4, edge_color='#d8f4ff', wear=0, scratch=0, dirt=0, tone=.3, wheel=True, custom=lambda g, b: g.mix(g.smooth(.5, .9, g.math('FRACT', g.mul(g.add(g.split(g.pos)[0], g.split(g.pos)[2]), .9))), b, '#9fe0ff'))
+    glass_ = surface('garage_glass', '#3f9fe6', rough=.15, edge=0, wear=0, scratch=0, dirt=0, tone=.2, wheel=True, ink=.09, custom=lambda g, b: g.mix(g.smooth(.60, .63, g.math('FRACT', g.mul(g.add(g.split(g.pos)[0], g.split(g.pos)[2]), .95))), b, '#a8e4ff'))
+    k = dict(node=node, detail=1.2)
     if round_:
-        cyl('glass', p, p + V(0, side * .06, 0), w * .45, glass_, seg=24, bevel=0, node=node)
-        ring('frame', p + V(0, side * .06, 0), (0, 1, 0), w * .48, .10, frame_, seg=26, sides=8, node=node)
-    elif lit:
-        lamp('glass', [p + V(x, side * .04, z) for x, z in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))], *lit, out=(0, side, 0), inset=.6, node=node)
+        cyl('glass', p, p + V(0, side * .05, 0), w * .46, glass_, seg=26, bevel=0, node=node)
+        lathe('frame', [(-.02, w * .58), (.14, w * .58), (.20, w * .54), (.20, w * .44), (.14, w * .41), (.03, w * .41)], frame_, origin=p, axis=(0, side, 0), seg=30, sharp=35, **k)
+        bolts('bolt', [(p + V(math.cos(a) * w * .495, side * .20, math.sin(a) * w * .495), (0, side, 0)) for a in (math.tau * i / 8 + 1.2 for i in range(8))], .05, bolt_mat(), detail=1.5, node=node)
+        for size, turn in (((w * .86, .07, .08), 0), ((.08, .07, w * .86), 0)):
+            box('bar', size, p + V(0, side * .07, 0), frame_, bevel=.018, seg=1, **k)
+        return
+    if lit:
+        lamp('glass', [p + V(x, side * .05, z) for x, z in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))], *lit, out=(0, side, 0), inset=.6, node=node)
     else:
-        box('glass', (w, .06, h), p + V(0, side * .02, 0), glass_, bevel=0, node=node)
-    if not round_:
-        for s in (-1, 1):
-            box('jamb', (.16, .16, h + .30), p + V(s * (w / 2 + .07), side * .06, 0), frame_, bevel=.03, node=node)
-            box('jamb', (w + .30, .16, .16), p + V(0, side * .06, s * (h / 2 + .07)), frame_, bevel=.03, node=node)
-    box('bar', (.08, .10, h if not round_ else w * .9), p + V(0, side * .06, 0), frame_, bevel=.015, node=node)
-    box('bar', (w if not round_ else w * .9, .10, .08), p + V(0, side * .06, 0), frame_, bevel=.015, node=node)
+        box('glass', (w, .06, h), p + V(0, side * .02, 0), glass_, bevel=0, detail=.8, node=node)
+    m = frame(p, (0, side, 0))
+    flat_shape('frame', [(-w / 2 - .17, -h / 2 - .17), (w / 2 + .17, -h / 2 - .17), (w / 2 + .17, h / 2 + .17), (-w / 2 - .17, h / 2 + .17)], m, frame_, -.02, .18, bevel=.035, hole=.70, **k)
+    box('bar', (.09, .08, h + .1), p + V(0, side * .09, 0), frame_, bevel=.018, seg=1, **k)
+    box('bar', (w + .1, .06, .09), p + V(0, side * .08, 0), frame_, bevel=.018, seg=1, **k)
+    box('sill', (w + .62, .24, .13), p + V(0, side * .12, -h / 2 - .22), frame_, bevel=.035, seg=1, **k)
+    bolts('bolt', [(m @ V(.18, a * (w / 2 + .08), b * (h / 2 + .08)), V(0, side, 0)) for b in (1, -1) for a in (-1, 1)], .05, bolt_mat(), detail=1.5, node=node)
 
 
-def walls(node, wall, trim_, post=None, post_size=.42, header=.42, floor='#a39c98', foot=None):
-    """Four walls, posts at the corners, a frame around the gate and the slab under everything."""
+def joints(o, size=1.62, dark='#17121c'):
+    """Lines between the plates of a floor."""
+    def draw(g, base):
+        x, y, _ = g.split(g.pos)
+        line = lambda v, c: g.inv(g.smooth(.010, .016, g.abs(g.sub(g.math('FRACT', g.add(g.mul(g.sub(v, c), 1 / size), .5)), .5))))
+        return g.mix(g.mul(g.max(line(x, o.x + .4), line(y, .0)), .7), base, dark)
+    return draw
+
+
+def walls(node, wall, trim_, post=None, post_size=.46, header=.46, floor='#8d8790', foot=None, inner=None, cap=True, skin=True):
+    """Four walls, posts with caps at the corners, a fat frame around the gate, the slab under everything. Inside: studs and a rail that one sees without the roof. Without `skin` the outer side is left to the garage."""
     o = spot(node)
     k = dict(node=node)
-    slab_ = surface('slab' + floor, floor, rough=.9, edge=.5, edge_color='#e0d8d0', wear=.15, wear_metal=0, scratch=.3, dirt=.25, tone=.2, wheel=True)
-    box('slab', (L + 1.0, B + .8, .16), o + V(.1, 0, .0), slab_, bevel=.05, **k)
-    box('back', (T, B, H), o + V(-L / 2 + T / 2, 0, H / 2), wall, bevel=.03, **k)
+    slab_ = surface('slab' + node, floor, rough=.9, edge=.7, edge_color='#e4dcd8', wear=.12, wear_metal=0, scratch=.35, dirt=.28, tone=.22, wheel=True, custom=joints(o))
+    box('slab', (L + 1.0, B + .8, .20), o + V(.1, 0, -.01), slab_, bevel=.06, detail=.75, **k)
+    inner = inner or wall
+    t = T if skin else .14
+    box('back', (t, B, H), o + V(-L / 2 + T / 2, 0, H / 2), wall if skin else inner, bevel=.03, detail=.7, **k)
     for s in (-1, 1):
-        box('side', (L, T, H), o + V(0, s * (B / 2 - T / 2), H / 2), wall, bevel=.03, **k)
+        box('side', (L, t, H), o + V(0, s * (B / 2 - T / 2), H / 2), wall if skin else inner, bevel=.03, **k)
         w = (B - GATE) / 2
         box('front', (T, w, H), o + V(L / 2 - T / 2, s * (GATE / 2 + w / 2), H / 2), wall, bevel=.03, **k)
-        box('jamb', (.34, .30, HIGH), o + V(L / 2 + .02, s * (GATE / 2 + .10), HIGH / 2), trim_, bevel=.04, **k)
+        box('jamb', (.42, .36, HIGH), o + V(L / 2 + .04, s * (GATE / 2 + .10), HIGH / 2), trim_, bevel=.05, **k)
+        bolts('bolt', [(o + V(L / 2 + .25, s * (GATE / 2 + .10), z), (1, 0, 0)) for z in (2.0, .5, 1.25)], .055, bolt_mat(), detail=1.5, **k)
+        for x in (-1.6, 0, 1.6):
+            box('stud', (.16, .10, H - .1), o + V(x, s * (B / 2 - T - .03), H / 2), trim_, bevel=.025, seg=1, detail=.7, **k)
+        box('rail', (L - .5, .12, .18), o + V(0, s * (B / 2 - T - .03), H - .07), trim_, bevel=.03, seg=1, detail=.8, **k)
+    box('rail', (.12, B - .6, .18), o + V(-L / 2 + T + .03, 0, H - .07), trim_, bevel=.03, seg=1, detail=.8, **k)
     box('lintel', (T, GATE, H - HIGH), o + V(L / 2 - T / 2, 0, (H + HIGH) / 2), wall, bevel=.03, **k)
-    box('header', (.40, GATE + .9, header), o + V(L / 2 + .04, 0, HIGH + .12), trim_, bevel=.05, **k)
-    if post:
-        for x in (-1, 1):
-            for y in (-1, 1):
-                box('post', (post_size, post_size, H + .06), o + V(x * (L / 2 - .10), y * (B / 2 - .10), H / 2), post, bevel=.05, **k)
-                if foot:
-                    box('foot', (post_size + .22, post_size + .22, .62), o + V(x * (L / 2 - .10), y * (B / 2 - .10), .31), foot, bevel=.06, **k)
+    box('header', (.50, GATE + 1.0, header), o + V(L / 2 + .06, 0, HIGH + .12), trim_, bevel=.06, **k)
+    for x in (-1, 1) if post else ():
+        for y in (-1, 1):
+            p = o + V(x * (L / 2 - .10), y * (B / 2 - .10), 0)
+            box('post', (post_size, post_size, H + .10), p + V(0, 0, H / 2 + .05), post, bevel=.05, **k)
+            if cap:
+                box('cap', (post_size + .18, post_size + .18, .16), p + V(0, 0, H + .16), foot or post, bevel=.045, taper=(.86, .86), detail=1.2, **k)
+            if foot:
+                box('foot', (post_size + .36, post_size + .36, .66), p + V(0, 0, .37), foot, bevel=.06, taper=(.86, .86), detail=1.3, **k)
+                bolts('bolt', [(p + V(dx * (post_size / 2 + .15), dy * (post_size / 2 + .15), .42), (dx, dy, 0)) for dx, dy in ((1, 0), (0, -1), (-1, 0), (0, 1))], .06, bolt_mat(), detail=1.5, **k)
     return o
 
 
-def gate(node, mat, other=None, n=8):
-    """Rolling gate of slats; `other` makes it checkered."""
+def gate(node, mat, other=None, n=7, bar=None):
+    """Rolling gate: thick slats, a bar at the ground with a grip; `other` makes it checkered."""
     o = spot(node)
-    h = HIGH / n
+    k = dict(node=node)
+    low, x = .34, L / 2 - .10
+    h = (HIGH - low) / n
+    prof = ((-.05, -.47), (.05, -.47), (.10, -.24), (.10, .28), (.05, .47), (-.05, .47))
     for i in range(n):
-        z = (i + .5) * h
-        if other:
-            m = 8
-            for j in range(m):
-                box('slat', (.12, GATE / m, h * .92), o + V(L / 2 - .12, -GATE / 2 + (j + .5) * GATE / m, z), mat if (i // 1 + j) % 2 else other, bevel=.012, node=node)
-        else:
-            box('slat', (.14, GATE, h * .90), o + V(L / 2 - .12, 0, z), mat, bevel=.035, node=node)
-    box('handle', (.10, .5, .10), o + V(L / 2 + .0, 0, h * .9), steel('handle', '#b8b8c6', rust=0), bevel=.03, node=node)
+        z = low + (i + .5) * h
+        m = 8 if other else 1
+        for j in range(m):
+            y0, y1 = -GATE / 2 + .02 + j * (GATE - .04) / m, -GATE / 2 + .02 + (j + 1) * (GATE - .04) / m - (.012 if other else 0)
+            loft('slat', [[o + V(x + a, y, z + b * h) for a, b in prof] for y in (y0, y1)], (mat if (i + j) % 2 else other) if other else mat, bevel=.012, sharp=50, **k)
+    box('bar', (.26, GATE - .04, .32), o + V(x + .02, 0, .18), bar or mat, bevel=.05, detail=1.3, **k)
+    grip = steel('grip', '#c9c6d2', rust=.05, wear=.2)
+    for y in (-.55, .55):
+        box('grip_foot', (.10, .12, .16), o + V(x + .16, y, .70), grip, bevel=.02, seg=1, detail=1.4, **k)
+    cyl('grip', o + V(x + .20, -.62, .70), o + V(x + .20, .62, .70), .055, grip, seg=10, bevel=.015, detail=1.4, **k)
     return o
 
 

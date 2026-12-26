@@ -5,7 +5,7 @@ import { camera } from '../core/renderer';
 import { isBoosting, type Racer } from '../core/types';
 import type { Look } from '../garage/profile';
 import { lift } from '../maps/stunts';
-import { isComet } from '../weapons/abilities';
+import { COOLDOWN, isComet } from '../weapons/abilities';
 import { SPIN_TIME } from '../weapons/damage';
 import { createComet, type Comet } from './comet';
 import { createExhaust, type Exhaust } from './exhaust';
@@ -149,6 +149,7 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   model.body.position.y = car.jolt > 0 ? Math.abs(Math.sin(car.jolt * 21)) * car.jolt * 0.6 : 0;
   if (car.jolt > 0) model.body.rotation.x += Math.sin(car.jolt * 38) * car.jolt * 0.22;
   model.body.rotation.z += (push * 0.045 - model.body.rotation.z) * damp(7, dt);
+  model.sway.toss = car.spec.action === 'mine' ? clamp(car.cooldown / COOLDOWN, 0, 1) : 0;
   animateParts(model, car.speed, push, lean, dt);
   for (const { turn, spin, radius, steers } of model.wheels) {
     spin.rotateZ((-car.speed * dt) / radius);

@@ -11,14 +11,14 @@ const inSights = (car: Racer): boolean => others(car, (gap, side) => gap > 5 && 
 const straightRoad = (car: Racer): boolean => Math.abs(angleDelta(headingAt(car.progress), headingAt(car.progress + 70))) < 0.5;
 
 const ACTION_MOMENT: Record<ActionId, (car: Racer) => boolean> = {
-  turbo: (car) => (state.mode === 'hunt' ? others(car, (gap, side) => gap > 3 && gap < 24 && side < 5) > 0 : straightRoad(car)),
+  turbo: (car) => others(car, (gap, side) => gap > 3 && gap < 24 && side < 5) > 0 || (state.mode !== 'hunt' && straightRoad(car)),
   plasma: inSights,
   spikes: inSights,
   ball: inSights,
   tyre: (car) => others(car, (gap, side) => gap > 4 && gap < 40 && side < 7) > 0,
   heart: (car) => nearestAhead(car, 75) !== undefined,
   rocket: (car) => nearestAhead(car, 75) !== undefined,
-  mine: (car) => others(car, (gap, side) => gap < -3 && gap > -32 && side < 4) > 0,
+  mine: (car) => others(car, (gap, side) => (gap < -3 && gap > -32 && side < 4) || (gap > 5 && gap < 11 && side < 2)) > 0,
 };
 
 const SUPER_MOMENT: Record<SuperId, (car: Racer) => boolean> = {

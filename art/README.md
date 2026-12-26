@@ -9,19 +9,19 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `cars/bodywork.py`, `cars/windows.py`, `cars/wheels.py` | Body shells, vents, sticker areas; cabins and windows; wheels |
 | `cars/nodes.py`, `cars/paint.py` | Shader language; materials with worn edges, scratches, rust, dirt, chrome |
 | `cars/sheets.py` | Pattern drawings seen from the top, side, front and rear |
-| `cars/studio.py`, `cars/look.py` | Quick preview pictures |
+| `cars/studio.py`, `cars/look.py`, `cars/peek.py` | Quick preview pictures of cars and of props |
 | `cars/sight.py`, `cars/atlas.py`, `cars/pack.py`, `cars/export.py`, `cars/build.py` | Drop hidden faces, unwrap, pack, bake and save one car |
 | `props/tools.py`, `props/parts.py`, `props/redcar.py` | Things in the garage. One script is one paint picture, `spot(name)` starts a new prop |
 | `props/street.py`, `props/winter.py`, `props/boot.py`, `props/bluecar.py`, `props/houses.py` | Things on the snowy street; `props/frost.py` has their snow, icicles, bricks and knitting |
 | `props/books.py`, `props/desk.py`, `props/school.py`, `props/case.py` | Things on the school desk; `props/paper.py` has their covers, pages and squared paper |
 | `props/festive.py`, `props/xmas.py`, `props/cabins.py` | The winter world: bulbs, stripes, bows and logs; tree, presents, lantern; houses and the arch |
-| `props/garagekit.py`, `props/garagesa.py`, `props/garagesb.py` | The garages of the town: walls, gate and roof of each |
-| `props/townhouses.py`, `props/towngreen.py` | Houses, trees, fences, benches and lamps of the town, the podium and the cups |
+| `props/garagekit.py`, `props/garage<car>.py` | The garages of the town: what all share, then walls, gate and roof of each |
+| `props/housekit.py`, `props/townhouses.py`, `props/townshops.py` | Words for houses (roof tiles one by one, stones at the corners, plaster over bricks, windows, doors, awnings, crates); cottage and villa; bakery, fruit shop, water tower, fountain |
+| `props/leafkit.py`, `props/towngreen.py` | Everything green: hundreds of leaves over a dark body, flowers with petals; trees, bushes, benches and lamps of the town, the podium and the cups |
 | `props/ironkit.py` | Words for props of the quality of a car: wavy sheets, riveted plates, tyres with lugs, drums, windows, rust with a rim |
-| `props/garagetank.py`, `props/thingstank.py` | The garage of the Tank and its own things, the first ones of this quality |
 | `props/fences.py` | The fences of the eight garages: a piece, what stands on its post, the gate |
 | `props/rooftops.py` | The weapon of every car, large, for the roof of its garage |
-| `props/ownthings1.py` to `props/ownthings4.py` | Things that only one car can put around its garage, two cars in each script |
+| `props/thingkit.py`, `props/things<car>.py` | Things that only one car can put around its garage, and the paint and words they share (rope, crates, boulders, bolt heads) |
 | `props/weekthings.py` | Prizes for the events of the week |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
 | `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/garage.py`, `ground/yard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
@@ -40,6 +40,22 @@ cd cars
 ../.venv/bin/python build.py ../props/tools     # props work the same way
 cd .. && npm ci && node ship.mjs pirate tools   # packs the shapes into src/assets
 ```
+
+## Craft notes: what has proved itself
+
+How a prop gets as good as a car. Keep adding to this list.
+
+- **Dark lines** in every gap: `paint.LINES = .06` at the top of the script (width in metres), or `ink=` for one material. This does more for the look than anything else.
+- **Real parts instead of drawn ones** when they are larger than about 10 cm: tiles, boards, stones at the corners, leaves, bolts, stripes of an awning. Model one, give the rest as `copies=`: they share its paint, so they cost triangles but no picture. Paint 3 to 6 different ones, then nobody sees the copies.
+- **Uneven on purpose**: every tile a little turned, stones of different length, boards that stand out in turns by 1 or 2 cm, a patch in the sail.
+- **Bolts, clamps, caps, feet**: a plain box looks cheap, a box with a foot, a cap and four bolt heads looks like a toy.
+- **Green things** are never balls: `foliage` puts leaves like tiles over an uneven body, dark below, light on top.
+- **Glowing parts** (`glow_rod`, `lamp`, `kit._glow`) sit in a dark frame, otherwise they look pasted on.
+- **Nothing in the same plane**: two faces at the same height give black patches. Let one stand out by at least 4 mm.
+- **Pale colours turn grey** in dark corners: give pink, cream and white their own `shadow=`.
+- **Points of the picture**: 100 on a metre of wall, 180 on small things. `--size=2560` for a garage or two houses, 2048 for a set of six things. `SHARP = True` writes the large picture for computers and half of it for phones.
+- **Baking** groups parts that do not touch (`atlas.join_far_ones`), a set takes 4 to 7 minutes. Before that every part was baked alone and it took half an hour.
+- **Look first**: `python peek.py garagecute /tmp/cute.jpg` in `cars/` draws every prop of a script in a minute, without baking. `cute_walls+cute_gate+cute_roof` puts parts together.
 
 ## What the game expects
 

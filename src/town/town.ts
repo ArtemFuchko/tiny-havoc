@@ -108,7 +108,7 @@ function draw(): void {
 function refine(): void {
   const lot = lotOf(here);
   const things = thingsOf(here).filter((_, i) => i !== hidden);
-  sharpen(['tree', ...[...partsOf(here), ...fenceOf(lot)].map(({ name }) => name), ...things.map(({ id }) => id)]);
+  sharpen(['tree', ...besides(lot).keys(), ...[...partsOf(here), ...fenceOf(lot)].map(({ name }) => name), ...things.map(({ id }) => id)]);
   const on = (box: Box, y = 0): { box: Box; y: number } => ({ box: [lot.x + box[0], lot.x + box[1], lot.z + box[2], lot.z + box[3]], y: LIFT + 0.045 + y });
   const garageBox: Box = [GARAGE.x - 3.6, GARAGE.x + 3.8, GARAGE.z - 3.2, GARAGE.z + 3.5];
   layShades([
@@ -128,13 +128,14 @@ const showRoof = (): void => garage.children.forEach((o) => (o.visible = !(open 
 
 /** Everything the plots need; the things of a shelf are fetched when it opens. */
 async function fetchThings(ids: readonly PropName[]): Promise<void> {
-  const sets = [...new Set([...ids, 'tank_walls', 'pirate_walls', 'drifter_walls', 'cottage', 'tree'].map((id) => setOf(id as PropName)))];
+  const sets = [...new Set([...ids, 'cottage', 'bakery', 'tree'].map((id) => setOf(id as PropName)))];
   await Promise.allSettled(sets.map((set) => loadProps([set]))); // a file that does not come leaves a gap, not an empty town
   props = await loadProps([]);
 }
-const placedNow = (): PropName[] => lots().flatMap((lot) => [...thingsOf(lot.car).map(({ id }) => id), ...fenceOf(lot).map(({ name }) => name), ...(topStands(lot.car) ? [topOf(lot.car).id] : [])]);
-/** The own things of a car and what waits for a place, before the shelf with them opens. */
-export const fetchShelf = (car: string, more: readonly ThingId[] = []): Promise<void> => fetchThings([...ownThings(car), ...waiting(car)].map(({ id }) => id).concat(more));
+/** Models of everything that stands on the plots now. Garages that have not been built are not fetched. */
+const placedNow = (): PropName[] => lots().flatMap((lot) => [...thingsOf(lot.car).map(({ id }) => id), ...partsOf(lot.car).map(({ name }) => name), ...fenceOf(lot).map(({ name }) => name)]);
+/** The garage and the own things of a car and what waits for a place, before the shelf with them opens. */
+export const fetchShelf = (car: string, more: readonly ThingId[] = []): Promise<void> => fetchThings([...ownThings(car), ...waiting(car)].map(({ id }) => id).concat(partOf(car, 'walls'), more));
 
 /** Resolves when the town can be seen. */
 export function townReady(): Promise<unknown> {

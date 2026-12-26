@@ -9,8 +9,8 @@ const LONG = 2.6; // seconds
 const KEY = 'tiny-havoc-tips';
 type Tip = 'mine' | 'comet';
 const TEXT: Record<Tip, string> = {
-  mine: 'Mine behind you! Whoever follows drives into it.',
-  comet: 'In a hunt your turbo burns: drive into rivals!',
+  mine: 'Your mine is safe for you. Whoever follows is not!',
+  comet: 'Your turbo burns: drive into rivals!',
 };
 
 function load(): Partial<Record<Tip, number>> {
@@ -42,7 +42,7 @@ function tip(id: Tip): void {
 }
 
 export function updateTips(player: Racer, dt: number): void {
-  if (!told && state.mode === 'hunt' && player.spec.action === 'turbo') tip('comet');
+  if (!told && state.mode !== 'ghost' && player.spec.action === 'turbo') tip('comet');
   told = true;
   const now = flying().filter(({ kind, owner }) => kind === 'mine' && owner === player).length;
   if (now > mines) tip('mine');

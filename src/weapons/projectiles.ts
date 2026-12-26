@@ -27,7 +27,7 @@ const STATS: Record<ShotKind, Stats> = {
 };
 export const HOMING_RANGE = 80;
 const TALL = 2.6; // a car that jumps higher than this is missed
-const TOSS = { time: 0.5, high: 2.2, from: 1.5, speed: 0.62 }; // how a mine flies over the back of the car: seconds, metres, share of the speed of the car that it keeps
+const TOSS = { time: 0.55, high: 2.4, from: 2.6, back: 2.2, ahead: 9.5 }; // how the mace throws a mine over the cabin: seconds, metres; it starts behind and lands in front of the car
 
 export interface Shot {
   kind: ShotKind;
@@ -95,9 +95,9 @@ export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArriv
   launch(kind, owner, { target, speed, onArrive });
 }
 
-/** Tossed over the back in an arc, so the player sees where it goes. */
-export function dropMine(owner: Racer): void {
-  launch('mine', owner, { progress: owner.progress - 2.4, speed: Math.max(0, owner.speed) * TOSS.speed });
+/** The mace throws it over the cabin onto the road in front, so the player sees where it lies. It does nothing to its owner. */
+export function throwMine(owner: Racer): void {
+  launch('mine', owner, { progress: owner.progress - TOSS.back, speed: Math.max(0, owner.speed) + (TOSS.back + TOSS.ahead) / TOSS.time });
 }
 
 /** Flies along the road until it lies there. Returns false when there is no road under it. */
@@ -109,7 +109,6 @@ function moveMine(shot: Shot, dt: number): boolean {
   Object.assign(shot, { x: p.x - p.tz * shot.offset, z: p.z + p.tx * shot.offset, y: p.y + p.bank * shot.offset, high: TOSS.from * (1 - t) + 4 * TOSS.high * t * (1 - t) });
   shot.mesh.rotation.set(0, headingAt(shot.progress, shot.route), Math.atan(p.slope) + (1 - t) * 9, 'YXZ');
   blink(shot.mesh, shot.age, !flies);
-  if (flies) trail(above({ ...shot, y: shot.y + shot.high }, 0.5), '#ff5a2a', 1.6);
   if (flies || shot.age - dt >= TOSS.time) return true;
   const { solid } = follow(shot.x, shot.z, shot.sample, shot.route);
   if (solid) {

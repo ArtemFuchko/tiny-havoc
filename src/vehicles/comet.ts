@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-// The burning nose of Speedster in a hunt: tongues of toy fire that grow out of the front and lick back around the whole car. +x is the front.
+// The burning nose of Speedster while its turbo lasts: tongues of toy fire that grow out of the front and lick back around the whole car. +x is the front.
 const NOSE = { x: 2.7, y: 0.75, wide: 1.45, high: 0.75 };
 const LAYERS = [['#ef2f14', 13, 1], ['#ff9418', 11, 0.8], ['#ffe04a', 9, 0.58]] as const;
 

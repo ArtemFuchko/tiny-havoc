@@ -72,6 +72,20 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
+test('leaving during the countdown takes the numbers away', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  await page.goto('/?track=garage&car=military');
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.locator('#start').click();
+  await page.locator('#go').click();
+  await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
+  await expect(page.locator('#countdown')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('#leave').click();
+  await expect(page.locator('#overlay')).toBeVisible();
+  await expect(page.locator('#countdown')).toBeHidden();
+});
+
 test('every visit brings another car and another map', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   const seen: string[][] = [];
