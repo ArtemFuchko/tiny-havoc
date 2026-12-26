@@ -16,8 +16,8 @@
 #pause .round-setting { --w: clamp(54px, 17vh, 84px); }
 #pause > small { font-size: 13px; color: #e6e0ee; }
 
-/* Settings, over the menu or the pause */
-#settings { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; background: color-mix(in srgb, var(--skin-dark) 34%, #120f18e6); }
+/* Settings and the rules, over the menu or the pause */
+#settings, #help { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; background: color-mix(in srgb, var(--skin-dark) 34%, #120f18e6); }
 #settings .card { width: min(92vw, 470px); }
 .setting { display: flex; align-items: center; gap: 8px; margin: 0 14px; padding: clamp(5px, 2vh, 14px) 0; }
 .setting + .setting { border-top: 2px dashed #22182630; }
@@ -27,7 +27,17 @@
 .picture-choice { flex: none; width: clamp(92px, 29vh, 132px); height: clamp(58px, 18vh, 82px); border: 4px solid var(--ink); border-radius: 12px; background: #e9e4f2; overflow: hidden; opacity: .62; }
 .picture-choice img { display: block; width: 100%; margin-top: -19%; }
 .picture-choice.active { opacity: 1; box-shadow: 0 0 0 4px var(--yellow); }
-#settings-done { --h: clamp(60px, 18vh, 96px); --text: .3; }
+#settings-done, #help-done { --h: clamp(60px, 18vh, 96px); --text: .3; }
+#help .card { width: min(94vw, 760px); }
+#help .halves { font-size: clamp(13px, 3.9vh, 18px); line-height: 1.2; }
+#help ul, #help dl { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(4px, 1.8vh, 11px); align-content: center; }
+#help li { display: flex; align-items: center; gap: 10px; }
+#help li img { flex: none; width: clamp(38px, 12vh, 58px); }
+#help li .knob { --w: clamp(38px, 12vh, 58px); }
+#help dl { grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; }
+#help dt { display: flex; gap: 5px; }
+#help dd { margin: 0; }
+#help kbd { min-width: 2.2em; padding: .28em .6em .34em; border: 3px solid var(--ink); border-radius: 8px; background: #fff; box-shadow: 0 3px 0 var(--ink); font: inherit; font-weight: 800; line-height: 1; text-align: center; }
 
 /* Finish */
 #result { position: fixed; inset: 0; padding: 8px 0 8px max(var(--safe-x), 3vw); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(4px, 1.6vh, 16px); background: linear-gradient(90deg, #1d1c26a0, #1d1c2600 60%); animation: appear .5s ease-out .5s both; }

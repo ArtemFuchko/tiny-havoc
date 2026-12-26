@@ -37,6 +37,7 @@ import { updateTour } from './scenes/tour';
 import { el } from './ui/dom';
 import { bindKeys } from './ui/keys';
 import { needsRotation, watchOrientation } from './ui/orientation';
+import { bindHelp } from './ui/help';
 import { bindSettings } from './ui/settings';
 import { liftSplash } from './ui/splash';
 
@@ -52,6 +53,7 @@ watchOrientation();
 bindInput();
 bindSounds();
 bindSettings();
+bindHelp();
 joinTelegram();
 resize();
 new ResizeObserver(resize).observe(el('#game')); // also when a browser bar slides in or out

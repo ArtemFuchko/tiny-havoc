@@ -44,11 +44,11 @@
 <div id="controls">
   <div class="cluster left-hand">
     <button data-key="left" class="knob arrow" aria-label="Steer left"></button>
-    <button data-key="super" id="super-button" class="ability" aria-label="Super attack"><span class="knob empty"></span><span class="knob full"></span><kbd>SHIFT</kbd></button>
+    <button data-key="super" id="super-button" class="ability" aria-label="Super attack"><span class="knob empty"></span><span class="knob full"></span></button>
     <button data-key="brake" class="knob small" aria-label="Brake"><i class="icon brake"></i></button>
   </div>
   <div class="cluster right-hand">
-    <button data-key="action" id="action-button" class="ability" aria-label="Attack"><span class="knob"></span><span id="charges" class="pips"></span><kbd>SPACE</kbd></button>
+    <button data-key="action" id="action-button" class="ability" aria-label="Attack"><span class="knob"></span><span id="charges" class="pips"></span></button>
     <button data-key="right" class="knob arrow right" aria-label="Steer right"></button>
   </div>
 </div>
@@ -60,15 +60,16 @@
     <button id="league-button" aria-label="League and tasks"></button>
     <span class="wallet"><i class="coin"></i><b id="coins">0</b></span>
     <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="knob round-setting" data-open-help aria-label="How to play"><i class="icon info"></i></button>
     <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </header>
   <div id="marks"></div>
   <nav class="tabs">
-    <button data-tab="cars" data-hint="1"></button>
-    <button data-tab="maps" data-hint="2"></button>
-    <button data-tab="home" data-hint="3"></button>
-    <button data-tab="paint" data-hint="4"></button>
-    <button data-tab="stickers" data-hint="5"></button>
+    <button data-tab="cars"></button>
+    <button data-tab="maps"></button>
+    <button data-tab="home"></button>
+    <button data-tab="paint"></button>
+    <button data-tab="stickers"></button>
   </nav>
   <button id="previous" class="knob arrow" tabindex="-1" aria-label="Previous car"></button>
   <button id="next" class="knob arrow right" tabindex="-1" aria-label="Next car"></button>
@@ -83,7 +84,7 @@
     </div>
     <div id="options"></div>
   </div>
-  <button id="start" class="plate long" data-hint="SPACE">START RACE</button>
+  <button id="start" class="plate long">START RACE</button>
 </section>
 
 <section id="builder" class="hidden">
@@ -98,18 +99,17 @@
 
 <section id="pause" class="hidden">
   <h1>PAUSE</h1>
-  <button id="resume" class="plate long" data-hint="SPACE">RESUME</button>
+  <button id="resume" class="plate long">RESUME</button>
   <div class="row">
     <button id="restart" class="plate mid">RESTART</button>
     <button id="leave" class="plate mid">MENU</button>
   </div>
   <div class="row">
     <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
+    <button class="knob round-setting" data-open-help aria-label="How to play"><i class="icon info"></i></button>
     <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </div>
   <small id="leave-cost"></small>
-  <small class="keys-hint">WASD or arrows drive, SPACE attacks, SHIFT is the super, ESC goes on</small>
-  <small class="touch-hint">The gas is automatic: just steer and attack</small>
 </section>
 
 <section id="result" class="hidden">
@@ -120,8 +120,8 @@
   </div>
   <div id="gains"></div>
   <div class="row choices">
-    <button id="again" class="plate mid" data-hint="SPACE">RACE AGAIN</button>
-    <button id="menu" class="plate mid" data-hint="SHIFT">MENU</button>
+    <button id="again" class="plate mid">RACE AGAIN</button>
+    <button id="menu" class="plate mid">MENU</button>
   </div>
 </section>
 
@@ -138,6 +138,27 @@
     </div>
   </div>
   <button id="settings-done" class="plate mid">DONE</button>
+</section>
+
+<section id="help" class="hidden">
+  <div class="card">
+    <h2 class="card-title">HOW TO PLAY</h2>
+    <div class="halves">
+      <dl class="keys-only">
+        <dt><kbd>&#9664;</kbd><kbd>&#9654;</kbd></dt><dd>Steer, or A and D</dd>
+        <dt><kbd>&#9650;</kbd><kbd>&#9660;</kbd></dt><dd>Gas and brake, or W and S</dd>
+        <dt><kbd>SPACE</kbd></dt><dd>Attack</dd>
+        <dt><kbd>SHIFT</kbd></dt><dd>Super</dd>
+        <dt><kbd>ESC</kbd></dt><dd>Pause</dd>
+      </dl>
+      <ul class="touch-only">
+        <li><i class="knob arrow"></i><i class="knob arrow right"></i><span>Steer. The gas is automatic.</span></li>
+        <li><i class="knob small"><i class="icon brake"></i></i><span>Brake, hold it to drive back.</span></li>
+      </ul>
+      <ul id="help-rules"></ul>
+    </div>
+  </div>
+  <button id="help-done" class="plate mid">GOT IT</button>
 </section>
 
 <section id="league" class="hidden">
@@ -158,7 +179,7 @@
   </div>
   <div class="row">
     <button id="open-box" class="plate mid">OPEN BOX</button>
-    <button id="league-done" class="plate mid" data-hint="SPACE">DONE</button>
+    <button id="league-done" class="plate mid">DONE</button>
   </div>
 </section>
 
@@ -166,7 +187,7 @@
   <h1 id="gift-title"></h1>
   <button id="gift-box" aria-label="Open the box" tabindex="-1"></button>
   <div id="gift-prize"></div>
-  <button id="gift-go" class="plate mid" data-hint="SPACE">OPEN</button>
+  <button id="gift-go" class="plate mid">OPEN</button>
 </section>
 
 <div id="splash" style="background-image:url(./icons/cover.jpg)"><b>LOADING</b></div>

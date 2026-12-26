@@ -146,6 +146,14 @@ def gear():
     cutout('hole', circle(.40), candy('hole', '#2c2834', edge=.2), deep=.2, x=.36, bevel=.05)
 
 
+def info():
+    cutout('rim', circle(1.6), candy('white', '#ffffff'), deep=.42, bevel=.11)
+    cutout('disc', circle(1.34), candy('blue', '#1f8dff'), deep=.34, x=.16, bevel=.08)
+    light = candy('letter', '#ffffff', shade=.2)
+    cutout('stem', rounded([(-.27, -.92), (.27, -.92), (.27, .24), (-.27, .24)], .13), light, deep=.34, x=.36, bevel=.08)
+    ball('dot', V(.42, 0, .68), .30, light, scale=(.7, 1, 1), seg=(24, 16))
+
+
 def shield():
     shape = curve([(0, 1.62), (.62, 1.36), (1.32, 1.30), (1.34, .30), (.90, -.86), (0, -1.66), (-.90, -.86), (-1.34, .30), (-1.32, 1.30), (-.62, 1.36)], 6)
     puffy('rim', shape, candy('metal', '#e4e8f4', edge=.9), deep=.34)
@@ -162,4 +170,4 @@ def coin():
 
 
 SUPERS = {'swap': swap, 'harpoon': harpoon, 'carousel': carousel, 'hearts': hearts, 'broadside': broadside, 'airstrike': airstrike, 'ram': ram,
-          'brake': brake, 'pause': pause, 'sound': sound, 'mute': mute, 'gear': gear, 'shield': shield, 'coin': coin}
+          'brake': brake, 'pause': pause, 'sound': sound, 'mute': mute, 'gear': gear, 'info': info, 'shield': shield, 'coin': coin}
