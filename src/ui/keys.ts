@@ -12,6 +12,7 @@ interface Screen { id: string; main: string; first?: string; back?: string; keys
 const SCREENS: readonly Screen[] = [
   { id: '#gift', main: '#gift-go' },
   { id: '#league', main: '#league-done', first: '#open-box', back: '#league-done' },
+  { id: '#help', main: '#help-done', back: '#help-done' },
   { id: '#settings', main: '#settings-done', first: '[data-quality].active', back: '#settings-done' },
   { id: '#pause', main: '#resume' }, // ESC belongs to the pause itself
   { id: '#result', main: '#again', back: '#menu', keys: { ShiftLeft: '#menu', ShiftRight: '#menu' } },

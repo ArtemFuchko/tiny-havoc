@@ -9,7 +9,6 @@ import { picture, thingThumb } from './thumbs';
 export type Act = 'new' | 'race' | 'edit' | 'delete' | 'ok' | 'again' | 'cancel' | 'turn' | 'away' | 'back';
 /** Buttons on the right side for every situation, the most important one comes last. */
 const LABELS: Record<Act, string> = { new: 'NEW TRACK', race: 'RACE', edit: 'EDIT', delete: 'DELETE', ok: 'OK', again: 'DRAW AGAIN', cancel: 'CANCEL', turn: 'TURN', away: 'REMOVE', back: 'MENU' };
-const KEYS: Partial<Record<Act, string>> = { cancel: 'ESC', turn: 'R', away: 'DEL' };
 const SIGNS: Record<Thing['kind'], string> = { road: 'RIDE OVER', jump: 'JUMP', wall: 'GO AROUND' };
 
 export interface PanelState { hint: string; bad: boolean; acts: readonly Act[]; shelf: boolean; tracks: readonly OwnTrack[]; picked: number; open: number }
@@ -65,7 +64,6 @@ function plate(act: Act, main: boolean): HTMLElement {
   const button = document.createElement('button');
   button.className = `plate ${main ? 'long main' : 'mid'}`;
   button.dataset.act = act;
-  button.dataset.hint = main ? 'SPACE' : KEYS[act] ?? '';
   button.textContent = LABELS[act];
   button.onclick = () => on.act(act);
   return button;

@@ -118,6 +118,10 @@ test('a computer needs no mouse', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have no keys');
   await page.goto('/?track=garage&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.locator('#overlay [data-open-help]').click();
+  await expect(page.locator('#help kbd').first()).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#help')).toBeHidden();
   await page.keyboard.press('Digit3');
   await expect(page.locator('#options .repair')).toHaveCount(3);
   await page.keyboard.press('Digit1');

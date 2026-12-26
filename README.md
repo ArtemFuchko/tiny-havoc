@@ -125,11 +125,13 @@ A race pays 25 to 120 stars and 5 for every hit. When stars are missing for a st
 | Super | Shift | Round button on the left, fills with colour while it charges |
 | Pause | Esc or P | Button at the top |
 
+The (i) in the menu and on the pause screen opens a card with the keys and the rules, buttons themselves have no labels.
+
 Phones play in landscape: an upright phone is asked to rotate.
 
 After the finish an autopilot drives the player's car on, the camera walks around it and a table fills up with the time of everybody who arrives.
 
-The race also pauses by itself when the player leaves the tab. The pause screen has restart, menu, sound and settings.
+The race also pauses by itself when the player leaves the tab. The pause screen has restart, menu, sound, the rules and settings.
 
 **Settings**: arrows on both sides of the phone or both on the left with the attacks on the right.
 
