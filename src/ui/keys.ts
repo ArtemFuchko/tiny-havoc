@@ -104,7 +104,10 @@ function onKey(e: KeyboardEvent): void {
   e.preventDefault();
   if (side) return nudge(...side) ? undefined : walk(screen, side);
   if (e.repeat || performance.now() - opened < (screen.id === '#result' ? FINGERS_OFF : 0)) return;
-  if (own) return shown(own)?.click(); // the ring stays where it was, so SPACE still does the main thing
+  if (own) {
+    const button = shown(own);
+    return button?.matches(OPENS) ? press(screen, button) : button?.click(); // the ring stays where it was, so SPACE still does the main thing
+  }
   const at = nudge(0, 0) ? undefined : current(screen); // with a thing in the hand SPACE puts it down
   const free = at?.matches(OPENS); // already open, so SPACE is for the main button
   press(screen, at && !free ? at : shown(screen.main));
