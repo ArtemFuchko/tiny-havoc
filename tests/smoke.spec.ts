@@ -162,6 +162,27 @@ test('stars build a garage and put things around it', async ({ page }, info) => 
   expect(errors).toEqual([]);
 });
 
+test('things of an old plot go to their right places', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  await page.addInitScript(() => {
+    if (localStorage.getItem('tiny-havoc-town')) return;
+    localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 1000, tested: true }));
+    const things = [{ id: 't_fence', x: -4, z: -4, turn: 0 }, { id: 'tree', x: 2, z: 4, turn: 0 }]; // a fence inside the garage
+    localStorage.setItem('tiny-havoc-town', JSON.stringify({ plots: { Tank: { stage: 3, things } }, stock: {}, had: ['t_fence', 'tree'] }));
+  });
+  await page.goto('/?car=tank');
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.locator('[data-tab=home]').click();
+  await expect(page.locator('#info')).toContainText('line of the fence');
+  await page.locator('.town-thing.stage').click(); // more land
+  await page.locator('#info .main').click();
+  await expect(page.locator('#coins')).toHaveText('600');
+  const tank = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town') ?? '{}') as { plots: Record<string, { land: number; things: { id: string; on?: string }[] }> }).plots.Tank);
+  expect(tank?.land).toBe(1);
+  expect(tank?.things.find(({ id }) => id === 't_fence')?.on).toBe('edge');
+  await expect(page.locator('.town-thing.top')).toContainText('0/50');
+});
+
 test('a computer needs no mouse', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have no keys');
   await page.goto('/?track=garage&car=military');

@@ -37,8 +37,8 @@ def _sheet(g, sheet, kind):
 
 
 def surface(name, color, rough=0.35, metal=0.0, paint=False, sheet=None, edge=0.55, edge_color=None, wear=0.35, wear_color='#9b97a0', rust=0.0,
-            dirt=0.35, dirt_color='#4a3527', tone=0.12, scratch=0.35, shade=1.0, shadow='#2a2030', custom=None, gradient=0.10, wear_metal=0.6, wheel=False, chrome=0.0):
-    """Creates (once) a painted material. `custom(graph, base)` may replace the base colour."""
+            dirt=0.35, dirt_color='#4a3527', tone=0.12, scratch=0.35, shade=1.0, shadow='#2a2030', custom=None, gradient=0.10, wear_metal=0.6, wheel=False, chrome=0.0, ink=0.0):
+    """Creates (once) a painted material. `custom(graph, base)` may replace the base colour. `ink`: a dark line this wide (metres) wherever two parts touch."""
     if name in MATERIALS:
         return MATERIALS[name]
     mat = bpy.data.materials.new(name)
@@ -83,6 +83,11 @@ def surface(name, color, rough=0.35, metal=0.0, paint=False, sheet=None, edge=0.
     if lines is not None:
         base = g.mix(g.mul(lines, 0.86), base, '#17121c')
         base = g.mix(g.mul(lights, 0.16), base, '#ffffff')
+
+    if ink:
+        gap = g.node('ShaderNodeAmbientOcclusion', inside=False, only_local=False, samples=24)
+        gap.inputs['Distance'].default_value = ink
+        base = g.mix(g.mul(g.smooth(0.30, 0.44, g.inv(gap.outputs['AO'])), 0.92), base, '#17121c')
 
     # Light, worn edges
     near = g.inv(g.ao(0.045, inside=True, local=True))

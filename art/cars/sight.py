@@ -78,7 +78,7 @@ def seen_faces():
         places = [places[i] for i in sorted({0, len(places) // 2, len(places) - 1})]
         for poly in part.mesh.polygons:
             ok = moves or part.name in KEEP
-            if not ok:
+            if not ok and not (part.node in STATIC and poly.normal.z < -0.9 and poly.center.z < 0.04):  # what lies on the ground hides its underside
                 shares = (0.85,) if poly.area < 1 else (0.85, 0.7, 0.55, 0.4, 0.25, 0.1)  # something small may hide the middle of a big wall
                 pts = [poly.center] + [poly.center.lerp(part.mesh.vertices[i].co, k) for k in shares for i in poly.vertices]
                 for m in places:

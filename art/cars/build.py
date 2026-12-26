@@ -52,8 +52,9 @@ if 'shape' not in opts:
         if what == 'color':
             if hasattr(car, 'PICTURE'):  # things that are never seen from close by
                 picture = picture.resize((car.PICTURE,) * 2, Image.LANCZOS)
-            picture.save(os.path.join(game, f'{name}_sharp.webp' if kind == 'cars' else f'{name}_color.webp'), quality=82, method=6)
-            if kind == 'maps':
+            whole = kind == 'cars' or hasattr(car, 'SHARP')  # computers get the whole picture, phones a smaller one
+            picture.save(os.path.join(game, f'{name}_sharp.webp' if whole else f'{name}_color.webp'), quality=82, method=6)
+            if not whole:
                 step(what)
                 continue
         picture.resize((1024, 1024), Image.LANCZOS).save(os.path.join(game, f'{name}_{what}.webp'), quality=84, method=6)

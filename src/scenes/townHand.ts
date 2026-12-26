@@ -2,40 +2,40 @@ import { Box3, Vector3 } from 'three';
 import { coins } from '../garage/profile';
 import { FLOOR, fetchShelf, holdUp, party, visit } from '../town/town';
 import { lotOf } from '../town/layout';
-import { MOST, fits, freePlace, moveTo, putAway, putNew, rectOf, stockOf, thingsOf, type Placed } from '../town/plots';
+import { fits, frontOf, liftOf, nearest, rectOf, suggest, turnsOf, SIZE, type Placed } from '../town/places';
+import { MOST, groundOf, landOf, moveTo, putAway, putNew, stageOf, stockOf, thingsOf } from '../town/plots';
 import { thingOf, type Thing, type ThingId } from '../town/things';
 import { pointed } from '../town/view';
+import { clamp } from '../core/math';
 
-// The thing the player carries over the plot. It follows the finger in steps of half a metre.
-interface Held { placed: Placed; index: number; exact: { x: number; z: number } } // `index` is its number on the plot, -1 for a new one
+// The thing the player carries over the plot. It follows the finger, but always from one place where it may stand to the next: fences go along their line, nothing stands in something else.
+interface Held { wanted: Placed; placed: Placed; index: number; good: boolean } // `wanted` is under the finger, `placed` the nearest right place; `index` is its number on the plot, -1 for a new one
 let held: Held | null = null;
 let car = '';
-
-const STEP = 2; // places in a metre
-const snap = (at: number): number => Math.round(at * STEP) / STEP;
 
 export const heldThing = (): Thing | undefined => held ? thingOf(held.placed.id) : undefined;
 /** Number of the thing that has left its place on the plot, -1 without one. */
 export const heldIndex = (): number => held?.index ?? -1;
-export const heldFits = (): boolean => !!held && fits(car, held.placed, held.index);
+export const heldFits = (): boolean => !!held?.good;
 export const isNew = (): boolean => (held?.index ?? 0) < 0;
 /** Stars it costs to put it down here, 0 when it is owned already. */
 export const costs = (): number => (held && isNew() && !stockOf(held.placed.id) ? heldThing()?.price ?? 0 : 0);
 
 function show(): void {
   if (!held) return;
-  held.placed = { ...held.placed, x: snap(held.exact.x), z: snap(held.exact.z) };
-  holdUp(held.placed, heldFits());
+  const place = nearest(groundOf(car), held.wanted, held.index);
+  held.good = !!place;
+  held.placed = place ?? held.wanted;
+  holdUp(held.placed, held.index, held.good);
 }
 
-/** A new thing appears in the first free place, or under the finger that pulls it from the shelf. */
+/** A new thing appears in a good free place, or under the finger that pulls it from the shelf. */
 export function takeNew(forCar: string, id: ThingId, at?: { x: number; z: number }): 'full' | 'here' {
   car = forCar;
   if (thingsOf(car).length >= MOST) return 'full';
-  const turn = 0;
-  const wanted: Placed = { id, x: at?.x ?? 1, z: at?.z ?? 3.5, turn };
-  const place = at ? wanted : freePlace(car, wanted) ?? wanted;
-  held = { placed: place, index: -1, exact: { x: place.x, z: place.z } };
+  const place = suggest(groundOf(car), id);
+  const wanted: Placed = { id, x: at?.x ?? place?.x ?? 0, z: at?.z ?? place?.z ?? 0, turn: 0 };
+  held = { wanted, placed: wanted, index: -1, good: false };
   show();
   void fetchShelf(car, [id]).then(show); // its model may still be on the way
   return 'here';
@@ -45,34 +45,36 @@ export function grab(forCar: string, index: number): void {
   car = forCar;
   const placed = thingsOf(car)[index];
   if (!placed) return;
-  held = { placed: { ...placed }, index, exact: { x: placed.x, z: placed.z } };
+  held = { wanted: { ...placed, turn: turnsOf(placed) }, placed, index, good: true };
   visit(car, true, index);
-  show();
+  holdUp(placed, index, true);
 }
 
 export function moveHeld(dx: number, dz: number): void {
   if (!held) return;
-  held.exact.x += dx;
-  held.exact.z += dz;
+  held.wanted.x = clamp(held.wanted.x + dx, -SIZE.x / 2 - 1, SIZE.x / 2 + 1);
+  held.wanted.z = clamp(held.wanted.z + dz, -SIZE.z / 2 - 1, frontOf(landOf(car)) + 1);
   show();
 }
 export function carryTo(x: number, z: number): void {
-  if (held) moveHeld(x - held.exact.x, z - held.exact.z);
+  if (held) moveHeld(x - held.wanted.x, z - held.wanted.z);
 }
 export function turnHeld(): void {
   if (!held) return;
-  held.placed.turn = (held.placed.turn + 1) % 4;
+  held.wanted.turn = (held.wanted.turn + 1) % 4;
   show();
 }
 
 function letGo(): void {
   held = null;
-  holdUp(null, false);
+  holdUp(null);
 }
 /** Puts it down where it is. Something that is not paid for costs stars now. */
 export function putDown(): boolean {
   if (!held || !heldFits()) return false;
-  const { placed, index } = held;
+  const { index } = held;
+  const placed = fits(groundOf(car), held.placed, index) ? held.placed : null;
+  if (!placed) return false;
   if (index < 0) {
     if (costs() > coins() || !putNew(car, placed)) return false;
     letGo();
@@ -112,7 +114,8 @@ export function thingAt(forCar: string, px: number, py: number): number | undefi
   let least = Infinity;
   const test = (placed: Placed, index: number): void => {
     const [l, r, b, f] = rectOf(placed);
-    box.set(low.set(lot.x + l - 0.15, FLOOR, lot.z + b - 0.15), high.set(lot.x + r + 0.15, FLOOR + Math.max(0.4, thingOf(placed.id)?.high ?? 1), lot.z + f + 0.15));
+    const up = FLOOR + liftOf(placed, stageOf(forCar));
+    box.set(low.set(lot.x + l - 0.15, up, lot.z + b - 0.15), high.set(lot.x + r + 0.15, up + Math.max(0.4, thingOf(placed.id)?.high ?? 1), lot.z + f + 0.15));
     const at = ray.ray.intersectBox(box, hit);
     const far = at ? at.distanceTo(ray.ray.origin) : Infinity;
     if (far < least) [best, least] = [index, far];

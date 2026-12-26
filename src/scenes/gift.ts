@@ -3,7 +3,7 @@ import { boxes, isPresent, openBox } from '../career/box';
 import { TIERS, stickerOf, stickerToy } from '../garage/stickers';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
-import { picture, townThumb } from '../ui/thumbs';
+import { picture, prizePicture } from '../ui/thumbs';
 
 // A surprise box on the whole screen: a tap opens it, the next one goes on.
 let after: () => void = () => undefined;
@@ -31,7 +31,7 @@ function open(): void {
   } else if ('thing' in prize) {
     const { thing, car, stands } = prize;
     card.style.setProperty('--tier', '#7fd6ff');
-    card.replaceChildren(picture(townThumb(thing.id)), Object.assign(document.createElement('b'), { className: 'small', textContent: `${stands ? 'NOW IN' : 'WAITS IN'} ${car.toUpperCase()}'S GARAGE` }));
+    card.replaceChildren(picture(prizePicture(thing.id)), Object.assign(document.createElement('b'), { className: 'small', textContent: `${stands ? 'NOW IN' : 'WAITS IN'} ${car.toUpperCase()}'S GARAGE` }));
     el('#gift-title').textContent = thing.name;
   } else {
     const sticker = stickerOf(prize.sticker);

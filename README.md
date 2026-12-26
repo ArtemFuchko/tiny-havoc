@@ -113,7 +113,11 @@ The older maps are hidden and open only by their address: `?track=garage`, `?tra
 The menu is a place: a toy town with streets, seen from above. Every car has its own plot there, between cottages, a bakery and a kiosk, around a square with a podium. The arrows ride along the street from garage to garage, that is how a car is chosen. The map button shows the whole town, a tap on a garage goes there.
 
 - **A plot starts empty**, only a parking place is painted on the grass. Walls (100), gate (150) and roof (250) build the garage, every car has its own: Tank lives behind rusty plates, Cute under pink icing.
-- **30 things** can stand anywhere on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing.
+- **More land** comes after the roof: the house next door moves away and the yard gets six metres deeper (400), then four more (800). It always opens in front of the garage.
+- **30 things** can stand on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
+- **Fences** take the place of pieces of the ready fence, a gate or an arch closes the gap for the car. Lamps, flags and the letter box may stand in the line of the fence too, so they take nothing from the yard. Party lights hang under the edge of the roof.
+- **The weapon of the car, two metres large**, gets its place on the roof after 50 hits with this car: a mace for Tank, a winged heart for Cute. No star can buy it.
+- One finger or the mouse slides the plot, two fingers or the right button turn it, the wheel brings it closer.
 - **48 things belong to one car only**, six for each: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 14 more are for everybody, and eight come from every world, they open with its medals.
 - **Five nuts** rate a garage: it is built, 8 things, 18 things, all 30 places taken, all six own things. More than four of one kind do not count.
 - The cup for all medals of a world and the cup for owning everything stand on the square.
@@ -217,7 +221,7 @@ src/
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
   career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
-  town/      the town of garages: its streets, plots, things, camera
+  town/      the town of garages: its streets, plots, land, things and where they may stand, camera
   builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map
   ai/        rival driving and tactics

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { ground } from '../maps/ground';
 import { boxes } from '../maps/pieces';
 import { add } from '../maps/world';
-import { BLOCKS, CROSSINGS, DASHES, DEEP, EDGE, KERB, LIFT, LOTS, PAVEMENT, SQUARE, STREET, WIDE } from './layout';
-import { GARAGE, PARKING, SIZE } from './plots';
+import { BLOCKS, CROSSINGS, DASHES, DEEP, EDGE, KERB, LIFT, PAVEMENT, SQUARE, STREET, WIDE, lots } from './layout';
+import { GARAGE, PARKING, SIZE } from './places';
 
 // The ground of the town: asphalt everywhere, blocks with kerbs lie on it, their pavements and lawns on top.
 interface Field { x: number; z: number; wide: number; deep: number; round: number }
@@ -89,11 +89,18 @@ export function markPlace(x: number, z: number, wide: number, deep: number, y: n
   boxes(paint('#fdf8ec'), [[x, y, z - d, wide, 0.02, line], [x, y, z + d, wide, 0.02, line], [x - w, y, z, line, 0.02, deep], [x + w, y, z, line, 0.02, deep]], false);
 }
 
+const pavement = (): THREE.Material => ground('y_paving', { roughness: 0.85, relief: 0.9 });
+/** The way from every gate to the street. Garages move when land has been bought. */
+export function layDrives(): void {
+  const end = SIZE.x / 2 + 0.2;
+  lay(pavement(), lots().map(({ x, z }) => ({ x: x + (GARAGE.x + 3 + end) / 2, z: z + PARKING.z, wide: end - GARAGE.x - 3, deep: 4.2, round: 0.2 })), LIFT + 0.04, 4);
+}
+
 /** Everything that never changes. */
 export function buildStreets(): void {
   const asphalt = ground('g_asphalt', { roughness: 0.95, relief: 0.6, color: '#dcd8e2' });
   const grass = ground('y_grass', { roughness: 0.95, relief: 0.8, color: '#e2ecd6' });
-  const paving = ground('y_paving', { roughness: 0.85, relief: 0.9 });
+  const paving = pavement();
   const stones = ground('g_kerb', { roughness: 0.6, relief: 0.8 });
   lay(asphalt, [{ x: 0, z: 0, wide: EDGE.x * 2 + 4, deep: EDGE.z * 2 + 4, round: 1 }], 0, 12);
   const fields = BLOCKS.map((block): Field => ({ ...block, wide: WIDE, deep: DEEP, round: 3.2 }));
@@ -101,9 +108,6 @@ export function buildStreets(): void {
   lay(paving, fields.map((f) => ({ ...f, wide: WIDE - KERB, deep: DEEP - KERB, round: 3 })), LIFT, 4);
   lay(grass, fields.map((f) => ({ ...f, wide: WIDE - 2 * PAVEMENT, deep: DEEP - 2 * PAVEMENT, round: 1.4 })), LIFT + 0.02, 9);
   lay(paving, [{ ...SQUARE, wide: 12.5, deep: 12.5, round: 6.2 }], LIFT + 0.04, 4);
-  // The way from the gate to the street, and a floor under the garage.
-  const end = SIZE.x / 2 + 0.2;
-  lay(paving, LOTS.map(({ x, z }) => ({ x: x + (GARAGE.x + 3 + end) / 2, z: z + PARKING.z, wide: end - GARAGE.x - 3, deep: 4.2, round: 0.2 })), LIFT + 0.04, 4);
   const land: Field = { x: 0, z: 0, wide: EDGE.x * 2, deep: EDGE.z * 2, round: 6 };
   kerb(stones, land, LIFT, true);
   lay(grass, [{ x: 0, z: 0, wide: 700, deep: 700, round: 10 }], LIFT, 9, () => ({ ...land, wide: land.wide + 2 * KERB, deep: land.deep + 2 * KERB }));

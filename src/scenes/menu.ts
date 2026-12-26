@@ -3,7 +3,9 @@ import { cupsOf, league } from '../career/cups';
 import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
-import { LOTS, ORDER } from '../town/layout';
+import { ORDER, lots } from '../town/layout';
+import { frontOf } from '../town/places';
+import { landOf } from '../town/plots';
 import { FLOOR, showTown, townReady, visit } from '../town/town';
 import { isLooking, lookAt, pointed, stopLooking, turnView } from '../town/view';
 import { el } from '../ui/dom';
@@ -22,7 +24,8 @@ import { mapOptions } from './mapShelf';
 import { closeShowroom, showCar } from './showroom';
 import { hideSigns, showSigns } from './signs';
 import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
-import { leaveTownTab, nudgeThing, nuts, onPlot, onShelf, openTownTab, townCalls, townOptions } from './townTab';
+import { nudgeThing, onPlot, onShelf } from './townFingers';
+import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townTab';
 
 type Tab = 'home' | 'maps' | 'cars' | 'paint' | 'stickers';
 let tab: Tab = 'cars';
@@ -169,7 +172,11 @@ export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof 
   bindGestures(el('#game'), () => isLooking() && !el('#overlay').classList.contains('hidden'), {
     down: (x, y) => home() && onPlot.down(x, y),
     move: (x, y, dx, dy) => (home() ? onPlot.move(x, y, dx, dy) : turnView(dx, dy)),
-    up: () => home() && refresh(),
+    up: () => {
+      if (!home()) return;
+      onPlot.up();
+      refresh();
+    },
     tap: (x, y) => (home() ? onPlot.tap() : tapTown(x, y)),
     cancel: () => undefined,
     view: (dx, dy, closer) => turnView(dx, dy, closer),
@@ -185,7 +192,7 @@ export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof 
 /** A tap on a garage goes there. */
 function tapTown(px: number, py: number): void {
   const { x, z } = pointed(px, py, 1.5);
-  const lot = LOTS.find((l) => Math.abs(l.x - x) < 11 && Math.abs(l.z - z) < 10);
+  const lot = lots().find((l) => Math.abs(l.x - x) < 11 && z > l.z - 10 && z < l.z + frontOf(landOf(l.car)) + 2);
   if (lot && (whole || lot.car !== spec().name)) pickNamed(lot.car);
 }
 

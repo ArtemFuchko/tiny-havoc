@@ -38,6 +38,7 @@ import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
 import { updateSigns } from './scenes/signs';
+import { carryOn } from './scenes/townFingers';
 import { updateTown } from './town/town';
 import { updateView } from './town/view';
 import { el } from './ui/dom';
@@ -134,6 +135,7 @@ startLoop((dt, real) => {
   updateWorld(dt);
   updateShowroom(dt);
   updateTown(dt);
+  carryOn(dt);
   updateView(dt);
   updateSigns();
   updateRace(dt, real);
