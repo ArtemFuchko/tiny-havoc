@@ -1,9 +1,9 @@
 import { angleDelta, clamp, damp } from '../core/math';
 import { pace } from '../core/pace';
 import { isBoosting, type DriveInput, type Racer } from '../core/types';
-import { edgesAt, stretchAt, tiltAt } from '../maps/curls';
+import { curled, edgesAt, stretchAt, tiltAt } from '../maps/curls';
 import { advance } from '../maps/stunts';
-import { TRACK_LENGTH, follow, headingAt, meet, onGrass, pointAt, routeInfo, type TrackSpot } from '../maps/track';
+import { TRACK_LENGTH, follow, headingAt, meet, onGrass, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
 
 // Speeds and strengths at the usual pace, a fast track makes all of them greater.
@@ -17,7 +17,9 @@ const COAST = 9;
 const TURN_RATE = 1.3; // radians per second at full lock
 const STEER_IN = 3.4; // low: a held button builds the turn up gradually
 const STEER_OUT = 11; // high: letting go straightens the car at once
-const ROAD_ASSIST = 0.45; // share of the bend the car follows by itself
+const ROAD_ASSIST = 0.2; // share of the bend the car follows by itself, nothing where the road forks
+const LINE_UP = 0.8; // how fast a car lines up with the road when nobody steers
+const HELD = { bend: 1, lineUp: 3, inward: 0.03 }; // the same in a loop and a spiral of its own: there is nowhere else to go
 const AIR_CONTROL = 0.3; // share of the steering left while flying
 const GRIP = 6.5; // how fast sideways sliding dies out
 const BODY = 1.2; // each car is two circles of this radius
@@ -29,7 +31,7 @@ const BODY_REACH = 1.15; // ... this far ahead of and behind its centre
 function turn(car: Racer, input: DriveInput, dt: number): void {
   const easing = input.steer === 0 || Math.sign(input.steer) !== Math.sign(car.steer || input.steer) ? STEER_OUT : STEER_IN;
   car.steer += (input.steer - car.steer) * damp(easing, dt);
-  const road = headingAt(car.progress + 4, car.route);
+  const { heading: road, fork } = roadFor(car.progress + 4, car.route, car.heading);
   const away = angleDelta(road, car.heading); // positive: nose points left of the road
   // The further the nose is from the road, the weaker further turning gets, so holding a button never spins the car.
   const outward = Math.max(0, -car.steer * away);
@@ -37,9 +39,12 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
   const bite = clamp(car.speed / 12, -1, 1); // no turning on the spot, reversed in reverse
   car.heading -= car.steer * TURN_RATE * pace.now * authority * bite * (car.air ? AIR_CONTROL : 1) * dt;
   if (!car.isPlayer || car.finished || car.speed < 8 || Math.abs(away) > 1.2) return;
-  const bend = angleDelta(headingAt(car.progress, car.route), headingAt(car.progress + 6, car.route)) / 6;
-  car.heading += bend * car.speed * ROAD_ASSIST * dt;
-  if (input.steer === 0) car.heading -= away * damp(1.9, dt); // hands off: line up with the road
+  const bend = fork ? 0 : angleDelta(headingAt(car.progress, car.route), headingAt(car.progress + 6, car.route)) / 6;
+  const held = car.route > 0 && curled(car.progress, car.route);
+  car.heading += bend * car.speed * (held ? HELD.bend : ROAD_ASSIST) * dt;
+  // Hands off: line up with the road, in a loop also drift back to its middle instead of scraping along the edge.
+  const inward = held ? clamp(car.offset * HELD.inward, -0.16, 0.16) : 0;
+  if (input.steer === 0) car.heading -= (away - inward) * damp(held ? HELD.lineUp : LINE_UP, dt);
 }
 
 function accelerate(car: Racer, input: DriveInput, dt: number): void {

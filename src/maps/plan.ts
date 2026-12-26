@@ -41,7 +41,7 @@ export interface Jump {
 
 /** Another way between two places of the loop. */
 export interface Shortcut {
-  kind: 'planks' | 'pipe' | 'wrench' | 'boot' | 'case' | 'ruler' | 'loop' | 'spiral' | 'lake'; // what it looks like; a loop and a spiral also go through the air
+  kind: 'planks' | 'pipe' | 'wrench' | 'boot' | 'case' | 'ruler' | 'loop' | 'spiral' | 'lake' | 'bridge'; // what it looks like; a loop, a spiral and a bridge also go through the air
   layout: readonly (readonly [x: number, z: number])[]; // open line that starts and ends on the main road and takes its heights from there
   half: number; // half width a car centre may use
   open: boolean; // no barriers: a car that leaves the road falls
@@ -49,5 +49,6 @@ export interface Shortcut {
   side?: 1 | -1; // of a loop: where it lets the car out, of a spiral: the side of its wall
   radius?: number; // of a loop
   wall?: number; // a spiral begins on the wall beside the main road, this far from the middle of it
+  rise?: number; // of a bridge: how high it is in the middle
   grip?: number; // share of the usual grip, on ice that nobody has roughened
 }

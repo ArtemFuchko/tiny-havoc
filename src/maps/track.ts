@@ -1,16 +1,16 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
-import { clamp } from '../core/math';
+import { angleDelta, clamp } from '../core/math';
 import { setPace } from '../core/pace';
 import type { TrackPlan } from './plan';
 import { GARAGE } from './plans/garage';
-import { joinLane, type Join } from './forks';
+import { hump, joinLane, type Join } from './forks';
 import { heightLine, humpAt } from './heights';
 import { GRASS, WALL, type TrackSample } from './sizes';
 
 // Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
 export * from './sizes';
 export interface TrackSpot extends TrackSample { sample: number; offset: number; along: number; route: number }
-interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number; grip: number; scale: number; join: Join; own: { from: number; to: number } }
+interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number; grip: number; rise: number; scale: number; join: Join; own: { from: number; to: number } }
 
 const NO_HUMP = { up: 0, steep: 0, hole: false };
 const TAKE = 40; // metres a way that begins on a wall can be reached from it
@@ -68,22 +68,22 @@ export function useTrack(next: TrackPlan): void {
   const { samples, length } = sampleLine(plan.layout, true, plan.jumps.filter(({ half }) => !half));
   TRACK_LENGTH = length;
   RACE = next.finish ?? LAPS * length;
-  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half ?? WALL, open: false, lure: 0, grip: 1, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
+  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half ?? WALL, open: false, lure: 0, grip: 1, rise: 0, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
   const bare = sampleLine(plan.layout, true, []).samples;
-  for (const { layout, half, open, lure, grip = 1, wall } of plan.shortcuts) {
+  for (const { layout, half, open, lure, grip = 1, wall, rise = 0 } of plan.shortcuts) {
     const line = sampleLine(layout, false, []);
     const [first, last] = [layout[0], layout[layout.length - 1]] as [readonly number[], readonly number[]];
     const [from, to] = [nearestMain(first[0] as number, first[1] as number), nearestMain(last[0] as number, last[1] as number)];
-    const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half, routeInfo(0).half, wall ? TAKE : 0);
+    const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half, routeInfo(0).half, wall ? TAKE : 0, rise);
     const at = (sample: number): number => from + ((to - from) * sample) / (line.samples.length - 1);
     const own = { from: at(join.apart[0]), to: at(join.apart[1]) };
-    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure, grip, scale: (to - from) / line.length, from, to, join, own });
+    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure, grip, rise, scale: (to - from) / line.length, from, to, join, own });
   }
 }
 
 const lap = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 export const routeCount = (): number => routes.length;
-export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure' | 'grip' | 'scale' | 'own'>> => routes[route] as Route;
+export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure' | 'grip' | 'rise' | 'scale' | 'own'>> => routes[route] as Route;
 /** Beside the road, where cars get slower. Tracks that say how wide they are have nothing there but a bumper. */
 export const onGrass = ({ route, offset }: { route: number; offset: number }): boolean => !route && !plan.half && Math.abs(offset) > GRASS;
 /** Is this place of the lap covered by the shortcut? */
@@ -112,7 +112,24 @@ export const headingAt = (metres: number, route = 0): number => {
   return Math.atan2(-p.tz, p.tx);
 };
 
-export const indexAt = (metres: number): number => Math.round(indexOn(routes[0] as Route, metres));
+/** How high a bridge is here over the ground. */
+export function raisedAt(metres: number, route: number): number {
+  const { rise, own } = routes[route] as Route;
+  return rise * hump((lap(metres) - own.from) / (own.to - own.from));
+}
+
+const CHOICE = 90; // metres before a fork where a driver looks for a way
+/** Where the road goes for somebody who looks along `heading`. Where another one leaves there are two answers, and the one he is looking at counts. */
+export function roadFor(metres: number, route: number, heading: number): { heading: number; fork: boolean } {
+  const ahead = headingAt(metres, route);
+  const m = lap(metres);
+  const way = route ? -1 : routes.findIndex((r, i) => i && m > r.from - CHOICE && m < r.join.gates[0] * (routes[0] as Route).step + 12);
+  if (way < 0) return { heading: ahead, fork: false };
+  const other = headingAt(Math.max(m, (routes[way] as Route).from + 1), way);
+  return { heading: Math.abs(angleDelta(heading, other)) < Math.abs(angleDelta(heading, ahead)) ? other : ahead, fork: true };
+}
+
+export const indexAt = (metres: number, route = 0): number => Math.round(indexOn(routes[route] as Route, metres));
 
 /** Nearest place on one route. Searches around the previous index, so it is cheap and never jumps across the infield. */
 export function locate(x: number, z: number, near: number, route = 0, reach = 12): TrackSpot {

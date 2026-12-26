@@ -10,10 +10,23 @@ const WALL_FADES = 36; // ... and behind it until the wall is gone
 const DEGREE = Math.PI / 180;
 
 /** A way beside the main road: it leaves and comes back this far from the middle, positive on the right. */
-export interface Way extends Omit<Shortcut, 'layout'> { leaves: number; returns: number }
+export interface Way extends Omit<Shortcut, 'layout'> { leaves: number; returns: number; draw?: (pen: Pen) => unknown } // without `draw` it takes the straight line
 export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
 
 interface Pose { x: number; z: number; tx: number; tz: number }
+/** A way with a shape of its own. It hardly ever ends exactly where it should, so the rest is spread over all of it. */
+function drawn(draw: (pen: Pen) => unknown, from: Pose, heading: number, to: Pose): [number, number][] {
+  const pen = new Pen(from.x, from.z, heading);
+  draw(pen);
+  const points = pen.line();
+  const [ex, ez] = points[points.length - 1] as [number, number];
+  return points.map(([x, z], i): [number, number] => {
+    const t = i / (points.length - 1);
+    const share = t * t * (3 - 2 * t);
+    return [x + (to.x - ex) * share, z + (to.z - ez) * share];
+  });
+}
+
 /** Smooth line between two places that knows where to look at both ends, 0 to 1. */
 function curve(from: Pose, to: Pose, reach: number, t: number): [number, number] {
   const [t2, t3] = [t * t, t * t * t];
@@ -51,6 +64,9 @@ export class Pen {
     return this;
   }
 
+  /** Everything drawn so far, seen from above. */
+  line(): [number, number][] { return this.points.map(([x, z]) => [x, z]); }
+
   go(length: number, rise = 0): this { return this.move(length, 0, rise); }
   left(degrees: number, radius: number, rise = 0): this { return this.move(degrees * DEGREE * radius, degrees, rise); }
   right(degrees: number, radius: number, rise = 0): this { return this.move(degrees * DEGREE * radius, -degrees, rise); }
@@ -77,7 +93,8 @@ export class Pen {
   }
 
   /** The main road goes on as `draw` says, the way takes the short cut from its beginning to its end. A way that begins on a wall brings that wall along. */
-  way({ leaves, returns, ...way }: Way, draw: (pen: this) => unknown): this {
+  way({ leaves, returns, draw: own, ...way }: Way, draw: (pen: this) => unknown): this {
+    const start = this.heading;
     const place = (aside: number): Pose => {
       const [tx, tz] = [Math.cos(this.heading * DEGREE), -Math.sin(this.heading * DEGREE)];
       return { x: this.x - tz * aside, z: this.z + tx * aside, tx, tz };
@@ -88,6 +105,10 @@ export class Pen {
     const from = { ...first, x: first.x + first.tx * straight, z: first.z + first.tz * straight };
     draw(this);
     const to = place(returns);
+    if (own) {
+      this.ways.push({ ...way, layout: drawn(own, first, start, to) });
+      return this;
+    }
     const reach = Math.hypot(to.x - from.x, to.z - from.z);
     const count = Math.max(4, Math.round(reach / STEP));
     const layout = Array.from({ length: count + 1 }, (_, i): [number, number] => curve(from, to, reach, i / count));

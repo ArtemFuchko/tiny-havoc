@@ -51,6 +51,7 @@ export async function buildWinter(): Promise<void> {
       floor: {
         loop: ground('w_ice', { roughness: 0.2, relief: 0.9, shine: 0.85, side: THREE.DoubleSide, color: '#ffd9a0' }),
         spiral: ground('w_ice', { roughness: 0.2, relief: 0.9, shine: 0.85, side: THREE.DoubleSide, color: '#ffc0dc' }),
+        bridge: ground('w_ice', { roughness: 0.2, relief: 0.9, shine: 0.85, side: THREE.DoubleSide, color: '#bff0b4' }),
         lake: ground('w_ice', { roughness: 0.08, relief: 0.4, shine: 1.2, side: THREE.DoubleSide, color: '#7fd0e8' }),
       },
       arrows: '#ffb81c',

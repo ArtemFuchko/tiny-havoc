@@ -2,17 +2,18 @@ import * as THREE from 'three';
 import { groundAt, shapes } from '../curls';
 import { ribbon } from '../ribbon';
 import type { Rib } from '../sweep';
-import { plan, pointAt, routeInfo } from '../track';
+import { plan, pointAt, routeCount, routeInfo } from '../track';
 import { add } from '../world';
 import { BUMPER, roadEdge } from './land';
-import { groundRoads, otherRoad } from './roads';
+import { bridgePart, otherRoad } from './roads';
 
 // The ways that leave the main road: ice of their own colour, bumpers, bright arrows where they begin, poles under a spiral.
 export interface LaneLook {
-  floor: Partial<Record<'loop' | 'spiral' | 'lake', THREE.Material>>;
+  floor: Partial<Record<'loop' | 'spiral' | 'lake' | 'bridge', THREE.Material>>;
   arrows: string;
   pole: THREE.Material;
 }
+interface Under { shell: THREE.Material; shellTile: number }
 interface Rims { bumper: THREE.Material; bumperTile: number }
 const TILE = 28;
 const RISE = 0.035; // over the main road, where both lie on the same ground
@@ -43,7 +44,9 @@ function buildLane(route: number, from: number, to: number, floor: THREE.Materia
   }, { tile: TILE, route, from, to });
   if (plan.shortcuts[route - 1]?.kind === 'lake') return; // banks of snow are enough there
   const own = shapes().find((shape) => shape.route === route);
-  const ring = (metres: number): boolean => !!own && metres > own.from && metres < own.to;
+  const bridge = bridgePart(route);
+  const inside = (part: { from: number; to: number } | null | undefined, metres: number): boolean => !!part && metres > part.from && metres < part.to;
+  const ring = (metres: number): boolean => inside(own, metres) || inside(bridge, metres);
   for (const side of [-1, 1]) {
     ribbon(bumper, (metres) => thickEdge(roadEdge(metres, route), side, ring(metres)), {
       tile: bumperTile, route, from, to, shadow: true,
@@ -77,15 +80,25 @@ function buildArrows(route: number, color: string, from: number): void {
   add(new THREE.Mesh(geometry, paint));
 }
 
-/** Striped poles from the ground to a spiral, wherever there is no road under it. */
+/** The lower side of a bridge. */
+function buildDeck(route: number, { shell, shellTile }: Under): void {
+  const bridge = bridgePart(route);
+  if (!bridge) return;
+  const edge = roadEdge(0, route) + BUMPER * 0.6;
+  ribbon(shell, () => [1, 0.5, 0, -0.5, -1].map((k): Rib => [k * edge, -1, 0.5 + (k * edge) / TILE]), { tile: shellTile, route, ...bridge, shadow: true });
+}
+
+/** Striped poles from the ground to a spiral or a bridge, wherever there is no road under them. */
 function buildPoles(material: THREE.Material): void {
   const poles: THREE.BufferGeometry[] = [];
-  for (const { route, kind, from, to } of shapes()) {
-    if (kind !== 'spiral') continue;
+  for (let route = 1; route < routeCount(); route++) {
+    const part = shapes().find((shape) => shape.route === route && shape.kind === 'spiral') ?? bridgePart(route);
+    if (!part) continue;
+    const { from, to } = part;
     for (let i = 1; i < 12; i++) for (const side of [-1, 1]) {
       const { p, u } = groundAt(from + ((to - from) * i) / 12, side * (roadEdge(0, route) + 1), route);
       p.addScaledVector(u, -1);
-      const ground = pointAt(from, 0).y - 1;
+      const ground = pointAt(from).y - 1;
       const high = p.y - ground;
       if (high < 5 || otherRoad(p.x, p.z, route).gap < BUMPER + 1.5) continue;
       poles.push(new THREE.CylinderGeometry(0.55, 0.75, high, 12, 1).translate(p.x, ground + high / 2, p.z));
@@ -97,13 +110,14 @@ function buildPoles(material: THREE.Material): void {
   }
 }
 
-export function buildLanes(rims: Rims, { floor, arrows, pole }: LaneLook): void {
-  for (const { route, from, to } of groundRoads()) {
-    if (!route) continue;
+export function buildLanes(rims: Rims & Under, { floor, arrows, pole }: LaneLook): void {
+  for (let route = 1; route < routeCount(); route++) {
+    const { from, to } = routeInfo(route);
     const kind = plan.shortcuts[route - 1]?.kind as keyof LaneLook['floor'];
     const spiral = shapes().find((shape) => shape.route === route && shape.kind === 'spiral');
     buildLane(route, spiral ? spiral.from : from, to, floor[kind] ?? pole, rims);
-    buildArrows(route, arrows, routeInfo(route).from);
+    buildDeck(route, rims);
+    buildArrows(route, arrows, from);
   }
   buildPoles(pole);
 }
