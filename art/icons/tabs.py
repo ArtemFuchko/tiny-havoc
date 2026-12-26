@@ -1,6 +1,6 @@
 """Toys for the menu tabs: a piece of track with a pin, a bucket of paint, stickers. Every toy stands at the origin."""
 from forms import *
-from house import bulbs, house
+from house import house
 
 
 def track():
@@ -114,4 +114,4 @@ def stickers():
     flat('heart', rounded(star(.80, .42), .12), .05, .08, amber, fold, front, **k)
 
 
-TOYS = {'maps': track, 'paint': paint_bucket, 'stickers': stickers, 'home': house, 'bulbs': bulbs}
+TOYS = {'maps': track, 'paint': paint_bucket, 'stickers': stickers, 'home': house}

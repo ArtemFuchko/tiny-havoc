@@ -14,7 +14,7 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 **Two buttons.** ACTION uses a charge, SUPER fills by itself. Golden crates give everybody the same charge, but each car turns it into something different.
 
-**No favourite.** Fast cars are fragile, slow ones are hard to stop, and some weapons reach the leader anywhere on the track. There are no power upgrades: stars buy stickers and repair the player's own garage, so a new player is as strong as an old one.
+**No favourite.** Fast cars are fragile, slow ones are hard to stop, and some weapons reach the leader anywhere on the track. There are no power upgrades: stars buy stickers and build garages, so a new player is as strong as an old one.
 
 **A small world seen from a toy's height.** The cars are toys, and the tracks will show it: a child's room, a sand castle, a snowy yard with human footprints, a kitchen table.
 
@@ -24,12 +24,12 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 | --- | --- | --- | --- | --- | --- |
 | **Speedster** | 221.8 | 1 | Turbo, no attack | Oil lake over half of the road | The only one with a turbo: runs away, but any hit spins it |
 | **Pirate** | 224 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
-| **Cute** | 220.5 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
+| **Cute** | 220.9 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
 | **Rebel** | 224.1 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
 | **Military** | 218 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
 | **Drifter** | 224.6 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
-| **Nightrider** | 221 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
-| **Tank** | 215.3 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
+| **Nightrider** | 222.9 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
+| **Tank** | 213.3 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
 
 **How they look**
 
@@ -58,6 +58,16 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Double Loop | 2420 | Two loops one after another, two walls, a jump |
 | Blizzard Cup | 2 x 2280 | The final with everything |
 
+**Yard** opens with 15 medals: the yard of a car repair shop on a summer day, patched asphalt, boards and plates, walls of tin, rings of old tyres.
+
+| Track | Metres | What it has |
+| --- | --- | --- |
+| Tyre Alley | 2540 | A jump, two walls, a ring of tyres |
+| Scrap Loop | 2560 | Two rings, a wall, a jump |
+| Rusty Wall | 2100 | Four walls and hardly any level road |
+| Oil Pit | 2350 | Three jumps over oil, a ring, a wall |
+| Wrench Cup | 2 x 2150 | The final with everything |
+
 - **Walls**: beside some bends the road goes up into a wall of ice. Fast cars drive on it, slow ones slide down. Many crates hang there.
 - **Dead loops**: cars go through a ring upside down and keep their speed.
 
@@ -74,7 +84,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 **Every day** one track with one mode brings double stars (it is open even if it was not before), and the first race of every car does too.
 
-The older maps are hidden and open only by their address: `?track=garage`, `?track=snowy`, `?track=school`, `?track=stadium`. The garage comes back as a world of its own, a sunny yard of a car repair shop.
+The older maps are hidden and open only by their address: `?track=garage`, `?track=snowy`, `?track=school`, `?track=stadium`. The Yard has taken the place of the garage.
 
 ## Rules of combat
 
@@ -97,23 +107,20 @@ The older maps are hidden and open only by their address: `?track=garage`, `?tra
 - Three tasks a day, the same for everybody, 60 stars each.
 - A surprise box comes for all three tasks, for every third win and for a new league. Inside are 80 to 400 stars or a sticker the player does not have. Boxes cannot be bought.
 
-## The player's garage
+## The town
 
-The menu is a place: the chosen car stands in a garage of the player's own. It starts old and gloomy, with a roof that drips, peeling walls and an armchair without its stuffing, and stars put it right corner by corner. HOME shows the whole room with prices over the broken things.
+The menu is a place: a toy town with streets, seen from above. Every car has its own plot there, between cottages, a bakery and a kiosk, around a square with a podium. The arrows ride along the street from garage to garage, that is how a car is chosen. The map button shows the whole town, a tap on a garage goes there.
 
-| Repair | Stars | | Repair | Stars |
-| --- | --- | --- | --- | --- |
-| Junk goes out | 60 | | New gate | 300 |
-| Roof, coloured lights | 90 | | Sofa, rug and popcorn | 360 |
-| Tiled floor | 120 | | Turning stage for the car | 420 |
-| Painted walls, a window | 160 | | Shelf with cups | 500 |
-| Lamps | 200 | | Neon sign | 600 |
-| Workbench | 250 | | Aquarium | 800 |
+- **A plot starts empty**, only a parking place is painted on the grass. Walls (100), gate (150) and roof (250) build the garage, every car has its own: Tank lives behind rusty plates, Cute under pink icing.
+- **30 things** can stand anywhere on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing.
+- **48 things belong to one car only**, six for each: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 14 more are for everybody, and eight come from every world, they open with its medals.
+- **Five nuts** rate a garage: it is built, 8 things, 18 things, all 30 places taken, all six own things. More than four of one kind do not count.
+- The cup for all medals of a world and the cup for owning everything stand on the square.
+- Nothing in the town changes a race.
 
-- Three repairs can be chosen at a time, every fourth one brings a surprise box.
-- The room gets lighter and the sky outside friendlier with every repair.
-- The aquarium comes with a first fish, four more cost 300 to 900. Once a day they are hungry and pay 20 stars for their food.
-- Nothing in the garage changes a race.
+## The first races
+
+A new player goes straight into a race on First Snow. One line at a time tells what to do, rivals are slower and the super is nearly full. After it a present waits, whatever the place was, and stands on the plot at once. The first five races bring one each, later every third race and the first one of every day.
 
 ## Paint and stickers
 
@@ -175,19 +182,19 @@ None of them changes the race. Slow devices keep the blur for turbo only, the sl
 
 ## Where it is now
 
-Done: the winter world with five tracks, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, picture quality HIGH or AUTO.
+Done: two worlds with five tracks each, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
 While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
 
 Every time the game opens, the car and one of the open tracks are dealt at random, never the same ones as last time. The player can still choose others.
 
-`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?all` opens all tracks and modes for good in this browser.
+`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
 
-Next: a town where every car has its own garage, built from an empty plot and furnished freely; the yard of the repair shop as the second world; presents for new players; music; records of friends; CrazyGames release.
+Next: a third world; music; events of the week; records of friends; CrazyGames release.
 
 ## Run locally
 
@@ -208,8 +215,8 @@ src/
   vehicles/  car roster, physics, model loading, moving parts, repainting
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
-  career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes
-  home/      the player's garage: repairs, room, aquarium
+  career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
+  town/      the town of garages: its streets, plots, things, camera
   builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map
   ai/        rival driving and tactics

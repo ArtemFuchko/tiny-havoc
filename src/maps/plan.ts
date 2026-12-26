@@ -5,7 +5,7 @@ export interface TrackPlan {
   name: string;
   color: string; // of its button in the menu
   laps: number;
-  theme: 'stadium' | 'garage' | 'street' | 'desk' | 'winter'; // which surroundings to build
+  theme: 'stadium' | 'garage' | 'street' | 'desk' | 'winter' | 'yard'; // which surroundings to build
   dirt: Splash; // what flies onto the glass from under the wheels
   layout: readonly (readonly [x: number, z: number, y?: number])[]; // closed loop, the first point is the start line
   jumps: readonly Jump[];

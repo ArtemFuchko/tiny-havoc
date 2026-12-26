@@ -1,5 +1,5 @@
 import { firstToday, isOfDay, trackOfDay } from '../career/daily';
-import { goalsOf, medalsOf } from '../career/medals';
+import { allMedals, goalsOf, medalsOf } from '../career/medals';
 import { WORLDS, fullCar, fullWorld, medalsOfCar, medalsOfWorld, modeOpen, nextTrack, trackOpen, worldDone, worldOf, worldOpen, type World } from '../career/worlds';
 import { state } from '../core/state';
 import type { ModeId } from '../core/types';
@@ -8,7 +8,7 @@ import type { TrackPlan } from '../maps/plan';
 import { MODES, modeOf } from '../modes/modes';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
-import { worldPicture } from '../ui/thumbs';
+import { picture, tabToy, worldPicture } from '../ui/thumbs';
 
 // The world from above: five places along a road, three medals under each, four modes and the way into the race.
 /** Where the places stand on the picture of the world, in percent of its width and height. */
@@ -75,7 +75,7 @@ function draw(): void {
   el('#world-goals').innerHTML = `<b>${track.name}, ${modeOf(mode).name.toLowerCase()}</b><p>${modeOf(mode).text}</p><ul>${goalsOf(track, mode, car).map(({ icon, text }, i) => `<li class="${won[i] ? 'won' : ''}">${iconImage(`medal_${icon}`)}<span>${text}</span></li>`).join('')}</ul>`;
   el('#world-name').textContent = world.name;
   el('#world-car').innerHTML = `${iconImage('medal_cup')}<b>${medalsOfCar(car, world)}<i>/${fullCar(world)}</i></b><small>${car}</small>`;
-  el('#world-all').innerHTML = `${iconImage(world.id === 'winter' ? 'trophy_winter' : 'trophy_town')}<b>${medalsOfWorld(world)}<i>/${fullWorld(world)}</i></b><small>all cars</small>`;
+  el('#world-all').innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${medalsOfWorld(world)}<i>/${fullWorld(world)}</i></b><small>all cars</small>`;
   el('#world-all').classList.toggle('done', worldDone(world));
   el('#world-coins').textContent = String(coins());
   el('#world-double').classList.toggle('hidden', !firstToday(car));
@@ -84,8 +84,10 @@ function draw(): void {
 
 function turn(step: number): void {
   const next = WORLDS[(WORLDS.indexOf(world) + step + WORLDS.length) % WORLDS.length] as World;
-  if (!worldOpen(next)) return tell(`${next.name} opens with ${next.needs} medals`);
-  choose(next.tracks[0] as TrackPlan);
+  const { track: ofDay } = trackOfDay();
+  if (worldOpen(next)) choose(next.tracks[0] as TrackPlan);
+  else if (next.tracks.includes(ofDay)) choose(ofDay); // the only one that can be raced there
+  else tell(`${next.name} opens with ${next.needs} medals, you have ${allMedals()}`);
 }
 
 /** `named` is a track from the address; otherwise the last one, or the first that still has medals to win. */
@@ -96,10 +98,13 @@ export function openWorld(spec: string, named?: TrackPlan): void {
   else choose(other && medalsOf(car, track.name, mode).every(Boolean) ? nextTrack(car) : track, mode);
   el('#world').classList.remove('hidden');
 }
+/** It covers everything, so nothing behind it has to be drawn. */
+export const isWorldShown = (): boolean => !el('#world').classList.contains('hidden');
 export const closeWorld = (): void => el('#world').classList.add('hidden');
 
 export function bindWorld(race: typeof onRace, back: () => void): void {
   onRace = race;
+  el('#world-back').append(picture(tabToy('home', '')));
   el('#world-back').onclick = back;
   el('#go').onclick = () => {
     state.mode = mode;

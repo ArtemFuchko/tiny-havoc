@@ -1,16 +1,18 @@
 import type { ModeId } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
 import { WINTER } from '../maps/plans/winter';
+import { YARD } from '../maps/plans/yard';
 import { career } from './store';
 import { diceOf, today, turnPage } from './tasks';
 
 // Reasons to come back every day: a track with double stars, and double stars for the first race of every car.
+const TRACKS = [...WINTER, ...YARD];
 const MODES: readonly ModeId[] = ['race', 'hunt', 'ghost', 'knockout'];
 
-/** The same for everybody on the same day; it can be raced even if it is not open yet. */
+/** The same for everybody on the same day; it can be raced even if it or its world is not open yet. */
 export function trackOfDay(): { track: TrackPlan; mode: ModeId } {
   const dice = diceOf(`${today()}track`);
-  return { track: WINTER[dice % WINTER.length] as TrackPlan, mode: MODES[(dice >>> 8) % MODES.length] as ModeId };
+  return { track: TRACKS[dice % TRACKS.length] as TrackPlan, mode: MODES[(dice >>> 8) % MODES.length] as ModeId };
 }
 export const isOfDay = (track: TrackPlan, mode: ModeId): boolean => { const day = trackOfDay(); return day.track === track && day.mode === mode; };
 

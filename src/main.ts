@@ -7,7 +7,7 @@ import './ui/css/menu.css';
 import './ui/css/panels.css';
 import './ui/css/builder.css';
 import './ui/css/career.css';
-import './ui/css/home.css';
+import './ui/css/town.css';
 import './ui/css/world.css';
 import { bindSounds, unlockAudio } from './audio/sounds';
 import { bindInput } from './core/input';
@@ -17,12 +17,14 @@ import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
-import { updateHome } from './home/home';
+import { isBeginner } from './career/gifts';
+import { career } from './career/store';
 import { mapReady, openMap } from './maps/circuit';
 import { DESK } from './maps/plans/desk';
+import { WINTER } from './maps/plans/winter';
 import { updateWorld } from './maps/world';
-import { buildMenu, chooseMap, closeMenu, fetchTrack, menuReady, openMenu, selectedCar, selectedMap, selectedName } from './scenes/menu';
-import { bindWorld, chosenTrack, closeWorld, openWorld } from './scenes/world';
+import { buildMenu, chooseMap, closeMenu, fetchTrack, menuReady, nudgeMenu, openGarage, openMenu, selectedCar, selectedMap, selectedName } from './scenes/menu';
+import { bindWorld, chosenTrack, closeWorld, isWorldShown, openWorld } from './scenes/world';
 import { bindBuilder, drawWithKeys, isBuilding, nudge, openBuilder } from './scenes/builder';
 import { builderPicture } from './scenes/builderView';
 import { bindGifts, openGifts } from './scenes/gift';
@@ -35,7 +37,9 @@ import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
-import { updateTour } from './scenes/tour';
+import { updateSigns } from './scenes/signs';
+import { updateTown } from './town/town';
+import { updateView } from './town/view';
 import { el } from './ui/dom';
 import { bindKeys } from './ui/keys';
 import { needsRotation, watchOrientation } from './ui/orientation';
@@ -78,7 +82,9 @@ bindBuilder((track, race) => {
 });
 const toWorld = (): void => {
   unlockAudio();
-  openWorld(selectedName(), selectedMap());
+  const beginner = isBeginner();
+  openWorld(selectedName(), beginner ? WINTER[0] : selectedMap());
+  if (beginner) el('#go').click(); // the first race explains itself, there is nothing to choose yet
 };
 /** From the world into the race. The first drive on a track has to fetch its things. */
 const race = async (): Promise<void> => {
@@ -98,16 +104,17 @@ const toMenu = (): void => {
   clearRace();
   openMenu();
 };
-/** After a race the world with its new medals comes first, the garage lies behind it. */
+/** After a race the world with its new medals comes first, the town lies behind it. */
 const toMap = (): void => {
   toMenu();
-  toWorld();
+  if (career.races === 1) openGarage(); // the first present stands there
+  else toWorld();
 };
 bindResults(() => openGifts(again), () => openGifts(toMap));
 bindPause(again, toMap);
 bindGifts();
 bindLeague(() => openGifts(openMenu));
-bindKeys(nudge);
+bindKeys((x, y) => nudge(x, y) || nudgeMenu(x, y));
 openMenu();
 liftSplash(menuReady());
 startLoop((dt, real) => {
@@ -122,11 +129,13 @@ startLoop((dt, real) => {
     drawLens();
     return;
   }
+  if (isWorldShown()) return;
   watchFrameRate(real);
   updateWorld(dt);
   updateShowroom(dt);
-  updateHome(dt);
-  updateTour(dt);
+  updateTown(dt);
+  updateView(dt);
+  updateSigns();
   updateRace(dt, real);
   render();
   drawLens();

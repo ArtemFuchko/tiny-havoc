@@ -1,3 +1,5 @@
+import type { ThingId } from '../town/things';
+
 // What the player has reached: cups of every car, today's tasks, boxes that wait. Lives in the browser, next to the profile.
 export interface Career {
   cups: Record<string, number>; // by car
@@ -7,10 +9,14 @@ export interface Career {
   day: string; // of the tasks below
   done: Record<string, number>; // progress of a task
   cars: string[]; // driven today
+  races: number; // finished in all
+  lastGift: number; // the race that brought the last present
+  giftDay: string;
+  gifts: { id: ThingId; car: string }[]; // not opened yet
 }
 
 const KEY = 'tiny-havoc-career';
-const fresh = (): Career => ({ cups: {}, best: 0, wins: 0, boxes: 0, day: '', done: {}, cars: [] });
+const fresh = (): Career => ({ cups: {}, best: 0, wins: 0, boxes: 0, day: '', done: {}, cars: [], races: 0, lastGift: 0, giftDay: '', gifts: [] });
 
 function load(): Career {
   try {

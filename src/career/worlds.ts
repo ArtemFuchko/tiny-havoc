@@ -1,12 +1,17 @@
 import type { ModeId } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
 import { WINTER } from '../maps/plans/winter';
+import { YARD } from '../maps/plans/yard';
 import { SPECS } from '../vehicles/specs';
 import { allMedals, medalsOf, tookPart } from './medals';
 
 // Worlds, their tracks and what is open. A track opens with a medal on the one before it, a mode with a medal in the mode before it, a world with medals anywhere.
-export interface World { id: string; name: string; tracks: readonly TrackPlan[]; needs: number }
-export const WORLDS: readonly World[] = [{ id: 'winter', name: 'Winter', tracks: WINTER, needs: 0 }];
+export type WorldId = 'winter' | 'yard';
+export interface World { id: WorldId; name: string; tracks: readonly TrackPlan[]; needs: number }
+export const WORLDS: readonly World[] = [
+  { id: 'winter', name: 'Winter', tracks: WINTER, needs: 0 },
+  { id: 'yard', name: 'Yard', tracks: YARD, needs: 15 },
+];
 const ORDER: readonly ModeId[] = ['race', 'hunt', 'ghost', 'knockout'];
 export const MEDALS_EACH = 3; // in one mode on one track
 
@@ -20,6 +25,7 @@ try {
   // Storage is blocked, the usual rules hold.
 }
 
+export const everythingOpen = (): boolean => everything;
 const any = (track: TrackPlan, mode: ModeId): boolean => SPECS.some(({ name }) => medalsOf(name, track.name, mode).some(Boolean));
 export const worldOf = (plan: TrackPlan): World | undefined => WORLDS.find(({ tracks }) => tracks.includes(plan));
 export const worldOpen = ({ needs }: World): boolean => everything || allMedals() >= needs;
@@ -36,6 +42,8 @@ export const medalsOfCar = (car: string, world: World): number => world.tracks.r
 export const fullCar = ({ tracks }: World): number => tracks.length * ORDER.length * MEDALS_EACH;
 export const medalsOfWorld = (world: World): number => SPECS.reduce((sum, { name }) => sum + medalsOfCar(name, world), 0);
 export const fullWorld = (world: World): number => fullCar(world) * SPECS.length;
+/** Medals won in a world so far, with all cars. */
+export const medalsIn = (id: WorldId): number => medalsOfWorld(WORLDS.find((world) => world.id === id) as World);
 /** Every medal with every car. */
 export const worldDone = (world: World): boolean => medalsOfWorld(world) >= fullWorld(world);
 

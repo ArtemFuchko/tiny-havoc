@@ -27,15 +27,3 @@ def house():
     for y in (-.66, .66):
         cyl('wheel', V(.92, y - .14, -1.18), V(.92, y + .14, -1.18), .27, black('wheel'), seg=22, bevel=.05, **k)
         ball('eye', V(1.30, y * .68, -.98), .15, white, seg=(14, 10), **k)
-
-
-def bulbs():
-    """Three coloured lamps on a rope, for the card of the new roof."""
-    k = dict(node='bulbs')
-    rope = [V(0, -2.0 + 4.0 * t, 1.5 - 4 * .75 * t * (1 - t)) for t in (i / 20 for i in range(21))]
-    tube('rope', rope, .085, black('rope', '#3a4a40'), corner=0, sides=10, **k)
-    for i, color in ((3, '#ff4a3a'), (10, '#ffd23a'), (17, '#3fa8ff')):
-        p = rope[i]
-        cyl('cap', p + V(0, 0, .06), p - V(0, 0, .42), .23, black('cap', '#3c3844'), seg=22, bevel=.05, **k)
-        lathe('bulb', [(.36, .22), (.52, .40), (.78, .56), (1.04, .58), (1.32, .46), (1.52, .22), (1.58, .0001)], candy('bulb' + color, color), origin=p, axis=(0, 0, -1), seg=32, sharp=80, **k)
-        ball('light', p + V(.44, -.16, -.82), .11, lacquer('spark', '#ffffff', rough=.1, wear=0), scale=(.5, 1, 1.5), seg=(12, 8), **k)

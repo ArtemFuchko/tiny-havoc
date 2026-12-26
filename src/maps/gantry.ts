@@ -4,7 +4,7 @@ import { canvasTexture } from './textures';
 import { RAIL, pointAt } from './track';
 import { add } from './world';
 
-const HEIGHT = 11;
+const HEIGHT = 14.4; // the camera flies under the banner
 let cloth: THREE.MeshStandardMaterial | null = null; // painted once for all maps
 
 /** Steel arch with a checkered banner over the start line. */

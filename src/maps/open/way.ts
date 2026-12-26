@@ -101,18 +101,22 @@ export function buildWay(look: WayLook): void {
   if (finishAt()) buildLine(finishAt());
 }
 
-/** Coloured bulbs around both rims of every loop. */
+/** Something every so many metres on both rims of every loop. */
+function alongRims(every: number, what: (metres: number, side: number, i: number) => void): void {
+  for (const { from, to, long } of shapes()) {
+    const count = Math.round(((to - from) * long) / every);
+    for (let i = 1; i < count; i++) for (const side of [-1, 1]) what(from + ((to - from) * i) / count, side, i);
+  }
+}
+
+/** Coloured bulbs around the loops. */
 export function buildBulbs(colors: readonly string[], every = 5): void {
   const spots: { at: THREE.Vector3; color: THREE.Color }[] = [];
   const paints = colors.map((c) => new THREE.Color(c));
-  for (const { from, to, long } of shapes()) {
-    const count = Math.round(((to - from) * long) / every);
-    for (let i = 1; i < count; i++) for (const side of [-1, 1]) {
-      const metres = from + ((to - from) * i) / count;
-      const { p, u } = groundAt(metres, side * (roadEdge(metres) + BUMPER * 0.95));
-      spots.push({ at: p.addScaledVector(u, 0.9), color: paints[(i + (side > 0 ? 2 : 0)) % paints.length] as THREE.Color });
-    }
-  }
+  alongRims(every, (metres, side, i) => {
+    const { p, u } = groundAt(metres, side * (roadEdge(metres) + BUMPER * 0.95));
+    spots.push({ at: p.addScaledVector(u, 0.9), color: paints[(i + (side > 0 ? 2 : 0)) % paints.length] as THREE.Color });
+  });
   if (!spots.length) return;
   const lamps = add(new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 9), new THREE.MeshBasicMaterial({ fog: false }), spots.length));
   spots.forEach(({ at, color }, i) => {
@@ -120,4 +124,22 @@ export function buildBulbs(colors: readonly string[], every = 5): void {
     lamps.setColorAt(i, color);
   });
   lamps.computeBoundingSphere();
+}
+
+/** Old tyres around the outer side of the loops, some of them painted red or white. */
+export function buildTyres(every = 3.1): void {
+  const spots: { place: THREE.Matrix4; color: string }[] = [];
+  alongRims(every, (metres, side, i) => {
+    const { p, t, u, s } = groundAt(metres, side * (roadEdge(metres) + BUMPER * 0.4));
+    p.addScaledVector(u, -2.1);
+    spots.push({ place: new THREE.Matrix4().makeBasis(t, u, s).setPosition(p), color: i % 6 === 0 ? '#c8322a' : i % 6 === 3 ? '#e9e4da' : i % 2 ? '#34313c' : '#2a2731' });
+  });
+  if (!spots.length) return;
+  const tyres = add(new THREE.InstancedMesh(new THREE.TorusGeometry(1.05, 0.52, 10, 20), new THREE.MeshStandardMaterial({ roughness: 0.85 }), spots.length));
+  spots.forEach(({ place, color }, i) => {
+    tyres.setMatrixAt(i, place);
+    tyres.setColorAt(i, new THREE.Color(color));
+  });
+  tyres.castShadow = tyres.receiveShadow = true;
+  tyres.computeBoundingSphere();
 }

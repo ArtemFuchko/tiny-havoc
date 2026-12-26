@@ -1,0 +1,52 @@
+import { isBeginner, lessonOver } from '../career/gifts';
+import { touchMode } from '../core/input';
+import { state } from '../core/state';
+import type { Racer } from '../core/types';
+import { el } from '../ui/dom';
+
+// The first race of a new player: one short line at a time, the next one comes when the player has done it.
+interface Lesson { text: readonly [touch: string, keys: string]; button?: string; done: (car: Racer) => boolean; when?: (car: Racer) => boolean }
+let steered = 0;
+let shots = 0; // charges that were there in the last frame
+let shot = false;
+
+const LESSONS: readonly Lesson[] = [
+  { text: ['The gas is automatic. Steer with the arrows', 'Hold UP to drive, steer with LEFT and RIGHT'], button: 'arrow', done: () => steered > 1.2 },
+  { text: ['Drive through a crate', 'Drive through a crate'], when: () => state.deeds.crates === 0, done: () => state.deeds.crates > 0 },
+  { text: ['Tap the button on the right to attack', 'Press SPACE to attack'], button: 'action', when: (car) => car.charges > 0, done: () => shot },
+  { text: ['Your super is ready. Tap the button on the left!', 'Your super is ready. Press Q!'], button: 'super', when: (car) => car.superMeter >= 1, done: () => state.deeds.supers > 0 },
+];
+let at = -1;
+
+/** Whether this race teaches. Rivals are slower then and the super is nearly full. */
+export const isLesson = (): boolean => at >= 0;
+
+export function startLessons(car: Racer): void {
+  at = isBeginner() ? 0 : -1;
+  [steered, shots, shot] = [0, car.charges, false];
+  if (at < 0) return;
+  car.superMeter = 0.75;
+  state.rivals = { speed: 0.9, notices: 0.35, reaction: 0.8 };
+}
+
+function say(lesson: Lesson | undefined): void {
+  const line = el('#lesson');
+  line.classList.toggle('hidden', !lesson);
+  if (lesson) line.textContent = lesson.text[touchMode ? 0 : 1];
+  document.body.dataset.lesson = lesson?.button ?? '';
+}
+
+export function updateLessons(car: Racer, dt: number): void {
+  if (at < 0) return;
+  steered += Math.abs(car.steer) > 0.25 ? dt : 0;
+  shot ||= car.charges < shots;
+  shots = car.charges;
+  if (LESSONS[at]?.done(car)) at++;
+  const lesson = LESSONS[at];
+  say(state.countdown <= 0 && lesson && (lesson.when?.(car) ?? true) ? lesson : undefined);
+}
+export function endLessons(): void {
+  if (at >= 0) lessonOver();
+  at = -1;
+  say(undefined);
+}

@@ -28,6 +28,7 @@ import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
 import { countGains } from './gains';
+import { endLessons, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { setGrid, stepRace } from './rules';
 
@@ -129,6 +130,7 @@ export function startRace(selected: number): void {
     models.set(racer, model);
     animateModel(racer, model, 0);
   }
+  startLessons(player);
   startGhost(player);
   state.running = true;
   state.countdown = 3.2;
@@ -146,6 +148,7 @@ export function startRace(selected: number): void {
 /** The player's part is over: no buttons, no effects on the glass. */
 function endDriving(): void {
   document.body.classList.remove('racing', 'finished');
+  endLessons();
   engineSound(null);
   state.damageFlash = 0;
   clearScreen();
@@ -229,6 +232,7 @@ export function updateRace(dt: number, real: number): void {
   followSun(player);
   engineSound(player, time);
   passLine(player);
+  updateLessons(player, time);
   updateHud(player);
   updateTags(player);
   if (player.finished) finishRace(player);

@@ -1,4 +1,5 @@
 import { LEAGUES, giveCups, leagueAt, type Gain } from '../career/cups';
+import { countGift } from '../career/gifts';
 import { goalsOf, medalsOf } from '../career/medals';
 import { TASK_COINS, countRace, type Deeds, type News } from '../career/tasks';
 import { payCoins } from '../garage/profile';
@@ -22,10 +23,11 @@ function cupLine({ change, after }: Gain): string {
   return `<div class="cups ${change < 0 ? 'down' : ''}">${cupImage(leagueAt(after))}<b>${change ? sign : '0'}</b><div class="way" style="--way:${wayUp(after)}"><b>${after}${LEAGUES[leagueAt(after) + 1] ? ` / ${LEAGUES[leagueAt(after) + 1]?.from}` : ''}</b></div></div>`;
 }
 
-function newsLines({ finished, allDone, winBox }: News, gain: Gain | null): string {
+function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, present: boolean): string {
   const rows = finished.map((t) => line(iconImage('tasks'), t.text, `+${TASK_COINS}<i class="coin"></i>`));
   if (gain?.risen) rows.unshift(line(cupImage(leagueAt(gain.after)), `${LEAGUES[leagueAt(gain.after)]?.name} league!`));
   if (gain?.risen || allDone || winBox) rows.push(line(iconImage('box'), [gain?.risen && 'New league', allDone && 'All tasks', winBox && '3 wins'].filter(Boolean).join(', ')));
+  if (present) rows.push(line(iconImage('box'), 'A present for you'));
   return rows.join('') ? `<ul>${rows.join('')}</ul>` : '';
 }
 
@@ -33,7 +35,8 @@ function newsLines({ finished, allDone, winBox }: News, gain: Gain | null): stri
 export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
   const gain = deeds.own || deeds.mode === 'ghost' ? null : giveCups(deeds.car, deeds.place);
   const news = countRace(deeds);
+  const present = countGift(deeds.car);
   const fresh = medals.filter(Boolean).length;
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
-  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain);
+  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present);
 }
