@@ -2,42 +2,56 @@ import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { headingAt } from '../maps/track';
 import { angleDelta } from '../core/math';
+import { pace } from '../core/pace';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { nearestAhead, useAction, useSuper } from '../weapons/abilities';
+import { runaway } from './chase';
+
+const HOLDS = 0.35; // how often they still shoot at each other while somebody gets away
+/** Metres of a fast track, everything is further apart there. */
+const far = (metres: number): number => metres * pace.now;
 
 const others = (car: Racer, test: (gap: number, side: number) => boolean): number =>
   state.racers.filter((r) => r !== car && !r.finished && r.stun <= 0 && test(r.progress - car.progress, Math.abs(r.offset - car.offset))).length;
-const inSights = (car: Racer): boolean => others(car, (gap, side) => gap > 5 && gap < 48 && side < 2 + gap * 0.06) > 0;
-const straightRoad = (car: Racer): boolean => Math.abs(angleDelta(headingAt(car.progress), headingAt(car.progress + 70))) < 0.5;
+const inSights = (car: Racer): boolean => others(car, (gap, side) => gap > 5 && gap < far(48) && side < 2 + gap * 0.06) > 0;
+const straightRoad = (car: Racer): boolean => Math.abs(angleDelta(headingAt(car.progress), headingAt(car.progress + far(70)))) < 0.5;
 
 const ACTION_MOMENT: Record<ActionId, (car: Racer) => boolean> = {
-  turbo: (car) => others(car, (gap, side) => gap > 3 && gap < 24 && side < 5) > 0 || (state.mode !== 'hunt' && straightRoad(car)),
+  turbo: (car) => others(car, (gap, side) => gap > 3 && gap < far(24) && side < 5) > 0 || (state.mode !== 'hunt' && straightRoad(car)),
   plasma: inSights,
   spikes: inSights,
   ball: inSights,
-  tyre: (car) => others(car, (gap, side) => gap > 4 && gap < 40 && side < 7) > 0,
-  heart: (car) => nearestAhead(car, 75) !== undefined,
-  rocket: (car) => nearestAhead(car, 75) !== undefined,
-  mine: (car) => others(car, (gap, side) => (gap < -3 && gap > -32 && side < 4) || (gap > 5 && gap < 11 && side < 2)) > 0,
+  tyre: (car) => others(car, (gap, side) => gap > 4 && gap < far(40) && side < 7) > 0,
+  heart: (car) => nearestAhead(car, far(75)) !== undefined,
+  rocket: (car) => nearestAhead(car, far(75)) !== undefined,
+  mine: (car) => others(car, (gap, side) => (gap < -3 && gap > -far(32) && side < 4) || (gap > 5 && gap < 11 && side < 2)) > 0,
 };
 
 const SUPER_MOMENT: Record<SuperId, (car: Racer) => boolean> = {
-  oil: (car) => others(car, (gap) => gap < -8 && gap > -75) > 0,
+  oil: (car) => others(car, (gap) => gap < -8 && gap > -far(75)) > 0,
   swap(car) {
     const target = nearestAhead(car, Infinity);
     return target !== undefined && target.progress - car.progress > 12;
   },
-  harpoon: (car) => nearestAhead(car, 75) !== undefined,
+  harpoon: (car) => nearestAhead(car, far(75)) !== undefined,
   carousel: (car) => others(car, (gap) => Math.abs(gap) < 22) > 1,
-  hearts: (car) => others(car, (gap) => Math.abs(gap) < 60) > 1,
-  broadside: (car) => others(car, (gap, side) => gap > -3 && gap < 35 && side < 8) > 0,
+  hearts: (car) => others(car, (gap) => Math.abs(gap) < far(60)) > 1,
+  broadside: (car) => others(car, (gap, side) => gap > -3 && gap < far(35) && side < 8) > 0,
   airstrike: (car) => standings()[0] !== car || others(car, (gap) => gap > -60) > 0,
-  ram: (car) => others(car, (gap) => gap > -4 && gap < 40) > 0,
+  ram: (car) => others(car, (gap) => gap > -4 && gap < far(40)) > 0,
 };
+
+/** Hunters keep their weapons for whoever leads. While somebody gets away the others do so too, instead of holding each other up. */
+function worthIt(car: Racer): boolean {
+  if (state.mode === 'hunt') return true;
+  const [lead] = standings();
+  if (!lead || lead === car || car.spec.super === 'airstrike' || lead.progress - car.progress < far(75)) return true;
+  return car.hunter ? Math.random() < HOLDS / 2 : !runaway() || Math.random() < HOLDS;
+}
 
 /** Presses the two buttons for a rival, a little late and not every time, like a person would. */
 export function useButtons(car: Racer, dt: number): void {
-  if (Math.random() > dt * state.rivals.reaction) return;
+  if (Math.random() > dt * state.rivals.reaction || !worthIt(car)) return;
   if (car.superMeter >= 1 && SUPER_MOMENT[car.spec.super](car)) useSuper(car);
   else if (car.charges > 0 && ACTION_MOMENT[car.spec.action](car)) useAction(car);
 }

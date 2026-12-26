@@ -100,7 +100,7 @@ export function engineSound(car: Racer | null, dt = 0): void {
   to(ride.motor.source.playbackRate, 0.5 + turning, now, 0.04);
   to(ride.motor.dull.frequency, 420 + turning * 1500 + gas * 1300, now);
   to(ride.motor.gain.gain, (0.1 + gas * 0.12) * (1 - calm * 0.35) * (MOTORS[car.spec.name]?.volume ?? 1), now, 0.03);
-  to(ride.wind.gain.gain, (speed / 46) ** 2 * (car.air ? 0.13 : 0.07), now);
+  to(ride.wind.gain.gain, (speed / 46) ** 2 * ((car.air ? 0.13 : 0.07) + car.draft * 0.06), now);
   to(ride.wind.dull.frequency, 300 + speed * 14, now);
   const sliding = car.stun > 0 ? speed / 30 : speed > 22 ? clamp((Math.abs(car.steer) - 0.45) * 2, 0, 1) : 0;
   to(ride.skid.gain.gain, car.air ? 0 : clamp(sliding, 0, 1) * 0.16, now, 0.04);

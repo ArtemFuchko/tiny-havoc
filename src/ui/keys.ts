@@ -15,7 +15,7 @@ const SCREENS: readonly Screen[] = [
   { id: '#help', main: '#help-done', back: '#help-done' },
   { id: '#settings', main: '#settings-done', first: '[data-quality].active', back: '#settings-done' },
   { id: '#pause', main: '#resume' }, // ESC belongs to the pause itself
-  { id: '#result', main: '#again', back: '#menu', keys: { KeyQ: '#menu' } },
+  { id: '#result', main: '#again', back: '#menu', keys: { KeyQ: '#onward' } },
   { id: '#builder', main: '#builder-acts .main', back: '[data-act=cancel], #builder-back', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]' } },
   { id: '#world', main: '#go', first: '.pad.active', back: '#world-back' },
   { id: '#overlay', main: '#info .main, #start', first: '#options .active, #options .town-thing', back: '[data-act=away]', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]', KeyM: '[data-tab=town]', KeyB: '.build', Digit1: '[data-tab=cars]', Digit2: '[data-tab=maps]', Digit3: '[data-tab=home]', Digit4: '[data-tab=paint]', Digit5: '[data-tab=stickers]' } },
@@ -104,7 +104,10 @@ function onKey(e: KeyboardEvent): void {
   e.preventDefault();
   if (side) return nudge(...side) ? undefined : walk(screen, side);
   if (e.repeat || performance.now() - opened < (screen.id === '#result' ? FINGERS_OFF : 0)) return;
-  if (own) return press(screen, shown(own));
+  if (own) {
+    const button = shown(own);
+    return button?.matches(OPENS) ? press(screen, button) : button?.click(); // the ring stays where it was, so SPACE still does the main thing
+  }
   const at = nudge(0, 0) ? undefined : current(screen); // with a thing in the hand SPACE puts it down
   const free = at?.matches(OPENS); // already open, so SPACE is for the main button
   press(screen, at && !free ? at : shown(screen.main));

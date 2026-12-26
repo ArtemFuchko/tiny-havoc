@@ -1,3 +1,5 @@
+import { SKILLS, USUAL, type Skill } from '../ai/skill';
+import { league } from '../career/cups';
 import { isBeginner, lessonOver } from '../career/gifts';
 import { touchMode } from '../core/input';
 import { state } from '../core/state';
@@ -18,7 +20,11 @@ const LESSONS: readonly Lesson[] = [
 ];
 let at = -1;
 
-/** Whether this race teaches. Rivals are slower then and the super is nearly full. */
+/** Rivals of the race that teaches. */
+const GENTLE: Skill = { speed: 0.9, notices: 0.35, reaction: 0.8, chase: 0.9, cuts: 0 };
+/** How good the rivals of the next race are. */
+export const rivalsNow = (): Skill => (isBeginner() ? GENTLE : SKILLS[league()] ?? USUAL);
+/** Whether this race teaches. The super is nearly full then. */
 export const isLesson = (): boolean => at >= 0;
 
 export function startLessons(car: Racer): void {
@@ -26,7 +32,6 @@ export function startLessons(car: Racer): void {
   [steered, shots, shot] = [0, car.charges, false];
   if (at < 0) return;
   car.superMeter = 0.75;
-  state.rivals = { speed: 0.9, notices: 0.35, reaction: 0.8 };
 }
 
 function say(lesson: Lesson | undefined): void {

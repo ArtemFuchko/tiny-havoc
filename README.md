@@ -80,6 +80,8 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Ghost | Nobody else is there, so it is no win: beat the times, a see-through car shows the next one or the own best drive |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins |
 
+**Rivals come after you.** Two rivals of every race are hunters, nobody knows which. They keep out of fights, take the free road and the inside of the bends and save their weapons for whoever leads. Right behind another car the air pulls along, for everybody: that is how one comes closer again.
+
 **Ways to choose from.** `?track=snow` is the first track of a new kind, still hidden: a road of 38 m, everybody 1.9 times as fast, and four places where the road becomes two: a loop, a spiral that takes cars from high up a wall upside down over the road, a frozen lake where tyres hardly grip, and a bridge that crosses the main road. Both roads take the same time. The second one is for getting away from the crowd, and on the loop, the spiral and the jump over a pond a charge and a shield wait for whoever comes first. Bots choose too.
 
 **Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car. `?all` in the address opens everything, for testing.
@@ -201,7 +203,7 @@ Every time the game opens, the car and one of the open tracks are dealt at rando
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
 
 Next: a third world; music; records of friends; CrazyGames release.
 

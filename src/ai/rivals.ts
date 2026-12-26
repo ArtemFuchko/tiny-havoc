@@ -1,4 +1,5 @@
 import { angleDelta, clamp, damp } from '../core/math';
+import { pace } from '../core/pace';
 import { state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
 import { edgesAt, wallAt, WALL_WAY } from '../maps/curls';
@@ -6,6 +7,7 @@ import { onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH } from '../maps/t
 import { activeHazards, gapTo } from '../weapons/hazards';
 import { isComet, nearestAhead } from '../weapons/abilities';
 import { flying } from '../weapons/projectiles';
+import { freeRoad, inside } from './chase';
 
 const CLIMBERS = 0.42; // share of them, roughly
 const CAR_GAP = 3.4; // sideways room a rival wants when passing
@@ -17,7 +19,7 @@ const notices = (car: Racer, x: number): boolean => Math.abs(Math.sin(x * 12.989
 function dodgeDanger(car: Racer): number | null {
   for (const h of activeHazards()) {
     const gap = gapTo(h, car);
-    if (h.owner === car || h.hunting > 0 || gap < 0 || gap > 48 || !notices(car, h.progress)) continue;
+    if (h.owner === car || h.hunting > 0 || gap < 0 || gap > 48 * pace.now || !notices(car, h.progress)) continue;
     if (Math.abs(car.line - h.offset) < h.across + 1.6) return h.offset + (h.offset > 0 ? -1 : 1) * (h.across + 2.4);
   }
   for (const s of flying()) {
@@ -26,7 +28,7 @@ function dodgeDanger(car: Racer): number | null {
     const dz = s.z - car.z;
     const ahead = dx * Math.cos(car.heading) - dz * Math.sin(car.heading);
     const side = dx * Math.sin(car.heading) + dz * Math.cos(car.heading);
-    if (ahead > 0 && ahead < 36 && Math.abs(side) < 3.4) return car.offset - Math.sign(side || 1) * 4;
+    if (ahead > 0 && ahead < 36 * pace.now && Math.abs(side) < 3.4) return car.offset - Math.sign(side || 1) * 4;
   }
   return null;
 }
@@ -56,9 +58,11 @@ function pickLine(car: Racer, dt: number): void {
     if (ahead < -3 || ahead > 14 || Math.abs(side) > CAR_GAP) continue;
     push += (side >= 0 ? 1 : -1) * (CAR_GAP - Math.abs(side));
   }
-  const wanted = escape ?? (push === 0 ? upTheWall(car) ?? car.lane : car.offset + push * 2);
+  const bend = car.hunter ? inside(car) : { line: 0, strong: 0 };
+  const own = car.lane + (bend.line - car.lane) * bend.strong;
+  const wanted = escape ?? (push === 0 ? upTheWall(car) ?? own : car.offset + push * 2);
   const [low, high] = [0, 14 + car.speed * 0.5].map((ahead) => edgesAt(car.progress + ahead)).reduce(([a, b], [c, d]) => [Math.max(a, c), Math.min(b, d)] as const);
-  car.line += (clamp(wanted, low + 3, high - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : 0.7, dt);
+  car.line += (clamp(wanted, low + 3, high - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : car.hunter ? 1.5 : 0.7, dt);
 }
 
 const DECIDES = 45; // metres before a fork where a rival makes up its mind
@@ -73,7 +77,10 @@ function pickRoute(car: Racer, dt: number): void {
   for (let i = 1; i < routeCount(); i++) {
     const before = routeInfo(i).from - (((car.progress % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH);
     const step = car.speed * dt;
-    if (before <= DECIDES && before > DECIDES - step && Math.random() < routeInfo(i).lure) car.detour = i;
+    if (before <= DECIDES && before > DECIDES - step ) {
+      if (car.hunter) car.detour = freeRoad(car, i);
+      else if (Math.random() < routeInfo(i).lure) car.detour = i;
+    }
   }
 }
 

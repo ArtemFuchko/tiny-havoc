@@ -1,5 +1,6 @@
 import { sound } from '../audio/sounds';
 import { sparkle } from '../core/fx';
+import { pace } from '../core/pace';
 import { flashSwap, slowDown } from '../core/screen';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
@@ -8,7 +9,7 @@ import { RACE } from '../maps/track';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, hit, spin } from './damage';
 import { spillOil } from './hazards';
-import { HOMING_RANGE, throwMine, shootHoming, shootStraight } from './projectiles';
+import { homingRange, throwMine, shootHoming, shootStraight } from './projectiles';
 import { callStrike } from './strike';
 
 export const MAX_CHARGES = 3;
@@ -38,7 +39,7 @@ function straight(car: Racer, kind: 'plasma' | 'spikes' | 'tyre' | 'ball'): bool
 }
 
 function homing(car: Racer, kind: 'heart' | 'rocket'): boolean {
-  const target = nearestAhead(car, HOMING_RANGE);
+  const target = nearestAhead(car, homingRange());
   if (target) shootHoming(car, kind, target);
   else shootStraight(car, kind);
   sound(kind, car);
@@ -94,7 +95,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     return true;
   },
   harpoon(car) {
-    const target = nearestAhead(car, HOMING_RANGE);
+    const target = nearestAhead(car, homingRange());
     if (!target) return false;
     shootHoming(car, 'harpoon', target, (caught, owner) => {
       if (caught.immune > 0 || caught.ram > 0 || blocks(caught)) return;
@@ -114,7 +115,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     return true;
   },
   hearts(car) {
-    const near = state.racers.filter((r) => r !== car && !r.finished && r.stun <= 0 && Math.abs(gap(car, r)) < 70).sort((a, b) => Math.abs(gap(car, a)) - Math.abs(gap(car, b))).slice(0, 3);
+    const near = state.racers.filter((r) => r !== car && !r.finished && r.stun <= 0 && Math.abs(gap(car, r)) < 70 * pace.now).sort((a, b) => Math.abs(gap(car, a)) - Math.abs(gap(car, b))).slice(0, 3);
     if (!near.length) return false;
     for (const r of near) {
       if (r.ram > 0 || blocks(r)) continue;

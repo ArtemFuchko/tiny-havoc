@@ -2,6 +2,7 @@ import type { Mesh } from 'three';
 import { sound } from '../audio/sounds';
 import { dust, explode, trail } from '../core/fx';
 import { angleDelta, clamp, damp } from '../core/math';
+import { pace } from '../core/pace';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
@@ -25,7 +26,8 @@ const STATS: Record<ShotKind, Stats> = {
   harpoon: { speed: 95, life: 2, reach: 2.8, color: '#ffffff', size: 0.5 },
   swap: { speed: 0, life: 6, reach: 3, color: '#b14bff', size: 2.6 },
 };
-export const HOMING_RANGE = 80;
+/** Metres at which missiles still find somebody: on a fast track everything is further apart. */
+export const homingRange = (): number => 80 * pace.now;
 const TALL = 2.6; // a car that jumps higher than this is missed
 const TOSS = { time: 0.55, high: 2.4, from: 2.6, back: 2.2, ahead: 9.5 }; // how the mace throws a mine over the cabin: seconds, metres; it starts behind and lands in front of the car
 
@@ -73,7 +75,7 @@ function aim(owner: Racer, angle: number): number {
   let result = angle;
   for (const r of state.racers) {
     const distance = Math.hypot(r.x - owner.x, r.z - owner.z);
-    if (r === owner || r.finished || distance > 75) continue;
+    if (r === owner || r.finished || distance > 75 * pace.now) continue;
     const off = angleDelta(angle, Math.atan2(-(r.z - owner.z), r.x - owner.x));
     if (Math.abs(off) >= best) continue;
     best = Math.abs(off);
@@ -87,11 +89,11 @@ export function shootStraight(owner: Racer, kind: ShotKind, turn = 0): void {
   const angle = turn === 0 ? aim(owner, owner.heading) : owner.heading + turn;
   const fx = Math.cos(angle);
   const fz = -Math.sin(angle);
-  const v = STATS[kind].speed;
+  const v = STATS[kind].speed * pace.now;
   launch(kind, owner, { x: owner.x + fx * 3.2, z: owner.z + fz * 3.2, vx: fx * v + owner.vx, vz: fz * v + owner.vz });
 }
 
-export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArrive: Shot['onArrive'] = null, speed = STATS[kind].speed + Math.max(20, owner.speed)): void {
+export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArrive: Shot['onArrive'] = null, speed = STATS[kind].speed * pace.now + Math.max(20, owner.speed)): void {
   launch(kind, owner, { target, speed, onArrive });
 }
 
