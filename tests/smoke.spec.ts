@@ -217,9 +217,9 @@ test('a computer needs no mouse', async ({ page }, info) => {
   await expect(page.locator('#help kbd').first()).toBeVisible();
   await page.keyboard.press('Space');
   await expect(page.locator('#help')).toBeHidden();
-  await page.keyboard.press('Digit3');
+  await page.keyboard.press('Digit4');
   await expect(page.locator('.town-thing.step')).toBeVisible();
-  await page.keyboard.press('Digit1');
+  await page.keyboard.press('Digit3');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#overlay')).toHaveAttribute('data-car', 'Cute'); // along the street
@@ -233,6 +233,30 @@ test('a computer needs no mouse', async ({ page }, info) => {
   await page.keyboard.press('Space');
   await expect(page.locator('#pause')).toBeHidden();
   expect((await snap(page)).running).toBe(true);
+});
+
+test('style and the hall of triumph', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => {
+    if (localStorage.getItem('tiny-havoc-medals')) return;
+    localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3 }));
+    localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Tank: { 'First Snow': { race: 7, hunt: 3 } } }));
+  });
+  await page.goto('/?car=tank&map=first');
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.locator('[data-tab=style]').click();
+  await expect(page.locator('#wardrobe')).toBeVisible();
+  await page.locator('#options .option').nth(3).click();
+  await expect(page.locator('#options .option').nth(3)).toHaveClass(/active/);
+  await expect(page.locator('[data-tab=hall]')).toHaveClass(/waiting/);
+  await page.locator('[data-tab=hall]').click();
+  await expect(page.locator('#info .statue')).toHaveText('Wooden statue');
+  await expect(page.locator('[data-tab=hall]')).not.toHaveClass(/waiting/, { timeout: SLOW * 2 }); // unveiled
+  await page.locator('#next').click();
+  await expect(page.locator('#info .statue')).toHaveText('A statue waits under the cloth');
+  await page.locator('[data-tab=town]').click();
+  await expect(page.locator('#overlay')).toHaveAttribute('data-open', 'town');
 });
 
 test('a track drawn on the desk can be raced', async ({ page }, info) => {

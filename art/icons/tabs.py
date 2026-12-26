@@ -114,4 +114,47 @@ def stickers():
     flat('heart', rounded(star(.80, .42), .12), .05, .08, amber, fold, front, **k)
 
 
-TOYS = {'maps': track, 'paint': paint_bucket, 'stickers': stickers, 'home': house}
+def style():
+    """The bucket of paint wears a big star: colours and stickers live on one tab."""
+    paint_bucket()
+    k = dict(node='paint', bevel=0, sharp=60)
+    paper = lacquer('white', '#fffdf6', rough=.35, edge=0, wear=0, scratch=0, dirt=0, tone=.04, shade=.8, shadow='#8a84a8')
+    red = lacquer('star_red', '#ff3d2e', rough=.2, edge=0, wear=0, scratch=0, dirt=0, tone=.10)
+    amber = lacquer('amber', '#ffc21c', rough=.2, edge=0, wear=0, scratch=0, dirt=0, tone=.06)
+    front = place((1.44, -.62, .62), (0, 0, -9)) @ place((0, 0, 0), (90, 0, 90)) @ place((0, 0, 0), (0, 0, 10))
+    flat('star', rounded(star(1.22, .70), .22), -.04, .04, paper, m=front, **k)
+    flat('star', rounded(star(.98, .52), .15), .03, .07, red, m=front, **k)
+    flat('heart', rounded(star(.54, .28), .08), .06, .10, amber, m=front, **k)
+
+
+def hall():
+    """A golden car on a plinth: the statues of the hall of triumph."""
+    k = dict(node='hall')
+    up = dict(axis=(0, 0, 1), seg=44, sharp=40, **k)
+    marble = lacquer('marble', '#f2ecff', rough=.3, edge=.8, edge_color='#ffffff', shadow='#8a7fb8')
+    velvet = lacquer('velvet', '#d8202e', rough=.5, edge=.6, edge_color='#ff8a80')
+    gold_ = gold('statue', '#ffc02a', wear=0)
+    lathe('step', [(0, .0001), (0, 1.86), (.10, 1.92), (.34, 1.92), (.42, 1.84), (.42, .0001)], marble, **up)
+    lathe('drum', [(.42, 1.52), (.52, 1.46), (1.06, 1.46), (1.16, 1.56), (1.16, .0001)], velvet, **up)
+    lathe('rim', [(1.10, 1.50), (1.12, 1.72), (1.20, 1.78), (1.34, 1.78), (1.40, 1.70), (1.40, .0001)], marble, **up)
+    ring('band', (0, 0, .74), (0, 0, 1), 1.48, .09, gold_, seg=44, sides=10, **k)
+    m = place((0, 0, 1.44), (0, 0, 62), (1.06,) * 3)
+    at = lambda x, y, z: m @ V(x, y, z)
+    hull('body', [at(x, s * w, z) for x, w, z in ((-1.5, .62, .42), (-1.56, .66, .78), (-1.2, .66, .98), (.35, .70, .96), (1.28, .64, .72), (1.56, .56, .52), (1.5, .52, .34), (-1.4, .56, .34)) for s in (-1, 1)], gold_, bevel=.12, seg=3, **k)
+    hull('cabin', [at(x, s * w, z) for x, w, z in ((-.98, .56, .92), (.48, .56, .92), (.10, .42, 1.46), (-.72, .42, 1.46)) for s in (-1, 1)], gold_, bevel=.10, seg=3, **k)
+    dark_ = lacquer('glass', '#7a3f0a', rough=.15, edge=0, wear=0, scratch=0, dirt=0, tone=.1)
+    for s in (-1, 1):
+        plate('window', [at(-.70, s * .53, 1.00), at(.26, s * .53, 1.00), at(.02, s * .455, 1.34), at(-.62, s * .455, 1.34)], dark_, thick=.05, direction=m.to_3x3() @ V(0, s, .25), **k)
+        for x, r in ((-.95, .46), (.92, .42)):
+            cyl('wheel', at(x, s * .52, r), at(x, s * .90, r), r, gold('tyre', '#d98a14', wear=0), seg=28, bevel=.07, **k)
+            cyl('hub', at(x, s * .88, r), at(x, s * .95, r), r * .48, gold_, seg=20, bevel=.03, **k)
+    plate('shield', [at(.40, -.52, .98), at(.40, .52, .98), at(.14, .40, 1.36), at(.14, -.40, 1.36)], dark_, thick=.05, direction=m.to_3x3() @ V(1, 0, .6), **k)
+    hull('wing', [at(x, s * .72, z) for x, z in ((-1.75, 1.36), (-1.20, 1.28), (-1.20, 1.36), (-1.75, 1.46)) for s in (-1, 1)], gold_, bevel=.03, **k)
+    for s in (-1, 1):
+        beam('post', at(-1.42, s * .4, .92), at(-1.45, s * .4, 1.34), .12, .08, gold_, bevel=.02, **k)
+    pts = rounded(star(.50, .25), .06)
+    front = place((1.50, 0, .78), (0, 0, 0)) @ place((0, 0, 0), (90, 0, 90))
+    flat('badge', pts, -.03, .05, gold_, m=front, node='hall', bevel=0, sharp=60)
+
+
+TOYS = {'maps': track, 'style': style, 'hall': hall, 'home': house}

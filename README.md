@@ -133,9 +133,13 @@ The menu is a place: a toy town with streets, seen from above. Every car has its
 
 A new player goes straight into a race on First Snow. One line at a time tells what to do, rivals are slower and the super is nearly full. After it a present waits, whatever the place was, and stands on the plot at once. The first five races bring one each, later every third race and the first one of every day.
 
-## Paint and stickers
+## The hall of triumph
 
-Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Stars come from race results, hits, tasks and boxes and are saved in the browser.
+The first button of the menu. Every world has a room there, every car a statue in it: under a cloth at first, wooden from 5 medals of this car in this world, bronze from 20, silver from 40, golden with all 60. When a statue is ready the button gets a red dot and the results a way to it: the car drives in and pulls off the cloth. Only what is won stands in the room, and there are no numbers.
+
+## Style: paint and stickers
+
+One screen for both: the car in the middle, paint below it, stickers beside it. Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Stars come from race results, hits, tasks and boxes and are saved in the browser.
 
 **Stickers**: 245 of them in 28 packs, all drawn in code. In the shop and in the surprise boxes they are 3D toys made from the same drawing, on a car they are printed flat. Eight packs of 15 follow the cars, but every sticker fits every car; 30 classics; 19 themes of 5 (holidays, seasons, space, rock, dinosaurs and so on). A tap tries a sticker on, buying is a separate button.
 
@@ -203,7 +207,7 @@ Every time the game opens, the car and one of the open tracks are dealt at rando
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs from top to bottom, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
 
 Next: a third world; music; records of friends; CrazyGames release.
 
@@ -227,6 +231,7 @@ src/
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
   career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
+  hall/      the hall of triumph: its room, statues and how a new one is unveiled
   town/      the town of garages: its streets, plots, land, things and where they may stand, camera
   builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map

@@ -53,6 +53,8 @@
 #gains li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 7px; padding: 1px 10px 2px 5px; border: 3px solid var(--ink); border-radius: 11px; background: var(--paper); color: var(--ink); font-size: clamp(12px, 3.7vh, 17px); animation: appear .35s ease-out 1.5s both; }
 #gains li img { width: clamp(28px, 9vh, 44px); margin: -4px 0; }
 #gains p { text-align: right; font-size: clamp(13px, 3.8vh, 18px); paint-order: stroke fill; -webkit-text-stroke: .24em var(--ink); }
+#gains [data-hall] { --h: clamp(48px, 14.5vh, 78px); --text: .36; grid-template: 1fr / auto auto; justify-content: center; gap: .3em; margin: 8px 0 0 auto; }
+#gains [data-hall] img { height: calc(var(--h) * .78); }
 
 /* A box on the whole screen */
 #gift { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3vh 0 max(2vh, var(--safe-bottom)); overflow: hidden; background: radial-gradient(circle at 50% 46%, #a45cff, #4a14a0 45%, #1d0a45); }

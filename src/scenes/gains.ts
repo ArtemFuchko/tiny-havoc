@@ -1,8 +1,10 @@
 import { LEAGUES, giveCups, leagueAt, type Gain } from '../career/cups';
 import { countGift } from '../career/gifts';
 import { goalsOf, medalsOf } from '../career/medals';
+import { unveilings } from '../career/hall';
 import { countWeek, eventNow } from '../career/week';
 import { TASK_COINS, countRace, type Deeds, type News } from '../career/tasks';
+import { worldOf } from '../career/worlds';
 import { payCoins } from '../garage/profile';
 import { plan } from '../maps/track';
 import { countHits } from '../town/plots';
@@ -46,5 +48,14 @@ export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
   const present = countGift(deeds.car);
   const top = !deeds.own && countHits(deeds.car, deeds.hits) ? topOf(deeds.car).name : '';
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
-  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present, event, top);
+  const world = worldOf(plan);
+  const statue = world && unveilings(world).includes(deeds.car) ? `<button class="plate long" data-hall>${iconImage(`trophy_${world.id}`)}<span>NEW STATUE</span></button>` : '';
+  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present, event, top) + statue;
+}
+
+/** A statue that waits to be unveiled leads straight to the hall. */
+export function bindGains(onHall: () => void): void {
+  el('#gains').addEventListener('click', ({ target }) => {
+    if ((target as Element).closest('[data-hall]')) onHall();
+  });
 }

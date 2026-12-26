@@ -57,7 +57,7 @@
 <button id="pause-button" class="knob" aria-label="Pause"><i class="icon pause"></i></button>
 
 <section id="overlay" class="hidden">
-  <header>
+  <header class="top">
     <h1 id="logo" aria-label="Tiny Havoc"></h1>
     <button id="league-button" aria-label="League and tasks"></button>
     <span class="wallet"><i class="coin"></i><b id="coins">0</b></span>
@@ -67,24 +67,25 @@
   </header>
   <div id="signs"></div>
   <nav class="tabs">
+    <button data-tab="hall"></button>
     <button data-tab="town"></button>
     <button data-tab="cars"></button>
     <button data-tab="maps"></button>
     <button data-tab="home" data-name="GARAGE"></button>
-    <button data-tab="paint"></button>
-    <button data-tab="stickers"></button>
+    <button data-tab="style"></button>
   </nav>
   <button id="previous" class="knob arrow" tabindex="-1" aria-label="Previous car"></button>
   <button id="next" class="knob arrow right" tabindex="-1" aria-label="Next car"></button>
+  <aside id="wardrobe" class="card">
+    <div class="spots">
+      <button class="plate small-plate" data-spot="hood">HOOD</button>
+      <button class="plate small-plate" data-spot="doors">DOORS</button>
+    </div>
+    <div id="packs"></div>
+    <div id="stickers"></div>
+  </aside>
   <aside id="info" class="card"></aside>
   <div class="shelf">
-    <div id="shop">
-      <div class="spots">
-        <button class="plate small-plate" data-spot="hood">HOOD</button>
-        <button class="plate small-plate" data-spot="doors">DOORS</button>
-      </div>
-      <div id="packs"></div>
-    </div>
     <div id="shelves"></div>
     <div id="options"></div>
   </div>
@@ -93,7 +94,7 @@
 
 <section id="world" class="hidden">
   <div id="world-land"><div id="world-places"></div></div>
-  <header>
+  <header class="top">
     <button id="world-back" class="knob" aria-label="Back to the garage"></button>
     <button class="knob arrow turn left" aria-label="Previous world"></button>
     <h1 id="world-name"></h1>

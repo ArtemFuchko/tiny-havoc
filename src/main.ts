@@ -24,10 +24,11 @@ import { mapReady, openMap } from './maps/circuit';
 import { DESK } from './maps/plans/desk';
 import { WINTER } from './maps/plans/winter';
 import { updateWorld } from './maps/world';
-import { buildMenu, chooseMap, closeMenu, fetchTrack, menuReady, nudgeMenu, openGarage, openMenu, selectedCar, selectedMap, selectedName } from './scenes/menu';
+import { buildMenu, chooseMap, closeMenu, fetchTrack, menuReady, nudgeMenu, openMenu, openPlace, selectedCar, selectedMap, selectedName } from './scenes/menu';
 import { bindWorld, chosenTrack, closeWorld, isWorldShown, openWorld } from './scenes/world';
 import { bindBuilder, drawWithKeys, isBuilding, nudge, openBuilder } from './scenes/builder';
 import { builderPicture } from './scenes/builderView';
+import { bindGains } from './scenes/gains';
 import { bindGifts, openGifts } from './scenes/gift';
 import { bindLeague } from './scenes/league';
 import { bindPause, isPaused } from './scenes/pause';
@@ -38,6 +39,7 @@ import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
+import { updateHall } from './hall/room';
 import { updateSigns } from './scenes/signs';
 import { carryOn } from './scenes/townFingers';
 import { updateTown } from './town/town';
@@ -109,8 +111,12 @@ const toMenu = (): void => {
 /** After a race the world with its new medals comes first, the town lies behind it. */
 const toMap = (): void => {
   toMenu();
-  if (career.races === 1) openGarage(); // the first present stands there
+  if (career.races === 1) openPlace('home'); // the first present stands there
   else toWorld();
+};
+const toHall = (): void => {
+  toMenu();
+  openPlace('hall');
 };
 /** On to the next mode, or over the map of the world to the next track. */
 const onward = ({ track, mode }: Step): void => {
@@ -126,6 +132,7 @@ const onward = ({ track, mode }: Step): void => {
   void race();
 };
 bindResults((step) => openGifts(() => onward(step)), () => openGifts(again), () => openGifts(toMap));
+bindGains(() => openGifts(toHall));
 bindPause(again, toMap);
 bindGifts();
 bindLeague(() => openGifts(openMenu));
@@ -151,6 +158,7 @@ startLoop((dt, real) => {
   updateTown(dt);
   carryOn(dt);
   updateView(dt);
+  updateHall(dt);
   updateSigns();
   updateRace(dt, real);
   render();
