@@ -27,9 +27,8 @@ import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stick
 import { nudgeThing, onPlot, onShelf } from './townFingers';
 import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townTab';
 
-type Tab = 'home' | 'maps' | 'cars' | 'paint' | 'stickers';
+type Tab = 'home' | 'maps' | 'cars' | 'paint' | 'stickers' | 'town'; // the last one shows all garages at once
 let tab: Tab = 'cars';
-let whole = false; // the whole town is in sight, not one garage
 let selected = dealtCar();
 let map = dealtMap();
 let onBuild: (track: TrackPlan | null) => void = () => undefined;
@@ -57,7 +56,7 @@ function ride(step: number): void {
   pickNamed(ORDER[(at + step + ORDER.length) % ORDER.length] ?? spec().name);
 }
 function pickNamed(name: string): void {
-  whole = false;
+  if (tab === 'town') tab = 'cars';
   pickCar(SPECS.findIndex((s) => s.name === name));
   refresh();
 }
@@ -114,22 +113,21 @@ function refresh(): void {
   if (tab !== 'home') leaveTownTab();
   showTown(tab !== 'maps');
   if (tab === 'home') openTownTab(spec().name);
-  else if (tab === 'cars') {
+  else if (tab === 'cars' || tab === 'town') {
     visit(spec().name);
-    lookAt(spec().name, whole ? 'town' : 'plot', FLOOR);
+    lookAt(spec().name, tab === 'town' ? 'town' : 'plot', FLOOR);
   } else {
     if (tab !== 'maps') visit(spec().name, false, -1, true);
     stopLooking();
   }
   dress(spec().name);
-  const lists: Record<Tab, () => HTMLElement[]> = { home: () => townOptions(spec().name, refresh), maps: () => mapOptions(map, pickMap, onBuild), cars: () => [], paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
+  const lists: Record<Tab, () => HTMLElement[]> = { home: () => townOptions(spec().name, refresh), maps: () => mapOptions(map, pickMap, onBuild), cars: () => [], town: () => [], paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
   if (tab !== 'stickers') {
     stopTrying();
     el('#info').innerHTML = tab === 'cars' ? carCard(spec(), nuts(spec().name), `${cupImage(league())}${cupsOf(spec().name)}`) : tab === 'maps' ? mapCard(map) : '';
   }
   Object.assign(el('#overlay').dataset, { open: tab, car: spec().name });
-  el('#overlay').classList.toggle('whole', tab === 'cars' && whole);
-  if (tab === 'cars' && whole) showSigns(spec().name, pickNamed);
+  if (tab === 'town') showSigns(spec().name, pickNamed);
   else hideSigns();
   fillShelf(lists[tab]());
   el('#coins').textContent = String(coins());
@@ -162,11 +160,6 @@ export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof 
   bindShop(refresh);
   el('#previous').onclick = () => ride(-1);
   el('#next').onclick = () => ride(1);
-  el('#whole').append(picture(tabToy('maps', '')));
-  el('#whole').onclick = () => {
-    whole = !whole;
-    refresh();
-  };
   const home = (): boolean => tab === 'home';
   bindShelf(el('#options'), { take: (...pull) => home() && onShelf.take(...pull), move: (...at) => home() && onShelf.move(...at), back: () => home() && onShelf.back() });
   bindGestures(el('#game'), () => isLooking() && !el('#overlay').classList.contains('hidden'), {
@@ -193,14 +186,14 @@ export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof 
 function tapTown(px: number, py: number): void {
   const { x, z } = pointed(px, py, 1.5);
   const lot = lots().find((l) => Math.abs(l.x - x) < 11 && z > l.z - 10 && z < l.z + frontOf(landOf(l.car)) + 2);
-  if (lot && (whole || lot.car !== spec().name)) pickNamed(lot.car);
+  if (lot && (tab === 'town' || lot.car !== spec().name)) pickNamed(lot.car);
 }
 
 /** The arrow keys move a thing on the plot or ride from garage to garage. */
 export function nudgeMenu(x: number, y: number): boolean {
   if (el('#overlay').classList.contains('hidden')) return false;
   if (tab === 'home') return nudgeThing(x, y);
-  if (tab !== 'cars' || !x) return false;
+  if ((tab !== 'cars' && tab !== 'town') || !x) return false;
   ride(x);
   return true;
 }

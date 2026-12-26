@@ -18,7 +18,7 @@ const SCREENS: readonly Screen[] = [
   { id: '#result', main: '#again', back: '#menu', keys: { KeyQ: '#menu' } },
   { id: '#builder', main: '#builder-acts .main', back: '[data-act=cancel], #builder-back', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]' } },
   { id: '#world', main: '#go', first: '.pad.active', back: '#world-back' },
-  { id: '#overlay', main: '#info .main, #start', first: '#options .active, #options .town-thing', back: '[data-act=away]', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]', KeyM: '#whole', KeyB: '.build', Digit1: '[data-tab=cars]', Digit2: '[data-tab=maps]', Digit3: '[data-tab=home]', Digit4: '[data-tab=paint]', Digit5: '[data-tab=stickers]' } },
+  { id: '#overlay', main: '#info .main, #start', first: '#options .active, #options .town-thing', back: '[data-act=away]', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]', KeyM: '[data-tab=town]', KeyB: '.build', Digit1: '[data-tab=cars]', Digit2: '[data-tab=maps]', Digit3: '[data-tab=home]', Digit4: '[data-tab=paint]', Digit5: '[data-tab=stickers]' } },
 ];
 const OPENS = '[data-tab], .option:not(.build, .thing, .town-thing), .pad:not(.locked), .mode:not(.locked)'; // open as soon as they are reached
 const FINGERS_OFF = 900; // milliseconds after a screen has opened: whoever still hammers on SPACE to shoot must not press anything

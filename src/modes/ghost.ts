@@ -1,4 +1,4 @@
-import { type Material, Mesh, MeshBasicMaterial } from 'three';
+import { type Material, Mesh } from 'three';
 import { goalsOf, medalsOf } from '../career/medals';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
@@ -6,12 +6,12 @@ import type { Racer } from '../core/types';
 import { lift } from '../maps/stunts';
 import { RACE, headingAt, plan, pointAt } from '../maps/track';
 import { createModel, type CarModel } from '../vehicles/model';
+import { fadeGhost, ghostEdge, ghostSkin } from './ghostLook';
 
-// The see-through car of the ghost mode: the player's own best drive, or before there is one a steady drive in the time of the next medal.
+// The glowing car of the ghost mode: the player's own best drive, or before there is one a steady drive in the time of the next medal.
 interface Drive { time: number; path: number[] } // metres and offset ten times a second, both in decimetres
 const EVERY = 0.1;
 const START = 3.5; // seconds a steady drive needs to be at full speed
-const look = new MeshBasicMaterial({ color: '#8fe4ff', transparent: true, opacity: 0.38, depthWrite: false });
 
 const keyOf = (car: string, track: string): string => `tiny-havoc-ghost-${car}-${track}`;
 export function bestDrive(car: string, track: string): Drive | null {
@@ -25,6 +25,7 @@ export function bestDrive(car: string, track: string): Drive | null {
 let body: CarModel | null = null;
 let drive: Drive | null = null;
 let steady = 0;
+let spot = { x: 0, z: 0 }; // on the flat map, also in a loop
 let record: number[] = [];
 
 /** A steady drive over the whole track in `steady` seconds. */
@@ -43,13 +44,19 @@ export function startGhost(player: Racer): void {
   drive = best && (!next || best.time < next.need) ? best : null;
   steady = next?.need ?? best?.time ?? 60;
   const model = createModel(player.spec);
-  model.root.traverse((o) => {
-    if (!(o instanceof Mesh)) return;
-    const paint = o.material as Material;
-    if (paint.transparent) o.visible = false;
-    else o.material = look;
-    o.castShadow = false;
-  });
+  const parts: Mesh[] = [];
+  model.root.traverse((o) => void (o instanceof Mesh && parts.push(o)));
+  for (const part of parts) {
+    part.castShadow = false;
+    if ((part.material as Material).transparent) {
+      part.visible = false;
+      continue;
+    }
+    part.material = ghostSkin;
+    const edge = new Mesh(part.geometry, ghostEdge);
+    edge.frustumCulled = false;
+    part.add(edge);
+  }
   scene.add(model.root);
   body = model;
   updateGhost(player);
@@ -64,11 +71,18 @@ export function updateGhost(player: Racer): void {
   const metres = drive ? step(i, 0) + (step(i + 1, 0) - step(i, 0)) * (at - i) : paced(state.elapsed);
   const offset = drive ? step(i, 1) + (step(i + 1, 1) - step(i, 1)) * (at - i) : 0;
   const p = pointAt(metres);
-  body.root.visible = metres < RACE + 30 && Math.abs(metres - player.progress) > 3.5;
-  body.root.position.set(p.x - p.tz * offset, p.y + 0.02, p.z + p.tx * offset);
+  // Next to the player it fades, otherwise it would hide the own car.
+  const seen = Math.min(1, (Math.hypot(metres - player.progress, offset - player.offset) - 2.5) / 3);
+  body.root.visible = metres < RACE + 30 && seen > 0;
+  fadeGhost(seen);
+  spot = { x: p.x - p.tz * offset, z: p.z + p.tx * offset };
+  body.root.position.set(spot.x, p.y + 0.02, spot.z);
   body.root.rotation.set(0, headingAt(metres), Math.atan(p.slope));
   lift(body.root, metres);
 }
+
+/** Where it drives, for the map. */
+export const ghostSpot = (): { x: number; z: number } | null => (body ? spot : null);
 
 /** Keeps the drive if it is the best one so far. */
 export function keepDrive(player: Racer): boolean {

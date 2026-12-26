@@ -3,9 +3,8 @@
 #overlay > *, #shelves button { pointer-events: auto; }
 #overlay .shelf { pointer-events: none; }
 #overlay .shelf > * { pointer-events: auto; }
-#overlay[data-open=cars], #overlay[data-open=home] { background: linear-gradient(#1d1c2660, #0000 20%, #0000 74%, #1d1c2670); }
-#overlay:not([data-open=cars]) #whole { display: none; }
-#overlay.whole :is(#previous, #next, #info) { display: none !important; }
+#overlay:is([data-open=cars], [data-open=home], [data-open=town]) { background: linear-gradient(#1d1c2660, #0000 20%, #0000 74%, #1d1c2670); }
+#overlay[data-open=town] #info { display: none; }
 #overlay.holding #start { display: none; }
 
 #signs { position: absolute; inset: 0; pointer-events: none !important; }
@@ -14,10 +13,6 @@
 .sign > img { grid-row: 1 / 3; width: clamp(30px, 9.6vh, 52px); height: clamp(30px, 9.6vh, 52px); object-fit: contain; }
 .sign .nuts { margin: 0; justify-self: start; }
 .sign.active { background: var(--yellow); }
-
-#whole { position: absolute; left: calc(var(--safe-x) + var(--side) + 10px); bottom: var(--safe-bottom); width: clamp(48px, 15vh, 84px); height: clamp(48px, 15vh, 84px); transition: transform .1s; }
-#whole img { width: 100%; height: 100%; }
-#whole:active { transform: scale(.94); }
 
 .nuts { display: inline-flex; vertical-align: -.18em; margin-left: .1em; }
 .nuts img { width: .92em; height: .92em; margin-right: -.08em; }

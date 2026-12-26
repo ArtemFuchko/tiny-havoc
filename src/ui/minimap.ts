@@ -1,6 +1,7 @@
 import { standings } from '../core/state';
-import type { Racer } from '../core/types';
 import { TRACK_LENGTH, plan as map, pointAt, routeCount, routeInfo } from '../maps/track';
+import { ghostSpot } from '../modes/ghost';
+import { GHOST_COLOUR } from '../modes/ghostLook';
 import { flying } from '../weapons/projectiles';
 import { el } from './dom';
 
@@ -56,10 +57,10 @@ function drawRoad(c: CanvasRenderingContext2D, { outline, shortcuts, at }: Plan)
   c.fillRect(x - 4, y - 14, 8, 28);
 }
 
-function drawRival(c: CanvasRenderingContext2D, x: number, y: number, car: Racer, place: string): void {
+function drawRival(c: CanvasRenderingContext2D, x: number, y: number, color: string, place: string): void {
   c.beginPath();
   c.arc(x, y, DOT, 0, Math.PI * 2);
-  c.fillStyle = car.spec.color;
+  c.fillStyle = color;
   c.fill();
   c.lineWidth = 5;
   c.strokeStyle = INK;
@@ -119,12 +120,14 @@ export function drawMinimap(): void {
   drawRoad(c, plan);
   const blink = performance.now() % 700 < 450;
   for (const { kind, owner, x, z } of flying()) if (kind === 'mine' && owner.isPlayer && blink) drawMine(c, ...plan.at(x, z));
+  const ghost = ghostSpot();
+  if (ghost) drawRival(c, ...plan.at(ghost.x, ghost.z), GHOST_COLOUR, '');
   const order = standings();
   const numbers = canvas.clientWidth >= NUMBERS_FROM;
   // Leaders lie on top of the others, the player on top of everybody.
   for (let i = order.length - 1; i >= 0; i--) {
-    const car = order[i] as Racer;
-    if (!car.isPlayer && !car.out) drawRival(c, ...plan.at(car.x, car.z), car, numbers ? String(i + 1) : '');
+    const car = order[i] as (typeof order)[number];
+    if (!car.isPlayer && !car.out) drawRival(c, ...plan.at(car.x, car.z), car.spec.color, numbers ? String(i + 1) : '');
   }
   const player = order.find((car) => car.isPlayer);
   if (player) drawPlayer(c, ...plan.at(player.x, player.z), player.heading);
