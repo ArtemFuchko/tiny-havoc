@@ -14,6 +14,7 @@ export const screen = {
 };
 
 const CRUISE = 0.3; // share of the blur at the usual top speed
+const DRAFTED = 0.72; // ... while the air behind another car pulls: the first speed lines appear
 const SWAP_TIME = 0.7;
 const FROST_TIME = 2.6;
 /** Moments when time almost stands still: its speed at the slowest, then real seconds: until it is slow, how long it stays, until it is back, and the pause before the next one. */
@@ -61,7 +62,7 @@ export function raceTime(dt: number, real: number): number {
 }
 
 export function updateScreen(car: Racer, dt: number): void {
-  const rush = isBoosting(car) ? 1 : screen.slow > 0 ? 0.7 : car.speed > car.top * 0.96 && !car.air ? CRUISE : 0;
+  const rush = isBoosting(car) ? 1 : screen.slow > 0 ? 0.7 : car.draft > 0.5 && car.stun <= 0 ? DRAFTED : car.speed > car.top * 0.96 && !car.air ? CRUISE : 0;
   screen.rush += (rush - screen.rush) * damp(rush > screen.rush ? 6 : 4, dt);
   const grey = car.stun > 0.25 ? 1 : 0;
   screen.grey += (grey - screen.grey) * damp(grey ? 9 : 5, dt);

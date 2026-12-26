@@ -1,5 +1,4 @@
 import { Vector3 } from 'three';
-import { SKILLS, USUAL } from '../ai/skill';
 import { engineSound } from '../audio/engine';
 import { dull } from '../audio/mixer';
 import { sound } from '../audio/sounds';
@@ -7,7 +6,6 @@ import { admireCar, followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
-import { league } from '../career/cups';
 import { clearScreen, freeze, raceTime, screen, splash, updateScreen } from '../core/screen';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
@@ -30,7 +28,7 @@ import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
 import { countGains } from './gains';
-import { endLessons, isLesson, startLessons, updateLessons } from './lessons';
+import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { setGrid, stepRace } from './rules';
 
@@ -122,7 +120,7 @@ export function clearRace(): void {
 
 export function startRace(selected: number): void {
   clearRace();
-  state.rivals = SKILLS[league()] ?? USUAL;
+  state.rivals = rivalsNow();
   setGrid(SPECS[selected] ?? null);
   const { player } = state;
   if (!player) return;

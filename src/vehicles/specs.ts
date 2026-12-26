@@ -23,7 +23,7 @@ const FIRE = '#ff8a1e';
 export const SPECS: readonly CarSpec[] = [
   { name: 'Speedster', speed: 217.1, fast: 215.7, armor: 2, action: 'turbo', super: 'oil', color: '#d31a1c', flame: FIRE, height: 2.7 },
   { name: 'Tank', speed: 213.1, fast: 217.3, armor: 4, action: 'mine', super: 'ram', color: '#6f6064', flame: FIRE, height: 2.9 },
-  { name: 'Nightrider', speed: 222.9, fast: 222.8, armor: 2, action: 'plasma', super: 'swap', color: '#60269a', flame: '#c04dff', height: 2.4 },
+  { name: 'Nightrider', speed: 222.9, fast: 223.3, armor: 2, action: 'plasma', super: 'swap', color: '#60269a', flame: '#c04dff', height: 2.4 },
   { name: 'Drifter', speed: 224.7, fast: 225.4, armor: 2, action: 'tyre', super: 'carousel', color: '#e9e4ea', flame: '#ffb01e', height: 2.7 },
   { name: 'Pirate', speed: 224, fast: 223.6, armor: 3, action: 'ball', super: 'broadside', color: '#7a4a30', flame: FIRE, height: 4.1 },
   { name: 'Cute', speed: 221.2, fast: 220, armor: 2, action: 'heart', super: 'hearts', color: '#f9589f', flame: '#ff6ad0', height: 3.1 },

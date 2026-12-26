@@ -5,6 +5,7 @@ import { curled, edgesAt, stretchAt, tiltAt } from '../maps/curls';
 import { advance } from '../maps/stunts';
 import { TRACK_LENGTH, follow, headingAt, meet, onGrass, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
+import { PULL } from './slipstream';
 
 // Speeds and strengths at the usual pace, a fast track makes all of them greater.
 const BOOST_SPEED = 13; // added to the usual top speed
@@ -50,7 +51,7 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
 function accelerate(car: Racer, input: DriveInput, dt: number): void {
   if (car.air) return; // wheels have nothing to push against
   const boosting = isBoosting(car);
-  const limit = car.top + (boosting ? BOOST_SPEED * pace.now ** 0.4 : 0);
+  const limit = car.top * (1 + PULL * car.draft) + (boosting ? BOOST_SPEED * pace.now ** 0.4 : 0);
   if (input.throttle > 0 || boosting) {
     if (car.speed < limit) car.speed = Math.min(limit, car.speed + (boosting ? BOOST_ACCEL : ACCEL) * pace.now * dt);
     else car.speed += (limit - car.speed) * damp(1.6, dt);
