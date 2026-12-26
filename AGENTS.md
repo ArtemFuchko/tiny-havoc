@@ -60,7 +60,7 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - **Loops and walls.** The race is flat: `car.x`, `car.z`, `offset` and `progress` never leave the flat road, also in a loop. Whatever is drawn asks `real`, `above` or `lift` from `maps/stunts` for its real place, distances between cars ask `between`, steps forward ask `advance`. How far aside a car may go is `edgesAt`, never `WALL`.
 - A track of a world is drawn with `plans/pen`: `go`, `left`, `right`, `loop`, `jump`, `wall`, `home`. Roads stay 90 m apart, bends wider than 60 m, a loop needs level ground. Everything around it builds itself. After a change run `npm run balance -- 300 winter3` and look at `par`.
 - Worlds are out of doors under the open sky, no rooms. Everything that is seen comes from Blender (`art/`), also roads, walls and ground.
-- Medal goals are measured with bots: about every second race of a good driver gets them. The times of the ghost start where a clean drive along the middle ends: the last one needs the inside of the bends.
+- Medal goals are measured with bots: about every second race of a good driver gets them. The second time of the ghost is a clean drive along the middle, the last one needs the inside of the bends.
 - Nothing may assume a flat road: take the height from `car.y`, `car.road` or `pointAt().y`. A jump must be passable at 80% of the top speed of the slowest car; a fall costs about two seconds.
 - Effects on the screen never change the race and never hide the road ahead: they stay at the edges.
 - In a race on a phone the middle of the screen belongs to the road: the map stands at the left edge, place, way and medals go down the right one, below the buttons of Telegram (`--up`).
