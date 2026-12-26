@@ -157,6 +157,8 @@ None of them changes the race. Slow devices keep the blur for turbo only, the sl
 
 Done: three maps, Garage, Snowy street and School desk (road 26 m wide), jumps, falls and shortcuts, eight cars, combat, bots, garage, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
+While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
+
 Every time the game opens, the car and the map are dealt at random, never the same ones as last time. The player can still choose others.
 
 `?track=garage`, `?track=snowy` or `?track=school` opens a map directly, `?track=proving` opens a test track, `?car=tank` opens a car.

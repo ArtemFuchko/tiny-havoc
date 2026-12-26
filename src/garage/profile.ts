@@ -5,7 +5,7 @@ export interface Look { paint?: string; hood?: StickerId | null; doors?: Sticker
 export type Spot = 'hood' | 'doors';
 /** Where the buttons stand on a phone. */
 export type Layout = 'split' | 'left';
-interface Profile { layout: Layout; coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string; nextVideo: number }
+interface Profile { layout: Layout; coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string; nextVideo: number; tested: boolean }
 
 export const PAINTS = ['#dc1c17', '#ff7a10', '#ffc107', '#7cc51e', '#13884a', '#12a7b8', '#1257e6', '#6a1fd0', '#f73fa2', '#f2f0ea', '#8a8f9c', '#25242b'] as const;
 
@@ -13,14 +13,18 @@ const KEY = 'tiny-havoc';
 const PRIZES = [120, 90, 70, 55, 45, 35, 30, 25] as const;
 const HIT_BONUS = 5;
 
+/** Stars for trying everything while the game is being made, once in every browser. Goes away before the release. */
+const TEST_STARS = 10_000;
+
 /** Storage may be blocked inside an iframe; the game then simply forgets things after a reload. */
 function load(): Profile {
-  const fresh: Profile = { layout: 'split', coins: 100, owned: [], looks: {}, car: -1, map: '', nextVideo: 0 };
+  const found: Profile = { layout: 'split', coins: 100, owned: [], looks: {}, car: -1, map: '', nextVideo: 0, tested: false };
   try {
-    return { ...fresh, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>) };
+    Object.assign(found, JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>);
   } catch {
-    return fresh;
+    // Starts from the beginning.
   }
+  return found.tested ? found : { ...found, coins: Math.max(found.coins, TEST_STARS), tested: true };
 }
 
 const profile = load();

@@ -87,7 +87,7 @@ test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
   await expect(page.locator('#gift')).toBeHidden();
   const saved = await page.evaluate(() => [localStorage.getItem('tiny-havoc-career') ?? '', localStorage.getItem('tiny-havoc') ?? ''].map((text) => JSON.parse(text)));
   expect(saved[0].boxes).toBe(0);
-  expect(saved[1].coins > 100 || saved[1].owned.length === 1).toBe(true);
+  expect(saved[1].coins > 10_000 || saved[1].owned.length === 1).toBe(true);
 });
 
 test('stars repair the garage', async ({ page }, info) => {
@@ -96,7 +96,7 @@ test('stars repair the garage', async ({ page }, info) => {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.addInitScript(() => {
-    if (!localStorage.getItem('tiny-havoc')) localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 100 }));
+    if (!localStorage.getItem('tiny-havoc')) localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 100, tested: true }));
   });
   await page.goto('/?track=garage&car=tank');
   await expect(page.locator('[data-tab=home]')).toHaveClass(/waiting/, { timeout: SLOW });
