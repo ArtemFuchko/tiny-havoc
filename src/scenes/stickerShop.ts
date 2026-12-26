@@ -5,7 +5,7 @@ import { sound } from '../audio/sounds';
 import { el } from '../ui/dom';
 import { offerFor, payButton, watchButton } from './offer';
 
-// The sticker tab of the menu: packs, pictures, trying a sticker on and paying for it.
+// The right half of the STYLE tab: packs, pictures, trying a sticker on and paying for it. The paint is on the shelf below the car.
 const MINE = 'mine';
 let spot: Spot = 'hood';
 let pack = PACKS[0]?.id ?? MINE;
@@ -85,12 +85,19 @@ function offer(car: string, refresh: () => void): void {
   (card.lastElementChild as HTMLElement).append(watchButton('WATCH', 'short', { sticker: id }, refresh, got), payButton(`BUY<i class="coin"></i>${price}`, 'short', coins() >= price, buy));
 }
 
-/** Draws the tab and returns the pictures of the chosen pack. */
-export function stickerOptions(car: string, refresh: () => void): HTMLElement[] {
+let filled = '';
+/** Draws the packs and the pictures of the chosen one: what the player has comes first. The list stays where it was as long as the pack is the same. */
+export function fillStickers(car: string, refresh: () => void): void {
   packStrip(refresh);
   offer(car, refresh);
-  const ids = pack === MINE ? ownedStickers() : (PACKS.find(({ id }) => id === pack)?.stickers ?? []).map(([id]) => id);
-  return [option(null, car, refresh), ...ids.filter((id) => stickerOf(id)).map((id) => option(id, car, refresh))];
+  const all = pack === MINE ? ownedStickers() : (PACKS.find(({ id }) => id === pack)?.stickers ?? []).map(([id]) => id);
+  const ids = [...all.filter(owns), ...all.filter((id) => !owns(id))].filter((id) => stickerOf(id));
+  const list = el('#stickers');
+  const kept = filled === pack ? list.scrollTop : 0;
+  filled = pack;
+  list.replaceChildren(option(null, car, refresh), ...ids.map((id) => option(id, car, refresh)));
+  list.scrollTop = kept;
+  if (trying) list.querySelector('.active')?.scrollIntoView({ block: 'nearest' }); // the offer covers the lower rows
 }
 
 export function bindShop(refresh: () => void): void {

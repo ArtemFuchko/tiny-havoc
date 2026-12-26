@@ -47,5 +47,5 @@
 .option.town-thing.owned .price { color: #fff; }
 .option .step { position: absolute; left: 5px; top: 3px; font-size: clamp(11px, 3.1vh, 15px); font-weight: 800; font-style: italic; color: var(--ink); }
 
-[data-tab=home].waiting span::after { content: ''; position: absolute; right: -4px; top: calc(var(--w) * -.86); width: 15px; height: 15px; border: 3px solid var(--ink); border-radius: 50%; background: #ff3b2c; animation: poke 1s ease-in-out infinite alternate; }
+[data-tab].waiting span::after { content: ''; position: absolute; right: -4px; top: calc(var(--w) * -.86); width: 15px; height: 15px; border: 3px solid var(--ink); border-radius: 50%; background: #ff3b2c; animation: poke 1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { [data-tab=home].waiting span::after { animation: none; } }

@@ -1,6 +1,9 @@
 import { BUILDING } from '../builder/store';
 import { cupsOf, league } from '../career/cups';
-import { PAINTS, changeLook, coins, lookOf, rememberCar, rememberMap } from '../garage/profile';
+import { anyUnveiling } from '../career/hall';
+import { coins, rememberCar, rememberMap } from '../garage/profile';
+import { closeHall, isHall } from '../hall/room';
+import { endUnveiling } from '../hall/unveil';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { ORDER, lots } from '../town/layout';
@@ -11,7 +14,6 @@ import { isLooking, lookAt, pointed, stopLooking, turnView } from '../town/view'
 import { el } from '../ui/dom';
 import { bindGestures } from '../ui/gestures';
 import { carCard, mapCard } from '../ui/infoCard';
-import { named, option } from '../ui/option';
 import { bindShelf } from '../ui/shelf';
 import { dress } from '../ui/skins/dress';
 import { logo, picture, tabToy } from '../ui/thumbs';
@@ -19,26 +21,26 @@ import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { buildPickups } from '../weapons/pickups';
 import { dealtCar, dealtMap } from './deal';
+import { leaveHallTab, openHallTab } from './hallTab';
 import { cupImage, drawLeagueButton } from './league';
 import { mapOptions } from './mapShelf';
+import { paintOptions } from './paintShelf';
 import { closeShowroom, showCar } from './showroom';
 import { hideSigns, showSigns } from './signs';
-import { bindShop, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
+import { bindShop, fillStickers, shopSpot, stopTrying, wearing } from './stickerShop';
 import { nudgeThing, onPlot, onShelf } from './townFingers';
 import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townTab';
 
-type Tab = 'home' | 'maps' | 'cars' | 'paint' | 'stickers' | 'town'; // the last one shows all garages at once
+type Tab = 'home' | 'maps' | 'cars' | 'style' | 'town' | 'hall'; // `town` shows all garages at once, `style` has paint and stickers
 let tab: Tab = 'cars';
 let selected = dealtCar();
 let map = dealtMap();
+const SWIPE = 46; // pixels a finger slides in the hall for the next car
+let swiped = 0;
 let onBuild: (track: TrackPlan | null) => void = () => undefined;
 
 const spec = (): CarSpec => SPECS[selected] as CarSpec;
 
-const picks = (onPick: () => void) => (): void => {
-  onPick();
-  refresh();
-};
 const pickMap = (plan: TrackPlan): void => {
   map = plan;
   rememberMap(plan.name);
@@ -59,15 +61,6 @@ function pickNamed(name: string): void {
   if (tab === 'town') tab = 'cars';
   pickCar(SPECS.findIndex((s) => s.name === name));
   refresh();
-}
-
-function paintOptions(): HTMLElement[] {
-  const now = lookOf(spec().name).paint;
-  return [undefined, ...PAINTS].map((paint) => {
-    const button = option(paint ?? 'Factory colour', paint === now, paint ?? spec().color, picks(() => changeLook(spec().name, { paint })));
-    if (!paint) button.append(named('FACTORY'));
-    return button;
-  });
 }
 
 /** All eight cars race and the map has its own models, so START waits until everything has arrived. */
@@ -98,7 +91,7 @@ function fillShelf(cards: HTMLElement[]): void {
   shelf.replaceChildren(...cards);
   shelf.scrollLeft = kept;
   const chosen = shelf.querySelector<HTMLElement>('.active');
-  if (!chosen || tab === 'stickers') return;
+  if (!chosen || tab === 'style') return;
   const [card, box] = [(chosen.closest('.world') ?? chosen).getBoundingClientRect(), shelf.getBoundingClientRect()];
   const start = shelf.querySelector('.build')?.getBoundingClientRect().right ?? box.left; // BUILD always stays in front
   if (card.right > box.right) shelf.scrollLeft += card.right - box.right + 30;
@@ -111,6 +104,9 @@ function refresh(): void {
     waitForFiles();
   }
   if (tab !== 'home') leaveTownTab();
+  if (tab === 'hall') return refreshHall();
+  leaveHallTab();
+  closeHall();
   showTown(tab !== 'maps');
   if (tab === 'home') openTownTab(spec().name);
   else if (tab === 'cars' || tab === 'town') {
@@ -120,23 +116,40 @@ function refresh(): void {
     if (tab !== 'maps') visit(spec().name, false, -1, true);
     stopLooking();
   }
-  dress(spec().name);
-  const lists: Record<Tab, () => HTMLElement[]> = { home: () => townOptions(spec().name, refresh), maps: () => mapOptions(map, pickMap, onBuild), cars: () => [], town: () => [], paint: paintOptions, stickers: () => stickerOptions(spec().name, refresh) };
-  if (tab !== 'stickers') {
+  const lists: Record<Exclude<Tab, 'hall'>, () => HTMLElement[]> = { home: () => townOptions(spec().name, refresh), maps: () => mapOptions(map, pickMap, onBuild), cars: () => [], town: () => [], style: () => paintOptions(spec(), refresh) };
+  if (tab === 'style') fillStickers(spec().name, refresh);
+  else {
     stopTrying();
     el('#info').innerHTML = tab === 'cars' ? carCard(spec(), nuts(spec().name), `${cupImage(league())}${cupsOf(spec().name)}`) : tab === 'maps' ? mapCard(map) : '';
   }
-  Object.assign(el('#overlay').dataset, { open: tab, car: spec().name });
   if (tab === 'town') showSigns(spec().name, pickNamed);
   else hideSigns();
-  fillShelf(lists[tab]());
+  drawFrame(lists[tab]());
+  document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === shopSpot()));
+  showCar(spec(), tab === 'style' ? shopSpot() : null, wearing(spec().name));
+}
+
+/** The hall takes the place of the town. */
+function refreshHall(): void {
+  stopTrying();
+  hideSigns();
+  stopLooking();
+  closeShowroom();
+  showTown(false);
+  drawFrame(openHallTab(spec().name, pickNamed, refresh));
+}
+
+/** Everything around the picture: the buttons of the chosen car, the shelf, the tabs and what waits behind them. */
+function drawFrame(cards: HTMLElement[]): void {
+  dress(spec().name);
+  Object.assign(el('#overlay').dataset, { open: tab, car: spec().name });
+  fillShelf(cards);
   el('#coins').textContent = String(coins());
   drawLeagueButton();
   el<HTMLImageElement>('[data-tab=cars] img').src = tabToy('cars', spec().name);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   el('[data-tab=home]').classList.toggle('waiting', townCalls(spec().name));
-  document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === shopSpot()));
-  showCar(spec(), tab === 'stickers' ? shopSpot() : null, wearing(spec().name));
+  el('[data-tab=hall]').classList.toggle('waiting', anyUnveiling());
 }
 
 /** Chooses a map from outside. The desk may have lost the track that was chosen. */
@@ -162,17 +175,25 @@ export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof 
   el('#next').onclick = () => ride(1);
   const home = (): boolean => tab === 'home';
   bindShelf(el('#options'), { take: (...pull) => home() && onShelf.take(...pull), move: (...at) => home() && onShelf.move(...at), back: () => home() && onShelf.back() });
-  bindGestures(el('#game'), () => isLooking() && !el('#overlay').classList.contains('hidden'), {
-    down: (x, y) => home() && onPlot.down(x, y),
-    move: (x, y, dx, dy) => (home() ? onPlot.move(x, y, dx, dy) : turnView(dx, dy)),
+  bindGestures(el('#game'), () => (isLooking() || isHall()) && !el('#overlay').classList.contains('hidden'), {
+    down: (x, y) => {
+      swiped = 0;
+      if (home()) onPlot.down(x, y);
+    },
+    move: (x, y, dx, dy) => {
+      swiped += dx;
+      if (home()) onPlot.move(x, y, dx, dy);
+      else if (!isHall()) turnView(dx, dy);
+    },
     up: () => {
+      if (isHall() && Math.abs(swiped) > SWIPE) ride(swiped < 0 ? 1 : -1);
       if (!home()) return;
       onPlot.up();
       refresh();
     },
-    tap: (x, y) => (home() ? onPlot.tap() : tapTown(x, y)),
+    tap: (x, y) => (home() ? onPlot.tap() : isHall() ? endUnveiling() : tapTown(x, y)),
     cancel: () => undefined,
-    view: (dx, dy, closer) => turnView(dx, dy, closer),
+    view: (dx, dy, closer) => !isHall() && turnView(dx, dy, closer),
   });
   // A mouse wheel moves the shelf sideways.
   el('#options').addEventListener('wheel', (e) => {
@@ -193,7 +214,7 @@ function tapTown(px: number, py: number): void {
 export function nudgeMenu(x: number, y: number): boolean {
   if (el('#overlay').classList.contains('hidden')) return false;
   if (tab === 'home') return nudgeThing(x, y);
-  if ((tab !== 'cars' && tab !== 'town') || !x) return false;
+  if ((tab !== 'cars' && tab !== 'town' && tab !== 'hall') || !x) return false;
   ride(x);
   return true;
 }
@@ -203,9 +224,9 @@ export function openMenu(): void {
   refresh();
 }
 
-/** The plot of the car that has just raced. */
-export function openGarage(): void {
-  tab = 'home';
+/** Goes to a place of the menu: the plot of the car that has just raced, or its statue. */
+export function openPlace(place: 'home' | 'hall'): void {
+  tab = place;
   refresh();
 }
 
@@ -216,6 +237,8 @@ export function closeMenu(): void {
   el('#overlay').classList.add('hidden');
   stopTrying();
   leaveTownTab();
+  leaveHallTab();
+  closeHall();
   stopLooking();
   showTown(false);
   closeShowroom();
