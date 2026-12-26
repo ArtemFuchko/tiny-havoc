@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { camera, view } from '../core/renderer';
-import { LOTS } from '../town/layout';
+import { ORDER, lots } from '../town/layout';
 import { FLOOR } from '../town/town';
 import { sightNow } from '../town/view';
 import { el } from '../ui/dom';
@@ -14,7 +14,7 @@ const point = new Vector3();
 
 export function showSigns(chosen: string, onPick: (car: string) => void): void {
   signs.clear();
-  for (const { car } of LOTS) {
+  for (const car of ORDER) {
     const sign = document.createElement('button');
     sign.className = `sign${car === chosen ? ' active' : ''}`;
     sign.setAttribute('aria-label', car);
@@ -34,7 +34,7 @@ export function hideSigns(): void {
 /** Keeps them over their garages while the camera moves. */
 export function updateSigns(): void {
   if (!signs.size || sightNow() !== 'town') return;
-  for (const { car, x, z } of LOTS) {
+  for (const { car, x, z } of lots()) {
     point.set(x - 2, FLOOR + HIGH, z - 3).project(camera);
     const sign = signs.get(car);
     if (sign) sign.style.transform = `translate(${((point.x + 1) / 2) * view.width}px, ${((1 - point.y) / 2) * view.height}px) translate(-50%, -100%)`;

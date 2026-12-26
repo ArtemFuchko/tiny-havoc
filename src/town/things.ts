@@ -1,5 +1,6 @@
 import type { WorldId } from '../career/worlds';
 import type { PropName } from '../maps/kit';
+import { footOf, ruleOf, type Box, type Rule } from './zones';
 
 // Everything that can stand around a garage. Pure data: id (the model), name, price, its box on the ground in metres (front, back, sides), its height.
 export type ThingId = PropName;
@@ -12,7 +13,9 @@ export interface Thing {
   shelf: Shelf;
   car?: string; // only this car can have it
   medals?: number; // of its world, before it can be bought
-  box: readonly [left: number, right: number, back: number, front: number]; // looking along +x, like the model
+  box: Box; // looking along +x, like the model
+  foot: Box; // the part of it that touches the ground
+  rule: Rule; // where it may stand
   high: number;
   size: number; // of the model
   flat?: boolean; // other things may stand on it
@@ -81,7 +84,7 @@ const FROM: Record<WorldId, readonly (readonly [medals: number, size: number, ..
 };
 
 const thing = (shelf: Shelf, [id, name, price, left, right, back, front, high]: Row, more: Partial<Thing> = {}): Thing =>
-  ({ id, name, price, shelf, box: [left, right, back, front], high, size: 1, ...(id === 'starmat' ? { flat: true } : {}), ...more });
+  ({ id, name, price, shelf, box: [left, right, back, front], foot: footOf(id, [left, right, back, front]), rule: ruleOf(id), high, size: 1, ...(id === 'starmat' ? { flat: true } : {}), ...more });
 
 export const THINGS: readonly Thing[] = [
   ...Object.entries(OWN).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car }))),

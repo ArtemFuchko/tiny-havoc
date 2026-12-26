@@ -91,4 +91,21 @@ def tasks():
             cutout('empty', turn2(rounded([(-.26, -.26), (.26, -.26), (.26, .26), (-.26, .26)], .10), 0, (-.64, z)), grey, deep=.14, x=.32, bevel=.05)
 
 
-PRIZES = {**{f'cup{i}': cup(i) for i in range(7)}, 'box': crate(False), 'boxopen': crate(True), 'tasks': tasks}
+def land():
+    """A piece of lawn with a fence, a young tree and an arrow: more room."""
+    turf, soil, white = candy('turf', '#5cc832', rough=.6, edge=.9, edge_color='#c8f08a', tone=.3), candy('soil', '#a8622c', rough=.6, tone=.3), candy('white', '#fff8ee')
+    box('soil', (3.0, 3.4, .56), (0, 0, -1.25), soil, bevel=.12)
+    box('turf', (3.06, 3.46, .30), (0, 0, -.88), turf, bevel=.12)
+    for i in range(5):
+        cutout('board', rounded([(-1.52 + i * .40, -.80), (-1.22 + i * .40, -.80), (-1.22 + i * .40, .12), (-1.37 + i * .40, .30), (-1.52 + i * .40, .12)], .05), white, deep=.14, x=-1.15, bevel=.04)
+    for z in (-.50, -.10):
+        cutout('rail', rounded([(-1.62, z - .07), (.48, z - .07), (.48, z + .07), (-1.62, z + .07)], .04), white, deep=.10, x=-1.28, bevel=.03)
+    cyl('trunk', (-.55, 1.02, -.8), (-.55, 1.02, .2), .15, soil, seg=16, bevel=.02)
+    for at, r in (((-.55, 1.02, .55), .66), ((-.35, .66, .20), .42), ((-.35, 1.42, .24), .40), ((-.5, 1.0, 1.10), .42)):
+        ball('leaves', at, r, turf, seg=(24, 16))
+    arrow = [(-.95, -.26), (.10, -.26), (.10, -.62), (.92, 0), (.10, .62), (.10, .26), (-.95, .26)]
+    part = cutout('arrow', rounded(arrow, .07), candy('arrow', PAPER), deep=.30, bevel=.09)
+    part.mesh.transform(place((.62, -.42, -.42), (0, -52, 0), 1.0))
+
+
+PRIZES = {**{f'cup{i}': cup(i) for i in range(7)}, 'box': crate(False), 'boxopen': crate(True), 'tasks': tasks, 'land': land}

@@ -27,6 +27,7 @@ const SETS = {
   garagesb: ['drifter_walls', 'drifter_gate', 'drifter_roof', 'speedster_walls', 'speedster_gate', 'speedster_roof', 'rebel_walls', 'rebel_gate', 'rebel_roof', 'military_walls', 'military_gate', 'military_roof'],
   townhouses: ['cottage', 'villa', 'bakery', 'kiosk', 'watertower', 'fountain'],
   towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'roadcone', 'mailbox', 'starmat', 'workbench', 'partylights', 'woodfence', 'whitefence'],
+  rooftops: ['top_tank', 'top_pirate', 'top_nightrider', 'top_cute', 'top_drifter', 'top_speedster', 'top_rebel', 'top_military'],
   ownthings1: ['t_crane', 't_scrap', 't_fire', 't_gate', 't_fence', 't_flag', 'p_pool', 'p_light', 'p_chest', 'p_pier', 'p_cannon', 'p_sail'],
   ownthings2: ['n_lift', 'n_disco', 'n_bolt', 'n_speakers', 'n_dj', 'n_lamp', 'c_carousel', 'c_icecream', 'c_parasol', 'c_lollies', 'c_choco', 'c_arch'],
   ownthings3: ['d_pad', 'd_tower', 'd_rack', 'd_lift', 'd_traffic', 'd_drinks', 's_rocket', 's_pump', 's_drums', 's_podium', 's_arch', 's_turbo'],
@@ -38,8 +39,8 @@ const DIM: Partial<Record<SetName, number>> = { redcar: 0.62, desk: 0.74, school
 export type PropName = (typeof SETS)[SetName][number];
 /** The set a prop belongs to. */
 export const setOf = (name: PropName): SetName => (Object.keys(SETS) as SetName[]).find((set) => (SETS[set] as readonly string[]).includes(name)) as SetName;
-/** Where a copy stands: place, size, turn around the vertical axis, lean along and across, in degrees; `long` stretches it lengthwise. */
-export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number; long?: number }
+/** Where a copy stands: place, size, turn around the vertical axis, lean along and across, in degrees; `long` stretches it lengthwise, `wide` sideways. */
+export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number; long?: number; wide?: number }
 export const spot = (x: number, y: number, z: number, size: number, turn = 0, lean = 0, roll = 0): Place => ({ x, y, z, size, turn, lean, roll });
 
 interface Prop { node: THREE.Object3D; paint: THREE.Material }
@@ -68,8 +69,8 @@ export async function loadProps(sets: readonly SetName[]): Promise<Props> {
 }
 
 const DEGREE = Math.PI / 180;
-export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1 }: Place): THREE.Matrix4 =>
-  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size * long, size, size));
+export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1, wide = 1 }: Place): THREE.Matrix4 =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size * long, size, size * wide));
 
 /** Puts copies of a prop on the map; `light` takes the version with fewer triangles. Returns its meshes; those that glow have `userData.glows`. */
 export function put(props: Props, name: PropName, spots: readonly Place[], light = false): THREE.InstancedMesh[] {

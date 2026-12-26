@@ -5,7 +5,9 @@ import { countWeek, eventNow } from '../career/week';
 import { TASK_COINS, countRace, type Deeds, type News } from '../career/tasks';
 import { payCoins } from '../garage/profile';
 import { plan } from '../maps/track';
+import { countHits } from '../town/plots';
 import { thingOf } from '../town/things';
+import { topOf } from '../town/tops';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 import { cupImage, wayUp } from './league';
@@ -25,11 +27,12 @@ function cupLine({ change, after }: Gain): string {
   return `<div class="cups ${change < 0 ? 'down' : ''}">${cupImage(leagueAt(after))}<b>${change ? sign : '0'}</b><div class="way" style="--way:${wayUp(after)}"><b>${after}${LEAGUES[leagueAt(after) + 1] ? ` / ${LEAGUES[leagueAt(after) + 1]?.from}` : ''}</b></div></div>`;
 }
 
-function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, present: boolean, event: boolean): string {
+function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, present: boolean, event: boolean, top: string): string {
   const rows = finished.map((t) => line(iconImage('tasks'), t.text, `+${TASK_COINS}<i class="coin"></i>`));
   if (gain?.risen) rows.unshift(line(cupImage(leagueAt(gain.after)), `${LEAGUES[leagueAt(gain.after)]?.name} league!`));
   if (gain?.risen || allDone || winBox) rows.push(line(iconImage('box'), [gain?.risen && 'New league', allDone && 'All tasks', winBox && '3 wins'].filter(Boolean).join(', ')));
   if (event) rows.unshift(line(iconImage('box'), `Event of the week: ${thingOf(eventNow().prize)?.name}!`));
+  if (top) rows.unshift(line(iconImage('medal_target'), `${top} for your roof!`));
   if (present) rows.push(line(iconImage('box'), 'A present for you'));
   return rows.join('') ? `<ul>${rows.join('')}</ul>` : '';
 }
@@ -41,6 +44,7 @@ export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
   const fresh = medals.filter(Boolean).length;
   const event = countWeek(deeds, fresh);
   const present = countGift(deeds.car);
+  const top = !deeds.own && countHits(deeds.car, deeds.hits) ? topOf(deeds.car).name : '';
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
-  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present, event);
+  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present, event, top);
 }

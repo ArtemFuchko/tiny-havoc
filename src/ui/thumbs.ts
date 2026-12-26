@@ -2,6 +2,7 @@ import type { TrackPlan } from '../maps/plan';
 
 // Small pictures of cars and maps, taken from the game by scripts/thumbs.mjs. The toys of the tabs come from art/icons.
 const pictures = import.meta.glob<string>('../assets/thumbs/*.webp', { query: '?url', import: 'default', eager: true });
+const prizes = import.meta.glob<string>('../assets/prizes/*.webp', { query: '?url', import: 'default', eager: true });
 const url = (name: string): string => pictures[`../assets/thumbs/${name}.webp`] ?? '';
 
 export const carThumb = (car: string): string => url(car.toLowerCase());
@@ -14,6 +15,8 @@ export const mapThumb = ({ theme }: TrackPlan): string => url(theme);
 
 /** A thing for the plots of the town, or a part of a garage. */
 export const townThumb = (id: string): string => url(`town_${id}`);
+/** The same thing large, for the screen of a present; it is fetched only then. */
+export const prizePicture = (id: string): string => prizes[`../assets/prizes/${id}.webp`] ?? townThumb(id);
 export const thingThumb = (id: string): string => url(`thing_${id}`);
 
 const drawn = new WeakMap<TrackPlan, string>();

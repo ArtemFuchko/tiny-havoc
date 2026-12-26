@@ -17,6 +17,8 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/festive.py`, `props/xmas.py`, `props/cabins.py` | The winter world: bulbs, stripes, bows and logs; tree, presents, lantern; houses and the arch |
 | `props/garagekit.py`, `props/garagesa.py`, `props/garagesb.py` | The eight garages of the town: walls, gate and roof of each |
 | `props/townhouses.py`, `props/towngreen.py` | Houses, trees, fences, benches and lamps of the town, the podium and the cups |
+| `props/ironkit.py` | Words for props of the quality of a car: wavy sheets, riveted plates, tyres with lugs, drums, windows, rust with a rim |
+| `props/rooftops.py` | The weapon of every car, large, for the roof of its garage |
 | `props/ownthings1.py` to `props/ownthings4.py` | Things that only one car can put around its garage, two cars in each script |
 | `props/weekthings.py` | Prizes for the events of the week |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
