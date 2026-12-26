@@ -76,7 +76,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Mode | Who wins |
 | --- | --- |
 | Race | The first at the finish |
-| Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves, Speedster hits with its nose |
+| Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves |
 | Ghost | Nobody else is there, so it is no win: beat the times, a see-through car shows the next one or the own best drive |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins |
 
@@ -97,7 +97,9 @@ The older maps are hidden and open only by their address: `?track=garage`, `?tra
 - Homing weapons reach about 80 metres. Only the air strike and the swap work at any distance.
 - The swap does not work in the last 100 metres.
 - A red sign over the car warns about an attack, its arrow shows the direction, and it blinks and beeps faster as the danger comes closer.
-- A mine dropped in time destroys the missile behind you.
+- Nobody has a charge at the start: the first crate decides who shoots first.
+- The turbo of Speedster burns: whoever its nose touches takes a hit and flies aside, and every hit keeps the fire going.
+- The mace of the Tank throws its mine over the cabin onto the road ahead, so everybody sees where it lies. The Tank drives over it unharmed, whoever follows does not. The mines of the player blink on the small map, and a line at the top tells who has hit one. A mine thrown in time destroys the missile behind you.
 - Crates lie in other places in every race, in no pattern. When one is taken, another one falls from the sky somewhere else.
 
 ## Cups, tasks and boxes
@@ -113,10 +115,10 @@ The older maps are hidden and open only by their address: `?track=garage`, `?tra
 The menu is a place: a toy town with streets, seen from above. Every car has its own plot there, between cottages, a bakery and a kiosk, around a square with a podium. The arrows ride along the street from garage to garage, that is how a car is chosen. The map button shows the whole town, a tap on a garage goes there.
 
 - **A plot starts empty**, only a parking place is painted on the grass. Walls (100), gate (150) and roof (250) build the garage, every car has its own: Tank lives behind rusty plates, Cute under pink icing.
-- **More land** comes after the roof: the house next door moves away and the yard gets six metres deeper (400), then four more (800). It always opens in front of the garage.
+- **More land** comes after the roof: the house next door moves away and the yard gets six metres deeper (400), then four more (800). It joins the yard in front of the garage, nothing that stands there moves.
 - **30 things** can stand on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
 - **The fence** comes with the walls and gets better in two steps: first the own fence of the car (150), wavy sheets for Tank, candy canes for Cute, then something on every post and a gate over the way (350). Lamps, flags and the letter box may stand in the line of the fence, so they take nothing from the yard. Party lights hang under the edge of the roof.
-- **The weapon of the car, two metres large**, gets its place on the roof after 50 hits with this car: a mace for Tank, a winged heart for Cute. No star can buy it.
+- **The weapon of the car, two metres large**, can be bought for the roof (600) after 50 hits with this car: a mace for Tank, a winged heart for Cute.
 - One finger or the mouse slides the plot, two fingers or the right button turn it, the wheel brings it closer.
 - **46 things belong to one car only**, six for most: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 12 more are for everybody, and seven come from every world, they open with its medals.
 - **Five nuts** rate a garage: it is built, 8 things, 18 things, all 30 places taken, all own things together with the great fence. More than four of one kind do not count.
@@ -193,7 +195,7 @@ While the game is being made, every browser gets 10 000 stars once to try everyt
 
 Every time the game opens, the car and one of the open tracks are dealt at random, never the same ones as last time. The player can still choose others.
 
-`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
+`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?speed=1.4` lets everybody drive that much faster with a lower camera (a trial, 0.5 to 2.5), `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 

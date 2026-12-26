@@ -8,14 +8,16 @@ import { RACE } from '../maps/track';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, hit, spin } from './damage';
 import { spillOil } from './hazards';
-import { HOMING_RANGE, dropMine, shootHoming, shootStraight } from './projectiles';
+import { HOMING_RANGE, throwMine, shootHoming, shootStraight } from './projectiles';
 import { callStrike } from './strike';
 
 export const MAX_CHARGES = 3;
+export const COOLDOWN = 0.45; // seconds between two shots
 const SUPER_TIME = 35; // seconds to fill the meter for the leader
 const LAST_PLACE_BONUS = 0.4; // the last car fills it this much faster
 const TURBO_TIME = 1.5;
 const RAM_TIME = 3;
+const COMET = { long: 6.5, wide: 2.8, more: 0.9, shove: 20 }; // metres in front of the car and to its sides, seconds after a hit, m/s
 const THROW = 42; // sideways speed of a car caught by the plough, m/s
 const CONFUSE_TIME = 2;
 const CORNER_TIME = 3; // seconds of clean cornering for one Drifter charge
@@ -56,7 +58,7 @@ const ACTIONS: Record<ActionId, (car: Racer) => boolean> = {
   heart: (car) => homing(car, 'heart'),
   rocket: (car) => homing(car, 'rocket'),
   mine(car) {
-    dropMine(car);
+    throwMine(car);
     sound('mine', car);
     return true;
   },
@@ -145,8 +147,8 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
 export function useAction(car: Racer): void {
   if (state.mode === 'ghost' || car.charges <= 0 || car.cooldown > 0 || car.stun > 0 || !ACTIONS[car.spec.action](car)) return;
   car.charges--;
-  car.cooldown = 0.45;
-  if (car.isPlayer && car.spec.action !== 'turbo') slowDown('shot');
+  car.cooldown = COOLDOWN;
+  if (car.isPlayer && car.spec.action !== 'turbo') slowDown(car.spec.action === 'mine' ? 'mine' : 'shot');
 }
 
 export function useSuper(car: Racer): void {
@@ -162,11 +164,15 @@ export function useSuper(car: Racer): void {
 /** The plough is a wedge: whoever it catches flies off to the side it was on. */
 function plough(tank: Racer, victim: Racer): void {
   if (!spin(victim, tank)) return;
-  const [rx, rz] = [Math.sin(tank.heading), Math.cos(tank.heading)]; // to the right of the Tank
-  const side = (victim.x - tank.x) * rx + (victim.z - tank.z) * rz < 0 ? -1 : 1;
-  victim.vx += rx * side * THROW;
-  victim.vz += rz * side * THROW;
+  shove(tank, victim, THROW);
   victim.jolt = 0.9;
+}
+/** Out of the way, to the side it was on. */
+function shove(car: Racer, victim: Racer, power: number): void {
+  const [rx, rz] = [Math.sin(car.heading), Math.cos(car.heading)]; // to the right of the car
+  const side = (victim.x - car.x) * rx + (victim.z - car.z) * rz < 0 ? -1 : 1;
+  victim.vx += rx * side * power;
+  victim.vz += rz * side * power;
 }
 
 /** A charging Tank throws everybody it touches. */
@@ -174,15 +180,22 @@ export function ramContact(a: Racer, b: Racer): void {
   if (a.isPlayer || b.isPlayer) sound('bump');
   if (a.ram > 0 && b.ram <= 0) plough(a, b);
   if (b.ram > 0 && a.ram <= 0) plough(b, a);
-  if (state.mode !== 'hunt') return;
-  // Speedster has nothing to shoot with, in a hunt it hits with its nose.
-  for (const [one, other] of [[a, b], [b, a]] as const) if (one.turbo > 0 && one.spec.action === 'turbo' && gap(one, other) > -1) hit(other, one);
+}
+
+/** Speedster has nothing to shoot with: its nose burns while the turbo lasts, and every hit keeps the fire going. */
+export const isComet = (car: Racer): boolean => car.turbo > 0 && car.spec.action === 'turbo';
+function burn(car: Racer): void {
+  const victim = state.racers.find((r) => r !== car && !r.finished && gap(car, r) > -1 && gap(car, r) < COMET.long && Math.abs(r.offset - car.offset) < COMET.wide && Math.abs(r.y - car.y) < 2);
+  if (!victim || !hit(victim, car)) return;
+  car.turbo = Math.max(car.turbo, COMET.more);
+  shove(car, victim, COMET.shove);
 }
 
 const TIMERS = ['turbo', 'ram', 'pulled', 'stun', 'jolt', 'immune', 'shield', 'confused', 'cooldown'] as const;
 
 export function updateAbilities(car: Racer, place: number, dt: number): void {
   for (const timer of TIMERS) car[timer] = Math.max(0, car[timer] - dt);
+  if (isComet(car)) burn(car);
   const before = car.superMeter;
   car.superMeter = Math.min(1, before + (dt / SUPER_TIME) * (1 + (LAST_PLACE_BONUS * place) / Math.max(1, state.racers.length - 1)));
   if (car.isPlayer && before < 1 && car.superMeter === 1) sound('ready');

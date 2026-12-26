@@ -1,23 +1,24 @@
 import { angleDelta, clamp, damp } from '../core/math';
+import { PACE } from '../core/pace';
 import { isBoosting, type DriveInput, type Racer } from '../core/types';
 import { edgesAt, stretchAt, tiltAt } from '../maps/curls';
 import { advance } from '../maps/stunts';
 import { GRASS, TRACK_LENGTH, follow, headingAt, pointAt, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
 
-const BOOST_SPEED = 13; // added to the usual top speed
+const BOOST_SPEED = 13 * PACE; // added to the usual top speed
 const SPIN_BRAKE = 7; // how hard a spinning car stops
 const REVERSE_SPEED = 10;
-const ACCEL = 24;
-const BOOST_ACCEL = 42;
+const ACCEL = 24 * PACE;
+const BOOST_ACCEL = 42 * PACE;
 const BRAKE = 60;
 const COAST = 9;
-const TURN_RATE = 1.3; // radians per second at full lock
+const TURN_RATE = 1.3 * PACE; // radians per second at full lock
 const STEER_IN = 3.4; // low: a held button builds the turn up gradually
 const STEER_OUT = 11; // high: letting go straightens the car at once
 const ROAD_ASSIST = 0.45; // share of the bend the car follows by itself
 const AIR_CONTROL = 0.3; // share of the steering left while flying
-const GRIP = 6.5; // how fast sideways sliding dies out
+const GRIP = 6.5 * PACE; // how fast sideways sliding dies out
 const BODY = 1.2; // each car is two circles of this radius
 const TALL = 1.8;
 const SLIDE = 46; // how hard a wall pulls a car down

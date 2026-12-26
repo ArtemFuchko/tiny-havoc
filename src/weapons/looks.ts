@@ -41,7 +41,7 @@ const LOOKS: Record<ShotKind, () => [THREE.BufferGeometry, THREE.Material]> = {
   heart: () => [heart().scale(0.75, 0.75, 0.75), glow('#ff3f93', 0.7)],
   ball: () => [new THREE.IcosahedronGeometry(0.62, 2), solid('#33323c')],
   rocket: () => [rocket(), solid('#f1ece0')],
-  mine: () => [mine().scale(0.85, 0.85, 0.85).translate(0, 0.4, 0), solid('#56444a')],
+  mine: () => [mine().scale(0.98, 0.98, 0.98).translate(0, 0.42, 0), solid('#56444a')],
   harpoon: () => [join(new THREE.ConeGeometry(0.32, 0.8, 6).rotateZ(-Math.PI / 2).translate(0.7, 0, 0), new THREE.CylinderGeometry(0.09, 0.09, 1.6, 8).rotateZ(Math.PI / 2)), solid('#d9d7e4')],
   swap: () => [new THREE.IcosahedronGeometry(0.75, 1), glow('#b14bff', 1.5)],
 };
@@ -53,7 +53,20 @@ export function createShotMesh(kind: ShotKind): THREE.Mesh {
   ready.set(kind, look);
   const mesh = new THREE.Mesh(...look);
   mesh.castShadow = true;
+  if (kind === 'mine') mesh.add(new THREE.Mesh(EYE, glow('#ff2a1c', 2.2)), new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ color: '#ff3a24', transparent: true, depthWrite: false })));
   return mesh;
+}
+
+const EYE = new THREE.SphereGeometry(0.24, 10, 8).translate(0, 1.14, 0);
+const RING = new THREE.RingGeometry(1.15, 1.45, 28).rotateX(-Math.PI / 2).translate(0, 0.05, 0);
+/** A red light on the mine and a ring that runs out over the road, once it lies there. */
+export function blink(mine: THREE.Mesh, age: number, lies: boolean): void {
+  const [eye, ring] = mine.children as [THREE.Mesh, THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>];
+  const beat = (age * 1.7) % 1;
+  eye.visible = !lies || beat < 0.55;
+  ring.visible = lies;
+  ring.scale.setScalar(0.7 + beat * 1.1);
+  ring.material.opacity = 0.85 * (1 - beat);
 }
 
 const bombParts = (): [THREE.BufferGeometry, THREE.Material][] => [

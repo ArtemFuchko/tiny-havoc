@@ -1,6 +1,6 @@
 import { screen, type Splash } from '../core/screen';
 import { state } from '../core/state';
-import { seeded } from '../maps/textures';
+import { blurred, seeded } from '../maps/textures';
 import { el } from './dom';
 
 // Things that stick to the glass: lumps of snow, drops of oil, mud, ice. They live in the page above the picture and cost the renderer nothing.
@@ -31,10 +31,10 @@ function splat(kind: Splash, seed: number): string {
   const lump = document.createElement('canvas');
   Object.assign(lump, { width: 192, height: 224 });
   const c = lump.getContext('2d') as Ink;
-  const drop = (x: number, y: number, rx: number, ry: number): void => {
-    c.beginPath();
-    c.ellipse(x, y, rx, ry, random() * 0.6 - 0.3, 0, Math.PI * 2);
-    c.fill();
+  const drop = (x: number, y: number, rx: number, ry: number, on = c): void => {
+    on.beginPath();
+    on.ellipse(x, y, rx, ry, random() * 0.6 - 0.3, 0, Math.PI * 2);
+    on.fill();
   };
   c.fillStyle = body;
   for (let i = 0; i < 11; i++) drop(96 + (random() - 0.5) * 78, 80 + (random() - 0.5) * 62, 20 + random() * 17, 18 + random() * 15);
@@ -57,11 +57,12 @@ function splat(kind: Splash, seed: number): string {
   g.addColorStop(1, dark);
   c.fillStyle = g;
   c.fillRect(0, 0, 192, 224);
-  c.filter = 'blur(5px)';
-  c.fillStyle = shine;
-  for (let i = 0; i < 4; i++) drop(66 + i * 19, 56 + random() * 26, 12, 6);
+  blurred(c, 5, (layer) => {
+    layer.fillStyle = shine;
+    for (let i = 0; i < 4; i++) drop(66 + i * 19, 56 + random() * 26, 12, 6, layer);
+  });
   return picture(192, 224, (out) => {
-    Object.assign(out, { filter: 'blur(1px)', shadowColor: wet ? '#00000090' : '#5f80d0b0', shadowBlur: 8, shadowOffsetY: 5 });
+    Object.assign(out, { shadowColor: wet ? '#00000090' : '#5f80d0b0', shadowBlur: 8, shadowOffsetY: 5 });
     out.drawImage(lump, 0, 0);
   });
 }

@@ -1,7 +1,8 @@
 """What grows and stands along the streets and what every garage can have: trees, flowers, benches, lanterns, fences, the cups on the square."""
 from garagekit import *
+from housekit import stone
 from ironkit import bolt_mat, timber
-from townhouses import blossom, plaster
+from leafkit import foliage, petals
 
 PICTURE, SHARP = 2048, True
 
@@ -18,33 +19,17 @@ def mail_red():
     return surface('mail_red', '#dc2a22', rough=.35, edge=.85, edge_color='#ffc0b0', wear=.14, tone=.14, scratch=.3, dirt=.1, ink=.05)
 
 
-def leaves(name, color, light):
-    """Crown of a tree: clusters of leaves painted on, bright towards the sun."""
-    def look(g, base):
-        cell = g.voronoi(3.4)
-        fine = g.voronoi(8.5)
-        base = g.mix(g.mul(g.inv(g.smooth(.05, .42, cell)), .75), base, light)
-        base = g.scale(base, g.add(.72, g.mul(g.inv(g.smooth(.1, .5, fine)), .42)))
-        return base
-    return surface(name, color, rough=.85, edge=.6, edge_color=light, wear=0, scratch=0, dirt=0, tone=.22, shadow='#14401a', custom=look, gradient=.22, wheel=True)
-
-
-def crown(o, blobs, mat, node):
-    for x, y, z, r in blobs:
-        n = 9
-        ball('crown', o + V(x, y, z), r, mat, (1, 1, .92), rot=(x * 40, y * 40, z * 30), seg=(16, 11), node=node)
-        for i in range(n):  # knobs, so the outline is not round
-            a, b = i * 2.4 + x * 3, math.acos(1 - 1.7 * (i + .5) / n)
-            ball('knob', o + V(x + math.sin(b) * math.cos(a) * r * .82, y + math.sin(b) * math.sin(a) * r * .82, z + math.cos(b) * r * .78), r * .38, mat, seg=(9, 7), node=node)
+def bark():
+    return surface('tree_bark', '#8f5c30', rough=.9, edge=.7, edge_color='#ecba88', wear=0, tone=.32, scratch=.3, dirt=.2, ink=.05, wheel=True,
+                   custom=lambda g, b: g.scale(b, g.add(.70, g.mul(g.noise(2.2, 4, .6, vec=g.stretched(3, 3, .5), offset=6), .62))))
 
 
 def tree():
     o = spot('tree')
-    bark, crown_ = surface('tree_bark', '#8a5a30', rough=.9, edge=.7, edge_color='#e0b080', wear=0, tone=.32, scratch=.2, dirt=.2), leaves('tree_leaf', '#5fc02c', '#c8f45a')
-    lathe('trunk', [(-.1, .62), (.12, .44), (.7, .30), (1.7, .27), (2.4, .22)], bark, origin=o, axis=(0, 0, 1), seg=12, squash=lambda t: 1 + .14 * math.sin(5 * t), node='tree')
+    lathe('trunk', [(-.1, .62), (.12, .44), (.7, .30), (1.7, .27), (2.9, .20)], bark(), origin=o, axis=(0, 0, 1), seg=12, squash=lambda t: 1 + .14 * math.sin(5 * t), node='tree')
     for y, x, z in ((1.0, .2, 3.0), (-.9, -.3, 2.9), (.1, .9, 3.1)):
-        tube('branch', [o + V(0, 0, 1.6), o + V(x * .5, y * .5, 2.3), o + V(x, y, z)], .13, bark, corner=.2, sides=7, node='tree')
-    crown(o, ((0, 0, 4.2, 1.45), (.9, .75, 3.35, 1.05), (-.85, .8, 3.4, 1.0), (.2, -1.15, 3.3, 1.1), (-.8, -.6, 3.65, .95)), crown_, 'tree')
+        tube('branch', [o + V(0, 0, 1.6), o + V(x * .5, y * .5, 2.3), o + V(x, y, z)], .13, bark(), corner=.2, sides=7, node='tree')
+    foliage(o, ((0, .1, 4.35, 1.30), (.95, .75, 3.40, 1.0), (-.85, .95, 3.55, .95), (.3, -1.2, 3.30, 1.08), (-.95, -.6, 3.75, .95), (.95, -.3, 3.9, .75)), 'tree', 'oak', .50, ground=1.2)
     for i in range(3):
         tuft(o + V(math.cos(i * 2.1) * .75, math.sin(i * 2.1) * .75, 0), 'tree', .28, i)
 
@@ -52,14 +37,16 @@ def tree():
 def sapling():
     """Slim young tree like a green flame."""
     o = spot('sapling')
-    bark, crown_ = surface('tree_bark', '#8a5a30', rough=.9, edge=.7, edge_color='#e0b080', wear=0, tone=.32, scratch=.2, dirt=.2), leaves('tree_leaf2', '#43a848', '#a4ec68')
-    cyl('trunk', o, o + V(0, 0, 1.0), .16, bark, r2=.12, seg=10, node='sapling')
-    crown(o, ((0, 0, 1.55, .78), (.05, .05, 2.25, .62), (0, 0, 2.85, .42)), crown_, 'sapling')
+    cyl('trunk', o, o + V(0, 0, 1.0), .16, bark(), r2=.12, seg=10, node='sapling')
+    foliage(o, ((0, 0, 1.35, .78), (.05, .06, 2.05, .60), (-.02, -.03, 2.65, .42), (0, 0, 3.05, .24)), 'sapling', 'spruce', .34, ground=.5)
 
 
 def hedge():
+    """A bush of 2.6 m along y: uneven, full of leaves, some flowers in it."""
     o = spot('hedge')
-    crown(o, ((0, -.75, .42, .55), (.05, 0, .50, .62), (0, .75, .40, .54)), leaves('tree_leaf', '#5fc02c', '#c8f45a'), 'hedge')
+    foliage(o, ((-.05, -.80, .36, .42), (.06, -.36, .56, .52), (-.10, .18, .46, .50), (.08, .66, .62, .46), (.02, 1.04, .30, .32), (.30, .20, .30, .34)), 'hedge', 'bush', .25)
+    for i, (x, y, z) in enumerate(((.36, -.72, .60), (.52, -.22, .70), (.46, .72, .80), (.20, .10, .98), (.10, -.46, 1.10), (.58, .28, .42), (-.05, .82, 1.06), (-.50, -.30, .80))):
+        petals(frame(o + V(x, y, z), V(x, 0, z * .7).normalized()), 'hedge', ('#ff5f90', '#fff4f8', '#ff5f90', '#ffd23a')[i % 4], .115)
 
 
 def planter():
@@ -73,8 +60,10 @@ def planter():
         for e in (-1, 1):
             box('post', (.18, .18, .68), o + V(s * .46, e * 1.08, .34), wood, bevel=.04, node='planter')
     box('soil', (.8, 2.0, .3), o + V(0, 0, .38), surface('soil', '#5a3820', rough=1, wear=0, scratch=0, tone=.3), bevel=.02, node='planter')
-    for i in range(14):
-        blossom(o + V(-.28 + .28 * (i % 3), -.92 + i * .142, .78 + .10 * math.sin(i * 2.3)), 'planter', (i * 3) % 5, .15)
+    foliage(o, [(.20 * (-1) ** i, -.84 + i * .28, .60 + .05 * math.sin(i * 2), .31) for i in range(7)], 'planter', 'bush', .20, dense=.8, painted=4, ground=.5)
+    for i in range(15):
+        x = (-.32, .02, .34)[i % 3]
+        petals(frame(o + V(x, -.92 + i * .132, .93 - abs(x) * .32 + .05 * math.sin(i * 2.3)), V(x * 1.4 + .15, 0, 1).normalized()), 'planter', ('#ff5478', '#ffd23a', '#fff4f8', '#ff8a3a', '#c46aff')[(i * 3) % 5], .145)
 
 
 def parkbench():
@@ -145,12 +134,12 @@ def cup(o, at, size, node, emblem):
 def podium():
     """The two cups on the square stand on their own, so they can be missing."""
     o = spot('podium')
-    stone = plaster('podium_stone', '#dccdb4')
+    stone_ = stone('podium_stone', '#dccdb4')
     k = dict(origin=o, axis=(0, 0, 1), node='podium', sharp=30, seg=40)
-    lathe('step', [(0, .0001), (0, 3.4), (.28, 3.4), (.32, 3.3), (.32, .0001)], stone, detail=.6, **k)
+    lathe('step', [(0, .0001), (0, 3.4), (.28, 3.4), (.32, 3.3), (.32, .0001)], stone_, detail=.6, **k)
     check = surface('podium_check', '#f6f2ee', rough=.5, edge=.6, wear=.1, tone=.12, scratch=.2, dirt=.15, custom=lambda g, b: g.mix(g.math('GREATER_THAN', g.math('FRACT', g.mul(g.math('ARCTAN2', g.sub(g.split(g.pos)[1], o.y), g.sub(g.split(g.pos)[0], o.x)), 14 / math.tau)), .5), b, '#2c2a34'), wheel=True)
     lathe('drum', [(.3, .0001), (.3, 2.5), (1.0, 2.5), (1.0, .0001)], check, **k)
-    lathe('top', [(1.0, .0001), (1.0, 2.62), (1.2, 2.62), (1.24, 2.5), (1.24, .0001)], stone, detail=.6, **k)
+    lathe('top', [(1.0, .0001), (1.0, 2.62), (1.2, 2.62), (1.24, 2.5), (1.24, .0001)], stone_, detail=.6, **k)
     for name, emblem in (('cup_winter', 'snow'), ('cup_town', '')):
         p = spot(name)
         cup(p, (0, 0, 0), 1.15, name, emblem)

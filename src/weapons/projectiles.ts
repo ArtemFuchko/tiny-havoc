@@ -1,6 +1,6 @@
 import type { Mesh } from 'three';
 import { sound } from '../audio/sounds';
-import { explode, trail } from '../core/fx';
+import { dust, explode, trail } from '../core/fx';
 import { angleDelta, clamp, damp } from '../core/math';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
@@ -9,7 +9,7 @@ import { edgesAt, stretchAt } from '../maps/curls';
 import { above, advance, between, lift } from '../maps/stunts';
 import { follow, headingAt, pointAt } from '../maps/track';
 import { hit } from './damage';
-import { aimCable, createCable, createShotMesh } from './looks';
+import { aimCable, blink, createCable, createShotMesh } from './looks';
 
 export type ShotKind = 'plasma' | 'spikes' | 'tyre' | 'heart' | 'ball' | 'rocket' | 'mine' | 'harpoon' | 'swap';
 
@@ -27,6 +27,7 @@ const STATS: Record<ShotKind, Stats> = {
 };
 export const HOMING_RANGE = 80;
 const TALL = 2.6; // a car that jumps higher than this is missed
+const TOSS = { time: 0.55, high: 2.4, from: 2.6, back: 2.2, ahead: 9.5 }; // how the mace throws a mine over the cabin: seconds, metres; it starts behind and lands in front of the car
 
 export interface Shot {
   kind: ShotKind;
@@ -37,6 +38,7 @@ export interface Shot {
   life: number;
   x: number; z: number; vx: number; vz: number;
   y: number; // height of the road under it, shots fly straight over holes
+  high: number; // over the road, of a mine in the air
   pitch: number; // the nose goes up and down with the road
   route: number;
   sample: number;
@@ -58,7 +60,7 @@ function launch(kind: ShotKind, owner: Racer, extra: Partial<Shot>): Shot {
   if (cable) scene.add(cable);
   const shot: Shot = {
     kind, owner, mesh, cable, age: 0, life: STATS[kind].life,
-    x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, pitch: 0, route: owner.route, sample: owner.sample,
+    x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, high: 0, pitch: 0, route: owner.route, sample: owner.sample,
     target: null, speed: 0, progress: owner.progress + 3, offset: owner.offset, onArrive: null, ...extra,
   };
   shots.push(shot);
@@ -93,9 +95,27 @@ export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArriv
   launch(kind, owner, { target, speed, onArrive });
 }
 
-export function dropMine(owner: Racer): void {
-  const [x, z] = [owner.x - Math.cos(owner.heading) * 3.4, owner.z + Math.sin(owner.heading) * 3.4];
-  launch('mine', owner, { x, z, progress: owner.progress - 3.4, y: owner.air ? owner.y : follow(x, z, owner.sample, owner.route).y });
+/** The mace throws it over the cabin onto the road in front, so the player sees where it lies. It does nothing to its owner. */
+export function throwMine(owner: Racer): void {
+  launch('mine', owner, { progress: owner.progress - TOSS.back, speed: Math.max(0, owner.speed) + (TOSS.back + TOSS.ahead) / TOSS.time });
+}
+
+/** Flies along the road until it lies there. Returns false when there is no road under it. */
+function moveMine(shot: Shot, dt: number): boolean {
+  const flies = shot.age < TOSS.time;
+  if (flies) shot.progress += (shot.speed * dt) / stretchAt(shot.progress, shot.route);
+  const p = pointAt(shot.progress, shot.route);
+  const t = Math.min(1, shot.age / TOSS.time);
+  Object.assign(shot, { x: p.x - p.tz * shot.offset, z: p.z + p.tx * shot.offset, y: p.y + p.bank * shot.offset, high: TOSS.from * (1 - t) + 4 * TOSS.high * t * (1 - t) });
+  shot.mesh.rotation.set(0, headingAt(shot.progress, shot.route), Math.atan(p.slope) + (1 - t) * 9, 'YXZ');
+  blink(shot.mesh, shot.age, !flies);
+  if (flies || shot.age - dt >= TOSS.time) return true;
+  const { solid } = follow(shot.x, shot.z, shot.sample, shot.route);
+  if (solid) {
+    for (let i = 0; i < 5; i++) dust(shot.x, shot.y, shot.z);
+    sound('mineset', shot);
+  }
+  return solid;
 }
 
 function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
@@ -114,7 +134,6 @@ function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
 
 /** Returns false when a straight shot is gone. */
 function moveStraight(shot: Shot, dt: number): boolean {
-  if (shot.kind === 'mine') return true;
   advance(shot, shot.progress, shot.route, dt);
   const spot = follow(shot.x, shot.z, shot.sample, shot.route);
   shot.sample = spot.sample;
@@ -161,16 +180,16 @@ function step(shot: Shot, dt: number): void {
       if (shot.onArrive) shot.onArrive(target, shot.owner);
       else hit(target, shot.owner);
     }
-  } else if (!moveStraight(shot, dt)) shot.life = 0;
+  } else if (!(shot.kind === 'mine' ? moveMine : moveStraight)(shot, dt)) shot.life = 0;
   else {
     const victim = findVictim(shot);
     if (victim) {
       shot.life = 0;
-      hit(victim, shot.owner);
+      if (hit(victim, shot.owner) && shot.kind === 'mine' && shot.owner.isPlayer) state.news = `${victim.spec.name} hit your mine!`;
     }
   }
   const { size, color } = STATS[shot.kind];
-  shot.mesh.position.set(shot.x, shot.y + (shot.kind === 'mine' ? 0.12 : shot.kind === 'tyre' ? 0.95 : 1.1), shot.z);
+  shot.mesh.position.set(shot.x, shot.y + (shot.kind === 'mine' ? 0.12 + shot.high : shot.kind === 'tyre' ? 0.95 : 1.1), shot.z);
   if (shot.kind === 'tyre') shot.mesh.rotateZ(-shot.age * 24);
   lift(shot.mesh, shot.progress, shot.route);
   if (shot.cable) aimCable(shot.cable, above(shot.owner, 1), above(shot, 1));

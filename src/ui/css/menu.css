@@ -4,6 +4,8 @@
 #logo { height: clamp(34px, 11.6vh, 88px); margin-left: -4px; filter: none; }
 #logo img { display: block; height: 100%; }
 .host-buttons #overlay header { left: calc(var(--safe-x) + 104px); right: calc(var(--safe-x) + 104px); }
+.host-buttons #logo { height: clamp(24px, 7.6vh, 60px); }
+@media (max-width: 800px) { .host-buttons #logo { display: none; } } /* no room for the name between the buttons of Telegram */
 #overlay header .wallet { margin-left: auto; margin-right: 6px; }
 
 .tabs { position: absolute; left: var(--safe-x); top: calc(18px + clamp(26px, 9.4vh, 74px)); bottom: var(--safe-bottom); width: var(--side); display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }

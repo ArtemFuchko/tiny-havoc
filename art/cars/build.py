@@ -46,6 +46,8 @@ export.write_glb(os.path.join(out, name + ('_draft' if 'shape' in opts else '') 
 step('shape saved')
 if 'shape' not in opts:
     atlas.add_occluders()
+    obs = atlas.join_far_ones(obs)
+    step(f'joined to {len(obs)} objects')
     for what in ('color', 'data'):
         picture = Image.fromarray(atlas.bake(obs, what, size, spp if what == 'color' else 1))
         picture.save(os.path.join(out, f'{name}_{what}.png'))

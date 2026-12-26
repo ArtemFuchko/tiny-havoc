@@ -20,6 +20,7 @@ const FROST_TIME = 2.6;
 const MOMENTS = {
   hit: { speed: 0.3, into: 0.24, stay: 0.05, back: 0.45, pause: 3 }, // the player has spun somebody nearby
   shot: { speed: 0.22, into: 0.3, stay: 0.1, back: 0.6, pause: 1.5 },
+  mine: { speed: 0.28, into: 0.26, stay: 0.8, back: 0.7, pause: 2.5 },
   super: { speed: 0.17, into: 0.42, stay: 0.3, back: 0.85, pause: 1.5 },
 } as const;
 
@@ -28,7 +29,7 @@ let moment: (typeof MOMENTS)[Kind] = MOMENTS.hit;
 let age = Infinity; // of the moment, in real seconds
 let pace = 1; // how fast time runs now
 let paceBefore = 1; // when the moment began: a super may come while a shot is still slow
-let wait: Record<Kind, number> = { hit: 0, shot: 0, super: 0 };
+let wait: Record<Kind, number> = { hit: 0, shot: 0, mine: 0, super: 0 };
 
 /** Something wet hits the glass; `size` 1 is a big lump. */
 export function splash(kind: Splash, count: number, size: number): void {
@@ -73,5 +74,5 @@ export function clearScreen(): void {
   Object.assign(screen, { rush: 0, grey: 0, swap: 0, frost: 0, slow: 0 });
   screen.splashes.length = 0;
   [age, pace, paceBefore] = [Infinity, 1, 1];
-  wait = { hit: 0, shot: 0, super: 0 };
+  wait = { hit: 0, shot: 0, mine: 0, super: 0 };
 }

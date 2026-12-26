@@ -12,6 +12,7 @@ from kit import PARTS, V
 from pack import flat_area, pack
 from studio import every_placement
 
+APART = 0.09  # metres of room around every part, twice of that is more than the drawn edges look around
 FAINT = {'black': 0.45, 'dark': 0.8, 'glass': 0.8}
 
 
@@ -129,6 +130,37 @@ def add_occluders():
             bpy.context.collection.objects.link(ob)
 
 
+def join_far_ones(obs):
+    """Blender prepares the whole scene again for every object it bakes. Parts that lie apart become one object, so there are dozens of them instead of hundreds.
+    Parts that nearly touch stay apart: the drawn edges look only at their own object."""
+    groups = []  # the boxes of the parts in each group, and the parts
+    for ob in sorted(obs.values(), key=lambda ob: -len(ob.data.polygons)):
+        ob.data = ob.data.copy()  # its twins keep the old one
+        co = np.empty(len(ob.data.vertices) * 3, np.float32)
+        ob.data.vertices.foreach_get('co', co)
+        co = co.reshape(-1, 3)
+        lo, hi = co.min(0) - APART, co.max(0) + APART
+        for los, his, members in groups:
+            if not np.any(np.all((np.array(los) < hi) & (np.array(his) > lo), axis=1)):
+                break
+        else:
+            los, his, members = [], [], []
+            groups.append((los, his, members))
+        los.append(lo)
+        his.append(hi)
+        members.append(ob)
+    whole = []
+    for _, _, members in groups:
+        bpy.ops.object.select_all(action='DESELECT')
+        for ob in members:
+            ob.select_set(True)
+        bpy.context.view_layer.objects.active = members[0]
+        if len(members) > 1:
+            bpy.ops.object.join()
+        whole.append(members[0])
+    return whole
+
+
 def spread(px, known, steps):
     """Grows the colours of every piece a few pixels outwards, then fills the rest with soft averages."""
     px = np.where(known[..., None], px, 0).astype(np.float32)
@@ -157,7 +189,7 @@ def spread(px, known, steps):
 
 
 def bake(obs, what, size, spp):
-    """Bakes 'color' or 'data' of all parts into one picture and returns it as an array of bytes."""
+    """Bakes 'color' or 'data' of all objects into one picture and returns it as an array of bytes."""
     img = bpy.data.images.new(what, size, size, alpha=True, float_buffer=False)
     img.generated_color = (0, 0, 0, 0)
     img.colorspace_settings.name = 'sRGB' if what == 'color' else 'Non-Color'
@@ -179,7 +211,7 @@ def bake(obs, what, size, spp):
     s.cycles.max_bounces = 0
     s.render.use_persistent_data = True
     bpy.ops.object.select_all(action='DESELECT')
-    for ob in obs.values():
+    for ob in obs:
         ob.select_set(True)
         bpy.context.view_layer.objects.active = ob
     bpy.ops.object.bake(type='EMIT', use_clear=False, margin=0)  # Blender's own margin runs over the neighbours

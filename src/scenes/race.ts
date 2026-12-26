@@ -24,11 +24,12 @@ import { platform } from '../platform';
 import { drawGlass, wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
 import { clearTags, updateTags } from '../ui/tags';
+import { clearTips, updateTips } from '../ui/tips';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
 import { countGains } from './gains';
-import { endLessons, startLessons, updateLessons } from './lessons';
+import { endLessons, isLesson, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { setGrid, stepRace } from './rules';
 
@@ -148,7 +149,9 @@ export function startRace(selected: number): void {
 /** The player's part is over: no buttons, no effects on the glass. */
 function endDriving(): void {
   document.body.classList.remove('racing', 'finished');
+  updateCountdown(0); // it may still run when the player leaves
   endLessons();
+  clearTips();
   engineSound(null);
   state.damageFlash = 0;
   clearScreen();
@@ -234,6 +237,7 @@ export function updateRace(dt: number, real: number): void {
   followSun(player);
   engineSound(player, time);
   passLine(player);
+  if (!isLesson()) updateTips(player, real);
   updateLessons(player, time);
   updateHud(player);
   updateTags(player);

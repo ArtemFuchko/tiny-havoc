@@ -1,16 +1,17 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { angleDelta, clamp, damp } from './math';
+import { CLOSER } from './pace';
 import { camera, view } from './renderer';
 import { isBoosting, type Racer } from './types';
 import { flatWay, real, twistAt } from '../maps/stunts';
 
 // Low chase camera behind the car, far enough back to see who is catching up.
-const BACK = 17;
-const UP = 10;
+const BACK = 17 - 2.6 * CLOSER;
+const UP = 10 - 2.8 * CLOSER;
 const LOOK_AHEAD = 6;
 const LOOK_HEIGHT = 0.8;
-const FOV = 56;
-const BOOST_FOV = 66;
+const FOV = 56 + 6 * CLOSER;
+const BOOST_FOV = 66 + 7 * CLOSER;
 const LEAN = { closer: 4.5, lower: 2.6, fov: 8 }; // while time almost stands still
 const WALK = 0.24; // radians per second around the car after the finish
 

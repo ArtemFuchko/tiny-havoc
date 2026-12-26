@@ -27,7 +27,8 @@ const SETS = {
   garagetank: ['tank_walls', 'tank_gate', 'tank_roof'],
   garagesa: ['pirate_walls', 'pirate_gate', 'pirate_roof', 'nightrider_walls', 'nightrider_gate', 'nightrider_roof', 'cute_walls', 'cute_gate', 'cute_roof'],
   garagesb: ['drifter_walls', 'drifter_gate', 'drifter_roof', 'speedster_walls', 'speedster_gate', 'speedster_roof', 'rebel_walls', 'rebel_gate', 'rebel_roof', 'military_walls', 'military_gate', 'military_roof'],
-  townhouses: ['cottage', 'villa', 'bakery', 'kiosk', 'watertower', 'fountain'],
+  townhouses: ['cottage', 'villa'],
+  townshops: ['bakery', 'kiosk', 'watertower', 'fountain'],
   towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'roadcone', 'mailbox', 'starmat', 'workbench', 'partylights', 'woodfence', 'whitefence'],
   fences: ['f_tank', 'h_tank', 'g_tank', 'f_pirate', 'h_pirate', 'g_pirate', 'f_nightrider', 'h_nightrider', 'g_nightrider', 'f_cute', 'h_cute', 'g_cute', 'f_drifter', 'h_drifter', 'g_drifter', 'f_speedster', 'h_speedster', 'g_speedster', 'f_rebel', 'h_rebel', 'g_rebel', 'f_military', 'h_military', 'g_military'],
   rooftops: ['top_tank', 'top_pirate', 'top_nightrider', 'top_cute', 'top_drifter', 'top_speedster', 'top_rebel', 'top_military'],
@@ -65,7 +66,7 @@ async function loadSet(set: SetName): Promise<void> {
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set(['garagetank', 'thingstank', 'fences', 'rooftops', 'towngreen']);
+const LARGE: ReadonlySet<SetName> = new Set(['garagetank', 'thingstank', 'fences', 'rooftops', 'towngreen', 'townhouses', 'townshops']);
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {

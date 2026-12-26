@@ -2,8 +2,8 @@ import type { Object3D } from 'three';
 import { clamp } from '../core/math';
 
 /** How hard the car is being pushed around; loose parts swing with it. */
-export interface Sway { ahead: number; side: number; aheadSpeed: number; sideSpeed: number; time: number }
-export const calm = (): Sway => ({ ahead: 0, side: 0, aheadSpeed: 0, sideSpeed: 0, time: Math.random() * 9 });
+export interface Sway { ahead: number; side: number; aheadSpeed: number; sideSpeed: number; time: number; toss: number } // toss: 1 to 0 while the mace throws a mine
+export const calm = (): Sway => ({ ahead: 0, side: 0, aheadSpeed: 0, sideSpeed: 0, time: Math.random() * 9, toss: 0 });
 
 /** Springs: `push` and `turn` are -1..1. */
 export function swing(s: Sway, push: number, turn: number, dt: number): void {
@@ -17,7 +17,7 @@ export function swing(s: Sway, push: number, turn: number, dt: number): void {
 
 type Move = (part: Object3D, s: Sway, speed: number, dt: number) => void;
 const ball = (delay: number): Move => (part, s) => {
-  part.rotation.z = -s.ahead * 0.55 + Math.sin(s.time * 3.1 + delay) * 0.05;
+  part.rotation.z = -s.ahead * 0.55 + Math.sin(s.time * 3.1 + delay) * 0.05 + Math.sin(s.toss * Math.PI) * 2.6;
   part.rotation.x = -s.side * 0.5 + Math.sin(s.time * 2.3 + delay) * 0.05;
 };
 
