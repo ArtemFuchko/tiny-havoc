@@ -18,6 +18,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/garagekit.py`, `props/garagesa.py`, `props/garagesb.py` | The eight garages of the town: walls, gate and roof of each |
 | `props/townhouses.py`, `props/towngreen.py` | Houses, trees, fences, benches and lamps of the town, the podium and the cups |
 | `props/ownthings1.py` to `props/ownthings4.py` | Things that only one car can put around its garage, two cars in each script |
+| `props/weekthings.py` | Prizes for the events of the week |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
 | `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/garage.py`, `ground/yard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
 | `worlds/scene.py`, `worlds/land.py`, `worlds/winter.py`, `worlds/yard.py` | The picture of a world for its screen, put together from the props: `python winter.py` in `worlds/`; `--piece` takes only a part of it anew |

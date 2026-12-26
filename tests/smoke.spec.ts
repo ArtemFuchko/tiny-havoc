@@ -123,6 +123,7 @@ test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
   await page.locator('#league-button').click();
   await expect(page.locator('#league-name')).toHaveText('Wooden league');
   await expect(page.locator('#today li')).toHaveCount(3);
+  await expect(page.locator('#week .way b')).toContainText('0 / ');
   await page.locator('#open-box').click();
   await page.locator('#gift-go').click();
   await expect(page.locator('#gift-prize')).toBeVisible();

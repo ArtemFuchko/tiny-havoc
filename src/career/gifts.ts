@@ -16,7 +16,7 @@ const weight = (thing: Thing): number => (thing.shelf === 'own' ? 5 : 2) * (has(
 function choose(car: string): { id: Thing['id']; car: string } {
   const others = SPECS.map(({ name }) => name).filter((name) => name !== car && !career.cars.includes(name));
   const forCar = others.length && career.races > 2 && Math.random() < OTHER_CAR ? others[Math.floor(Math.random() * others.length)] ?? car : car;
-  const list = THINGS.filter((t) => t.price < BIG && !t.medals && (!t.car ? career.races > 1 : t.car === forCar)); // the very first one belongs to the car alone
+  const list = THINGS.filter((t) => t.price < BIG && !t.medals && t.shelf !== 'event' && (!t.car ? career.races > 1 : t.car === forCar)); // the very first one belongs to the car alone
   let left = Math.random() * list.reduce((sum, t) => sum + weight(t), 0);
   return { id: (list.find((t) => (left -= weight(t)) < 0) ?? (list[0] as Thing)).id, car: forCar };
 }

@@ -2,8 +2,11 @@ import { boxes } from '../career/box';
 import { LEAGUES, allCups, league, leagueAt } from '../career/cups';
 import { TASK_COINS, WINS_FOR_BOX, hoursLeft, progress, tasksOf, type Task } from '../career/tasks';
 import { career } from '../career/store';
+import { daysLeft, eventNow, eventProgress } from '../career/week';
+import { thingOf } from '../town/things';
 import { el } from '../ui/dom';
 import { iconImage, type IconId } from '../ui/skins/icons';
+import { townThumb } from '../ui/thumbs';
 
 // The card behind the cup in the menu: the league, today's tasks and the boxes that wait.
 export const cupImage = (at: number): string => iconImage(`cup${at}` as IconId);
@@ -32,6 +35,10 @@ function draw(): void {
   el('#league-steps').innerHTML = LEAGUES.map((l, i) => `<span class="${i > at ? 'ahead' : ''}" title="${l.name}">${cupImage(i)}</span>`).join('');
   el('#today').innerHTML = tasksOf().map(taskRow).join('');
   el('#today-left').textContent = `NEW IN ${hoursLeft()} H`;
+  const { text, goal, prize } = eventNow();
+  const done = eventProgress();
+  el('#week').innerHTML = `<img src="${townThumb(prize)}" alt=""><div><span>${text}</span><b>${done >= goal ? 'It is yours!' : `Prize: ${thingOf(prize)?.name}`}</b><div class="way" style="--way:${done / goal}"><b>${done} / ${goal}</b></div></div>`;
+  el('#week-left').textContent = daysLeft() === 1 ? 'LAST DAY' : `${daysLeft()} DAYS LEFT`;
   const waiting = boxes();
   el('#box-count').innerHTML = `${iconImage('box')}<p>${waiting ? `<b>${waiting === 1 ? 'A box is' : `${waiting} boxes are`} waiting!</b>` : `<b>Surprise box</b><span>All 3 tasks, ${WINS_FOR_BOX} wins (${career.wins}/${WINS_FOR_BOX}) or a new league</span>`}</p>`;
   el('#open-box').classList.toggle('hidden', !waiting);

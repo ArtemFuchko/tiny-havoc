@@ -11,7 +11,7 @@ import { createModel, type CarModel } from '../vehicles/model';
 import { SPECS } from '../vehicles/specs';
 import { FURNITURE, LIFT, LOTS, SQUARE, lotOf } from './layout';
 import { celebrate, endParty, paper, updateParty } from './party';
-import { GARAGE, PARKING, SIZE, STAGES, hasEverything, stageOf, thingsOf, waiting, type Placed } from './plots';
+import { GARAGE, PARKING, SIZE, STAGES, hasEverything, plotsEdition, stageOf, thingsOf, waiting, type Placed } from './plots';
 import { buildStreets, markPlace } from './streets';
 import { ownThings, thingOf, type ThingId } from './things';
 
@@ -38,6 +38,8 @@ let hidden = -1; // number of the thing that is in the hand
 let open = false; // the roof is off, so one can look inside
 let bare = false; // what stands in front of the car is hidden, because the camera comes close
 let ready: Promise<unknown> | null = null;
+let drawn = -1; // edition of the plots that stands there
+const asked = new Set<ThingId>(); // models that have been sent for
 
 export const isTown = (): boolean => town.visible;
 
@@ -64,6 +66,10 @@ const partOf = (car: string, kind: string): PropName => `${car.toLowerCase()}_${
 function draw(): void {
   if (!props) return;
   const all = props;
+  drawn = plotsEdition();
+  const missing = placedNow().filter((id) => !all.has(id) && !asked.has(id)); // presents, or things on a plot that has not been in sight yet
+  missing.forEach((id) => asked.add(id));
+  if (missing.length) void fetchThings(missing).then(() => town.visible && draw());
   [stuff, fresh, garage].forEach(empty);
   endParty();
   const [near, far]: [List, List] = [new Map(), new Map()];
@@ -153,10 +159,6 @@ export function parkingOf(car: string): { x: number; y: number; z: number } {
 /** Swaps the map for the town and back. */
 export function showTown(on: boolean): void {
   if (on) void townReady();
-  if (on && !town.visible && props) {
-    here = ''; // presents may have come in the meantime, so everything is drawn anew
-    void fetchThings(placedNow()).then(() => town.visible && draw());
-  }
   if (town.visible !== on || world.visible === on) setMood(on ? AIR : moodNow());
   town.visible = on;
   world.visible = !on;
@@ -165,7 +167,7 @@ export function showTown(on: boolean): void {
 /** Another plot comes into sight, or its roof goes off. `inHand` is the number of a thing that is being moved. */
 export function visit(car: string, look = false, inHand = -1, close = false): void {
   open = look;
-  if (car === here && inHand === hidden && close === bare) return showRoof();
+  if (car === here && inHand === hidden && close === bare && drawn === plotsEdition()) return showRoof();
   [here, hidden, bare] = [car, inHand, close];
   draw();
   park();

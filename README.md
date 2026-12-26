@@ -77,7 +77,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | --- | --- |
 | Race | The first at the finish |
 | Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves, Speedster hits with its nose |
-| Ghost | Nobody else is there: beat the times, a see-through car shows the next one or the own best drive |
+| Ghost | Nobody else is there, so it is no win: beat the times, a see-through car shows the next one or the own best drive |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins |
 
 **Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car. `?all` in the address opens everything, for testing.
@@ -105,6 +105,7 @@ The older maps are hidden and open only by their address: `?track=garage`, `?tra
 - Every car collects its own cups: 10 for a win, less for the next places, and once it has 40 of them the last places cost some. Leaving a race after ten seconds counts as the last place.
 - All cups together decide the league: Cardboard, Wooden, Tin, Bronze, Silver, Golden, Havoc. Every league has better rivals: they drive closer to the limit, see more dangers and shoot sooner.
 - Three tasks a day, the same for everybody, 60 stars each.
+- One larger task for a week, the same for everybody. Its prize is a thing for a garage that no star can buy: a tin robot, a hot-air balloon, a flying saucer, an arcade machine, a bath duck, a dinosaur. After six weeks they come around again.
 - A surprise box comes for all three tasks, for every third win and for a new league. Inside are 80 to 400 stars or a sticker the player does not have. Boxes cannot be bought.
 
 ## The town
@@ -194,7 +195,7 @@ Every time the game opens, the car and one of the open tracks are dealt at rando
 
 On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish SPACE races again and Q opens the menu.
 
-Next: a third world; music; events of the week; records of friends; CrazyGames release.
+Next: a third world; music; records of friends; CrazyGames release.
 
 ## Run locally
 

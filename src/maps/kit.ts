@@ -15,6 +15,7 @@ const SETS = {
   cabins: ['cabin', 'chalet', 'beacon', 'xarch'],
   yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
   yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard'],
+  weekthings: ['e_balloon', 'e_ufo', 'e_dino', 'e_duck', 'e_robot', 'e_arcade'],
   boot: ['boot'],
   bluecar: ['bluecar'],
   houses: ['redhouse', 'bluehouse', 'shop'],

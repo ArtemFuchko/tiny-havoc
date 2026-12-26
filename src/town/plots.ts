@@ -44,7 +44,11 @@ function load(): Town {
   }
 }
 const town = load();
+let edition = 0;
+/** Changes with everything that changes on the plots. */
+export const plotsEdition = (): number => edition;
 function save(): void {
+  edition++;
   try {
     localStorage.setItem(KEY, JSON.stringify(town));
   } catch {
@@ -83,8 +87,8 @@ export function receive(car: string, id: ThingId): boolean {
   const place = thingsOf(car).length < MOST ? freePlace(car, near) : null;
   return !!place && putNew(car, place);
 }
-/** Whether every kind of thing has been owned at least once. */
-export const hasEverything = (): boolean => THINGS.every(({ id }) => town.had.includes(id)) && SPECS.every(({ name }) => stageOf(name) === STAGES.length);
+/** Whether every kind of thing that stars can buy has been owned at least once. */
+export const hasEverything = (): boolean => THINGS.every(({ id, shelf }) => shelf === 'event' || town.had.includes(id)) && SPECS.every(({ name }) => stageOf(name) === STAGES.length);
 export const haveBeen = (): number => THINGS.filter(({ id }) => town.had.includes(id)).length;
 
 // ---------- places ----------
@@ -125,7 +129,7 @@ export function putNew(car: string, placed: Placed): boolean {
   const { things } = plotOf(car);
   if (!thing || things.length >= MOST || !fits(car, placed)) return false;
   if (stockOf(placed.id)) town.stock[placed.id] = stockOf(placed.id) - 1;
-  else if (coins() >= thing.price) payCoins(-thing.price);
+  else if (thing.shelf !== 'event' && coins() >= thing.price) payCoins(-thing.price);
   else return false;
   things.push(placed);
   had(placed.id);

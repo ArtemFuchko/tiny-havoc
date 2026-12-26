@@ -3,8 +3,8 @@ import type { PropName } from '../maps/kit';
 
 // Everything that can stand around a garage. Pure data: id (the model), name, price, its box on the ground in metres (front, back, sides), its height.
 export type ThingId = PropName;
-/** Where a thing is sold: only for one car, for the garden, for the workshop, or from a world. */
-export type Shelf = 'own' | 'garden' | 'garage' | WorldId;
+/** Where a thing is sold: only for one car, for the garden, for the workshop, from a world, or nowhere because it is the prize of an event. */
+export type Shelf = 'own' | 'garden' | 'garage' | WorldId | 'event';
 export interface Thing {
   id: ThingId;
   name: string;
@@ -62,6 +62,10 @@ const GARDEN: readonly Row[] = [
 const GARAGE: readonly Row[] = [
   ['roadcone', 'Road cone', 15, -0.4, 0.4, -0.4, 0.4, 1.1], ['starmat', 'Star mat', 50, -1, 1, -1.5, 1.5, 0.1], ['partylights', 'Party lights', 75, -0.1, 0.3, -2.2, 2.2, 2.6], ['workbench', 'Workbench', 130, -0.6, 0.5, -1.4, 1.4, 2.4],
 ];
+const EVENTS: readonly Row[] = [
+  ['e_robot', 'Tin robot', 500, -0.6, 0.7, -1.6, 1.3, 4.1], ['e_balloon', 'Hot-air balloon', 500, -1.4, 1.4, -1.4, 1.4, 6.4], ['e_ufo', 'Flying saucer', 500, -2.2, 2.2, -2.2, 2.2, 4.1],
+  ['e_arcade', 'Arcade machine', 500, -0.8, 1, -0.9, 0.9, 3], ['e_duck', 'Bath duck', 500, -1.8, 1.8, -1.8, 1.8, 3.3], ['e_dino', 'Dinosaur', 500, -2.4, 2.5, -0.9, 0.9, 3.9],
+];
 /** From the worlds, the number in front is how many medals of that world they need. */
 const FROM: Record<WorldId, readonly (readonly [medals: number, size: number, ...row: Row])[]> = {
   winter: [
@@ -83,6 +87,7 @@ export const THINGS: readonly Thing[] = [
   ...Object.entries(OWN).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car }))),
   ...GARDEN.map((row) => thing('garden', row)),
   ...GARAGE.map((row) => thing('garage', row)),
+  ...EVENTS.map((row) => thing('event', row)),
   ...Object.entries(FROM).flatMap(([world, rows]) => rows.map(([medals, size, ...row]) => thing(world as WorldId, row, { medals, size }))),
 ];
 const byId = new Map(THINGS.map((t) => [t.id as string, t]));

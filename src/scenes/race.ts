@@ -190,8 +190,10 @@ function finishRace(player: Racer): void {
   const result: Result = { place, hits: player.hits, crates: state.deeds.crates, time: player.time };
   const record = keepDrive(player);
   const medals = isMain(plan) ? giveMedals(player.spec.name, plan, state.mode, result) : [];
-  const prize = payPrize(place, player.hits, starsTimes(player.spec.name, plan, state.mode));
-  countGains({ car: player.spec.name, map: plan.name, mode: state.mode, own: !isMain(plan), place, hits: player.hits, ...state.deeds }, medals);
+  // Nobody else drives in the ghost mode, so it counts neither as a win nor as a place in front.
+  const alone = state.mode === 'ghost';
+  const prize = payPrize(alone ? (record ? 3 : 5) : place, player.hits, starsTimes(player.spec.name, plan, state.mode));
+  countGains({ car: player.spec.name, map: plan.name, mode: state.mode, own: !isMain(plan), place: alone ? 8 : place, hits: player.hits, ...state.deeds }, medals);
   showResults(place, prize, record);
 }
 
