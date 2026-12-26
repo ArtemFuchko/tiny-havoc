@@ -1,6 +1,6 @@
 import { sound } from '../audio/sounds';
 import { sparkle } from '../core/fx';
-import { flashSwap } from '../core/screen';
+import { flashSwap, slowDown } from '../core/screen';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { LAPS, TRACK_LENGTH } from '../maps/track';
@@ -13,7 +13,7 @@ import { callStrike } from './strike';
 export const MAX_CHARGES = 3;
 const SUPER_TIME = 35; // seconds to fill the meter for the leader
 const LAST_PLACE_BONUS = 0.4; // the last car fills it this much faster
-const TURBO_TIME = 1;
+const TURBO_TIME = 1.5;
 const RAM_TIME = 3;
 const THROW = 42; // sideways speed of a car caught by the plough, m/s
 const CONFUSE_TIME = 2;
@@ -146,12 +146,16 @@ export function useAction(car: Racer): void {
   if (car.charges <= 0 || car.cooldown > 0 || car.stun > 0 || !ACTIONS[car.spec.action](car)) return;
   car.charges--;
   car.cooldown = 0.45;
+  if (car.isPlayer && car.spec.action !== 'turbo') slowDown('shot');
 }
 
 export function useSuper(car: Racer): void {
   if (car.superMeter < 1 || car.stun > 0 || !SUPERS[car.spec.super](car)) return;
   car.superMeter = 0;
-  if (car.isPlayer) state.deeds.supers++;
+  if (car.isPlayer) {
+    state.deeds.supers++;
+    slowDown('super');
+  }
   sound('super', car);
 }
 

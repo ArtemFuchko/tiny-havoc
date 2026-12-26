@@ -12,7 +12,7 @@ import { MAX_CHARGES } from './abilities';
 type Kind = 'charge' | 'shield';
 interface Pickup { kind: Kind; mesh: THREE.Group; metres: number; offset: number; x: number; y: number; z: number; drop: number; respawn: number } // `drop` is how high it still is in the air
 
-const CHARGES = 17; // golden crates per kilometre
+const CHARGES = 9; // golden crates per kilometre
 const SHIELDS = 1.7; // blue ones
 const SPREAD: Record<Kind, number> = { charge: 11, shield: 12.4 }; // metres to both sides of the middle
 const APART = 11; // metres between two of them
@@ -21,7 +21,7 @@ const DROP = 16; // metres a new one falls from
 const HEIGHT = 1.6;
 const REACH = 2.7;
 const WIDE_REACH = 4.2; // Cute collects from further away
-const RESPAWN: Record<Kind, number> = { charge: 2.5, shield: 12 };
+const RESPAWN: Record<Kind, number> = { charge: 4, shield: 12 };
 const SHIELD_TIME = 8;
 
 const COLORS: Record<Kind, { face: string; edge: string; line: string; glow: string }> = {

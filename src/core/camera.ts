@@ -10,6 +10,7 @@ const LOOK_AHEAD = 6;
 const LOOK_HEIGHT = 0.8;
 const FOV = 56;
 const BOOST_FOV = 66;
+const LEAN = { closer: 4.5, lower: 2.6, fov: 8 }; // while time almost stands still
 const WALK = 0.24; // radians per second around the car after the finish
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
@@ -18,6 +19,7 @@ let yaw = 0;
 let floor = 0; // smoothed height the camera stands on
 let height = UP; // of the camera over the road
 let shake = 0;
+let lens = FOV; // field of view without the lean
 const target = new Vector3();
 
 function setFov(view: PerspectiveCamera, fov: number): void {
@@ -30,8 +32,8 @@ export function shakeCamera(power: number): void {
   shake = Math.max(shake, power);
 }
 
-/** `room` is the height left under a roof, the camera goes lower there. */
-export function followCar(car: Racer, dt: number, room = Infinity, snap = false): void {
+/** `room` is the height left under a roof, the camera goes lower there. `lean` 0 to 1 brings it closer to the car. */
+export function followCar(car: Racer, dt: number, room = Infinity, snap = false, lean = 0): void {
   yaw += angleDelta(yaw, car.heading) * (snap ? 1 : damp(4.2, dt));
   // Rises with a jump, but does not follow a car into a hole.
   floor += (car.road + Math.max(0, car.y - car.road) * 0.55 - floor) * (snap ? 1 : damp(7, dt));
@@ -40,10 +42,12 @@ export function followCar(car: Racer, dt: number, room = Infinity, snap = false)
   const fz = -Math.sin(yaw);
   shake *= 1 - damp(7, dt);
   const jolt = (): number => (Math.random() - 0.5) * shake;
-  camera.position.set(car.x - fx * BACK + jolt(), floor + height + jolt(), car.z - fz * BACK + jolt());
+  const back = BACK - LEAN.closer * lean;
+  camera.position.set(car.x - fx * back + jolt(), floor + height - Math.min(LEAN.lower, height * 0.3) * lean + jolt(), car.z - fz * back + jolt());
   target.set(car.x + fx * LOOK_AHEAD, floor + LOOK_HEIGHT + clamp(car.slope, -0.3, 0.3) * LOOK_AHEAD, car.z + fz * LOOK_AHEAD);
   camera.lookAt(target);
-  setFov(camera, snap ? FOV : camera.fov + ((isBoosting(car) ? BOOST_FOV : FOV) - camera.fov) * damp(4, dt));
+  lens = snap ? FOV : lens + ((isBoosting(car) ? BOOST_FOV : FOV) - lens) * damp(4, dt);
+  setFov(camera, lens - LEAN.fov * lean);
 }
 
 /** Moves the middle of the picture by a share of the screen, because panels cover a part of it. */

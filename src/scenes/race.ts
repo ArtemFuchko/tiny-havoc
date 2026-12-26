@@ -1,12 +1,13 @@
 import { SKILLS, USUAL } from '../ai/skill';
 import { engineSound } from '../audio/engine';
+import { dull } from '../audio/mixer';
 import { sound } from '../audio/sounds';
 import { admireCar, followCar, leaveOrbit, shakeCamera } from '../core/camera';
 import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
 import { league } from '../career/cups';
-import { clearScreen, freeze, raceTime, splash, updateScreen } from '../core/screen';
+import { clearScreen, freeze, raceTime, screen, splash, updateScreen } from '../core/screen';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
@@ -130,6 +131,7 @@ function endDriving(): void {
   engineSound(null);
   state.damageFlash = 0;
   clearScreen();
+  dull(0);
   wipeGlass();
   clearTags();
   platform.gameplayStop();
@@ -197,7 +199,8 @@ export function updateRace(dt: number, real: number): void {
   const time = raceTime(dt, real);
   stepRace(time, readDriver);
   animate(time);
-  followCar(player, time, headroom(player, TRACK_LENGTH));
+  followCar(player, time, headroom(player, TRACK_LENGTH), false, screen.slow);
+  dull(screen.slow);
   dirtyGlass(player, dt);
   aimSun(player.x, player.z, player.road);
   engineSound(player, time);
