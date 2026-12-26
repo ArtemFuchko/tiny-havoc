@@ -121,8 +121,8 @@ A race pays 25 to 120 stars and 5 for every hit. When stars are missing for a st
 | Steer | A / D or left / right arrows | Left button under the left thumb, right button under the right |
 | Gas | W or up arrow | Automatic |
 | Brake, reverse | S or down arrow | Small button with a stop sign |
-| Action | Space | Round button on the right |
-| Super | Shift | Round button on the left, fills with colour while it charges |
+| Action | Space or E | Round button on the right |
+| Super | Shift or Q | Round button on the left, fills with colour while it charges |
 | Pause | Esc or P | Button at the top |
 
 The (i) in the menu and on the pause screen opens a card with the keys and the rules, buttons themselves have no labels.
