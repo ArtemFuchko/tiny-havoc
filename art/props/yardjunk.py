@@ -1,6 +1,6 @@
 """Smaller things of the car repair shop out of doors: an old truck with a ramp, heaps of tyres, tool boxes, fences. +x is the front."""
 from garagekit import *
-from ownthings1 import dockwood
+from thingkit import dockwood
 from towngreen import cup
 from yardbig import warnblock
 

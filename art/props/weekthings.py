@@ -1,6 +1,6 @@
 """Prizes for the events of the week, they cannot be bought. +x is the front."""
 from garagekit import *
-from ownthings1 import dockwood
+from thingkit import dockwood
 
 PICTURE = 1536
 
@@ -22,7 +22,7 @@ def balloon():
         for q in (-1, 1):
             cyl('cord', o + V(s * .56, q * .56, 1.4), o + V(s * .36, q * .36, 2.5), .03, rope_, seg=6, bevel=0, node='e_balloon')
     lathe('fire', [(1.75, .0001), (1.75, .16), (2.02, .18), (2.02, .0001)], steel('own_steel', '#6f6c7a', rust=.25, wear=.4), seg=14, sharp=30, **k)
-    from ownthings1 import fire
+    from garagekit import fire
     fire(o + V(0, 0, 2.02), 'e_balloon', .34)
     for i in range(4):
         a = math.tau * i / 4 + .6

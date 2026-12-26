@@ -11,6 +11,7 @@ const ASSETS = new URL('../src/assets/', import.meta.url).pathname;
 const PROPS = new Set(readdirSync(new URL('./props/', import.meta.url)).map((f) => f.replace('.py', '')));
 const FAR_SHARE = 0.2; // triangles left in the far version
 const THIN = { tree: 0.09 }; // three hundred of them stand around the town. Houses would lose their roof tiles
+const NEAR = { d_tower: 0.5, d_pad: 0.5, d_rack: 0.7, drifter_walls: 0.6, h_drifter: 0.6, g_drifter: 0.6 }; // rows of tyres with lugs, also from close by
 const FAR_ERROR = 0.02;
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
@@ -18,12 +19,12 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const cars = process.argv.slice(2).length ? process.argv.slice(2) : readdirSync(FROM).filter((f) => f.endsWith('.glb') && !f.endsWith('_draft.glb')).map((f) => f.slice(0, -4));
 
 /** Fewer triangles over the same corners, so the far version costs only a second index list. */
-function lighter(primitive, share) {
+function lighter(primitive, share, error = share < FAR_SHARE ? FAR_ERROR * 4 : FAR_ERROR) {
   const index = new Uint32Array(primitive.getIndices().getArray());
   const position = primitive.getAttribute('POSITION').getArray();
   const uv = primitive.getAttribute('TEXCOORD_0').getArray();
   const target = Math.max(36, Math.floor((index.length * share) / 3) * 3);
-  const [result] = MeshoptSimplifier.simplifyWithAttributes(index, position, 3, uv, 2, [1.5, 1.5], null, target, share < FAR_SHARE ? FAR_ERROR * 4 : FAR_ERROR, ['Prune']);
+  const [result] = MeshoptSimplifier.simplifyWithAttributes(index, position, 3, uv, 2, [1.5, 1.5], null, target, error, ['Prune']);
   return result;
 }
 
@@ -38,7 +39,9 @@ for (const car of cars) {
   for (const node of root.listNodes()) {
     if (node.getName().startsWith('sticker_')) continue;
     for (const primitive of node.getMesh().listPrimitives()) {
-      const count = primitive.getIndices().getCount() / 3;
+      const whole = primitive.getIndices().getCount() / 3;
+      const slim = NEAR[node.getName()] && primitive.getMaterial().getName() === 'paint' && lighter(primitive, NEAR[node.getName()], 0.004);
+      const count = slim ? slim.length / 3 : whole;
       near += count;
       if (primitive.getMaterial().getName() !== 'paint') {
         far += count;
@@ -49,6 +52,7 @@ for (const car of cars) {
       const twin = doc.createPrimitive().setMaterial(primitive.getMaterial())
         .setIndices(doc.createAccessor().setType('SCALAR').setArray(index).setBuffer(root.listBuffers()[0]));
       for (const name of primitive.listSemantics()) twin.setAttribute(name, primitive.getAttribute(name));
+      if (slim) primitive.setIndices(doc.createAccessor().setType('SCALAR').setArray(slim).setBuffer(root.listBuffers()[0]));
       scene.addChild(doc.createNode(`${node.getName()}_far`).setMesh(doc.createMesh(`${node.getName()}_far`).addPrimitive(twin)));
     }
   }

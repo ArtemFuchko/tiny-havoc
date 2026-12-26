@@ -1,7 +1,22 @@
 """Large things of the car repair shop out of doors: the workshop, a look-out on tyres, the finish of two wrenches, a pipe. +x is the front."""
 from garagekit import *
-from ownthings1 import dockwood
-from townhouses import gable
+from thingkit import dockwood
+
+
+def gable(o, x0, x1, half, z, rise, node, mat, board, along='x', over=.45):
+    """Two slopes of tiles; the ridge lies along x or y."""
+    slope = math.atan2(rise, half)
+    long = math.hypot(half, rise) + over
+    turn = 0 if along == 'x' else 90
+    base = place(o, (0, 0, turn))
+    for s in (-1, 1):
+        mid = lambda d, up: V((x0 + x1) / 2, s * (half - math.cos(slope) * (d - over)) + s * math.sin(slope) * up, z + math.sin(slope) * (d - over) + math.cos(slope) * up)
+        r = place((0, 0, 0), (0, 0, turn)) @ place((0, 0, 0), (-s * math.degrees(slope), 0, 0))
+        for size, up, m, bevel in (((x1 - x0 + .1, long, .16), .06, board, .03), ((x1 - x0 + .34, long + .10, .18), .20, mat, .06)):
+            part = box('roof', size, (0, 0, 0), m, bevel=bevel, node=node)
+            part.mesh.transform(place(base @ mid(long / 2, up)) @ r)
+    a, b = base @ V(x0 - .2, 0, z + rise + .28), base @ V(x1 + .2, 0, z + rise + .28)
+    cyl('ridge', a, b, .17, mat, seg=12, bevel=.03, node=node)
 
 
 def tinroof(name='tin_roof'):

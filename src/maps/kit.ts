@@ -25,18 +25,26 @@ const SETS = {
   school: ['globe', 'apple', 'calculator', 'glue', 'scissors', 'paperball', 'tape', 'plane'],
   case: ['pencilcase', 'ruler', 'ink'],
   garagetank: ['tank_walls', 'tank_gate', 'tank_roof'],
-  garagesa: ['pirate_walls', 'pirate_gate', 'pirate_roof', 'nightrider_walls', 'nightrider_gate', 'nightrider_roof', 'cute_walls', 'cute_gate', 'cute_roof'],
-  garagesb: ['drifter_walls', 'drifter_gate', 'drifter_roof', 'speedster_walls', 'speedster_gate', 'speedster_roof', 'rebel_walls', 'rebel_gate', 'rebel_roof', 'military_walls', 'military_gate', 'military_roof'],
+  garagepirate: ['pirate_walls', 'pirate_gate', 'pirate_roof'],
+  garagenightrider: ['nightrider_walls', 'nightrider_gate', 'nightrider_roof'],
+  garagecute: ['cute_walls', 'cute_gate', 'cute_roof'],
+  garagedrifter: ['drifter_walls', 'drifter_gate', 'drifter_roof'],
+  garagespeedster: ['speedster_walls', 'speedster_gate', 'speedster_roof'],
+  garagerebel: ['rebel_walls', 'rebel_gate', 'rebel_roof'],
+  garagemilitary: ['military_walls', 'military_gate', 'military_roof'],
   townhouses: ['cottage', 'villa'],
   townshops: ['bakery', 'kiosk', 'watertower', 'fountain'],
   towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'roadcone', 'mailbox', 'starmat', 'workbench', 'partylights', 'woodfence', 'whitefence'],
   fences: ['f_tank', 'h_tank', 'g_tank', 'f_pirate', 'h_pirate', 'g_pirate', 'f_nightrider', 'h_nightrider', 'g_nightrider', 'f_cute', 'h_cute', 'g_cute', 'f_drifter', 'h_drifter', 'g_drifter', 'f_speedster', 'h_speedster', 'g_speedster', 'f_rebel', 'h_rebel', 'g_rebel', 'f_military', 'h_military', 'g_military'],
   rooftops: ['top_tank', 'top_pirate', 'top_nightrider', 'top_cute', 'top_drifter', 'top_speedster', 'top_rebel', 'top_military'],
   thingstank: ['t_crane', 't_scrap', 't_fire', 't_flag'],
-  ownthings1: ['p_pool', 'p_light', 'p_chest', 'p_pier', 'p_cannon', 'p_sail'],
-  ownthings2: ['n_lift', 'n_disco', 'n_bolt', 'n_speakers', 'n_dj', 'n_lamp', 'c_carousel', 'c_icecream', 'c_parasol', 'c_lollies', 'c_choco', 'c_arch'],
-  ownthings3: ['d_pad', 'd_tower', 'd_rack', 'd_lift', 'd_traffic', 'd_drinks', 's_rocket', 's_pump', 's_drums', 's_podium', 's_arch', 's_turbo'],
-  ownthings4: ['r_fire', 'r_tent', 'r_tower', 'r_kayak', 'r_hammock', 'r_crates', 'm_radar', 'm_drone', 'm_sacks', 'm_tent', 'm_light', 'm_drop'],
+  thingspirate: ['p_pool', 'p_light', 'p_chest', 'p_pier', 'p_cannon', 'p_sail'],
+  thingsnightrider: ['n_lift', 'n_disco', 'n_bolt', 'n_speakers', 'n_dj', 'n_lamp'],
+  thingscute: ['c_carousel', 'c_icecream', 'c_parasol', 'c_lollies', 'c_choco', 'c_arch'],
+  thingsdrifter: ['d_pad', 'd_tower', 'd_rack', 'd_lift', 'd_traffic', 'd_drinks'],
+  thingsspeedster: ['s_rocket', 's_pump', 's_drums', 's_podium', 's_arch', 's_turbo'],
+  thingsrebel: ['r_fire', 'r_tent', 'r_tower', 'r_kayak', 'r_hammock', 'r_crates'],
+  thingsmilitary: ['m_radar', 'm_drone', 'm_sacks', 'm_tent', 'm_light', 'm_drop'],
 } as const;
 export type SetName = keyof typeof SETS;
 /** Under the bright lamps of these maps full red turns pink, so the paint is a little darker. */
@@ -66,7 +74,7 @@ async function loadSet(set: SetName): Promise<void> {
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set(['garagetank', 'thingstank', 'fences', 'rooftops', 'towngreen', 'townhouses', 'townshops']);
+const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things)|^(fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {

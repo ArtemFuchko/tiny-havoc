@@ -5,7 +5,7 @@ import towngreen
 import yardbig
 import yardjunk
 from garagekit import haze_warning, tyre
-from ownthings1 import dockwood
+from thingkit import dockwood
 from yardbig import tinroof
 
 DRAFT = '--draft' in sys.argv
