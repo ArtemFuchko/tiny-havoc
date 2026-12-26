@@ -12,8 +12,8 @@ export const logo = (): string => url('logo');
 export const worldPicture = (id: string): string => url(`world_${id}`);
 export const mapThumb = ({ theme }: TrackPlan): string => url(theme);
 
-/** A repair of the player's garage or a fish. */
-export const homeThumb = (id: string): string => url(id === 'walls' ? 'tab_paint' : id === 'roof' ? 'tab_bulbs' : `home_${id}`);
+/** A thing for the plots of the town, or a part of a garage. */
+export const townThumb = (id: string): string => url(`town_${id}`);
 export const thingThumb = (id: string): string => url(`thing_${id}`);
 
 const drawn = new WeakMap<TrackPlan, string>();

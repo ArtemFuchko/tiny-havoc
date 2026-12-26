@@ -40,6 +40,7 @@
   <svg id="warning-arrow" viewBox="0 0 48 48"><path d="M24 4 42 26H31v18H17V26H6z"/></svg>
 </div>
 <div id="countdown" class="hidden"><b>3</b></div>
+<div id="lesson" class="hidden" role="status"></div>
 <div id="damage"></div>
 
 <div id="controls">
@@ -64,16 +65,17 @@
     <button class="knob round-setting" data-open-help aria-label="How to play"><i class="icon info"></i></button>
     <button class="knob round-setting" data-open-settings aria-label="Settings"><i class="icon gear"></i></button>
   </header>
-  <div id="marks"></div>
+  <div id="signs"></div>
   <nav class="tabs">
     <button data-tab="cars"></button>
     <button data-tab="maps"></button>
-    <button data-tab="home"></button>
+    <button data-tab="home" data-name="GARAGE"></button>
     <button data-tab="paint"></button>
     <button data-tab="stickers"></button>
   </nav>
   <button id="previous" class="knob arrow" tabindex="-1" aria-label="Previous car"></button>
   <button id="next" class="knob arrow right" tabindex="-1" aria-label="Next car"></button>
+  <button id="whole" tabindex="-1" aria-label="The whole town"></button>
   <aside id="info" class="card"></aside>
   <div class="shelf">
     <div id="shop">
@@ -83,6 +85,7 @@
       </div>
       <div id="packs"></div>
     </div>
+    <div id="shelves"></div>
     <div id="options"></div>
   </div>
   <button id="start" class="plate long" data-hint="SPACE">PLAY</button>
@@ -91,7 +94,7 @@
 <section id="world" class="hidden">
   <div id="world-land"><div id="world-places"></div></div>
   <header>
-    <button id="world-back" class="knob arrow" aria-label="Back to the garage"></button>
+    <button id="world-back" class="knob" aria-label="Back to the garage"></button>
     <button class="knob arrow turn left" aria-label="Previous world"></button>
     <h1 id="world-name"></h1>
     <button class="knob arrow right turn" aria-label="Next world"></button>

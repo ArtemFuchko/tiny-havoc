@@ -18,7 +18,8 @@
 .lock::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22%; height: 46%; translate: -50% -50%; border-radius: 4px; background: var(--ink); }
 
 #world header { position: absolute; z-index: 2; top: clamp(4px, 1.6vh, 14px); left: var(--safe-x); right: var(--safe-x); display: flex; align-items: center; gap: clamp(8px, 1.6vw, 20px); }
-#world-back { --w: clamp(44px, 14vh, 70px); }
+#world-back { --w: clamp(48px, 15vh, 76px); margin-right: clamp(2px, 1vw, 12px); }
+#world-back img { width: 74%; }
 #world h1 { font-size: clamp(24px, 9vh, 60px); text-transform: uppercase; }
 #world .turn { --w: clamp(36px, 11vh, 56px); }
 .count { position: relative; display: inline-flex; align-items: center; gap: 4px; font-size: clamp(16px, 5.4vh, 30px); font-style: italic; font-weight: 800; line-height: 1; paint-order: stroke fill; -webkit-text-stroke: .2em var(--ink); }

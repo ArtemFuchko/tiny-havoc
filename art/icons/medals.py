@@ -89,13 +89,23 @@ def trophy(kind):
     def model():
         body, trim, star_ = look(GOLD)
         up = dict(axis=(0, 0, 1), seg=44, sharp=40)
-        plinth = candy('plinth', '#2a5fd8' if kind == 'winter' else '#3a3444')
+        plinth = candy('plinth', {'winter': '#2a5fd8', 'yard': '#d8301f'}.get(kind, '#3a3444'))
         box('foot', (1.9, 2.3, .85), (0, 0, -1.78), plinth, bevel=.10, taper=(.86, .86))
         box('foot2', (2.1, 2.5, .28), (0, 0, -2.18), steel('base', '#6a6f86', rust=0, wear=0), bevel=.06)
         lathe('stem', [(-1.36, .0001), (-1.36, .62), (-1.24, .66), (-1.12, .40), (-.92, .20), (-.70, .22), (-.58, .42), (-.46, .30)], body, **up)
         lathe('bowl', [(-.52, .0001), (-.50, .46), (-.28, .86), (.10, 1.10), (.62, 1.22), (1.18, 1.27), (1.32, 1.36), (1.46, 1.34), (1.46, 1.16), (1.0, 1.04), (.6, .0001)], body, **up)
         for s in (-1, 1):
             tube('handle', [V(0, s * 1.18, .98), V(0, s * 1.98, 1.02), V(0, s * 1.92, .02), V(0, s * .92, -.20)], .16, trim, corner=.42, steps=8, sides=12)
+        if kind == 'yard':  # a tyre lies on its rim, a wrench shines on its foot
+            ring('tyre', (0, 0, 1.52), (0, 0, 1), 1.16, .36, black('tyre', '#3a3844'), seg=44, sides=16)
+            for i in range(18):
+                a = math.tau * i / 18
+                box('tread', (.16, .30, .44), (math.cos(a) * 1.50, math.sin(a) * 1.50, 1.52), black('tread', '#2a2832'), rot=(0, 0, math.degrees(a)), bevel=.04)
+            silver = steel('wrench', '#dfe4f0', rust=0, wear=0)
+            cutout('shaft', rounded([(-.42, -1.90), (.40, -1.90), (.40, -1.70), (-.42, -1.70)], .04), silver, deep=.12, x=.98, bevel=.02)
+            ring('eye', (1.02, -.55, -1.80), (1, 0, 0), .19, .09, silver, seg=24, sides=8)
+            for s in (-1, 1):
+                cutout('jaw', turn2(rounded([(0, -.08), (.36, -.08), (.36, .08), (0, .08)], .03), s * 24, (.38, -1.80 + s * .10)), silver, deep=.12, x=.98, bevel=.02)
         if kind == 'winter':
             wave = lambda t: 1 + .035 * math.sin(7 * t)
             snow_ = candy('snow', '#f4faff', rough=.6)
@@ -183,4 +193,4 @@ def fuse():
 
 
 MEDALS = {'medal_cup': medal('cup'), 'medal_target': medal('target'), 'medal_crate': medal('crate'), 'medal_clock': medal('clock'), 'medal_none': medal(None),
-          'nut': nut(True), 'nut_none': nut(False), 'trophy_winter': trophy('winter'), 'trophy_town': trophy('town'), 'mode_race': flag, 'mode_hunt': hunt, 'mode_ghost': spook, 'mode_knockout': fuse}
+          'nut': nut(True), 'nut_none': nut(False), 'trophy_winter': trophy('winter'), 'trophy_town': trophy('town'), 'trophy_yard': trophy('yard'), 'mode_race': flag, 'mode_hunt': hunt, 'mode_ghost': spook, 'mode_knockout': fuse}

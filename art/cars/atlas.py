@@ -143,11 +143,13 @@ def spread(px, known, steps):
         px[grow] = total[grow] / count[grow][:, None]
         known |= grow
     levels = [(px * known[..., None], known.astype(np.float32))]
-    while levels[-1][1].shape[0] > 1:
+    while levels[-1][1].shape[0] % 2 == 0:
         c, w = levels[-1]
         n = w.shape[0] // 2
         levels.append((c.reshape(n, 2, n, 2, 3).sum((1, 3)), w.reshape(n, 2, n, 2).sum((1, 3))))
-    fill = levels[-1][0] / np.maximum(levels[-1][1], 1e-6)[..., None]
+    c, w = levels[-1]
+    mean = c.sum((0, 1)) / max(w.sum(), 1e-6)
+    fill = np.where(w[..., None] > 0, c / np.maximum(w, 1e-6)[..., None], mean)
     for c, w in reversed(levels[:-1]):
         fill = fill.repeat(2, 0).repeat(2, 1)
         fill = np.where(w[..., None] > 0, c / np.maximum(w, 1e-6)[..., None], fill)

@@ -4,7 +4,7 @@ import type { ActionId, SuperId } from '../../vehicles/specs';
 
 // Pictures for the buttons. The toys are modelled and photographed by art/icons, only the two layouts are drawn here.
 type ToyId = ActionId | SuperId | 'brake' | 'pause' | 'sound' | 'mute' | 'shield' | 'gear' | 'info' | 'coin' | 'box' | 'boxopen' | 'tasks' | `cup${0 | 1 | 2 | 3 | 4 | 5 | 6}`
-  | `medal_${'cup' | 'target' | 'crate' | 'clock' | 'none'}` | `mode_${ModeId}` | 'nut' | 'nut_none' | 'trophy_winter' | 'trophy_town';
+  | `medal_${'cup' | 'target' | 'crate' | 'clock' | 'none'}` | `mode_${ModeId}` | 'nut' | 'nut_none' | 'trophy_winter' | 'trophy_yard' | 'trophy_town';
 export type IconId = ToyId | 'split' | 'left';
 
 const toys = import.meta.glob<string>('../../assets/icons/*.webp', { query: '?url', import: 'default', eager: true });

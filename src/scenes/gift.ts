@@ -1,8 +1,9 @@
 import { sound } from '../audio/sounds';
-import { boxes, openBox } from '../career/box';
+import { boxes, isPresent, openBox } from '../career/box';
 import { TIERS, stickerOf, stickerToy } from '../garage/stickers';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
+import { picture, townThumb } from '../ui/thumbs';
 
 // A surprise box on the whole screen: a tap opens it, the next one goes on.
 let after: () => void = () => undefined;
@@ -14,7 +15,7 @@ function show(): void {
   el('#gift').className = 'closed';
   el('#gift-box').innerHTML = iconImage('box');
   el('#gift-prize').replaceChildren();
-  el('#gift-title').textContent = more > 1 ? `${more} BOXES` : 'SURPRISE BOX';
+  el('#gift-title').textContent = isPresent() ? 'A PRESENT!' : more > 1 ? `${more} BOXES` : 'SURPRISE BOX';
   el('#gift-go').textContent = 'OPEN';
 }
 
@@ -27,6 +28,11 @@ function open(): void {
     card.style.setProperty('--tier', '#ffc21c');
     card.innerHTML = `<i class="coin"></i><b>+${prize.coins}</b>`;
     el('#gift-title').textContent = 'STARS!';
+  } else if ('thing' in prize) {
+    const { thing, car, stands } = prize;
+    card.style.setProperty('--tier', '#7fd6ff');
+    card.replaceChildren(picture(townThumb(thing.id)), Object.assign(document.createElement('b'), { className: 'small', textContent: `${stands ? 'NOW IN' : 'WAITS IN'} ${car.toUpperCase()}'S GARAGE` }));
+    el('#gift-title').textContent = thing.name;
   } else {
     const sticker = stickerOf(prize.sticker);
     const { name, color } = TIERS[sticker?.tier ?? 1];

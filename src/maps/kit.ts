@@ -13,6 +13,8 @@ const SETS = {
   winter: ['snowman', 'mitten', 'sled', 'shovel', 'fir', 'snowballs'],
   xmas: ['xtree', 'gift_red', 'gift_blue', 'gift_green', 'gift_violet', 'cane', 'xlamp', 'xfence'],
   cabins: ['cabin', 'chalet', 'beacon', 'xarch'],
+  yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
+  yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard'],
   boot: ['boot'],
   bluecar: ['bluecar'],
   houses: ['redhouse', 'bluehouse', 'shop'],
@@ -20,12 +22,16 @@ const SETS = {
   desk: ['pencil', 'pencil_red', 'eraser', 'sharpener', 'cup', 'desklamp', 'clock'],
   school: ['globe', 'apple', 'calculator', 'glue', 'scissors', 'paperball', 'tape', 'plane'],
   case: ['pencilcase', 'ruler', 'ink'],
-  homeold: ['junk', 'oldbeam', 'oldgate', 'oldbench', 'oldsofa', 'oldshelf', 'oldtank', 'oldlamp'],
-  homenew: ['homebin', 'gate', 'bench', 'sign', 'sign_on', 'sign_off', 'turntable'],
-  homesoft: ['tiles', 'sofa', 'rug', 'table', 'shelf', 'homelamp', 'garland'],
-  aquarium: ['tank', 'fish_orange', 'fish_blue', 'fish_pink', 'fish_green', 'fish_purple'],
+  garagesa: ['tank_walls', 'tank_gate', 'tank_roof', 'pirate_walls', 'pirate_gate', 'pirate_roof', 'nightrider_walls', 'nightrider_gate', 'nightrider_roof', 'cute_walls', 'cute_gate', 'cute_roof'],
+  garagesb: ['drifter_walls', 'drifter_gate', 'drifter_roof', 'speedster_walls', 'speedster_gate', 'speedster_roof', 'rebel_walls', 'rebel_gate', 'rebel_roof', 'military_walls', 'military_gate', 'military_roof'],
+  townhouses: ['cottage', 'villa', 'bakery', 'kiosk', 'watertower', 'fountain'],
+  towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'roadcone', 'mailbox', 'starmat', 'workbench', 'partylights', 'woodfence', 'whitefence'],
+  ownthings1: ['t_crane', 't_scrap', 't_fire', 't_gate', 't_fence', 't_flag', 'p_pool', 'p_light', 'p_chest', 'p_pier', 'p_cannon', 'p_sail'],
+  ownthings2: ['n_lift', 'n_disco', 'n_bolt', 'n_speakers', 'n_dj', 'n_lamp', 'c_carousel', 'c_icecream', 'c_parasol', 'c_lollies', 'c_choco', 'c_arch'],
+  ownthings3: ['d_pad', 'd_tower', 'd_rack', 'd_lift', 'd_traffic', 'd_drinks', 's_rocket', 's_pump', 's_drums', 's_podium', 's_arch', 's_turbo'],
+  ownthings4: ['r_fire', 'r_tent', 'r_tower', 'r_kayak', 'r_hammock', 'r_crates', 'm_radar', 'm_drone', 'm_sacks', 'm_tent', 'm_light', 'm_drop'],
 } as const;
-type SetName = keyof typeof SETS;
+export type SetName = keyof typeof SETS;
 /** Under the bright lamps of these maps full red turns pink, so the paint is a little darker. */
 const DIM: Partial<Record<SetName, number>> = { redcar: 0.62, desk: 0.74, school: 0.84, books: 0.84, case: 0.84 };
 export type PropName = (typeof SETS)[SetName][number];

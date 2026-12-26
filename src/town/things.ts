@@ -1,0 +1,90 @@
+import type { WorldId } from '../career/worlds';
+import type { PropName } from '../maps/kit';
+
+// Everything that can stand around a garage. Pure data: id (the model), name, price, its box on the ground in metres (front, back, sides), its height.
+export type ThingId = PropName;
+/** Where a thing is sold: only for one car, for the garden, for the workshop, or from a world. */
+export type Shelf = 'own' | 'garden' | 'garage' | WorldId;
+export interface Thing {
+  id: ThingId;
+  name: string;
+  price: number;
+  shelf: Shelf;
+  car?: string; // only this car can have it
+  medals?: number; // of its world, before it can be bought
+  box: readonly [left: number, right: number, back: number, front: number]; // looking along +x, like the model
+  high: number;
+  size: number; // of the model
+  flat?: boolean; // other things may stand on it
+}
+type Row = readonly [id: ThingId, name: string, price: number, left: number, right: number, back: number, front: number, high: number];
+
+const OWN: Record<string, readonly Row[]> = {
+  Tank: [
+    ['t_fence', 'Spiky fence', 60, -0.2, 0.1, -1.6, 1.6, 2.1], ['t_fire', 'Fire barrel', 90, -0.7, 0.7, -0.7, 0.7, 2.9], ['t_flag', 'Skull flag', 120, -0.6, 0.7, -2.3, 0.6, 4.5],
+    ['t_gate', 'Scrap gate', 180, -0.4, 0.5, -1.9, 1.9, 2.9], ['t_scrap', 'Scrap heap', 220, -1.7, 1.7, -2, 2, 2.4], ['t_crane', 'Magnet crane', 420, -1.3, 2.5, -1.3, 1.3, 5.2],
+  ],
+  Pirate: [
+    ['p_chest', 'Treasure chest', 90, -0.8, 1.3, -1, 1, 2], ['p_cannon', 'Old cannon', 120, -1, 1.6, -1.5, 0.8, 1.9], ['p_sail', 'Sail', 150, -0.2, 0.6, -1.7, 1.7, 4.6],
+    ['p_pier', 'Pier', 180, -1.5, 1.5, -2.2, 2.2, 1.6], ['p_pool', 'Pond with a boat', 340, -2.6, 3, -2.5, 2.5, 2], ['p_light', 'Lighthouse', 420, -1.6, 1.6, -1.6, 1.6, 6],
+  ],
+  Nightrider: [
+    ['n_lamp', 'Neon lamp', 60, -0.5, 0.5, -0.6, 0.6, 4.9], ['n_bolt', 'Neon bolt', 110, -0.5, 0.6, -1.2, 1.1, 3.9], ['n_dj', 'DJ desk', 160, -0.8, 0.8, -1.7, 1.7, 1.3],
+    ['n_speakers', 'Loudspeakers', 200, -0.7, 0.7, -1.7, 1.7, 2.7], ['n_disco', 'Disco ball', 260, -0.9, 0.9, -0.9, 0.9, 4], ['n_lift', 'Glowing lift', 420, -1.7, 2.2, -1.7, 1.7, 3.2],
+  ],
+  Cute: [
+    ['c_lollies', 'Lollipops', 60, -0.6, 0.6, -1.4, 1.4, 2.7], ['c_parasol', 'Table with a parasol', 130, -1.7, 1.7, -1.7, 1.7, 3.4], ['c_arch', 'Heart arch', 170, -0.9, 0.9, -2.5, 2.4, 4],
+    ['c_icecream', 'Ice cream stand', 260, -0.9, 1.9, -1.5, 2.1, 5.6], ['c_choco', 'Chocolate fountain', 340, -2.2, 2.2, -2.2, 2.2, 2.9], ['c_carousel', 'Carousel', 460, -2.5, 2.5, -2.5, 2.5, 5.6],
+  ],
+  Drifter: [
+    ['d_traffic', 'Traffic light', 80, -0.5, 0.6, -0.5, 0.5, 3.8], ['d_drinks', 'Cold drinks', 140, -0.6, 0.8, -0.9, 0.9, 3.4], ['d_rack', 'Rack of wheels', 160, -0.5, 0.5, -1.4, 1.4, 2.9],
+    ['d_tower', 'Tyre tower', 220, -0.9, 1.7, -1.7, 1.6, 4.6], ['d_pad', 'Drift circle', 300, -2.5, 2.5, -2.5, 2.5, 1.2], ['d_lift', 'Car lift', 400, -1.2, 1.2, -2.2, 2.2, 3.9],
+  ],
+  Speedster: [
+    ['s_drums', 'Oil drums', 90, -1.1, 2.6, -2.3, 1.3, 1.4], ['s_pump', 'Fuel pump', 140, -0.7, 0.8, -1.1, 0.8, 4], ['s_arch', 'Finish arch', 180, -0.6, 0.6, -2.5, 2.5, 4],
+    ['s_podium', 'Star podium', 240, -1.7, 1.7, -1.7, 1.7, 2.9], ['s_turbo', 'Giant turbo', 320, -1, 1, -1.5, 1.2, 2.8], ['s_rocket', 'Rocket', 460, -2, 2, -1.9, 1.9, 5.3],
+  ],
+  Rebel: [
+    ['r_crates', 'Camping boxes', 80, -1, 1.2, -1.4, 1.3, 2], ['r_kayak', 'Kayak', 120, -0.6, 0.8, -2, 2, 1], ['r_hammock', 'Hammock', 150, -0.6, 0.6, -2.2, 2.2, 2.4],
+    ['r_fire', 'Campfire', 200, -1.6, 1.5, -1.6, 1.6, 2.1], ['r_tent', 'Tent', 280, -2.3, 2.5, -2, 2, 2.4], ['r_tower', 'Watch tower', 420, -1.8, 1.8, -1.8, 1.8, 6.6],
+  ],
+  Military: [
+    ['m_sacks', 'Sandbags', 70, -0.8, 0.5, -1.6, 1.6, 2.1], ['m_drop', 'Supply drop', 160, -1.5, 1.5, -1.6, 1.6, 3.9], ['m_light', 'Searchlight', 180, -0.9, 0.9, -1, 1, 3.5],
+    ['m_radar', 'Radar', 240, -0.7, 1.4, -1.6, 1.7, 3.4], ['m_tent', 'Army tent', 300, -2.1, 2.7, -1.7, 2, 4], ['m_drone', 'Drone', 420, -2.2, 2.2, -2.2, 2.2, 1.8],
+  ],
+};
+const GARDEN: readonly Row[] = [
+  ['sapling', 'Little tree', 25, -0.7, 0.7, -0.7, 0.7, 3.3], ['whitefence', 'White fence', 20, -0.1, 0.1, -1, 1, 1.4], ['woodfence', 'Wooden fence', 20, -0.1, 0.1, -1, 1, 1.4],
+  ['hedge', 'Hedge', 30, -0.6, 0.7, -1.3, 1.3, 1.2], ['planter', 'Flowers', 40, -0.5, 0.5, -1.1, 1.1, 1], ['mailbox', 'Letter box', 45, -0.6, 0.7, -0.4, 0.5, 2.3],
+  ['parkbench', 'Bench', 55, -0.6, 0.6, -1.1, 1.1, 1.6], ['tree', 'Big tree', 70, -1.2, 1.2, -1.2, 1.2, 5.8], ['streetlamp', 'Street lamp', 80, -0.5, 0.5, -0.5, 0.5, 5],
+  ['fountain', 'Fountain', 380, -2.5, 2.5, -2.5, 2.5, 3.3],
+];
+const GARAGE: readonly Row[] = [
+  ['roadcone', 'Road cone', 15, -0.4, 0.4, -0.4, 0.4, 1.1], ['starmat', 'Star mat', 50, -1, 1, -1.5, 1.5, 0.1], ['partylights', 'Party lights', 75, -0.1, 0.3, -2.2, 2.2, 2.6], ['workbench', 'Workbench', 130, -0.6, 0.5, -1.4, 1.4, 2.4],
+];
+/** From the worlds, the number in front is how many medals of that world they need. */
+const FROM: Record<WorldId, readonly (readonly [medals: number, size: number, ...row: Row])[]> = {
+  winter: [
+    [2, 0.6, 'gift_red', 'Red present', 40, -0.8, 0.9, -0.8, 0.9, 1.3], [5, 0.7, 'cane', 'Candy cane', 60, -0.7, 0.7, -0.9, 0.7, 2.9], [9, 0.6, 'gift_violet', 'Violet present', 50, -0.6, 0.7, -0.6, 0.7, 1.8],
+    [14, 0.85, 'xfence', 'Glowing fence', 45, -0.5, 0.5, -1.9, 1.9, 1.3], [20, 0.75, 'snowman', 'Snowman', 120, -1.1, 1.2, -1.3, 1.3, 3.4], [28, 0.7, 'sled', 'Sledge', 140, -1.8, 2.1, -0.8, 0.9, 0.8],
+    [38, 0.85, 'xlamp', 'Frosty lamp', 110, -0.7, 0.7, -0.7, 0.7, 4.5], [50, 0.8, 'xtree', 'Christmas tree', 260, -1.7, 1.7, -1.8, 1.8, 5.6],
+  ],
+  yard: [
+    [2, 0.75, 'yardblock', 'Striped block', 40, -0.7, 0.9, -1.1, 1.1, 1.6], [5, 0.6, 'plankfence', 'Crooked fence', 45, -0.2, 0.3, -1.5, 1.5, 1.4], [9, 0.65, 'woodcrates', 'Wooden crates', 60, -0.7, 0.6, -1.1, 1.1, 1.9],
+    [14, 0.6, 'tyreheap', 'Heap of tyres', 90, -1.2, 1.2, -2.2, 1.2, 1.6], [20, 0.7, 'toolboxes', 'Tool boxes', 120, -0.9, 0.9, -1.6, 1.5, 1.9], [28, 0.55, 'bigpipe', 'Rusty pipe', 160, -1.1, 1.7, -1.9, 1.9, 2],
+    [38, 0.6, 'lookout', 'Look-out', 220, -1.4, 1.4, -1.4, 1.4, 5.1], [50, 0.62, 'oldtruck', 'Old truck', 300, -2.8, 2, -1.3, 1.3, 2.1],
+  ],
+};
+
+const thing = (shelf: Shelf, [id, name, price, left, right, back, front, high]: Row, more: Partial<Thing> = {}): Thing =>
+  ({ id, name, price, shelf, box: [left, right, back, front], high, size: 1, ...(id === 'starmat' ? { flat: true } : {}), ...more });
+
+export const THINGS: readonly Thing[] = [
+  ...Object.entries(OWN).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car }))),
+  ...GARDEN.map((row) => thing('garden', row)),
+  ...GARAGE.map((row) => thing('garage', row)),
+  ...Object.entries(FROM).flatMap(([world, rows]) => rows.map(([medals, size, ...row]) => thing(world as WorldId, row, { medals, size }))),
+];
+const byId = new Map(THINGS.map((t) => [t.id as string, t]));
+export const thingOf = (id: string): Thing | undefined => byId.get(id);
+export const ownThings = (car: string): Thing[] => THINGS.filter((t) => t.car === car);

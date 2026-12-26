@@ -23,6 +23,12 @@
 #countdown b { display: grid; place-items: center; width: 1.5em; height: 1.59em; padding-bottom: .16em; background: var(--part-round) center / contain no-repeat; animation: jump .32s ease-out; }
 @keyframes jump { from { transform: scale(1.7); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } }
 
+#lesson { position: fixed; z-index: 1; left: 50%; top: calc(clamp(48px, 14.5vh, 72px) + 14px); transform: translateX(-50%); width: max-content; max-width: 58vw; padding: .2em .9em .3em; border: 4px solid var(--ink); border-radius: 13px; background: var(--paper); color: var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: clamp(14px, 4.6vh, 27px); font-weight: 800; font-style: italic; line-height: 1.15; text-align: center; pointer-events: none; animation: pop .3s ease-out; }
+@keyframes pop { from { scale: .6; opacity: 0; } 70% { scale: 1.06; opacity: 1; } }
+body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
+[data-lesson=arrow] #controls .arrow:not(.small), [data-lesson=action] #action-button, [data-lesson=super] #super-button { animation: showme .55s ease-in-out infinite alternate; }
+@keyframes showme { to { filter: brightness(1.25) drop-shadow(0 0 9px var(--yellow)) drop-shadow(0 0 3px #fff); } }
+
 /* Buttons. The same places for all cars, only the look changes. */
 #controls { position: fixed; bottom: calc(var(--safe-bottom) - 6px); left: calc(var(--safe-x) - 8px); right: calc(var(--safe-x) - 8px); justify-content: space-between; align-items: flex-end; pointer-events: none; }
 .cluster { position: relative; display: flex; align-items: flex-end; gap: clamp(4px, 1.4vw, 18px); pointer-events: auto; }
