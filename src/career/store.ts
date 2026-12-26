@@ -13,10 +13,13 @@ export interface Career {
   lastGift: number; // the race that brought the last present
   giftDay: string;
   gifts: { id: ThingId; car: string }[]; // not opened yet
+  week: number; // of the event below
+  weekDone: number;
+  weekCars: string[]; // that were in the top 3 this week
 }
 
 const KEY = 'tiny-havoc-career';
-const fresh = (): Career => ({ cups: {}, best: 0, wins: 0, boxes: 0, day: '', done: {}, cars: [], races: 0, lastGift: 0, giftDay: '', gifts: [] });
+const fresh = (): Career => ({ cups: {}, best: 0, wins: 0, boxes: 0, day: '', done: {}, cars: [], races: 0, lastGift: 0, giftDay: '', gifts: [], week: 0, weekDone: 0, weekCars: [] });
 
 function load(): Career {
   try {

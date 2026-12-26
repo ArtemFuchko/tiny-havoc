@@ -100,7 +100,6 @@ export function takeAway(): void {
   visit(car, true);
   if (index < 0) return;
   putAway(car, index);
-  visit(car, true, -2); // draws the plot without it
   visit(car, true);
 }
 
