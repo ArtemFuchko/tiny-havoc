@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { curled, groundAt, stretchAt } from './curls';
 import { beside, type Rib } from './sweep';
-import { TRACK_LENGTH, pointAt } from './track';
+import { TRACK_LENGTH, pointAt, routeInfo } from './track';
 import { add } from './world';
 
-/** Pulls a changing cross-section along the main road, through loops and up walls. */
+/** Pulls a changing cross-section along a road, through loops and up walls. */
 export interface RibbonOptions {
   tile: number; // real metres of road per picture
-  from?: number;
+  route?: number;
+  from?: number; // metres of the race
   to?: number;
   step?: number; // metres between two rings, in loops and on walls it is one
   shadow?: boolean;
@@ -17,17 +18,17 @@ export interface RibbonOptions {
 
 const CHUNK = 100; // rings; short pieces, so the renderer can leave out what is behind the camera
 
-function piece(rows: readonly { ribs: readonly Rib[]; metres: number; way: number }[], material: THREE.Material, { tile, shadow = false, along = false }: RibbonOptions): void {
+function piece(rows: readonly { ribs: readonly Rib[]; metres: number; way: number }[], material: THREE.Material, { tile, route = 0, shadow = false, along = false }: RibbonOptions): void {
   const position: number[] = [];
   const uv: number[] = [];
   const index: number[] = [];
   const n = rows[0]?.ribs.length ?? 0;
   rows.forEach(({ ribs, metres, way }, i) => {
-    const flat = curled(metres) ? null : pointAt(metres);
+    const flat = curled(metres, route) ? null : pointAt(metres, route);
     ribs.forEach(([offset, height, u], k) => {
       if (flat) position.push(...beside(flat, offset, height).toArray());
       else {
-        const { p, u: up } = groundAt(metres, offset);
+        const { p, u: up } = groundAt(metres, offset, route);
         position.push(...p.addScaledVector(up, height).toArray());
       }
       if (along) uv.push(way / tile, u);
@@ -49,7 +50,8 @@ function piece(rows: readonly { ribs: readonly Rib[]; metres: number; way: numbe
 
 /** `ribs` gives the cross-section at a place; it must always have the same number of points. */
 export function ribbon(material: THREE.Material, ribs: (metres: number) => readonly Rib[], options: RibbonOptions): void {
-  const { from = 0, to = TRACK_LENGTH, step = 2, skip } = options;
+  const { route = 0, from = 0, to = TRACK_LENGTH, step = 2, skip } = options;
+  const { scale } = routeInfo(route);
   let rows: { ribs: readonly Rib[]; metres: number; way: number }[] = [];
   let way = from;
   const flush = (): void => {
@@ -57,7 +59,7 @@ export function ribbon(material: THREE.Material, ribs: (metres: number) => reado
     rows = [];
   };
   for (let metres = from; ;) {
-    const missing = !pointAt(metres).solid || skip?.(metres);
+    const missing = !pointAt(metres, route).solid || skip?.(metres);
     if (missing) flush();
     else {
       rows.push({ ribs: ribs(metres), metres, way });
@@ -68,9 +70,9 @@ export function ribbon(material: THREE.Material, ribs: (metres: number) => reado
       }
     }
     if (metres >= to) break;
-    const long = stretchAt(metres + 0.01);
-    const next = Math.min(to, metres + (missing ? 0.5 : (curled(metres) ? 1.25 : step) / long));
-    way += (next - metres) * stretchAt((metres + next) / 2);
+    const long = stretchAt(metres + 0.01, route);
+    const next = Math.min(to, metres + (missing ? 0.5 : (curled(metres, route) ? 1.25 : step) / long) * scale);
+    way += ((next - metres) / scale) * stretchAt((metres + next) / 2, route);
     metres = next;
   }
   flush();

@@ -9,7 +9,7 @@
 #overlay header .wallet { margin-left: auto; margin-right: 6px; }
 
 .tabs { position: absolute; left: var(--safe-x); top: calc(18px + clamp(26px, 9.4vh, 74px)); bottom: var(--safe-bottom); width: var(--side); display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
-.tabs button { position: relative; display: grid; justify-items: center; width: var(--side); --w: clamp(42px, 13.4vh, 80px); font-size: clamp(11px, 3.1vh, 16px); --stroke: .3em; transition: transform .1s; }
+.tabs button { position: relative; display: grid; justify-items: center; width: var(--side); --w: clamp(40px, 12vh, 78px); font-size: clamp(11px, 3.1vh, 16px); --stroke: .3em; transition: transform .1s; }
 .tabs button::before { content: ''; position: absolute; top: calc(var(--w) * -.12); width: calc(var(--w) * 1.3); height: calc(var(--w) * 1.38); background: var(--part-round) center / 100% 100% no-repeat; opacity: 0; transform: scale(.7); transition: transform .14s, opacity .14s; }
 .tabs img { position: relative; width: var(--w); height: var(--w); pointer-events: none; }
 .tabs span { position: relative; margin-top: -.62em; pointer-events: none; }

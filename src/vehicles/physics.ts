@@ -1,24 +1,25 @@
 import { angleDelta, clamp, damp } from '../core/math';
-import { PACE } from '../core/pace';
+import { pace } from '../core/pace';
 import { isBoosting, type DriveInput, type Racer } from '../core/types';
 import { edgesAt, stretchAt, tiltAt } from '../maps/curls';
 import { advance } from '../maps/stunts';
-import { GRASS, TRACK_LENGTH, follow, headingAt, pointAt, routeInfo, type TrackSpot } from '../maps/track';
+import { TRACK_LENGTH, follow, headingAt, meet, onGrass, pointAt, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
 
-const BOOST_SPEED = 13 * PACE; // added to the usual top speed
+// Speeds and strengths at the usual pace, a fast track makes all of them greater.
+const BOOST_SPEED = 13; // added to the usual top speed
 const SPIN_BRAKE = 7; // how hard a spinning car stops
 const REVERSE_SPEED = 10;
-const ACCEL = 24 * PACE;
-const BOOST_ACCEL = 42 * PACE;
+const ACCEL = 24;
+const BOOST_ACCEL = 42;
 const BRAKE = 60;
 const COAST = 9;
-const TURN_RATE = 1.3 * PACE; // radians per second at full lock
+const TURN_RATE = 1.3; // radians per second at full lock
 const STEER_IN = 3.4; // low: a held button builds the turn up gradually
 const STEER_OUT = 11; // high: letting go straightens the car at once
 const ROAD_ASSIST = 0.45; // share of the bend the car follows by itself
 const AIR_CONTROL = 0.3; // share of the steering left while flying
-const GRIP = 6.5 * PACE; // how fast sideways sliding dies out
+const GRIP = 6.5; // how fast sideways sliding dies out
 const BODY = 1.2; // each car is two circles of this radius
 const TALL = 1.8;
 const SLIDE = 46; // how hard a wall pulls a car down
@@ -34,7 +35,7 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
   const outward = Math.max(0, -car.steer * away);
   const authority = 1 - clamp((outward - 0.35) / 0.55, 0, 0.92);
   const bite = clamp(car.speed / 12, -1, 1); // no turning on the spot, reversed in reverse
-  car.heading -= car.steer * TURN_RATE * authority * bite * (car.air ? AIR_CONTROL : 1) * dt;
+  car.heading -= car.steer * TURN_RATE * pace.now * authority * bite * (car.air ? AIR_CONTROL : 1) * dt;
   if (!car.isPlayer || car.finished || car.speed < 8 || Math.abs(away) > 1.2) return;
   const bend = angleDelta(headingAt(car.progress, car.route), headingAt(car.progress + 6, car.route)) / 6;
   car.heading += bend * car.speed * ROAD_ASSIST * dt;
@@ -44,12 +45,12 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
 function accelerate(car: Racer, input: DriveInput, dt: number): void {
   if (car.air) return; // wheels have nothing to push against
   const boosting = isBoosting(car);
-  const limit = car.top + (boosting ? BOOST_SPEED : 0);
+  const limit = car.top + (boosting ? BOOST_SPEED * pace.now ** 0.4 : 0);
   if (input.throttle > 0 || boosting) {
-    if (car.speed < limit) car.speed = Math.min(limit, car.speed + (boosting ? BOOST_ACCEL : ACCEL) * dt);
+    if (car.speed < limit) car.speed = Math.min(limit, car.speed + (boosting ? BOOST_ACCEL : ACCEL) * pace.now * dt);
     else car.speed += (limit - car.speed) * damp(1.6, dt);
   } else if (input.throttle < 0) {
-    car.speed = car.speed > 0 ? Math.max(0, car.speed - BRAKE * dt) : Math.max(-REVERSE_SPEED, car.speed - ACCEL * 0.6 * dt);
+    car.speed = car.speed > 0 ? Math.max(0, car.speed - BRAKE * dt) : Math.max(-REVERSE_SPEED, car.speed - ACCEL * pace.now * 0.6 * dt);
   } else {
     car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), COAST * dt);
   }
@@ -66,7 +67,7 @@ function settle(car: Racer, dt: number): TrackSpot {
   car.sample = spot.sample;
   car.route = spot.route;
   car.offset = spot.offset;
-  if (!car.route && !car.air && Math.abs(car.offset) > GRASS && !tiltAt(spot.along, car.offset)) car.speed *= 1 - 0.6 * dt;
+  if (!car.air && onGrass(car) && !tiltAt(spot.along, car.offset)) car.speed *= 1 - 0.6 * dt;
   if (open || Math.abs(car.offset) <= Math.abs(edge)) return spot;
   // Slide along the rail instead of stopping dead.
   const excess = car.offset - edge;
@@ -99,7 +100,7 @@ export function drive(car: Racer, input: DriveInput, dt: number): void {
     accelerate(car, input, dt);
     turn(car, car.confused > 0 ? { ...input, steer: -input.steer } : input, dt);
   }
-  const grip = damp(GRIP, dt);
+  const grip = damp(GRIP * pace.now * routeInfo(car.route).grip, dt);
   car.vx += (Math.cos(car.heading) * car.speed - car.vx) * grip;
   car.vz += (-Math.sin(car.heading) * car.speed - car.vz) * grip;
   slideDown(car, dt);
@@ -109,7 +110,7 @@ export function drive(car: Racer, input: DriveInput, dt: number): void {
 
 function bump(a: Racer, b: Racer, dt: number, onTouch: (a: Racer, b: Racer) => void): void {
   if (a.stun > 0 || b.stun > 0) return; // nobody piles up behind a spinning car
-  if (Math.abs(a.y - b.y) > TALL) return; // one flies over the other
+  if (Math.abs(a.y - b.y) > TALL || !meet(a, b)) return; // one flies over the other
   if (Math.hypot(b.x - a.x, b.z - a.z) > (BODY + BODY_REACH) * 2) return;
   let touching = false;
   // In a loop two cars are further apart than on the flat map.

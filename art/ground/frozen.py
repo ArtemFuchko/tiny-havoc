@@ -4,6 +4,7 @@ from frost import snow
 from garage import near, scatter
 
 ROAD = (28, 28)
+WIDE = (40.8, 28)
 
 
 def cracks(g, base, scale, seed, much=.9, wide=.011):
@@ -29,17 +30,24 @@ def ice_look(bright='#a9dcff', deep='#2f62c8', forward=True):
     return look
 
 
-def ice():
-    """The road, 28 m wide: snow blown in from both sides."""
+def ice(size=ROAD):
+    """The road: snow blown in from both sides."""
+    edge = size[0] / 2
     def look(g, base):
         base = ice_look()(g, base)
         x, y, z = g.split(g.pos)
-        blown = g.add(g.smooth(8.6, 14.0, g.abs(x)), g.mul(g.sub(g.noise(.55, 5, .62, vec=(1, .4), offset=33), .5), 1.5))
+        blown = g.add(g.smooth(edge - 5.4, edge, g.abs(x)), g.mul(g.sub(g.noise(.55, 5, .62, vec=(1, .4), offset=33), .5), 1.5))
         dust = g.mul(g.smooth(.58, .72, g.noise(.35, 5, .6, vec=(1.4, .4), offset=40)), .35)
         return g.mix(g.max(g.smooth(.55, .80, blown), dust), base, '#f3f8ff')
     mat = surface('ice', '#5fa3ee', rough=.3, edge=0, wear=0, scratch=0, dirt=0, tone=.12, shade=.35, custom=look, wheel=True)
-    hills = on_grid(waves(256, *ROAD, 3, 1.5), *ROAD)
-    sheet('ice', ROAD, lambda x, y: hills(x, y) * .10, mat)
+    hills = on_grid(waves(256, *size, 3, 1.5), *size)
+    sheet('ice', size, lambda x, y: hills(x, y) * .10, mat)
+
+
+def lake():
+    """Ice of a lake, seen from any side: darker, large plates, no snow."""
+    mat = surface('lake', '#4c93e2', rough=.2, edge=0, wear=0, scratch=0, dirt=0, tone=.14, shade=.35, custom=ice_look('#86c6fa', '#1f4db0', forward=False), wheel=True)
+    sheet('lake', ROAD, lambda x, y: x * 0, mat, cells=8)
 
 
 def cliff():
@@ -122,6 +130,6 @@ def planks():
 
 
 PICTURES = {
-    'w_ice': (ice, ROAD, (2048, 2048), dict(relief=.03)), 'w_cliff': (cliff, (14, 14), (1024, 1024)), 'w_snow': (ground, (24, 24), (1024, 1024)),
+    'w_ice': (ice, ROAD, (2048, 2048), dict(relief=.03)), 'w_wide': (lambda: ice(WIDE), WIDE, (2984, 2048), dict(relief=.03)), 'w_lake': (lake, ROAD, (1024, 1024), dict(relief=.03)), 'w_cliff': (cliff, (14, 14), (1024, 1024)), 'w_snow': (ground, (24, 24), (1024, 1024)),
     'w_candy': (candy, (2.4, 8), (192, 640), dict(normal=0)), 'w_wrap': (wrap, (28, 28), (1024, 1024), dict(relief=.02)), 'w_planks': (planks, (28, 14), (1024, 512)),
 }

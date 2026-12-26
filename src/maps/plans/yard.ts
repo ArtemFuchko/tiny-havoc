@@ -2,7 +2,7 @@ import type { TrackPlan } from '../plan';
 import { Pen, type Drawing } from './pen';
 
 const track = (name: string, drawing: Drawing, more: Partial<TrackPlan> = {}): TrackPlan =>
-  ({ name, color: '#d8542a', laps: 1, theme: 'yard', dirt: 'mud', half: 12.6, shortcuts: [], ...drawing, ...more });
+  ({ name, color: '#d8542a', laps: 1, theme: 'yard', dirt: 'mud', half: 12.6, ...drawing, ...more });
 
 /** The five tracks around the car repair shop: four sprints and a final over two laps. */
 export const YARD: readonly TrackPlan[] = [

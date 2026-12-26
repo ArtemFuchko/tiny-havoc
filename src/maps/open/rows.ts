@@ -1,10 +1,12 @@
 import type { Sphere } from 'three';
-import { RING, squeezeAt } from '../curls';
+import { squeezeAt } from '../curls';
 import { touchMode } from '../../core/input';
 import { put, type Place, type PropName, type Props } from '../kit';
 import { camera } from '../../core/renderer';
 import { seeded } from '../textures';
 import { TRACK_LENGTH, pointAt } from '../track';
+import { lakeAt } from './lakes';
+import { LOOP_ROOM, groundRoads, underSpiral } from './roads';
 import { onTick } from '../world';
 import { BUMPER, landAt, rim } from './land';
 
@@ -57,19 +59,19 @@ export function buildRows(props: Props, rows: readonly Row[], seed = 5): void {
   const random = seeded(seed * 7919);
   for (let i = 0; i < 5; i++) random();
   const lists: Lists = new Map();
-  for (const { things, every, out, sides = [-1, 1], look = 'any', loose = 0.6, room = 6, skip } of rows) for (const side of sides) {
-    for (let k = 0; k * every < TRACK_LENGTH - every / 2; k++) {
-      const metres = (k + 0.5 + (random() - 0.5) * loose) * every;
+  for (const { route, from, to, scale } of groundRoads()) for (const { things, every, out, sides = [-1, 1], look = 'any', loose = 0.6, room = 6, skip } of rows) for (const side of sides) {
+    for (let k = 0; from + k * every * scale < to - (every / 2) * scale; k++) {
+      const metres = from + (k + 0.5 + (random() - 0.5) * loose) * every * scale;
       const [name, size] = things[Math.floor(random() * things.length)] as readonly [PropName, number];
       const back = out[0] + (out[1] - out[0]) * random();
       const turn = random();
       if (skip?.(metres)) continue;
-      const p = pointAt(metres);
-      const { aside, up } = rim(metres, side);
+      const p = pointAt(metres, route);
+      const { aside, up } = rim(metres, side, route);
       const offset = aside + BUMPER + back;
       const [x, z] = [p.x - p.tz * side * offset, p.z + p.tx * side * offset];
       const ground = landAt(x, z);
-      if (ground.far < offset - 3 || ground.far < aside + BUMPER + room * 0.3 || !clear(metres, offset)) continue;
+      if (ground.far < offset - 3 || ground.far < aside + BUMPER + room * 0.3 || !clear(metres, offset, route) || (lakeAt(x, z).deep && !(route && back < 2.6)) || underSpiral(x, z, size * 2.6, size)) continue;
       const heading = (Math.atan2(-p.tz, p.tx) * 180) / Math.PI;
       const front = look === 'road' ? heading + side * 90 + (turn - 0.5) * 24 : look === 'along' ? heading : turn * 360;
       hand(lists, name, metres, { x, y: Math.max(ground.y, back < 8 ? p.y + up : -99) - 0.12, z, size: size * (0.9 + random() * 0.2), turn: front });
@@ -79,8 +81,8 @@ export function buildRows(props: Props, rows: readonly Row[], seed = 5): void {
 }
 
 /** Nothing stands in a canyon or where a loop needs its room. */
-const clear = (metres: number, offset: number): boolean =>
-  [-6, -3, 0, 3, 6].every((d) => pointAt(metres + d).solid) && (offset > RING.apart / 2 + 24 || [-14, 0, 14].every((d) => !squeezeAt(metres + d)));
+const clear = (metres: number, offset: number, route: number): boolean =>
+  [-6, -3, 0, 3, 6].every((d) => pointAt(metres + d, route).solid) && (offset > LOOP_ROOM || [-14, 0, 14].every((d) => !squeezeAt(metres + d, route)));
 
 /** Trees all over the country. */
 export function buildWoods(props: Props, names: readonly (readonly [PropName, number])[], count: number, from = 60, to = 300, seed = 3): void {
@@ -94,7 +96,7 @@ export function buildWoods(props: Props, names: readonly (readonly [PropName, nu
     const offset = from + (to - from) * random() ** 1.6;
     const [x, z] = [p.x - p.tz * side * offset, p.z + p.tx * side * offset];
     const ground = landAt(x, z);
-    if (ground.far < from) continue;
+    if (ground.far < from || lakeAt(x, z).deep) continue;
     const [name, size] = names[Math.floor(random() * names.length)] as readonly [PropName, number];
     hand(lists, name, ground.metres, { x, y: ground.y - 0.3, z, size: size * (0.75 + random() * 0.5), turn: random() * 360 });
     done++;

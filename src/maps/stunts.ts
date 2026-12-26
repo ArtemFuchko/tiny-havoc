@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3, type Object3D } from 'three';
-import { groundAt, mainHalf, shapes, stretchAt, curled, wallAt, WALL_WAY } from './curls';
-import { pointAt } from './track';
+import { groundAt, halfAt, shapes, stretchAt, curled, wallAt, WALL_WAY } from './curls';
+import { pointAt, routeInfo } from './track';
 
 // The race itself knows only a flat road: how far along it, how far from its middle, how high above it. In a loop and on a wall
 // a flat place is not the real one, so whatever is drawn (cars, shots, crates, smoke, the camera) asks `real` or `lift`.
@@ -9,20 +9,22 @@ const UP = new Vector3(0, 1, 0);
 
 export interface Flat { x: number; y: number; z: number }
 /** Finds a flat place on the road again: metres, distance from the middle, height above the ground. */
-function locate({ x, y, z }: Flat, near: number): { metres: number; offset: number; height: number } {
+function locate({ x, y, z }: Flat, near: number, route: number): { metres: number; offset: number; height: number } {
+  const { scale } = routeInfo(route);
   let metres = near;
-  let p = pointAt(metres);
+  let p = pointAt(metres, route);
   for (let i = 0; i < 3; i++) {
-    metres += (x - p.x) * p.tx + (z - p.z) * p.tz;
-    p = pointAt(metres);
+    metres += ((x - p.x) * p.tx + (z - p.z) * p.tz) * scale;
+    p = pointAt(metres, route);
   }
   const offset = (z - p.z) * p.tx - (x - p.x) * p.tz;
   return { metres, offset, height: y - p.y - p.bank * offset };
 }
 
 /** Where the camera looks from: not as far up a wall as the car. */
-function lower(metres: number, offset: number): number {
-  const foot = mainHalf(metres) - WALL_WAY.foot;
+function lower(metres: number, offset: number, route: number): number {
+  if (route) return offset;
+  const foot = halfAt(metres) - WALL_WAY.foot;
   const side = Math.sign(offset);
   return Math.abs(offset) > foot && wallAt(metres, side) ? side * (foot + (Math.abs(offset) - foot) * CLIMB) : offset;
 }
@@ -30,17 +32,17 @@ function lower(metres: number, offset: number): number {
 /** The real place of something the race has put at a flat one. `metres` is roughly where on the road it is. */
 export function real(flat: Flat, metres: number, route = 0, watching = false): Vector3 {
   if (!curled(metres, route)) return new Vector3(flat.x, flat.y, flat.z);
-  const { metres: at, offset, height } = locate(flat, metres);
-  const { p, u } = groundAt(at, watching ? lower(at, offset) : offset);
+  const { metres: at, offset, height } = locate(flat, metres, route);
+  const { p, u } = groundAt(at, watching ? lower(at, offset, route) : offset, route);
   return p.addScaledVector(u, height);
 }
 
 /** Turns directions of the flat race into real ones. */
 export function twistAt(flat: Flat, metres: number, route = 0, watching = false): Quaternion {
   if (!curled(metres, route)) return new Quaternion();
-  const { metres: at, offset } = locate(flat, metres);
-  const { t, u, s } = groundAt(at, watching ? lower(at, offset) : offset);
-  const { tx, tz } = pointAt(at);
+  const { metres: at, offset } = locate(flat, metres, route);
+  const { t, u, s } = groundAt(at, watching ? lower(at, offset, route) : offset, route);
+  const { tx, tz } = pointAt(at, route);
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(t, u, s)).multiply(new Quaternion().setFromAxisAngle(UP, -Math.atan2(-tz, tx)));
 }
 
@@ -55,14 +57,18 @@ export function lift(object: Object3D, metres: number, route = 0): void {
 /** Real place `up` metres above a car, a shot or anything else that knows where on the road it is. */
 export const above = (it: Flat & { progress: number; route: number }, up = 0): Vector3 => real({ x: it.x, y: it.y + up, z: it.z }, it.progress, it.route);
 
+/** Metres of the race for one real metre along a road: a loop takes more real ones, a shortcut is worth more of the race. */
+export const paceAt = (metres: number, route = 0): number => routeInfo(route).scale / stretchAt(metres, route);
+
 /** Metres of the flat map for a real distance along the road, forwards or backwards. */
 export function flatWay(metres: number, distance: number, route = 0): number {
   if (!curled(metres, route) || !shapes().length) return distance;
   const STEP = 0.5;
   const side = Math.sign(distance);
+  const { scale } = routeInfo(route);
   let way = 0;
   for (let left = Math.abs(distance); left > 0;) {
-    const long = stretchAt(metres + (way + STEP / 2) * side, route);
+    const long = stretchAt(metres + (way + STEP / 2) * side * scale, route);
     way += Math.min(STEP, left / long);
     left -= STEP * long;
   }
@@ -73,7 +79,7 @@ interface Mover { x: number; z: number; vx: number; vz: number }
 /** One step forward on the flat map. In a loop it is shorter than the real one. */
 export function advance(it: Mover, metres: number, route: number, dt: number): void {
   const long = stretchAt(metres, route);
-  const { tx, tz } = long === 1 ? { tx: 0, tz: 0 } : pointAt(metres);
+  const { tx, tz } = long === 1 ? { tx: 0, tz: 0 } : pointAt(metres, route);
   const spare = (it.vx * tx + it.vz * tz) * (1 - 1 / long);
   it.x += (it.vx - tx * spare) * dt;
   it.z += (it.vz - tz * spare) * dt;
@@ -84,6 +90,6 @@ export function between(a: { x: number; z: number }, b: { x: number; z: number }
   const [dx, dz] = [b.x - a.x, b.z - a.z];
   const long = stretchAt(metres, route);
   if (long === 1) return Math.hypot(dx, dz);
-  const { tx, tz } = pointAt(metres);
+  const { tx, tz } = pointAt(metres, route);
   return Math.hypot((dx * tx + dz * tz) * long, dz * tx - dx * tz);
 }

@@ -1,12 +1,12 @@
 import { steerRival } from '../ai/rivals';
 import { useButtons } from '../ai/tactics';
 import { standings, state } from '../core/state';
-import { PACE } from '../core/pace';
+import { pace } from '../core/pace';
 import type { DriveInput, Racer } from '../core/types';
 import { judge, startJudging } from '../modes/referee';
-import { TRACK_LENGTH, headingAt, indexAt, plan, pointAt } from '../maps/track';
+import { TRACK_LENGTH, WALL, headingAt, indexAt, plan, pointAt, routeInfo } from '../maps/track';
 import { collide, drive } from '../vehicles/physics';
-import { SPECS, type CarSpec } from '../vehicles/specs';
+import { SPECS, speedOf, type CarSpec } from '../vehicles/specs';
 import { ramContact, updateAbilities } from '../weapons/abilities';
 import { clearHazards, updateHazards } from '../weapons/hazards';
 import { resetPickups, updatePickups } from '../weapons/pickups';
@@ -25,10 +25,10 @@ function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
   return {
     spec, isPlayer,
     x: p.x - p.tz * lane, y: p.y, z: p.z + p.tx * lane, heading: headingAt(progress),
-    vx: 0, vy: 0, vz: 0, speed: 0, top: (spec.speed / 5) * skill * PACE, steer: 0, throttle: 0,
+    vx: 0, vy: 0, vz: 0, speed: 0, top: (speedOf(spec) / 5) * skill * pace.now, steer: 0, throttle: 0,
     sample: indexAt(progress), offset: lane, progress, finished: false, time: 0, hits: 0, out: false,
     route: 0, road: p.y, slope: p.slope, air: false, bump: 0, detour: 0,
-    lane: lane * 1.15 + (slot > 3 ? 1.8 : -0.6), line: lane,
+    lane: (lane * 1.15 + (slot > 3 ? 1.8 : -0.6)) * Math.max(1, routeInfo(0).half / WALL), line: lane,
     armor: spec.armor, charges: 0, superMeter: 0, load: 0, corner: 0, cooldown: 0,
     turbo: 0, ram: 0, pulled: 0, stun: 0, jolt: 0, immune: 0, shield: 0, confused: 0,
   };

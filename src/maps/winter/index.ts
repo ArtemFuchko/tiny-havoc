@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { ground } from '../ground';
 import { loadProps, put, type PropName } from '../kit';
 import { buildHeaven } from '../open/heaven';
-import { buildCanyons, buildLand, buildVerges, measureLand } from '../open/land';
+import { buildCanyons } from '../open/canyons';
+import { buildLakes } from '../open/lakes';
+import { buildLand, buildVerges, measureLand } from '../open/land';
 import { buildRows, buildWoods, type Row } from '../open/rows';
 import { buildBulbs, buildWay, finishAt } from '../open/way';
 import { buildSnowfall } from '../street/weather';
@@ -35,13 +37,25 @@ export async function buildWinter(): Promise<void> {
     moon: { turn: 0.62, height: 0.3, color: '#f3f7ff' },
     ranges: [{ peak: '#b9cffa', foot: '#6f95e0', high: 190, far: 760, rough: 1 }, { peak: '#8fb0f0', foot: '#5f88dc', high: 96, far: 700, rough: 1.7 }],
   });
+  const wide = (plan.half ?? 0) > 15;
   buildLand(snow, 24);
+  buildLakes(ground('w_lake', { roughness: 0.07, relief: 0.5, shine: 1.3 }), 40);
   buildVerges(snow, 24);
   buildCanyons(cliff, new THREE.MeshStandardMaterial({ color: '#1e57c4', roughness: 0.12, metalness: 0.1 }), 14);
   buildWay({
-    road: ground('w_ice', { roughness: 0.2, relief: 0.9, shine: 0.85, side: THREE.DoubleSide }),
+    road: ground(wide ? 'w_wide' : 'w_ice', { roughness: 0.2, relief: 0.9, shine: 0.85, side: THREE.DoubleSide }),
+    roadWide: wide ? 40.8 : 28,
     wall: cliff, wallTile: 14,
     bumper: ground('w_candy', { roughness: 0.3, relief: 0, shine: 0.5, side: THREE.DoubleSide }), bumperTile: 8,
+    lanes: {
+      floor: {
+        loop: ground('w_ice', { roughness: 0.2, relief: 0.9, shine: 0.85, side: THREE.DoubleSide, color: '#ffd9a0' }),
+        spiral: ground('w_ice', { roughness: 0.2, relief: 0.9, shine: 0.85, side: THREE.DoubleSide, color: '#ffc0dc' }),
+        lake: ground('w_ice', { roughness: 0.08, relief: 0.4, shine: 1.2, side: THREE.DoubleSide, color: '#7fd0e8' }),
+      },
+      arrows: '#ffb81c',
+      pole: ground('w_candy', { roughness: 0.3, relief: 0, shine: 0.5 }),
+    },
     shell: ground('w_wrap', { roughness: 0.4, side: THREE.DoubleSide, glow: 0.45 }), shellTile: 28,
     ramp: ground('w_wrap', { roughness: 0.35, relief: 1, shine: 0.4, side: THREE.DoubleSide }),
   });
@@ -53,6 +67,6 @@ export async function buildWinter(): Promise<void> {
   buildWoods(props, TREES, 420);
   if (finishAt()) {
     const { x, y, z, tx, tz } = pointAt(finishAt());
-    put(props, 'xarch', [{ x, y: y - 0.2, z, size: 4.15, turn: (Math.atan2(-tz, tx) * 180) / Math.PI + 180 }]);
+    put(props, 'xarch', [{ x, y: y - 0.2, z, size: wide ? 5.9 : 4.15, turn: (Math.atan2(-tz, tx) * 180) / Math.PI + 180 }]);
   }
 }

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { clamp } from '../../core/math';
-import { WALL_WAY, mainHalf, shiftAt, squeezeAt, wallAt } from '../curls';
-import { TRACK_LENGTH, plan, pointAt, type TrackSample } from '../track';
+import { WALL_WAY, halfAt, reachAt, shiftAt, squeezeAt, wallAt } from '../curls';
+import { TRACK_LENGTH, pointAt, routeCount } from '../track';
 import { add } from '../world';
+import { DEEP, VERGE, canyonAt, pondAt } from './canyons';
+import { findLakes, lakeAt } from './lakes';
+import { LIP, groundRoads, measureRoads, nearestRoad, otherRoad, underSpiral, type Mark } from './roads';
 
-// Open country around a long track: hills far away, level ground beside the road, a plateau behind every wall and a canyon under every jump.
-export const LIP = 1.4; // the road goes on this much beyond the middle of the outermost car
+// Open country around a long track: hills far away, level ground beside every road, a plateau behind every wall and a canyon under every jump.
 export const BUMPER = 2.2; // width of what stands beside the road
-const DEEP = 9; // metres down to the water in a canyon
-const VERGE = 27; // metres of ground that follow the road on each side
 const CELL = 7;
 const AROUND = 330; // metres of country beyond the road
 
@@ -27,63 +27,57 @@ export function bumps(x: number, z: number, size: number): number {
 }
 
 /** Outer edge of the road or of the top of its wall, on the ground: metres from the middle and height over the road. */
-export function rim(metres: number, side: number): { aside: number; up: number } {
-  const share = wallAt(metres, side);
-  const flat = mainHalf(metres) + LIP;
-  if (!share) return { aside: flat + shiftAt(metres), up: 0 };
+export function rim(metres: number, side: number, route = 0): { aside: number; up: number } {
+  const share = route ? 0 : wallAt(metres, side);
+  const flat = halfAt(metres, route) + LIP;
+  if (!share) return { aside: flat + shiftAt(metres, route), up: 0 };
   // The same bend as the wall itself, only partly grown.
   const lean = share * WALL_WAY.steep;
-  const long = WALL_WAY.foot + share * WALL_WAY.reach + LIP;
+  const long = WALL_WAY.foot + reachAt(metres, side) + LIP;
   const bend = Math.min(long, lean * WALL_WAY.radius);
   const at = bend / WALL_WAY.radius;
   const rest = long - bend;
-  return { aside: mainHalf(metres) - WALL_WAY.foot + WALL_WAY.radius * Math.sin(at) + rest * Math.cos(at), up: WALL_WAY.radius * (1 - Math.cos(at)) + rest * Math.sin(at) };
+  return { aside: halfAt(metres) - WALL_WAY.foot + WALL_WAY.radius * Math.sin(at) + rest * Math.cos(at), up: WALL_WAY.radius * (1 - Math.cos(at)) + rest * Math.sin(at) };
 }
 
-interface Mark { p: TrackSample; metres: number }
-let marks: Mark[] = [];
+/** Has to come first: everything else asks where the roads and lakes are. */
 export function measureLand(): void {
-  marks = [];
-  for (let metres = 0; metres < TRACK_LENGTH; metres += 5) marks.push({ p: pointAt(metres), metres });
+  measureRoads();
+  findLakes();
 }
 
-export interface Ground { y: number; far: number; metres: number; offset: number }
+export interface Ground { y: number; far: number; metres: number; offset: number; route: number }
 /** Height of the country at a place, and where the nearest road is. */
 export function landAt(x: number, z: number): Ground {
-  let best = marks[0] as Mark;
-  let far = Infinity;
-  for (const mark of marks) {
-    const d = (x - mark.p.x) ** 2 + (z - mark.p.z) ** 2;
-    if (d < far) [far, best] = [d, mark];
-  }
-  far = Math.sqrt(far);
+  const { what: best, far } = nearestRoad(x, z) as { what: Mark; far: number };
   const { p } = best;
   const offset = (z - p.z) * p.tx - (x - p.x) * p.tz;
   const metres = best.metres + (x - p.x) * p.tx + (z - p.z) * p.tz;
-  const top = rim(metres, Math.sign(offset) || 1).up;
+  const top = rim(metres, Math.sign(offset) || 1, best.route).up;
   const rough = (bumps(x, z, 26) - 0.5) * 1.6;
   const near = p.y + top + rough * smooth(20, 45, far);
   const wild = (bumps(x + 400, z - 90, 95) * 20 + bumps(x, z, 47) * 7 - 7) + rough;
   const k = smooth(46, 150, far);
-  return { y: near + (wild - near * 0.6) * k, far, metres, offset };
+  const y = near + (wild - near * 0.6) * k;
+  const lake = lakeAt(x, z);
+  return { y: lake.deep ? y + (lake.y - 2.2 - y) * smooth(0, 1, lake.deep) : y, far, metres, offset, route: best.route };
 }
-
-const canyonAt = (metres: number, room = 0): boolean => plan.jumps.some(({ at, gap }) => metres > at - room && metres < at + gap + room);
 
 /** The country as one net of points. Beside the road it lies a little lower, there the verge covers it. */
 export function buildLand(material: THREE.Material, tile: number): void {
-  const xs = marks.map(({ p }) => p.x);
-  const zs = marks.map(({ p }) => p.z);
+  const places = Array.from({ length: Math.ceil(TRACK_LENGTH / 10) }, (_, i) => pointAt(i * 10));
+  const xs = places.map(({ x }) => x);
+  const zs = places.map(({ z }) => z);
   const [x0, z0] = [Math.min(...xs) - AROUND, Math.min(...zs) - AROUND];
   const [nx, nz] = [Math.ceil((Math.max(...xs) + AROUND - x0) / CELL), Math.ceil((Math.max(...zs) + AROUND - z0) / CELL)];
   const position = new Float32Array((nx + 1) * (nz + 1) * 3);
   const uv = new Float32Array((nx + 1) * (nz + 1) * 2);
   for (let k = 0, n = 0; k <= nz; k++) for (let i = 0; i <= nx; i++, n++) {
     const [x, z] = [x0 + i * CELL, z0 + k * CELL];
-    const { y, far, metres, offset } = landAt(x, z);
-    const outer = rim(metres, Math.sign(offset) || 1);
+    const { y, far, metres, offset, route } = landAt(x, z);
+    const outer = rim(metres, Math.sign(offset) || 1, route);
     const under = smooth(outer.aside + VERGE - 2, outer.aside + VERGE - 12, far);
-    const pit = canyonAt(metres, 5) && far < outer.aside + VERGE - 5 ? DEEP + 5 : 0;
+    const pit = !route && ((canyonAt(metres, 5) && far < outer.aside + VERGE - 5) || Math.abs(offset) < pondAt(metres, 5) + 4 * Math.sign(pondAt(metres, 5))) ? DEEP + 5 : 0;
     position.set([x, y - under * (2 + outer.up) - pit, z], n * 3);
     uv.set([x / tile, -z / tile], n * 2);
   }
@@ -120,35 +114,41 @@ function partOf(position: Float32Array, uv: Float32Array, index: readonly number
   return geometry;
 }
 
-/** Ground from under the road outwards: a low bank behind the bumper, then down or up to the country. */
+/** Ground from under every road outwards: a low bank behind the bumper, then down or up to the country. It gives way where another road goes through. */
 export function buildVerges(material: THREE.Material, tile: number, bank = 0.9): void {
-  for (const side of [-1, 1]) {
+  for (const road of groundRoads()) for (const side of [-1, 1]) {
+    const { route, from, to, scale } = road;
     const rows: number[][] = [];
     const flush = (): void => {
       if (rows.length > 1) strip(rows, side, material, tile);
       rows.length = 0;
     };
-    for (let metres = 0; metres <= TRACK_LENGTH; metres += 3) {
-      const p = pointAt(metres);
-      if (canyonAt(metres)) {
+    for (let metres = from; metres <= to; metres += 3 * scale) {
+      const p = pointAt(metres, route);
+      if (!route && canyonAt(metres)) {
         flush();
         continue;
       }
-      const { aside, up } = rim(metres, side);
+      const { aside, up } = rim(metres, side, route);
       const wide = aside + BUMPER * 0.5;
-      const loop = squeezeAt(metres) > 0;
+      const loop = squeezeAt(metres, route) > 0;
       const row: number[] = [];
-      const at = (offset: number, height: number): void => void row.push(p.x - p.tz * side * offset, p.y + height, p.z + p.tx * side * offset);
+      const at = (offset: number, height: number): void => {
+        const [x, z] = [p.x - p.tz * side * offset, p.z + p.tx * side * offset];
+        const other = offset > wide && routeCount() > 1 ? otherRoad(x, z, route) : null;
+        const free = other && other.gap < 3 ? Math.min(p.y + height, other.y - 0.35) : p.y + height;
+        row.push(x, offset > wide && underSpiral(x, z, height + 1.5) ? Math.min(free, p.y - 0.8) : free, z);
+      };
       const outside = (offset: number): number => landAt(p.x - p.tz * side * offset, p.z + p.tx * side * offset).y - p.y;
       const heap = bank * (0.55 + bumps(metres, side * 50, 9) * 0.9) * (loop ? 0.2 : 1);
-      at(loop ? -1 : 3, -0.14);
+      at(loop ? -1 : route ? 0 : pondAt(metres) + 3, -0.14);
       at(wide, -0.14);
       at(wide + 0.1, up ? up - 0.1 : -0.1);
       at(wide + 2, up + heap);
-      at(wide + 5, up + heap * 0.7);
-      at(wide + 11, Math.max(outside(wide + 11), up - 0.2) * 0.5 + up * 0.5);
-      at(wide + 19, outside(wide + 19));
-      at(wide + VERGE, outside(wide + VERGE) - 0.7);
+      // On a lake there is only a bank of snow between the way and the ice.
+      const further = route && lakeAt(p.x, p.z).deep ? [[4, heap * 0.8], [6.5, -0.2], [9, -1.2], [11, -2]] : [
+        [5, up + heap * 0.7], [11, Math.max(outside(wide + 11), up - 0.2) * 0.5 + up * 0.5], [19, outside(wide + 19)], [VERGE, outside(wide + VERGE) - 0.7]];
+      for (const [far = 0, high = 0] of further) at(wide + far, high);
       rows.push(row);
       if (rows.length > 34) {
         const last = rows[rows.length - 1] as number[];
@@ -180,47 +180,5 @@ function strip(rows: readonly number[][], side: number, material: THREE.Material
   mesh.receiveShadow = true;
 }
 
-/** Steep sides and the water of every canyon. */
-export function buildCanyons(cliff: THREE.Material, water: THREE.Material, tile: number): void {
-  for (const { at, gap } of plan.jumps) {
-    const reach = rim(at, 1).aside + VERGE;
-    const corner = (metres: number, offset: number, up: number): THREE.Vector3 => {
-      const p = pointAt(metres);
-      return new THREE.Vector3(p.x - p.tz * offset, p.y + up, p.z + p.tx * offset);
-    };
-    const face = (a: THREE.Vector3, b: THREE.Vector3, top: number): void => {
-      const N = 10;
-      const position: number[] = [];
-      const uv: number[] = [];
-      const index: number[] = [];
-      for (let i = 0; i <= N; i++) {
-        const p = a.clone().lerp(b, i / N);
-        const out = Math.sin(i * 2.1) * 0.5;
-        position.push(p.x, p.y + top, p.z, p.x + out, p.y - DEEP - 1, p.z + out);
-        const u = (a.distanceTo(b) * i) / N / tile;
-        uv.push(u, (DEEP + 1) / tile, u, 0);
-        if (i < N) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-      }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      geometry.setIndex(index);
-      geometry.computeVertexNormals();
-      add(new THREE.Mesh(geometry, cliff)).receiveShadow = true;
-    };
-    const base = pointAt(at).y - pointAt(at - 20).y; // without the ramp
-    const [a, b] = [at, at + gap];
-    const level = (metres: number, offset: number): THREE.Vector3 => corner(metres, offset, metres === at ? -base : 0);
-    face(level(a, -reach), level(a, reach), 0.6);
-    face(level(b, reach), level(b, -reach), 0.6);
-    face(level(a, reach), level(b, reach), 0.6);
-    face(level(b, -reach), level(a, -reach), 0.6);
-    const middle = pointAt(at + gap / 2);
-    const lake = add(new THREE.Mesh(new THREE.PlaneGeometry(gap + 2, reach * 2).rotateX(-Math.PI / 2), water));
-    lake.position.set(middle.x, middle.y - DEEP, middle.z);
-    lake.rotation.y = Math.atan2(-middle.tz, middle.tx);
-  }
-}
-
-/** Half width of the road surface, walls not counted. */
-export const roadEdge = (metres: number): number => mainHalf(metres) + LIP;
+/** Half width of the surface of a road, walls not counted. */
+export const roadEdge = (metres: number, route = 0): number => halfAt(metres, route) + LIP;

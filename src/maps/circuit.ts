@@ -9,6 +9,7 @@ import type { TrackPlan } from './plan';
 import { DESK } from './plans/desk';
 import { GARAGE } from './plans/garage';
 import { PROVING } from './plans/proving';
+import { SNOW } from './plans/snow';
 import { STADIUM } from './plans/stadium';
 import { STREET } from './plans/street';
 import { buildStadium } from './stadium';
@@ -24,7 +25,7 @@ import { clearWorld } from './world';
 export const MAPS: readonly TrackPlan[] = [GARAGE, STREET, DESK];
 
 /** A map of the game, not a track of the player. */
-export const isMain = (plan: TrackPlan): boolean => MAPS.includes(plan) || WINTER.includes(plan) || YARD.includes(plan) || plan === STADIUM;
+export const isMain = (plan: TrackPlan): boolean => MAPS.includes(plan) || WINTER.includes(plan) || YARD.includes(plan) || plan === STADIUM || plan === SNOW;
 
 const THEMES: Record<TrackPlan['theme'], { mood: Mood; build: () => void | Promise<void> }> = {
   stadium: { mood: { haze: '#a9cfe0', near: 90, far: 430, sky: '#d9ecff', ground: '#77704f', ambient: 1.5, sun: '#ffe9c4', power: 3 }, build: buildStadium },
@@ -64,4 +65,4 @@ export function openMap(plan: TrackPlan): boolean {
 
 /** `?track=garage` opens a map directly; so do the hidden ones, `?track=stadium` and `?track=proving` (test track). */
 export const mapFromAddress = (): TrackPlan | undefined =>
-  [...MAPS, ...WINTER, ...YARD, STADIUM, PROVING, ...ownTracks().map((t) => t.plan)].find(({ name }) => name.toLowerCase().startsWith(new URLSearchParams(location.search).get('track')?.toLowerCase() || '-'));
+  [SNOW, ...MAPS, ...WINTER, ...YARD, STADIUM, PROVING, ...ownTracks().map((t) => t.plan)].find(({ name }) => name.toLowerCase().startsWith(new URLSearchParams(location.search).get('track')?.toLowerCase() || '-'));
