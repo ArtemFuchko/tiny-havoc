@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { put, spot, type Props } from '../maps/kit';
 import { empty, within } from '../maps/world';
 import { LIFT, lotOf } from './layout';
-import { SIZE, fits, frontOf, liftOf, stretchOf, type Ground, type Placed } from './places';
+import { SIZE, fits, frontOf, liftOf, type Ground, type Placed } from './places';
 import { groundOf } from './plots';
 import { thingOf } from './things';
 
@@ -38,7 +38,7 @@ function paintGlow(car: string, placed: Placed, index: number, ground: Ground): 
     const out = Math.max(Math.abs(x) - SIZE.x / 2, z - front, -z - SIZE.z / 2); // metres outside of the fence
     const line = Math.abs(out) < 0.5;
     const gap = line && x > 8 && z > -5.9 && z < -1.9;
-    const good = gap ? rule?.drive : line && (rule?.fence || rule?.post) ? true : out < 0 && rule?.ground && fits(ground, { id: 'roadcone', x, z, turn: 0 }, index);
+    const good = gap ? rule?.drive : line && rule?.post ? true : out < 0 && fits(ground, { id: 'roadcone', x, z, turn: 0 }, index);
     if (!good) continue;
     c.fillStyle = line ? 'rgba(150,255,90,.8)' : 'rgba(150,255,90,.34)';
     c.fillRect(i, k, 1, 1);
@@ -64,10 +64,9 @@ export function holdUp(town: THREE.Object3D, props: Props | null, car: string, p
   paintGlow(car, placed, index, ground);
   const [l, r, b, f] = thing.foot;
   const lift = liftOf(placed, ground.stage);
-  const wide = stretchOf(placed);
-  within(carried, () => put(props, placed.id, [{ ...spot(0, lift + 0.12, 0, thing.size), wide }]));
-  const mark = new THREE.Mesh(new THREE.PlaneGeometry(r - l + 0.3, (f - b) * wide + 0.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: good ? '#e8ff5a' : '#ff3a2a', transparent: true, opacity: 0.7, depthWrite: false }));
-  mark.position.set((l + r) / 2, 0.09, ((b + f) / 2) * wide);
+  within(carried, () => put(props, placed.id, [spot(0, lift + 0.12, 0, thing.size)]));
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(r - l + 0.3, f - b + 0.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: good ? '#e8ff5a' : '#ff3a2a', transparent: true, opacity: 0.7, depthWrite: false }));
+  mark.position.set((l + r) / 2, 0.09, (b + f) / 2);
   mark.renderOrder = 3;
   field.add(mark);
   const lot = lotOf(car);

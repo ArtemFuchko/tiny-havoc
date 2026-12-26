@@ -158,11 +158,11 @@ test('stars build a garage and put things around it', async ({ page }, info) => 
   await page.reload();
   await page.locator('[data-tab=home]').click();
   await expect(page.locator('#info .about')).toContainText('1 of 30');
-  await expect(page.locator('.town-thing.stage')).toHaveAttribute('aria-label', 'Build: Gate');
+  await expect(page.locator('.town-thing.step')).toHaveAttribute('aria-label', 'Build: Gate');
   expect(errors).toEqual([]);
 });
 
-test('things of an old plot go to their right places', async ({ page }, info) => {
+test('old pieces of fence come back as stars, a fence has levels', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-town')) return;
@@ -173,13 +173,17 @@ test('things of an old plot go to their right places', async ({ page }, info) =>
   await page.goto('/?car=tank');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   await page.locator('[data-tab=home]').click();
-  await expect(page.locator('#info')).toContainText('line of the fence');
-  await page.locator('.town-thing.stage').click(); // more land
+  await expect(page.locator('#info')).toContainText('60 stars came back');
+  await expect(page.locator('#coins')).toHaveText('1060');
+  await page.locator('.town-thing.step').click(); // more land
   await page.locator('#info .main').click();
-  await expect(page.locator('#coins')).toHaveText('600');
-  const tank = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town') ?? '{}') as { plots: Record<string, { land: number; things: { id: string; on?: string }[] }> }).plots.Tank);
-  expect(tank?.land).toBe(1);
-  expect(tank?.things.find(({ id }) => id === 't_fence')?.on).toBe('edge');
+  await expect(page.locator('#coins')).toHaveText('660');
+  await page.locator('.town-thing.fence').click();
+  await page.locator('#info .main').click();
+  await expect(page.locator('#coins')).toHaveText('510');
+  const tank = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town') ?? '{}') as { plots: Record<string, { land: number; fence: number; things: { id: string }[] }> }).plots.Tank);
+  expect([tank?.land, tank?.fence]).toEqual([1, 1]);
+  expect(tank?.things.map(({ id }) => id)).toEqual(['tree']);
   await expect(page.locator('.town-thing.top')).toContainText('0/50');
 });
 
@@ -192,7 +196,7 @@ test('a computer needs no mouse', async ({ page }, info) => {
   await page.keyboard.press('Space');
   await expect(page.locator('#help')).toBeHidden();
   await page.keyboard.press('Digit3');
-  await expect(page.locator('.town-thing.stage')).toBeVisible();
+  await expect(page.locator('.town-thing.step')).toBeVisible();
   await page.keyboard.press('Digit1');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');

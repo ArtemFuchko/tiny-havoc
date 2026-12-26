@@ -1,7 +1,7 @@
 import { sound } from '../audio/sounds';
 import { WORLDS, everythingOpen, medalsIn, type WorldId } from '../career/worlds';
 import { coins } from '../garage/profile';
-import { HITS, LANDS, MOST, STAGES, build, hasTop, hitsOf, landOf, movedOn, nextStep, nutsOf, stageOf, stockOf, switchTop, thingsOf, topStands, waiting } from '../town/plots';
+import { FENCES, HITS, LANDS, MOST, STAGES, build, fenceStars, hasTop, hitsOf, landOf, nextFence, nextStep, nutsOf, stageOf, stockOf, switchTop, thingsOf, topStands, waiting, type Step } from '../town/plots';
 import { THINGS, type Shelf, type Thing } from '../town/things';
 import { topOf } from '../town/tops';
 import { FLOOR, fetchShelf, party, visit } from '../town/town';
@@ -19,13 +19,13 @@ const SHELVES: readonly { id: Shelf; name: string; color: string }[] = [
 ];
 let car = '';
 let shelf: Shelf = 'own';
-let chosen: 'step' | 'top' | null = null;
+let chosen: 'step' | 'fence' | 'top' | null = null;
 let word = ''; // what went wrong just now
 let draw: () => void = () => undefined; // the whole menu again
 
 export const nuts = (name: string): string => `<span class="nuts">${nutsOf(name).map(({ done }) => iconImage(done ? 'nut' : 'nut_none')).join('')}</span>`;
 /** Something can be built or put down right now. */
-export const townCalls = (name: string): boolean => waiting(name).length > 0 || (nextStep(name)?.price ?? Infinity) <= coins();
+export const townCalls = (name: string): boolean => waiting(name).length > 0 || Math.min(nextStep(name)?.price ?? Infinity, nextFence(name)?.price ?? Infinity) <= coins();
 
 export const carNow = (): string => car;
 export const drawTab = (): void => draw();
@@ -44,7 +44,7 @@ function summary(): string {
 }
 
 /** What may be special about the place of a thing. */
-const hint = ({ rule, car: only }: Thing): string => rule.fence ? 'It takes the place of a piece of the fence.' : rule.drive ? 'Drag it, also over the way of the car.' : rule.post ? 'Drag it, also into the line of the fence.' : only ? `Only ${only} has it.` : 'Drag it to its place.';
+const hint = ({ rule, car: only }: Thing): string => rule.drive ? 'Drag it, also over the way of the car.' : rule.post ? 'Drag it, also into the line of the fence.' : only ? `Only ${only} has it.` : 'Drag it to its place.';
 
 /** The weapon for the roof: how many hits are missing, then a switch. */
 function topCard(info: HTMLElement): void {
@@ -81,9 +81,9 @@ export function drawCard(): void {
     info.append(acts);
     return;
   }
-  const step = nextStep(car);
-  if (chosen === 'step' && step) {
-    offerFor(info, `<h2 class="card-title">${step.name}</h2><p class="about">${step.text}</p>`, step.price, STAGES.includes(step) ? 'BUILD' : 'BUY', erect, draw);
+  const step = stepNow();
+  if (step) {
+    offerFor(info, `<h2 class="card-title">${step.name}</h2><p class="about">${step.text}</p>`, step.price, LANDS.includes(step) ? 'BUY' : 'BUILD', () => erect(step), draw);
     info.querySelector('.offer .plate')?.classList.add('main');
   } else if (chosen === 'top') topCard(info);
   else info.innerHTML = `${summary()}${word ? `<p class="missing">${word}</p>` : ''}`;
@@ -111,9 +111,8 @@ function away(): void {
   sound('put');
   draw();
 }
-function erect(): void {
-  const step = build(car);
-  if (!step) return;
+function erect(step: Step): void {
+  if (!build(car, step)) return;
   chosen = null;
   sound('buy');
   party({ step: step.id });
@@ -143,19 +142,23 @@ function thingCard(thing: Thing): HTMLElement {
   return button;
 }
 
-/** The next thing to build: a part of the garage, then more land. */
-function stepCard(): HTMLElement[] {
-  const step = nextStep(car);
+/** What the open card offers to build. */
+const stepNow = (): Step | undefined => (chosen === 'step' ? nextStep(car) : chosen === 'fence' ? nextFence(car) : undefined);
+
+/** Next to build: a part of the garage or more land, and a better fence. */
+function stepCard(what: 'step' | 'fence'): HTMLElement[] {
+  const step = what === 'step' ? nextStep(car) : nextFence(car);
   if (!step) return [];
-  const button = option(`Build: ${step.name}`, chosen === 'step', '#bfe6ff', () => {
+  const button = option(`Build: ${step.name}`, chosen === what, '#bfe6ff', () => {
     leaveHand();
-    [chosen, word] = [chosen === 'step' ? null : 'step', ''];
+    [chosen, word] = [chosen === what ? null : what, ''];
     draw();
-  }, 'town-thing stage');
-  const list = STAGES.includes(step) ? STAGES : LANDS;
+  }, `town-thing stage ${what}`);
+  const list = [STAGES, LANDS, FENCES].find((steps) => steps.includes(step)) ?? STAGES;
   const toy = document.createElement('span');
   toy.innerHTML = iconImage('land');
-  button.append(list === STAGES ? picture(townThumb(`${car.toLowerCase()}_${step.id}`)) : toy.firstElementChild as HTMLElement, Object.assign(named(String(step.price)), { className: 'price' }));
+  const name = car.toLowerCase();
+  button.append(list === LANDS ? toy.firstElementChild as HTMLElement : picture(townThumb(list === STAGES ? `${name}_${step.id}` : `${step.id === 'fence1' ? 'f' : 'g'}_${name}`)), Object.assign(named(String(step.price)), { className: 'price' }));
   button.append(Object.assign(document.createElement('i'), { className: 'step', textContent: `${list.indexOf(step) + 1}/${list.length}` }));
   button.classList.toggle('affordable', step.price <= coins());
   return [button];
@@ -194,13 +197,14 @@ export function townOptions(name: string, refresh: () => void): HTMLElement[] {
   if (name !== car) {
     leaveHand();
     [car, chosen, word] = [name, stageOf(name) < STAGES.length && !thingsOf(name).length ? 'step' : null, ''];
-    if (movedOn(car)) word = 'Fences and gates have moved to the line of the fence.';
+    const stars = fenceStars();
+    if (stars) word = `Fences have levels now. ${stars} stars came back for the old pieces.`;
   }
   void fetchShelf(car, THINGS.filter((t) => t.shelf === shelf && !t.car).map(({ id }) => id));
   chips();
   drawCard();
   const waits = waiting(car);
-  return [...stepCard(), ...waits.map(thingCard), ...(shelf === 'own' ? [topOption()] : []), ...THINGS.filter((t) => t.shelf === shelf && (!t.car || t.car === car) && !waits.includes(t)).map(thingCard)];
+  return [...stepCard('step'), ...stepCard('fence'), ...waits.map(thingCard), ...(shelf === 'own' ? [topOption()] : []), ...THINGS.filter((t) => t.shelf === shelf && (!t.car || t.car === car) && !waits.includes(t)).map(thingCard)];
 }
 
 export function leaveTownTab(): void {

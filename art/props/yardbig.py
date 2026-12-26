@@ -1,6 +1,6 @@
 """Large things of the car repair shop out of doors: the workshop, a look-out on tyres, the finish of two wrenches, a pipe. +x is the front."""
 from garagekit import *
-from ownthings1 import dockwood, rusty
+from ownthings1 import dockwood
 from townhouses import gable
 
 

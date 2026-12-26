@@ -1,8 +1,21 @@
 """What grows and stands along the streets and what every garage can have: trees, flowers, benches, lanterns, fences, the cups on the square."""
 from garagekit import *
+from ironkit import bolt_mat, timber
 from townhouses import blossom, plaster
 
-PICTURE = 1536
+PICTURE, SHARP = 2048, True
+
+
+def plank():
+    return timber('planter_wood', '#b8713a', '#ffd8a0', wear=.05, ink=.055)
+
+
+def park_iron():
+    return dark('park_iron', '#3b3947', edge=.85, edge_color='#b4b2c8', wear=.15, ink=.05)
+
+
+def mail_red():
+    return surface('mail_red', '#dc2a22', rough=.35, edge=.85, edge_color='#ffc0b0', wear=.14, tone=.14, scratch=.3, dirt=.1, ink=.05)
 
 
 def leaves(name, color, light):
@@ -52,7 +65,7 @@ def hedge():
 def planter():
     """Wooden box full of flowers, 2.2 long."""
     o = spot('planter')
-    wood = surface('planter_wood', '#b8713a', rough=.7, edge=.9, edge_color='#ffd8a0', wear=.05, tone=.26, scratch=.3, dirt=.2)
+    wood = plank()
     for s in (-1, 1):
         for z in (.18, .46):
             box('board', (.12, 2.2, .26), o + V(s * .45, 0, z), wood, bevel=.03, node='planter')
@@ -67,44 +80,52 @@ def planter():
 def parkbench():
     """Looks along +x."""
     o = spot('parkbench')
-    wood, iron = surface('planter_wood', '#b8713a', rough=.7, edge=.9, edge_color='#ffd8a0', wear=.05, tone=.26, scratch=.3, dirt=.2), dark('park_iron', '#34323e', edge=.8, edge_color='#a8a6bc')
+    wood, iron = plank(), park_iron()
     k = dict(node='parkbench')
     for i in range(3):
-        box('seat', (.24, 2.3, .11), o + V(-.05 + i * .28, 0, .66), wood, bevel=.03, **k)
-        box('back', (.10, 2.3, .22), o + V(-.36 - i * .07, 0, .92 + i * .27), wood, rot=(0, -14, 0), bevel=.03, **k)
+        box('seat', (.25, 2.3, .14), o + V(-.05 + i * .285, 0, .67), wood, bevel=.035, detail=1.3, **k)
+        box('back', (.13, 2.3, .23), o + V(-.36 - i * .07, 0, .93 + i * .27), wood, rot=(0, -14, 0), bevel=.035, detail=1.3, **k)
     for y in (-.95, .95):
-        tube('leg', [o + V(.55, y, 0), o + V(.50, y, .58), o + V(-.25, y, .58), o + V(-.58, y, 1.55)], .06, iron, corner=.1, sides=8, **k)
-        tube('leg', [o + V(-.42, y, 0), o + V(-.25, y, .58)], .06, iron, sides=8, **k)
-        tube('arm', [o + V(.50, y, .58), o + V(.55, y, .98), o + V(-.40, y, 1.02)], .05, iron, corner=.12, sides=8, **k)
+        tube('leg', [o + V(.58, y, 0), o + V(.52, y, .56), o + V(-.27, y, .56), o + V(-.64, y, 1.62)], .075, iron, corner=.1, sides=9, detail=1.2, **k)
+        tube('leg', [o + V(-.46, y, 0), o + V(-.27, y, .56)], .075, iron, sides=9, detail=1.2, **k)
+        tube('arm', [o + V(.52, y, .56), o + V(.58, y, .98), o + V(-.42, y, 1.03)], .06, iron, corner=.12, sides=9, detail=1.2, **k)
+        for x, z in ((.58, .03), (-.46, .03)):
+            lathe('shoe', [(-.03, .13), (.05, .12), (.08, .08)], iron, origin=o + V(x, y, z), axis=(0, 0, 1), seg=10, sharp=30, detail=1.2, **k)
+    bolts('bolt', [(o + V(-.05 + i * .285, y, .74), (0, 0, 1)) for i in range(3) for y in (.95, -.95)], .045, bolt_mat(), detail=1.6, **k)
 
 
 def streetlamp():
     o = spot('streetlamp')
-    iron = dark('park_iron', '#34323e', edge=.8, edge_color='#a8a6bc')
+    iron = park_iron()
     k = dict(node='streetlamp')
     lathe('foot', [(0, .0001), (0, .42), (.2, .42), (.26, .30), (.6, .26), (.7, .18), (.8, .18), (.88, .11), (3.3, .085), (3.36, .18), (3.46, .18), (3.5, .0001)], iron, origin=o, axis=(0, 0, 1), seg=16, sharp=30, **k)
     for i in range(4):
         a, b = math.pi / 4 + i * math.pi / 2, math.pi / 4 + (i + 1) * math.pi / 2
         p = lambda t, r, z: o + V(math.cos(t) * r, math.sin(t) * r, z)
-        beam('rib', p(a, .24, 3.5), p(a, .42, 4.3), .055, .055, iron, bevel=.012, **k)
-        lamp('pane', [p(a, .23, 3.54), p(b, .23, 3.54), p(b, .40, 4.28), p(a, .40, 4.28)], '#fff8d0', '#ffd060', out=p((a + b) / 2, 1, 0) - o, inset=.55, **k)
-    lathe('roof', [(4.28, .0001), (4.28, .58), (4.36, .60), (4.68, .22), (4.76, .09), (4.94, .09), (5.0, .0001)], iron, origin=o, axis=(0, 0, 1), seg=16, sharp=30, **k)
+        beam('rib', p(a, .26, 3.5), p(a, .50, 4.22), .07, .07, iron, bevel=.015, **k)
+        lamp('pane', [p(a, .25, 3.54), p(b, .25, 3.54), p(b, .48, 4.20), p(a, .48, 4.20)], '#fff8d0', '#ffd060', out=p((a + b) / 2, 1, 0) - o, inset=.55, **k)
+        lamp('hood', [p(a, .46, 4.27), p(b, .46, 4.27), p(b, .24, 4.56), p(a, .24, 4.56)], '#fff2b8', '#ffc850', out=p((a + b) / 2, .6, .8) - o, inset=.6, **k)  # seen from above it shines too
+        beam('edge', p(a, .52, 4.24), p(b, .52, 4.24), .09, .09, iron, bevel=.02, **k)
+        beam('ridge', p(a, .52, 4.26), p(a, .22, 4.60), .07, .07, iron, bevel=.015, **k)
+    lathe('roof', [(4.56, .0001), (4.56, .27), (4.64, .26), (4.76, .12), (4.80, .09), (4.94, .09), (5.0, .0001)], iron, origin=o, axis=(0, 0, 1), seg=16, sharp=30, **k)
 
 
 def fence(name, color, tip, post):
     """2 m of garden fence along y."""
     o = spot(name)
-    wood = surface(name, color, rough=.7, edge=.9, edge_color='#ffffff' if tip else '#ffd8a0', wear=0, tone=.18, scratch=.25, dirt=.12)
+    wood = surface(name, color, rough=.7, edge=.9, edge_color='#ffffff' if tip else '#ffd8a0', wear=0, tone=.18, scratch=.25, dirt=.12, ink=.055)
     for z in (.38, .82):
-        box('rail', (.09, 2.0, .15), o + V(-.06, 0, z), wood, bevel=.02, node=name)
+        box('rail', (.11, 2.0, .17), o + V(-.08, 0, z), wood, bevel=.025, node=name)
     for i in range(4):
         y = -.75 + i * .5
         h = 1.05 + (0 if tip else .10 * math.sin(i * 2.4))
         if tip:
-            hull('pale', [o + V(x, y + a, z) for x in (0, .09) for a, z in ((-.15, .06), (.15, .06), (.15, h), (-.15, h), (0, h + .18))], wood, bevel=.02, node=name)
+            hull('pale', [o + V(x, y + a, z) for x in (0, .13) for a, z in ((-.15, .06), (.15, .06), (.15, h), (-.15, h), (0, h + .18))], wood, bevel=.02, node=name)
         else:
-            box('pale', (.10, .42, h), o + V(.03, y, h / 2 + .04), wood, rot=(math.sin(i * 1.7) * 1.4, 0, 0), bevel=.03, node=name)
-    box('post', (.24, .24, 1.35), o + V(0, -1.0, .67), wood if tip else surface('post_white', '#f0ebe0', rough=.7, edge=.7, wear=.05, tone=.14, scratch=.2, dirt=.15), bevel=.04, taper=(.9, .9), node=name)
+            box('pale', (.14, .42, h), o + V(.05, y, h / 2 + .04), wood, rot=(math.sin(i * 1.7) * 1.4, 0, 0), bevel=.03, node=name)
+    white = wood if tip else surface('post_white', '#f0ebe0', rough=.7, edge=.7, wear=.05, tone=.14, scratch=.2, dirt=.15, ink=.055)
+    box('post', (.27, .27, 1.30), o + V(0, -1.0, .65), white, bevel=.04, node=name)
+    box('post_cap', (.36, .36, .10), o + V(0, -1.0, 1.35), white, bevel=.03, taper=(.7, .7), node=name)
 
 
 def cup(o, at, size, node, emblem):
@@ -126,10 +147,10 @@ def podium():
     o = spot('podium')
     stone = plaster('podium_stone', '#dccdb4')
     k = dict(origin=o, axis=(0, 0, 1), node='podium', sharp=30, seg=40)
-    lathe('step', [(0, .0001), (0, 3.4), (.28, 3.4), (.32, 3.3), (.32, .0001)], stone, **k)
+    lathe('step', [(0, .0001), (0, 3.4), (.28, 3.4), (.32, 3.3), (.32, .0001)], stone, detail=.6, **k)
     check = surface('podium_check', '#f6f2ee', rough=.5, edge=.6, wear=.1, tone=.12, scratch=.2, dirt=.15, custom=lambda g, b: g.mix(g.math('GREATER_THAN', g.math('FRACT', g.mul(g.math('ARCTAN2', g.sub(g.split(g.pos)[1], o.y), g.sub(g.split(g.pos)[0], o.x)), 14 / math.tau)), .5), b, '#2c2a34'), wheel=True)
     lathe('drum', [(.3, .0001), (.3, 2.5), (1.0, 2.5), (1.0, .0001)], check, **k)
-    lathe('top', [(1.0, .0001), (1.0, 2.62), (1.2, 2.62), (1.24, 2.5), (1.24, .0001)], stone, **k)
+    lathe('top', [(1.0, .0001), (1.0, 2.62), (1.2, 2.62), (1.24, 2.5), (1.24, .0001)], stone, detail=.6, **k)
     for name, emblem in (('cup_winter', 'snow'), ('cup_town', '')):
         p = spot(name)
         cup(p, (0, 0, 0), 1.15, name, emblem)
@@ -144,15 +165,20 @@ def cone_():
 
 def mailbox():
     o = spot('mailbox')
-    red, wood = surface('mail_red', '#dc2a22', rough=.35, edge=.8, edge_color='#ffc0b0', wear=.1, tone=.14, scratch=.2, dirt=.1), surface('planter_wood', '#b8713a', rough=.7, edge=.9, edge_color='#ffd8a0', wear=.05, tone=.26, scratch=.3, dirt=.2)
-    box('post', (.24, .24, 1.3), o + V(0, 0, .65), wood, bevel=.04, node='mailbox')
-    prof = [(math.cos(t) * .42, .42 + math.sin(t) * .42) for t in (math.pi * i / 12 for i in range(13))] + [(-.42, 0), (.42, 0)]
-    loft('box', [[o + V(x, y, 1.3 + z) for y, z in prof] for x in (-.7, .7)], red, bevel=.04, sharp=40, node='mailbox')
-    box('flag', (.10, .06, .62), o + V(-.1, -.48, 1.95), red, bevel=.02, node='mailbox')
-    box('flag', (.40, .06, .26), o + V(.05, -.48, 2.16), red, bevel=.03, node='mailbox')
-    ball('knob', o + V(.74, 0, 1.75), .07, gold('brass'), seg=(10, 8), node='mailbox')
-    for i in range(2):
-        tuft(o + V(.2, -.3 + i * .6, 0), 'mailbox', .3, i)
+    red, wood, metal = mail_red(), plank(), steel('tool', '#b4b6c4', rust=.05, wear=.2, ink=.04)
+    k = dict(node='mailbox')
+    box('post', (.22, .22, 1.16), o + V(0, 0, .58), wood, bevel=.04, **k)
+    box('shelf', (.86, .44, .10), o + V(0, 0, 1.17), wood, bevel=.03, **k)
+    prof = lambda q: [(math.cos(t) * .34 * q, .34 + math.sin(t) * .34 * q) for t in (math.pi * i / 12 for i in range(13))] + [(-.34 * q, .34 - .34 * q), (.34 * q, .34 - .34 * q)]
+    loft('box', [[o + V(x, y, 1.22 + z) for y, z in prof(1)] for x in (-.52, .50)], red, bevel=.03, sharp=40, detail=1.4, **k)
+    loft('door', [[o + V(x, y, 1.22 + z) for y, z in prof(1.07)] for x in (.50, .58)], red, bevel=.025, sharp=40, detail=1.5, **k)
+    loft('back', [[o + V(x, y, 1.22 + z) for y, z in prof(1.05)] for x in (-.58, -.50)], red, bevel=.025, sharp=40, detail=1.2, **k)
+    cyl('hinge', o + V(.60, -.24, 1.25), o + V(.60, .24, 1.25), .04, metal, seg=8, detail=1.5, **k)
+    ball('knob', o + V(.63, 0, 1.76), .06, gold('brass', ink=.03), seg=(10, 8), detail=1.5, **k)
+    box('arm', (.08, .05, .60), o + V(-.12, -.40, 1.72), metal, bevel=.015, detail=1.4, **k)
+    hull('flag', [o + V(x, y, z) for y in (-.45, -.38) for x, z in ((-.16, 2.02), (-.16, 1.76), (.30, 1.89))], surface('mail_flag', '#ffc62a', rough=.4, edge=.9, edge_color='#fff6c0', wear=.1, tone=.12, ink=.04), bevel=.015, detail=1.4, **k)
+    for i in range(3):
+        tuft(o + V(.16 * math.cos(i * 2.1), .22 * math.sin(i * 2.1), 0), 'mailbox', .28, i)
 
 
 def rug_():
@@ -167,14 +193,14 @@ def rug_():
 
 def workbench():
     o = spot('workbench')
-    wood, red, tool = surface('planter_wood', '#b8713a', rough=.7, edge=.9, edge_color='#ffd8a0', wear=.05, tone=.26, scratch=.3, dirt=.2), surface('mail_red', '#dc2a22', rough=.35, edge=.8, edge_color='#ffc0b0', wear=.1, tone=.14, scratch=.2, dirt=.1), steel('tool', '#b4b6c4', rust=.05, wear=.2)
+    wood, red, tool = plank(), mail_red(), steel('tool', '#b4b6c4', rust=.05, wear=.2, ink=.04)
     k = dict(node='workbench')
     box('top', (1.1, 2.8, .16), o + V(0, 0, 1.05), wood, bevel=.04, **k)
     box('back', (.12, 2.6, 1.2), o + V(-.52, 0, 1.75), wood, bevel=.04, **k)
     for x in (-.4, .4):
         for y in (-1.25, 1.25):
             box('leg', (.2, .2, 1.0), o + V(x, y, .5), wood, bevel=.03, **k)
-    box('drawers', (.9, 1.1, .62), o + V(0, .6, .66), surface('drawer', '#3f7fc8', rough=.5, edge=.8, wear=.1, tone=.14, scratch=.2), bevel=.04, **k)
+    box('drawers', (.9, 1.1, .62), o + V(0, .6, .66), surface('drawer', '#3f7fc8', rough=.5, edge=.8, wear=.1, tone=.14, scratch=.2, ink=.05), bevel=.04, **k)
     for z in (.52, .82):
         box('pull', (.08, .5, .07), o + V(.48, .6, z), tool, bevel=.02, **k)
     box('case', (.55, .85, .5), o + V(0, -.85, 1.38), red, bevel=.05, **k)
@@ -188,7 +214,7 @@ def workbench():
 def lights():
     """Two posts with a string of coloured bulbs, 4 m along y."""
     o = spot('partylights')
-    wood = surface('planter_wood', '#b8713a', rough=.7, edge=.9, edge_color='#ffd8a0', wear=.05, tone=.26, scratch=.3, dirt=.2)
+    wood = plank()
     for y in (-2, 2):
         box('post', (.24, .24, 2.6), o + V(0, y, 1.3), wood, bevel=.04, node='partylights')
         tuft(o + V(.15, y, 0), 'partylights', .32, y)

@@ -64,9 +64,14 @@ export async function inStudio(width, height, work) {
       await loadCar(spec);
       return alone(createModel(spec, {}, false).root, eye, target, fov);
     };
+    const sharp = new Set();
     /** A prop from art/props, as large as the picture allows; `up` is how high the camera stands. */
     const propAlone = async (set, name, turn, up = 1.5) => {
       const props = await kit.loadProps([set]);
+      kit.sharpen([name].flat());
+      await new Promise((r) => setTimeout(r, sharp.has(set) ? 0 : 900)); // the large picture is on its way
+      sharp.clear();
+      sharp.add(set);
       const group = new THREE.Group();
       within(group, () => [name].flat().forEach((one) => kit.put(props, one, [kit.spot(0, 0, 0, 4, turn)])));
       const box = new THREE.Box3().setFromObject(group);

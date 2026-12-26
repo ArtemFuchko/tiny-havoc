@@ -110,3 +110,19 @@ def arched(node, mat, rise=1.0, thick=.24, over=.4, n=18, power=1.0, x_over=.35,
         ins = [y for y in ys if abs(y) <= B / 2]
         loft('end', [[o + V(x + d, y, low(y) + .02) for y in ins] + [o + V(x + d, y, H - .05) for y in reversed(ins)] for d in (-T / 2, T / 2)], mat, bevel=0, sharp=45, node=node)
     return o, top
+
+
+def rusty(name='own_rust', color='#a85a2c'):
+    return steel(name, color, rust=.6, wear=.4, edge=.8)
+
+
+def fire(at, node, size=1.0):
+    """Flames that shine by themselves."""
+    for i, (x, y, h, r, c) in enumerate(((0, 0, 1.5, .42, '#ff7a14'), (.18, .22, 1.05, .30, '#ff9a1c'), (-.20, .16, 1.15, .30, '#ff8a18'), (.05, -.26, 1.0, .30, '#ff9a1c'), (.08, .02, .95, .26, '#ffe04a'))):
+        n = 9
+        rows = ((0, .55), (.18, 1.0), (.42, .82), (.68, .42), (.88, .15))
+        p = V(at) + V(x, y, 0) * size
+        lean = V(.10 * math.sin(i * 2.1), .10 * math.cos(i * 1.7), 0) * size
+        v = [p + lean * (z * 1.5) + V(math.cos(t) * r * q, math.sin(t) * r * q, z * h) * size for z, q in rows for t in (math.tau * j / n for j in range(n))] + [p + lean * 1.6 + V(0, 0, h * size)]
+        f = [(a * n + j, a * n + (j + 1) % n, (a + 1) * n + (j + 1) % n, (a + 1) * n + j) for a in range(4) for j in range(n)] + [(4 * n + j, 4 * n + (j + 1) % n, 5 * n) for j in range(n)]
+        kit._glow('fire', v, f, [('#fff0a0' if q == 0 else c) for q in range(5) for _ in range(n)] + ['#ff5a10'], node=node)
