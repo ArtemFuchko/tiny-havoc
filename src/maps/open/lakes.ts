@@ -8,6 +8,7 @@ import { distanceToMain } from './roads';
 const SHORE = 26; // metres of land between the lake and the main road
 const SOFT = 16; // metres in which the shore goes down
 const WIDE = 0.24; // of its length, to each side of the way
+const RIVER = 34; // metres to each side
 const UNDER = 0.3; // the way lies this much higher
 const CELL = 8;
 
@@ -16,11 +17,11 @@ let lakes: Lake[] = [];
 /** Looks where lakes are on this track. Call it after the roads have been measured. */
 export function findLakes(): void {
   lakes = plan.shortcuts.flatMap(({ kind }, i) => {
-    if (kind !== 'lake') return [];
+    if (kind !== 'lake' && kind !== 'river') return [];
     const { from, to, scale } = routeInfo(i + 1);
     const { x, y, z, tx, tz } = pointAt((from + to) / 2, i + 1);
     const long = (to - from) / scale;
-    return [{ x, y, z, tx, tz, long: long * 0.4, wide: long * WIDE, route: i + 1 }];
+    return [{ x, y, z, tx, tz, long: long * (kind === 'river' ? 0.46 : 0.4), wide: kind === 'river' ? RIVER : long * WIDE, route: i + 1 }];
   });
 }
 

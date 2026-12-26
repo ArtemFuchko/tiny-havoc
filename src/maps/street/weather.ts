@@ -18,23 +18,30 @@ export function buildSky(): void {
   });
 }
 
-const FLAKES = 700;
+/** How it snows: how many flakes at once, how big, how fast they fall and how hard the wind drives them, m/s. */
+export interface Flakes { many: number; size: number; fall: number; wind: number; hidden: boolean }
+const USUAL: Flakes = { many: 700, size: 0.62, fall: 1, wind: 1.6, hidden: false };
 const ROOM = { x: 90, y: 46, z: 90 };
 
-/** Snowflakes live in a box around the camera and come back on the other side when they leave it. */
-export function buildSnowfall(): void {
+/** Snowflakes live in a box around the camera and come back on the other side when they leave it. What it returns can be changed while it snows. */
+export function buildSnowfall(look: Partial<Flakes> = {}): Flakes {
+  const now = { ...USUAL, ...look };
+  const FLAKES = now.many;
   const place = new THREE.BufferAttribute(new Float32Array(FLAKES * 3), 3).setUsage(THREE.DynamicDrawUsage);
   for (let i = 0; i < FLAKES; i++) place.setXYZ(i, Math.random() * ROOM.x, Math.random() * ROOM.y, Math.random() * ROOM.z);
-  const material = new THREE.PointsMaterial({ map: glowTexture(), color: '#ffffff', size: 0.62, transparent: true, opacity: 0.85, depthWrite: false });
+  const material = new THREE.PointsMaterial({ map: glowTexture(), color: '#ffffff', size: now.size, transparent: true, opacity: 0.85, depthWrite: false });
   const flakes = add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', place), material));
   flakes.frustumCulled = false;
   const wrap = (v: number, middle: number, size: number): number => middle - size / 2 + ((((v - middle + size / 2) % size) + size) % size);
   onTick((dt, time) => {
     const { x, y, z } = camera.position;
-    for (let i = 0; i < FLAKES; i++) {
+    flakes.visible = !now.hidden;
+    flakes.geometry.setDrawRange(0, now.many);
+    for (let i = 0; i < now.many; i++) {
       const sway = Math.sin(time * 1.3 + i) * 2.2;
-      place.setXYZ(i, wrap(place.getX(i) + sway * dt, x, ROOM.x), wrap(place.getY(i) - (5 + (i % 5)) * dt, y, ROOM.y), wrap(place.getZ(i) + (1.6 - sway * 0.5) * dt, z, ROOM.z));
+      place.setXYZ(i, wrap(place.getX(i) + sway * dt, x, ROOM.x), wrap(place.getY(i) - (5 + (i % 5)) * now.fall * dt, y, ROOM.y), wrap(place.getZ(i) + (now.wind - sway * 0.5) * dt, z, ROOM.z));
     }
     place.needsUpdate = true;
   });
+  return now;
 }

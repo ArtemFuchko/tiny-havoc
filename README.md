@@ -48,15 +48,15 @@ The numbers come from thousands of simulated bot races (`npm run balance`). With
 
 A world is one theme with five long tracks: four sprints of about a minute and a final over two laps. The cars stay tiny toys, the worlds are out of doors under the open sky.
 
-**Winter** is the first one: a snowy town at night with lit windows, decorated trees, presents and candy stripes, everything modelled in Blender.
+**Winter** is the first one: a snowy town with lit windows, decorated trees, presents and candy stripes, everything modelled in Blender. Its road is 38 m wide, everybody drives 1.9 times as fast as elsewhere, and every track has a sky of its own and one big stunt.
 
-| Track | Metres | What it has |
-| --- | --- | --- |
-| First Snow | 2650 | One dead loop, two walls, one jump |
-| Frozen River | 2460 | Three long walls of ice, a loop, a jump |
-| Gift Run | 2340 | Three jumps in a row and a loop behind them |
-| Double Loop | 2420 | Two loops one after another, two walls, a jump |
-| Blizzard Cup | 2 x 2280 | The final with everything |
+| Track | Metres | Sky | What it has |
+| --- | --- | --- | --- |
+| First Snow | 4700 | Night | Every kind of way once: a loop, a spiral, a lake, a bridge |
+| Frozen River | 4340 | Green northern lights | A river beside the road, **a tunnel under the ice**, a bridge |
+| Gift Run | 4380 | Amber evening, slow snow | Five holes to jump over, the last one **inside a giant present** |
+| Double Loop | 4630 | Violet, a huge moon | **Two loops side by side**, a bridge, a lake, a pond |
+| Blizzard Cup | 2 x 3070 | A blizzard, then the morning | A loop, a bridge, a spiral; at the end of the first lap **an avalanche** comes down and leaves a ramp |
 
 **Yard** opens with 15 medals: the yard of a car repair shop on a summer day, patched asphalt, boards and plates, walls of tin, rings of old tyres.
 
@@ -82,7 +82,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 **Rivals come after you.** Two rivals of every race are hunters, nobody knows which. They keep out of fights, take the free road and the inside of the bends and save their weapons for whoever leads. Right behind another car the air pulls along, for everybody: that is how one comes closer again.
 
-**Ways to choose from.** `?track=snow` is the first track of a new kind, still hidden: a road of 38 m, everybody 1.9 times as fast, and four places where the road becomes two: a loop, a spiral that takes cars from high up a wall upside down over the road, a frozen lake where tyres hardly grip, and a bridge that crosses the main road. Both roads take the same time. The second one is for getting away from the crowd, and on the loop, the spiral and the jump over a pond a charge and a shield wait for whoever comes first. Bots choose too.
+**Ways to choose from.** On the winter tracks the road becomes two again and again, and nobody has to do a stunt: a loop, a spiral that takes cars from high up a wall upside down over the road, a frozen lake or river where tyres hardly grip, a bridge that crosses the main road and a tunnel below it. Both roads take the same time. The second one is for getting away from the crowd, and on loops, spirals and jumps a charge and a shield wait for whoever comes first. Bots choose too.
 
 **Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car. `?all` in the address opens everything, for testing.
 
@@ -193,7 +193,7 @@ None of them changes the race. Slow devices keep the blur for turbo only, the sl
 
 ## Where it is now
 
-Done: two worlds with five tracks each, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
+Done: two worlds with five tracks each, ways to choose from, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
 While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
 

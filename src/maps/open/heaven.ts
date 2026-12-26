@@ -7,7 +7,7 @@ import { add, onTick } from '../world';
 export interface Heaven {
   colors: readonly (readonly [height: number, color: string])[]; // 0 is straight up, 1 the horizon
   stars?: number;
-  moon?: { turn: number; height: number; color: string };
+  moon?: { turn: number; height: number; color: string; size?: number };
   clouds?: number;
   ranges: readonly { peak: string; foot: string; high: number; far: number; rough: number }[]; // mountains, the farthest first
 }
@@ -48,8 +48,11 @@ function buildDome({ colors, stars = 0, moon, clouds = 0 }: Heaven): THREE.Mesh 
     }
     paintClouds(c, w, h, clouds);
     if (!moon) return;
-    const [x, y] = [moon.turn * w, moon.height * h];
-    const glow = c.createRadialGradient(x, y, 10, x, y, 190);
+    const k = (moon.size ?? 34) / 34;
+    c.translate(moon.turn * w, moon.height * h);
+    c.scale(k, k);
+    const [x, y] = [0, 0];
+    const glow = c.createRadialGradient(x, y, 10, x, y, 190 / k ** 0.6);
     glow.addColorStop(0, 'rgba(210,228,255,.65)');
     glow.addColorStop(1, 'rgba(160,190,255,0)');
     c.fillStyle = glow;
@@ -96,7 +99,8 @@ function buildRange({ peak, foot, high, far, rough }: Heaven['ranges'][number], 
   return add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, depthWrite: false })));
 }
 
-export function buildHeaven(heaven: Heaven): void {
+/** What it returns lets this sky show through, 0 to 1: one sky can come over another. */
+export function buildHeaven(heaven: Heaven): (shown: number) => void {
   const dome = buildDome(heaven);
   const ranges = heaven.ranges.map((range, i) => {
     const mesh = buildRange(range, i + 1);
@@ -108,4 +112,12 @@ export function buildHeaven(heaven: Heaven): void {
     dome.position.copy(camera.position);
     for (const range of ranges) range.position.set(camera.position.x, camera.position.y * 0.6, camera.position.z);
   });
+  return (shown) => {
+    for (const mesh of [dome, ...ranges]) {
+      const paint = mesh.material as THREE.MeshBasicMaterial;
+      mesh.visible = shown > 0.003;
+      paint.transparent = true;
+      paint.opacity = shown;
+    }
+  };
 }

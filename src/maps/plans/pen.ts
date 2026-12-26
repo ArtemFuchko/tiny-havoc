@@ -1,4 +1,5 @@
 import type { DeadLoop, Jump, Shortcut, TrackPlan, Wall } from '../plan';
+import type { Slide } from '../slide';
 
 // Draws the middle of a road like a turtle: straight on, a bend to the left or right, up or down. Loops, walls and jumps are parts of the way.
 type Point = [x: number, z: number, y: number];
@@ -11,7 +12,7 @@ const DEGREE = Math.PI / 180;
 
 /** A way beside the main road: it leaves and comes back this far from the middle, positive on the right. */
 export interface Way extends Omit<Shortcut, 'layout'> { leaves: number; returns: number; draw?: (pen: Pen) => unknown } // without `draw` it takes the straight line
-export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
+export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts' | 'slide'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
 
 interface Pose { x: number; z: number; tx: number; tz: number }
 /** A way with a shape of its own. It hardly ever ends exactly where it should, so the rest is spread over all of it. */
@@ -40,6 +41,7 @@ export class Pen {
   private readonly loops: DeadLoop[] = [];
   private readonly walls: Wall[] = [];
   private readonly ways: Shortcut[] = [];
+  private slides?: Slide;
   private metres = 0;
 
   /** Starts at `x`, `z`, looking along `heading` degrees: 0 is +x, positive turns left. */
@@ -84,6 +86,13 @@ export class Pen {
     return this.go(gap + 60);
   }
 
+  /** From the end of the first lap on an avalanche lies here, a ramp in the middle of the road; the hill stands on this side. */
+  slide(side: 1 | -1 = 1): this {
+    this.go(90);
+    this.slides = { at: this.metres, half: 11, ramp: 34, lift: 2.4, side };
+    return this.go(100);
+  }
+
   /** Everything `draw` adds has a wall on this side to drive on. */
   wall(side: 'left' | 'right', draw: (pen: this) => unknown): this {
     const from = this.metres;
@@ -92,8 +101,16 @@ export class Pen {
     return this;
   }
 
-  /** The main road goes on as `draw` says, the way takes the short cut from its beginning to its end. A way that begins on a wall brings that wall along. */
-  way({ leaves, returns, draw: own, ...way }: Way, draw: (pen: this) => unknown): this {
+  /** The main road goes on as `draw` says, a way (or two side by side) takes the short cut from its beginning to its end. */
+  way(ways: Way | readonly Way[], draw: (pen: this) => unknown): this {
+    const ends = [ways].flat().map((way: Way) => this.leave(way));
+    draw(this);
+    for (const end of ends) end();
+    return this;
+  }
+
+  /** Begins a way here; what it returns has to be called where the way comes back. A way that begins on a wall brings that wall along. */
+  private leave({ leaves, returns, draw: own, ...way }: Way): () => void {
     const start = this.heading;
     const place = (aside: number): Pose => {
       const [tx, tz] = [Math.cos(this.heading * DEGREE), -Math.sin(this.heading * DEGREE)];
@@ -103,18 +120,19 @@ export class Pen {
     const straight = way.wall ? ON_WALL : 0;
     if (straight) this.walls.push({ from: this.metres - RUN_UP, to: this.metres + straight + WALL_FADES, side: way.side ?? 1, cut: this.metres + straight - 2 });
     const from = { ...first, x: first.x + first.tx * straight, z: first.z + first.tz * straight };
-    draw(this);
-    const to = place(returns);
-    if (own) {
-      this.ways.push({ ...way, layout: drawn(own, first, start, to) });
-      return this;
-    }
+    return () => {
+      const to = place(returns);
+      this.ways.push({ ...way, layout: own ? drawn(own, first, start, to) : this.straightOn(first, from, to, straight) });
+    };
+  }
+
+  /** The straight line from a fork to where the roads meet again, `straight` metres of it beside the main road. */
+  private straightOn(first: Pose, from: Pose, to: Pose, straight: number): [number, number][] {
     const reach = Math.hypot(to.x - from.x, to.z - from.z);
     const count = Math.max(4, Math.round(reach / STEP));
     const layout = Array.from({ length: count + 1 }, (_, i): [number, number] => curve(from, to, reach, i / count));
     if (straight) layout.unshift([first.x, first.z], [first.x + (first.tx * straight) / 2, first.z + (first.tz * straight) / 2]);
-    this.ways.push({ ...way, layout });
-    return this;
+    return layout;
   }
 
   /** Closes the ring with a smooth way back to the start line. A sprint ends `rest` metres before it. */
@@ -131,6 +149,6 @@ export class Pen {
     for (let i = 1; i < count; i++) this.points.push(at(i / count));
     const { points, jumps, loops, walls, ways } = this;
     const length = points.reduce((sum, [x, z], i) => { const [u, w] = points[(i + 1) % points.length] as Point; return sum + Math.hypot(u - x, w - z); }, 0);
-    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest };
+    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest, ...(this.slides ? { slide: this.slides } : {}) };
   }
 }

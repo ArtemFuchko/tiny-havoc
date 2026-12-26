@@ -5,6 +5,7 @@ import type { TrackPlan } from './plan';
 import { GARAGE } from './plans/garage';
 import { hump, joinLane, type Join } from './forks';
 import { heightLine, humpAt } from './heights';
+import { heapAt } from './slide';
 import { GRASS, WALL, type TrackSample } from './sizes';
 
 // Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
@@ -112,21 +113,26 @@ export const headingAt = (metres: number, route = 0): number => {
   return Math.atan2(-p.tz, p.tx);
 };
 
-/** How high a bridge is here over the ground. */
+/** How high a bridge is here over the ground; a tunnel is under it, so less than nothing. */
 export function raisedAt(metres: number, route: number): number {
-  const { rise, own } = routes[route] as Route;
-  return rise * hump((lap(metres) - own.from) / (own.to - own.from));
+  const { rise, own, scale } = routes[route] as Route;
+  return rise * hump((lap(metres) - own.from) / (own.to - own.from), rise < 0, (own.to - own.from) / scale);
 }
 
 const CHOICE = 90; // metres before a fork where a driver looks for a way
-/** Where the road goes for somebody who looks along `heading`. Where another one leaves there are two answers, and the one he is looking at counts. */
+/** Where the road goes for somebody who looks along `heading`. Where others leave there are several answers, and the one he is looking at counts. */
 export function roadFor(metres: number, route: number, heading: number): { heading: number; fork: boolean } {
   const ahead = headingAt(metres, route);
   const m = lap(metres);
-  const way = route ? -1 : routes.findIndex((r, i) => i && m > r.from - CHOICE && m < r.join.gates[0] * (routes[0] as Route).step + 12);
-  if (way < 0) return { heading: ahead, fork: false };
-  const other = headingAt(Math.max(m, (routes[way] as Route).from + 1), way);
-  return { heading: Math.abs(angleDelta(heading, other)) < Math.abs(angleDelta(heading, ahead)) ? other : ahead, fork: true };
+  let best = ahead;
+  let fork = false;
+  if (!route) routes.forEach((r, i) => {
+    if (!i || m <= r.from - CHOICE || m >= r.join.gates[0] * (routes[0] as Route).step + 12) return;
+    fork = true;
+    const other = headingAt(Math.max(m, r.from + 1), i);
+    if (Math.abs(angleDelta(heading, other)) < Math.abs(angleDelta(heading, best))) best = other;
+  });
+  return { heading: best, fork };
 }
 
 export const indexAt = (metres: number, route = 0): number => Math.round(indexOn(routes[route] as Route, metres));
@@ -150,7 +156,7 @@ export function locate(x: number, z: number, near: number, route = 0, reach = 12
   const offset = dz * s.tx - dx * s.tz;
   const y = s.y + (next.solid === s.solid ? (next.y - s.y) * Math.abs(ahead / r.step) : 0) + s.bank * offset;
   const along = lap(r.from + share * (r.to - r.from));
-  const { up, steep, hole } = route ? NO_HUMP : humpAt(plan.jumps, along, offset);
+  const { up, steep, hole } = route ? NO_HUMP : heapAt(plan, along, offset) ?? humpAt(plan.jumps, along, offset);
   const sample = route ? best : ((best % r.samples.length) + r.samples.length) % r.samples.length;
   return { ...s, y: y + up, slope: s.slope + steep, solid: s.solid && !hole, sample, route, offset, along };
 }

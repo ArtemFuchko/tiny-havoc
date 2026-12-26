@@ -5,6 +5,7 @@ import { put, type Place, type PropName, type Props } from '../kit';
 import { camera } from '../../core/renderer';
 import { seeded } from '../textures';
 import { TRACK_LENGTH, pointAt } from '../track';
+import { hillAt } from './hills';
 import { lakeAt } from './lakes';
 import { LOOP_ROOM, groundRoads, underSpiral } from './roads';
 import { onTick } from '../world';
@@ -19,7 +20,7 @@ export interface Row {
   look?: 'road' | 'along' | 'any'; // where their front points to
   loose?: number; // 0 stands exactly every so many metres, 1 anywhere
   room?: number; // metres kept free to other roads
-  skip?: (metres: number) => boolean;
+  skip?: (metres: number, side: number) => boolean;
 }
 
 const PART = 110; // metres of road per draw call, so what is far behind the camera is left out
@@ -65,13 +66,13 @@ export function buildRows(props: Props, rows: readonly Row[], seed = 5): void {
       const [name, size] = things[Math.floor(random() * things.length)] as readonly [PropName, number];
       const back = out[0] + (out[1] - out[0]) * random();
       const turn = random();
-      if (skip?.(metres)) continue;
+      if (skip?.(metres, side)) continue;
       const p = pointAt(metres, route);
       const { aside, up } = rim(metres, side, route);
       const offset = aside + BUMPER + back;
       const [x, z] = [p.x - p.tz * side * offset, p.z + p.tx * side * offset];
       const ground = landAt(x, z);
-      if (ground.far < offset - 3 || ground.far < aside + BUMPER + room * 0.3 || !clear(metres, offset, route) || (lakeAt(x, z).deep && !(route && back < 2.6)) || underSpiral(x, z, size * 2.6, size)) continue;
+      if (ground.far < offset - 3 || ground.far < aside + BUMPER + room * 0.3 || !clear(metres, offset, route) || (lakeAt(x, z).deep && !(route && back < 2.6)) || underSpiral(x, z, size * 2.6, size) || hillAt(x, z) > 0.5) continue;
       const heading = (Math.atan2(-p.tz, p.tx) * 180) / Math.PI;
       const front = look === 'road' ? heading + side * 90 + (turn - 0.5) * 24 : look === 'along' ? heading : turn * 360;
       hand(lists, name, metres, { x, y: Math.max(ground.y, back < 8 ? p.y + up : -99) - 0.12, z, size: size * (0.9 + random() * 0.2), turn: front });
@@ -96,7 +97,7 @@ export function buildWoods(props: Props, names: readonly (readonly [PropName, nu
     const offset = from + (to - from) * random() ** 1.6;
     const [x, z] = [p.x - p.tz * side * offset, p.z + p.tx * side * offset];
     const ground = landAt(x, z);
-    if (ground.far < from || lakeAt(x, z).deep) continue;
+    if (ground.far < from || lakeAt(x, z).deep || hillAt(x, z) > 0.5) continue;
     const [name, size] = names[Math.floor(random() * names.length)] as readonly [PropName, number];
     hand(lists, name, ground.metres, { x, y: ground.y - 0.3, z, size: size * (0.75 + random() * 0.5), turn: random() * 360 });
     done++;

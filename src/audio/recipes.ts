@@ -3,7 +3,7 @@ import type { Layer, Recipe } from './synth';
 // Every effect of the game. Big sounds have three parts: a crack at the beginning, a body and a tail.
 export type SoundName =
   | 'plasma' | 'spikes' | 'tyre' | 'ball' | 'heart' | 'rocket' | 'harpoon' | 'mine' | 'mineset' | 'oil' | 'volley' | 'whirl' | 'charm' | 'ram' | 'raid' | 'whistle'
-  | 'hit' | 'explosion' | 'bang' | 'spin' | 'block' | 'shield' | 'crate' | 'turbo' | 'swap' | 'super' | 'ready' | 'bounce' | 'land' | 'bump' | 'splash'
+  | 'hit' | 'explosion' | 'bang' | 'spin' | 'block' | 'shield' | 'crate' | 'turbo' | 'swap' | 'super' | 'ready' | 'bounce' | 'land' | 'bump' | 'splash' | 'rip' | 'rumble'
   | 'beep' | 'go' | 'alarm' | 'win' | 'finish' | 'arrive' | 'tap' | 'choose' | 'buy' | 'no' | 'put' | 'lap';
 
 const noise = (from: number, to: number, time: number, volume: number, more: Partial<Layer> = {}): Layer => ({ wave: 'noise', from, to, time, volume, ...more });
@@ -57,6 +57,8 @@ export const RECIPES: Record<SoundName, Recipe> = {
   swap: { volume: 0.55, layers: [sine(180, 1900, 0.32, 0.6, { fm: [0.5, 0.6], attack: 0.03, fade: 0.8 }), sine(1900, 160, 0.4, 0.6, { at: 0.3, fm: [0.5, 0.6], fade: 2 }), noise(800, 5200, 0.34, 0.35, { width: 0.6, attack: 0.05, fade: 0.5 }), noise(5000, 500, 0.35, 0.3, { at: 0.32, width: 0.6 })] },
   super: { volume: 0.55, layers: [tone('saw', 196, 392, 0.22, 0.5, { low: 2600, fade: 0.6 }), ...[392, 587, 784].map((hz) => tone('saw', hz, hz, 0.55, 0.35, { at: 0.16, low: 3600, fade: 3 })), sine(110, 45, 0.4, 0.9, { at: 0.16, bend: 2 }), noise(1200, 7000, 0.2, 0.3)] },
   ready: { volume: 0.45, layers: [C6, E6, G6, 2093].flatMap((hz, i) => bell(hz, i * 0.07, 0.45, 0.5)) },
+  rumble: { volume: 1, echo: 0.12, layers: [noise(260, 90, 2, 1.1, { width: 2.4, attack: 0.35, fade: 1.2, drive: 0.4, beat: [11, 0.4] }), sine(62, 34, 1.9, 1, { attack: 0.3, fade: 1.3, drive: 0.3 }), noise(1800, 420, 1.7, 0.45, { at: 0.2, attack: 0.5, width: 1.8, fade: 1.6, beat: [17, 0.5] })] },
+  rip: { volume: 0.7, layers: [noise(5200, 1400, 0.24, 1, { width: 1.6, fade: 2.2, beat: [52, 0.7] }), noise(2600, 500, 0.3, 0.7, { width: 2, fade: 3 }), sine(190, 70, 0.18, 0.8, { bend: 2 }), ...[E6, G6].flatMap((hz, i) => bell(hz, 0.1 + i * 0.07, 0.4, 0.3))] },
   bounce: { volume: 0.45, layers: [sine(300, 110, 0.14, 1, { bend: 1.6 }), noise(900, 400, 0.05, 0.4), sine(420, 210, 0.1, 0.3, { at: 0.02, fm: [1.5, 0.5] })] },
   land: { volume: 0.7, layers: [sine(150, 38, 0.26, 1.1, { bend: 2.2, drive: 0.3 }), noise(700, 160, 0.16, 0.8, { width: 2 }), ...[0.05, 0.12].map((at) => noise(2300, 1500, 0.05, 0.25, { at, width: 0.7 })), sine(260, 220, 0.18, 0.2, { at: 0.03, fm: [1.9, 0.8] })] },
   bump: { volume: 0.4, layers: [sine(190, 80, 0.1, 1, { bend: 2 }), noise(1700, 600, 0.06, 0.7, { width: 2 })] },

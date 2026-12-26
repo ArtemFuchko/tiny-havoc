@@ -9,6 +9,7 @@ import { canvasTexture, glowTexture } from '../maps/textures';
 import { WALL_WAY, edgesAt, wallAt } from '../maps/curls';
 import { between, lift, real } from '../maps/stunts';
 import { humpAt } from '../maps/heights';
+import { heapThere } from '../maps/slide';
 import { RACE, TRACK_LENGTH, indexAt, meet, plan, pointAt, routeInfo } from '../maps/track';
 import { MAX_CHARGES } from './abilities';
 import { bonusSpots, looseRoads, type Bonus } from './bonuses';
@@ -104,8 +105,10 @@ function throwDown(p: Pickup, air = false): void {
   p.mesh.visible = true;
 }
 
+/** The avalanche would bury it. */
+const onHeap = (metres: number, offset: number): boolean => !!plan.slide && metres > plan.slide.at - plan.slide.ramp - 4 && metres < plan.slide.at + 14 && Math.abs(offset) < plan.slide.half + 4;
 /** No hole here, also none in the middle of the road? */
-const isRoad = (metres: number, offset: number, route: number): boolean => pointAt(metres, route).solid && (route > 0 || !humpAt(plan.jumps, metres, offset).hole);
+const isRoad = (metres: number, offset: number, route: number): boolean => !onHeap(metres, offset) && pointAt(metres, route).solid && (route > 0 || !humpAt(plan.jumps, metres, offset).hole);
 
 function place(p: Pickup, metres: number, offset: number, route: number, high: number): void {
   const spot = pointAt(metres, route);
@@ -142,7 +145,12 @@ export function resetPickups(): void {
   for (const p of pickups) p.mesh.visible = false;
   if (state.mode === 'ghost') return;
   for (const p of pickups) p.metres = -999;
-  for (const p of pickups) throwDown(p);
+  for (const p of pickups) {
+    throwDown(p);
+    if (!p.fixed?.late) continue;
+    p.mesh.visible = false;
+    p.respawn = 0.1;
+  }
 }
 
 function collect(p: Pickup, car: Racer): void {
@@ -158,6 +166,7 @@ function collect(p: Pickup, car: Racer): void {
 export function updatePickups(dt: number): void {
   time += dt;
   for (const p of pickups) {
+    if (p.fixed?.late && !heapThere()) continue;
     if (p.respawn > 0) {
       p.respawn -= dt;
       if (p.respawn <= 0) throwDown(p, true); // it falls from the sky somewhere else
