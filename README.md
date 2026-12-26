@@ -77,7 +77,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | --- | --- |
 | Race | The first at the finish |
 | Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves |
-| Ghost | Nobody else is there, so it is no win: beat the times, a see-through car shows the next one or the own best drive |
+| Ghost | Nobody else is there, so it is no win: beat the times. A see-through car drives the next one through the inside of the bends; it is faster at the start and has to be caught. Behind the last medal waits the own best drive |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins |
 
 **Rivals come after you.** Two rivals of every race are hunters, nobody knows which. They keep out of fights, take the free road and the inside of the bends and save their weapons for whoever leads. Right behind another car the air pulls along, for everybody: that is how one comes closer again.

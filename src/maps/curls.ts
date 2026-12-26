@@ -56,9 +56,25 @@ export const halfAt = (metres: number, route = 0): number => {
   return route ? half : half + (RING.half - half) * squeezeAt(metres);
 };
 
+/** Where a spiral still lies on the wall of the main road: how far from the middle of that road, and how far it has come, 0 to 1. */
+export function onTake(metres: number, route: number): { at: number; share: number } | null {
+  const way = plan.shortcuts[route - 1];
+  if (way?.kind !== 'spiral') return null;
+  const { from, scale } = routeInfo(route);
+  const share = (lap(metres) - from) / scale / SPIRAL.take;
+  return share >= 0 && share < 1 ? { at: (way.side ?? 1) * (way.wall ?? 0), share } : null;
+}
+
+const FLARE = 5; // metres a spiral is wider at its beginning, towards the road, so nobody who is still on his way up is pushed aside
 /** How far to the left (negative) and to the right the middle of a car can get. */
 export function edgesAt(metres: number, route = 0): readonly [left: number, right: number] {
-  if (route || !curled(metres)) return [-routeInfo(route).half, routeInfo(route).half];
+  if (route) {
+    const { half } = routeInfo(route);
+    const take = onTake(metres, route);
+    const flare = take ? FLARE * (1 - smooth(take.share)) : 0;
+    return [-half - (take && take.at > 0 ? flare : 0), half + (take && take.at < 0 ? flare : 0)];
+  }
+  if (!curled(metres)) return [-routeInfo(0).half, routeInfo(0).half];
   const half = halfAt(metres);
   return [-half - reachAt(metres, -1), half + reachAt(metres, 1)];
 }

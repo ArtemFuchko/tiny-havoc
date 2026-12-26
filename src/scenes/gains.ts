@@ -16,6 +16,7 @@ import { cupImage, wayUp } from './league';
 
 // What a finished race has brought besides stars: medals, cups, finished tasks, boxes. Stands on the right side of the results.
 export const MEDAL_COINS = 40;
+const FEW = 4; // so many lines have room in full size
 const line = (picture: string, text: string, value = ''): string => `<li>${picture}<span>${text}</span><b>${value}</b></li>`;
 
 /** The three medals of this track: won just now, won before, or still open. */
@@ -29,14 +30,14 @@ function cupLine({ change, after }: Gain): string {
   return `<div class="cups ${change < 0 ? 'down' : ''}">${cupImage(leagueAt(after))}<b>${change ? sign : '0'}</b><div class="way" style="--way:${wayUp(after)}"><b>${after}${LEAGUES[leagueAt(after) + 1] ? ` / ${LEAGUES[leagueAt(after) + 1]?.from}` : ''}</b></div></div>`;
 }
 
-function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, present: boolean, event: boolean, top: string): string {
+function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, present: boolean, event: boolean, top: string, more: number): string {
   const rows = finished.map((t) => line(iconImage('tasks'), t.text, `+${TASK_COINS}<i class="coin"></i>`));
   if (gain?.risen) rows.unshift(line(cupImage(leagueAt(gain.after)), `${LEAGUES[leagueAt(gain.after)]?.name} league!`));
   if (gain?.risen || allDone || winBox) rows.push(line(iconImage('box'), [gain?.risen && 'New league', allDone && 'All tasks', winBox && '3 wins'].filter(Boolean).join(', ')));
   if (event) rows.unshift(line(iconImage('box'), `Event of the week: ${thingOf(eventNow().prize)?.name}!`));
   if (top) rows.unshift(line(iconImage('medal_target'), `${top} for your roof is on sale now!`));
   if (present) rows.push(line(iconImage('box'), 'A present for you'));
-  return rows.join('') ? `<ul>${rows.join('')}</ul>` : '';
+  return rows.length ? `<ul${rows.length + more > FEW ? ' class="many"' : ''}>${rows.join('')}</ul>` : '';
 }
 
 /** Counts the race and shows what it has brought. Cups are only for a real race against the others, own tracks give nothing. */
@@ -50,7 +51,7 @@ export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
   const world = worldOf(plan);
   const statue = world && unveilings(world).includes(deeds.car) ? `<button class="plate long" data-hall>${iconImage(`trophy_${world.id}`)}<span>NEW STATUE</span></button>` : '';
-  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present, event, top) + statue;
+  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present, event, top, statue ? 1.5 : 0) + statue;
 }
 
 /** A statue that waits to be unveiled leads straight to the hall. */

@@ -4,7 +4,7 @@ import { BRIDGE, FAST, LAKE, LOOP, POND, SPIRAL, aroundLoop, besideLake, underBr
 
 /** The start of the winter world: every kind of way once. */
 export const SNOW: TrackPlan = {
-  ...FAST, name: 'First Snow', road: 2, color: '#4a86d8', par: 56.5, crates: [10, 12, 13],
+  ...FAST, name: 'First Snow', road: 2, color: '#4a86d8', par: 56.5, ace: 53.5, crates: [10, 12, 13],
   ...new Pen()
     .go(260).way(LOOP, aroundLoop)
     .go(110).right(90, 120, 6).go(90)

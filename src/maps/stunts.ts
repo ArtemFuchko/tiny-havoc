@@ -1,6 +1,7 @@
 import { Matrix4, Quaternion, Vector3, type Object3D } from 'three';
-import { groundAt, halfAt, shapes, stretchAt, curled, wallAt, WALL_WAY } from './curls';
-import { pointAt, routeInfo } from './track';
+import { groundAt, halfAt, onTake, shapes, stretchAt, curled, wallAt, WALL_WAY } from './curls';
+import { smooth } from './rings';
+import { onRoute, pointAt, routeInfo } from './track';
 
 // The race itself knows only a flat road: how far along it, how far from its middle, how high above it. In a loop and on a wall
 // a flat place is not the real one, so whatever is drawn (cars, shots, crates, smoke, the camera) asks `real` or `lift`.
@@ -9,7 +10,8 @@ const UP = new Vector3(0, 1, 0);
 
 export interface Flat { x: number; y: number; z: number }
 /** Finds a flat place on the road again: metres, distance from the middle, height above the ground. */
-function locate({ x, y, z }: Flat, near: number, route: number): { metres: number; offset: number; height: number } {
+function locate({ x, y, z }: Flat, near: number, route: number): { metres: number; offset: number; height: number; route: number } {
+  if (route && !onRoute(near, route)) return locate({ x, y, z }, near, 0); // the camera is still on the road from which the car has just left
   const { scale } = routeInfo(route);
   let metres = near;
   let p = pointAt(metres, route);
@@ -18,31 +20,37 @@ function locate({ x, y, z }: Flat, near: number, route: number): { metres: numbe
     p = pointAt(metres, route);
   }
   const offset = (z - p.z) * p.tx - (x - p.x) * p.tz;
-  return { metres, offset, height: y - p.y - p.bank * offset };
+  if (route && !onRoute(metres, route)) return locate({ x, y, z }, metres, 0);
+  return { metres, offset, height: y - p.y - p.bank * offset, route };
 }
 
 /** Where the camera looks from: not as far up a wall as the car. */
 function lower(metres: number, offset: number, route: number): number {
-  if (route) return offset;
-  const foot = halfAt(metres) - WALL_WAY.foot;
-  const side = Math.sign(offset);
-  return Math.abs(offset) > foot && wallAt(metres, side) ? side * (foot + (Math.abs(offset) - foot) * CLIMB) : offset;
+  const take = route ? onTake(metres, route) : { at: 0, share: 0 };
+  if (!take) return offset;
+  // Where a spiral leaves the wall the camera catches up with the car.
+  const { at, share } = take;
+  const main = route ? (metres - routeInfo(route).from) / routeInfo(route).scale + routeInfo(route).from : metres;
+  const foot = halfAt(main) - WALL_WAY.foot;
+  const aside = at + offset;
+  const side = Math.sign(aside);
+  return Math.abs(aside) > foot && wallAt(main, side) ? side * (foot + (Math.abs(aside) - foot) * (CLIMB + (1 - CLIMB) * smooth(share))) - at : offset;
 }
 
 /** The real place of something the race has put at a flat one. `metres` is roughly where on the road it is. */
 export function real(flat: Flat, metres: number, route = 0, watching = false): Vector3 {
   if (!curled(metres, route)) return new Vector3(flat.x, flat.y, flat.z);
-  const { metres: at, offset, height } = locate(flat, metres, route);
-  const { p, u } = groundAt(at, watching ? lower(at, offset, route) : offset, route);
+  const { metres: at, offset, height, route: way } = locate(flat, metres, route);
+  const { p, u } = groundAt(at, watching ? lower(at, offset, way) : offset, way);
   return p.addScaledVector(u, height);
 }
 
 /** Turns directions of the flat race into real ones. */
 export function twistAt(flat: Flat, metres: number, route = 0, watching = false): Quaternion {
   if (!curled(metres, route)) return new Quaternion();
-  const { metres: at, offset } = locate(flat, metres, route);
-  const { t, u, s } = groundAt(at, watching ? lower(at, offset, route) : offset, route);
-  const { tx, tz } = pointAt(at, route);
+  const { metres: at, offset, route: way } = locate(flat, metres, route);
+  const { t, u, s } = groundAt(at, watching ? lower(at, offset, way) : offset, way);
+  const { tx, tz } = pointAt(at, way);
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(t, u, s)).multiply(new Quaternion().setFromAxisAngle(UP, -Math.atan2(-tz, tx)));
 }
 
