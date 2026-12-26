@@ -23,7 +23,7 @@ const hits = (need: number): Goal => ({ icon: 'target', text: `${need} hits`, ne
 const crates = (need: number): Goal => ({ icon: 'crate', text: `${need} crates`, need, have: (r) => r.crates, met: (r) => r.crates >= need });
 const time = (need: number): Goal => ({ icon: 'clock', text: `Under ${clock(need)}`, need, have: (r) => r.time, met: (r) => r.place > 0 && r.time <= need });
 
-const PACE = [1.1, 1.05, 1.01] as const; // times the time that a good driver needs
+const PACE = [1.02, 0.995, 0.975] as const; // times `par`, the time of a clean drive along the middle. Whoever cuts every bend needs about 0.96
 const USUAL_SPEED = 222; // of the car those times are for
 
 export function goalsOf(plan: TrackPlan, mode: ModeId, car: string): readonly Goal[] {
