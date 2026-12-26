@@ -43,7 +43,7 @@ export function spin(car: Racer, by: Racer): boolean {
   if (!by.isPlayer || by === car) return true;
   state.hits++;
   const ahead = car.progress - by.progress;
-  if (ahead > -8 && ahead < IN_SIGHT) slowDown();
+  if (ahead > -8 && ahead < IN_SIGHT) slowDown('hit');
   return true;
 }
 

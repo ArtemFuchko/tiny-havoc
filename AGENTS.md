@@ -55,6 +55,7 @@ New system, new module in the folder that owns it. Extend existing modules; neve
 - Every hit has to be felt: it costs more than half of the speed, the last piece of armor means a full stop.
 - Nothing may assume a flat road: take the height from `car.y`, `car.road` or `pointAt().y`. A jump must be passable at 80% of the top speed of the slowest car; a fall costs about two seconds.
 - Effects on the screen never change the race and never hide the road ahead: they stay at the edges.
+- `slowDown` in `core/screen` stops time for a moment when the player shoots. It works because nobody else plays in the same race; a race with other people has to do without it.
 - Every weapon has its own sound and every car its own engine. A new effect is one entry in `audio/recipes`; it must stand out from the engine by about 6 dB and never be longer than two seconds.
 - Pictures painted in code: never set a canvas `filter` for every stroke, use `blurred` from `maps/textures` once. Otherwise a map takes many seconds to open.
 - A new map: a file in `plans/`, a folder of surroundings, a line in `circuit.ts`. Shortcuts start and end on the main road and leave it by more than its own width. Everything a map adds goes through `add()` of `world`. Nothing solid stands closer to the middle than `RAIL` (or `laneEdge` on a shortcut), and there is ground up to it.

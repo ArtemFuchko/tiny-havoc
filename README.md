@@ -22,14 +22,14 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 | Car | Speed | Armor | Action | Super | How it wins |
 | --- | --- | --- | --- | --- | --- |
-| **Speedster** | 221.2 | 1 | Turbo, no attack | Oil lake over half of the road | The only one with a turbo: runs away, but any hit spins it |
-| **Pirate** | 224.2 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
-| **Cute** | 219 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
-| **Rebel** | 225 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
-| **Military** | 216.5 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
-| **Drifter** | 225.1 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
-| **Nightrider** | 221.3 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
-| **Tank** | 215.1 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
+| **Speedster** | 221.8 | 1 | Turbo, no attack | Oil lake over half of the road | The only one with a turbo: runs away, but any hit spins it |
+| **Pirate** | 224 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
+| **Cute** | 220.5 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
+| **Rebel** | 224.1 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
+| **Military** | 218 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
+| **Drifter** | 224.6 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
+| **Nightrider** | 221 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
+| **Tank** | 215.3 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
 
 **How they look**
 
@@ -149,6 +149,7 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | Driving into an oil lake | Drops of oil that run down |
 | The car spins | The colours fade |
 | The player spins a rival nearby | Time slows down for 0.4 seconds, at most once in 3 seconds |
+| The player shoots | Time almost stands still for half a second (0.85 for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
 | A swap | Violet flash and ripples |
 | A fall on the snowy map | Ice grows from the edges and melts |
 | SUPER is ready | Golden edges |
