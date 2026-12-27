@@ -10,7 +10,7 @@ const FROM = new URL('./cars/out/', import.meta.url).pathname;
 const ASSETS = new URL('../src/assets/', import.meta.url).pathname;
 const PROPS = new Set(readdirSync(new URL('./props/', import.meta.url)).map((f) => f.replace('.py', '')));
 const FAR_SHARE = 0.2; // triangles left in the far version
-const THIN = { tree: 0.17, hedge: 0.14, sapling: 0.14, k_bloom: 0.3, tyreheap: 0.22, yardblock: 0.4, rimtyre: 0.45, rimtyre_red: 0.45, rimtyre_white: 0.45, lookout: 0.4, yarch: 0.4, bigpipe: 0.26, workshop: 0.21, toolboxes: 0.24, oldtruck: 0.25 }; // three hundred trees stand around the town; tyres need their lugs, phones never see more of them
+const THIN = { tree: 0.17, fir: 0.14, xtree: 0.13, hedge: 0.14, sapling: 0.14, k_bloom: 0.3, n_hedge: 0.34, cottage: 0.15, villa: 0.13, bakery: 0.14, kiosk: 0.13, chalet: 0.13, tyreheap: 0.22, yardblock: 0.4, rimtyre: 0.45, rimtyre_red: 0.45, rimtyre_white: 0.45, lookout: 0.4, yarch: 0.4, bigpipe: 0.26, workshop: 0.21, toolboxes: 0.24, oldtruck: 0.25 }; // three hundred trees stand around the town; tyres need their lugs, phones never see more of them
 const NEAR = { tyreheap: 0.7, d_tower: 0.5, d_pad: 0.5, d_rack: 0.7, drifter_walls: 0.6, h_drifter: 0.6, g_drifter: 0.6 }; // rows of tyres with lugs, also from close by
 const FAR_ERROR = 0.02;
 

@@ -3,6 +3,7 @@ import { loadPicture, loadShape } from '../core/models';
 import { touchMode } from '../core/input';
 import { reflections } from '../core/renderer';
 import { addGrain } from './detail';
+import { snowed } from './snowed';
 import { add } from './world';
 
 // Things from `art/props`. One paint picture per set, copies of a prop share one draw call.
@@ -29,7 +30,18 @@ const SETS = {
   townshops: ['bakery', 'kiosk', 'watertower', 'fountain'],
   towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'mailbox', 'woodfence', 'whitefence'],
   yardrows: ['k_bloom', 'k_tyre_red', 'k_tyre_white', 'k_post', 'k_stone', 'k_reed', 'k_lily', 'k_span'],
+  towncars: ['van', 'snowplough'],
+  towncentre: ['tower_base', 'tower_tyres', 'tower_band', 'tower_top', 'towtruck'],
+  shopsyard: ['shop_tyres', 'shop_paint', 'shop_parts', 'shop_cafe'],
+  shopswinter: ['shop_cocoa', 'shop_skates', 'shop_gifts', 'shop_ginger'],
   thingsyard: ['y_bridge', 'y_mound', 'y_hill', 'y_rosearch', 'y_gearlamp', 'y_bulbs', 'y_bed', 'y_fountain', 'y_picnic'],
+  winterrows: ['n_hedge', 'n_wall_a', 'n_wall_b', 'n_icepost', 'n_stone', 'n_reed'],
+  wintergarden: ['w_lights', 'w_candle', 'w_fire', 'w_bridge', 'w_mound', 'w_slide', 'w_arch', 'w_fountain', 'w_igloo', 'w_bear'],
+  snowroofs: ['snow_tank', 'snow_pirate', 'snow_nightrider', 'snow_cute', 'snow_drifter', 'snow_speedster', 'snow_rebel', 'snow_military'],
+  icetank: ['i_plough', 'i_fort', 'i_ship', 'i_cave'],
+  icenight: ['i_rink', 'i_flake', 'i_igloo', 'i_cocoa'],
+  icedrift: ['i_circle', 'i_snowgun', 'i_ramp', 'i_stove'],
+  icerebel: ['i_sauna', 'i_sleigh', 'i_hangar', 'i_station'],
   thingsshop: ['workbench', 'roadcone', 'starmat', 'partylights'],
   fences: ['f_tank', 'h_tank', 'g_tank', 'f_pirate', 'h_pirate', 'g_pirate', 'f_nightrider', 'h_nightrider', 'g_nightrider', 'f_cute', 'h_cute', 'g_cute', 'f_drifter', 'h_drifter', 'g_drifter', 'f_speedster', 'h_speedster', 'g_speedster', 'f_rebel', 'h_rebel', 'g_rebel', 'f_military', 'h_military', 'g_military'],
   rooftops: ['top_tank', 'top_pirate', 'top_nightrider', 'top_cute', 'top_drifter', 'top_speedster', 'top_rebel', 'top_military'],
@@ -50,11 +62,23 @@ export const setOf = (name: PropName): SetName => (Object.keys(SETS) as SetName[
 export interface Place { x: number; y: number; z: number; size: number; turn?: number; lean?: number; roll?: number; long?: number }
 export const spot = (x: number, y: number, z: number, size: number, turn = 0, lean = 0, roll = 0): Place => ({ x, y, z, size, turn, lean, roll });
 
-interface Prop { node: THREE.Object3D; paint: THREE.Material }
+interface Prop { node: THREE.Object3D; paint: THREE.Material; set: SetName }
 export type Props = ReadonlyMap<string, Prop>;
 const arrived = new Map<string, Prop>();
 const loading = new Map<SetName, Promise<void>>();
-const looks = new Map<SetName, { paint: THREE.MeshStandardMaterial; small: THREE.Texture }>();
+const looks = new Map<SetName, { paint: THREE.MeshStandardMaterial; small: THREE.Texture; snow?: THREE.MeshStandardMaterial }>();
+/** These have snow of their own, modelled and painted. */
+const WHITE: ReadonlySet<SetName> = new Set(['winter', 'xmas', 'cabins', 'bigpresent', 'penguin', 'wintergarden', 'winterrows', 'shopswinter', 'snowroofs', 'icetank', 'icenight', 'icedrift', 'icerebel']);
+let snows = false;
+let floor = 0;
+/** From now on snow lies on everything that `put` places, until it is switched off. `y`: the height of the ground there. */
+export const letItSnow = (on: boolean, y = floor): void => void ([snows, floor] = [on, y]);
+function paintOf({ paint, set }: Prop, name: string): THREE.Material {
+  const look = looks.get(set);
+  if (!snows || !look || WHITE.has(set) || name.endsWith('_roof')) return paint; // roofs of garages get thick snow, see `snowroofs`
+  return (look.snow ??= snowed(look.paint, floor));
+}
+const dressIn = (set: SetName, picture: THREE.Texture): void => [looks.get(set)?.paint, looks.get(set)?.snow].forEach((look) => look && (look.map = picture));
 const glowing = new THREE.MeshBasicMaterial({ vertexColors: true });
 glowing.userData.shared = true;
 
@@ -63,11 +87,11 @@ async function loadSet(set: SetName): Promise<void> {
   const paint = addGrain(new THREE.MeshStandardMaterial({ map, roughnessMap: data, metalnessMap: data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.6 }));
   paint.userData.shared = true;
   looks.set(set, { paint, small: map });
-  nodes.forEach((node, name) => arrived.set(name, { node, paint }));
+  nodes.forEach((node, name) => arrived.set(name, { node, paint, set }));
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things)|^(yardrows|bigpresent|hallroom|penguin|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
+const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice)|^(yardrows|winterrows|wintergarden|towncentre|towncars|shopsyard|shopswinter|snowroofs|bigpresent|hallroom|penguin|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {
@@ -76,7 +100,7 @@ export function sharpen(names: readonly PropName[]): void {
   for (const [set, picture] of large) {
     const look = looks.get(set);
     if (sets.has(set) || !look) continue;
-    look.paint.map = look.small;
+    dressIn(set, look.small);
     picture?.dispose();
     large.delete(set);
   }
@@ -87,7 +111,7 @@ export function sharpen(names: readonly PropName[]): void {
       const look = looks.get(set);
       if (large.get(set) !== null || !look) return picture.dispose(); // nobody looks any more
       large.set(set, picture);
-      look.paint.map = picture;
+      dressIn(set, picture);
     }, () => large.delete(set));
   }
 }
@@ -112,11 +136,12 @@ export function put(props: Props, name: PropName, spots: readonly (Place | THREE
   const full = props.get(name);
   if (!prop || !full) throw new Error(`No such prop: ${name}`);
   const painted: THREE.InstancedMesh[] = [];
+  const paint = paintOf(prop, name);
   const show = (node: THREE.Object3D, only: 'paint' | 'glow' | 'all'): void => node.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const glows = (o.material as THREE.Material).name === 'glow';
     if ((only === 'paint' && glows) || (only === 'glow' && !glows)) return;
-    const mesh = add(new THREE.InstancedMesh(o.geometry as THREE.BufferGeometry, glows ? glowing : prop.paint, spots.length));
+    const mesh = add(new THREE.InstancedMesh(o.geometry as THREE.BufferGeometry, glows ? glowing : paint, spots.length));
     spots.forEach((spot, i) => mesh.setMatrixAt(i, (spot instanceof THREE.Matrix4 ? spot.clone() : placing(spot)).multiply(o.matrixWorld)));
     mesh.castShadow = mesh.receiveShadow = !glows;
     Object.assign(mesh.userData, { shared: true, glows });

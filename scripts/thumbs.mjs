@@ -1,5 +1,5 @@
 // Takes the small pictures of cars and of things for the garages from the game itself: src/assets/thumbs/*.webp
-// Usage: node scripts/thumbs.mjs [town | prizes]   (after something has changed its look; `town` takes only the things for the garages of the town,
+// Usage: node scripts/thumbs.mjs [town | prizes]   (after something has changed its look; `town` takes only the things for the garages of the town and the shops,
 // `prizes` the large ones of the same things for the screen of a present: src/assets/prizes/*.webp). More names behind it take only these.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { bytes, inStudio } from './studio.mjs';
@@ -9,7 +9,7 @@ const large = only === 'prizes';
 await inStudio(...(large ? [1200, 750] : [480, 300]), async (page) => {
   const pictures = await page.evaluate(async ([only, names]) => {
     const { SPECS, carAlone, propAlone, outlined } = window.studio;
-    const [{ setOf }, { THINGS }, { STAGES }, { topOf }] = await Promise.all(['maps/kit', 'town/things', 'town/plots', 'town/tops'].map((file) => import(`/src/${file}.ts`)));
+    const [{ setOf }, { THINGS }, { STAGES }, { topOf }, { SHOPS }] = await Promise.all(['maps/kit', 'town/things', 'town/plots', 'town/tops', 'town/shops'].map((file) => import(`/src/${file}.ts`)));
     const shrink = (source) => {
       const small = Object.assign(document.createElement('canvas'), { width: 240, height: 150 });
       const c = small.getContext('2d');
@@ -19,7 +19,7 @@ await inStudio(...(large ? [1200, 750] : [480, 300]), async (page) => {
     };
     const out = {};
     const [size, line, prefix] = only === 'prizes' ? [560, 19, ''] : [128, 4.5, 'town_'];
-    const parts = only === 'prizes' ? [] : SPECS.flatMap(({ name }) => [...STAGES.map(({ id }) => `${name.toLowerCase()}_${id}`), topOf(name).id, `f_${name.toLowerCase()}`, `g_${name.toLowerCase()}`]);
+    const parts = only === 'prizes' ? [] : [...Object.values(SHOPS).flat().map((s) => s.id), ...SPECS.flatMap(({ name }) => [...STAGES.map(({ id }) => `${name.toLowerCase()}_${id}`), topOf(name).id, `f_${name.toLowerCase()}`, `g_${name.toLowerCase()}`])];
     for (const id of [...THINGS.map((t) => t.id), ...parts].filter((id) => !names.length || names.includes(id))) out[prefix + id] = outlined(await propAlone(setOf(id), id, -62, id === 'starmat' ? 1.9 : 0.95), size, line).toDataURL('image/webp', 0.82);
     if (only) return out;
     for (const { name } of SPECS) {

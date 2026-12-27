@@ -87,11 +87,13 @@ def seen_faces():
         for poly in part.mesh.polygons:
             ok = moves or part.name in KEEP
             if not ok and not (part.node in STATIC and poly.normal.z < -0.9 and poly.center.z < 0.04):  # what lies on the ground hides its underside
-                pts = _places(poly, [part.mesh.vertices[i].co for i in poly.vertices])
+                corners = [part.mesh.vertices[i].co for i in poly.vertices]
+                pts = _places(poly, corners)
+                over = .004 + max(abs((c - poly.center).dot(poly.normal)) for c in corners)  # a warped face must not hide itself
                 for m in places:
                     n = (m.to_3x3() @ poly.normal).normalized()
                     for q in pts:
-                        o = m @ q + n * 0.004
+                        o = m @ q + n * over
                         for d in rays:
                             if d.dot(n) > 0.05 and (spins or d.z > -0.12) and tree.ray_cast(o, d, 9.0)[0] is None:
                                 ok = True

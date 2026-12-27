@@ -2,9 +2,10 @@ import { Raycaster, Vector2, Vector3 } from 'three';
 import { gaze } from '../core/camera';
 import { clamp, damp } from '../core/math';
 import { aimSun, camera, view } from '../core/renderer';
-import { SQUARE, lotOf } from './layout';
+import { lotOf, square } from './layout';
 import { LARGEST, SIZE, frontOf, rightOf } from './places';
 import { landOf } from './plots';
+import { townNow } from './which';
 
 // The camera over the town. It looks from above, always from the same side, and rides from garage to garage.
 export type Sight = 'plot' | 'work' | 'draw' | 'roof' | 'town'; // draw: the whole yard from high above
@@ -18,6 +19,7 @@ const SIGHTS: Record<Sight, { far: number; pitch: number; fov: number; low: numb
 };
 const SIDE = Math.PI / 4; // the camera stands in front of the gate and beside it
 const TURN = 1.1; // so far the player can turn it to both sides
+const ROAM = 95; // metres from the square that the picture of the town can be moved
 const [LOWEST, HIGHEST] = [0.42, 1.35];
 
 let sight: Sight = 'plot';
@@ -34,10 +36,12 @@ const cramped = (): boolean => view.height < 520;
 
 export const isLooking = (): boolean => on;
 export const sightNow = (): Sight => sight;
+/** The middle of the picture on the ground. */
+export const lookingAt = (): { x: number; z: number } => ({ x: now.x + moved.x, z: now.z + moved.z });
 
 /** Rides to a garage, `floor` is the height of the town. */
 export function lookAt(name: string, wanted: Sight, floor: number, jump = false): void {
-  const spot = wanted === 'town' ? SQUARE : lotOf(name);
+  const spot = wanted === 'town' ? square() : lotOf(name);
   if (wanted !== sight) extra = { ...calm };
   else if (name !== car) Object.assign(extra, { x: 0, z: 0 });
   [sight, now.y, car] = [wanted, floor, name];
@@ -58,15 +62,23 @@ export function turnView(dx: number, dy: number, closer = 1): void {
   extra.turn = clamp(extra.turn + (dx / view.width) * 2.6, -TURN, TURN);
   extra.tilt += (dy / view.height) * 1.4;
   extra.tilt = clamp(SIGHTS[sight].pitch + extra.tilt, LOWEST, HIGHEST) - SIGHTS[sight].pitch;
-  extra.closer = clamp(extra.closer * closer, sight === 'town' ? 0.8 : 0.4, 1.9);
+  extra.closer = clamp(extra.closer * closer, sight === 'town' ? 0.8 : 0.4, sight === 'town' ? 5 : 1.9);
 }
+/** One finger over the map: it turns the whole town, from close by it moves along the streets. */
+export const dragView = (dx: number, dy: number): void => (sight === 'town' && extra.closer > 1.2 ? slideView(dx, dy) : turnView(dx, dy));
 
 /** The player pulls the plot under the camera; the picture follows the finger. */
 export function slideView(dx: number, dy: number): void {
   const metre = view.height / (2 * now.far * Math.tan((now.fov * Math.PI) / 360)); // in pixels
   const [side, away] = [dx / metre, dy / metre / Math.sin(now.pitch)];
-  const lot = lotOf(car);
   const { x, z } = goal;
+  if (sight === 'town') {
+    const { x: mx, z: mz } = square();
+    extra.x = clamp(x + extra.x - Math.sin(now.turn) * side - Math.cos(now.turn) * away, mx - ROAM, mx + ROAM) - x;
+    extra.z = clamp(z + extra.z + Math.cos(now.turn) * side - Math.sin(now.turn) * away, mz - ROAM, mz + ROAM) - z;
+    return;
+  }
+  const lot = lotOf(car);
   extra.x = clamp(x + extra.x - Math.sin(now.turn) * side - Math.cos(now.turn) * away, lot.x + LARGEST.left + 1.5, lot.x + rightOf(landOf(car)) - 1) - x;
   extra.z = clamp(z + extra.z + Math.cos(now.turn) * side - Math.sin(now.turn) * away, lot.z - SIZE.z / 2 + 2, lot.z + frontOf(landOf(car)) - 1) - z;
 }
@@ -78,7 +90,7 @@ const moved = { x: 0, z: 0 }; // what is seen of `extra`
 export function updateView(dt: number): void {
   if (!on) return;
   const { pitch, fov, low } = SIGHTS[sight];
-  const far = SIGHTS[sight].far + (sight === 'draw' ? (rightOf(landOf(car)) - rightOf(0) + frontOf(landOf(car)) - frontOf(0)) * 0.62 : 0);
+  const far = SIGHTS[sight].far + (sight === 'town' && townNow() === 'winter' ? 22 : 0) + (sight === 'draw' ? (rightOf(landOf(car)) - rightOf(0) + frontOf(landOf(car)) - frontOf(0)) * 0.62 : 0);
   const share = damp(4.2, dt);
   now.x += (goal.x - now.x) * share;
   now.z += (goal.z - now.z) * share;

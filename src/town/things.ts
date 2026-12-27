@@ -1,6 +1,8 @@
 import type { WorldId } from '../career/worlds';
 import { t, type Text } from '../i18n';
 import type { PropName } from '../maps/kit';
+import type { TownId } from './plans';
+import { townNow } from './which';
 import { footOf, ruleOf, type Box, type Rule } from './zones';
 
 // Everything that can stand around a garage. Pure data: id (the model), name, price, its box on the ground in metres (front, back, sides), its height.
@@ -12,6 +14,7 @@ export interface Thing {
   name: Text;
   price: number;
   shelf: Shelf;
+  towns: readonly TownId[]; // where it is sold; what stands in one town is not in the other
   car?: string; // only this car can have it
   medals?: number; // of its world, before it can be bought
   box: Box; // looking along +x, like the model
@@ -64,10 +67,28 @@ const KIT: readonly Row[] = [
   ['y_mound', 'Little hill', 150, -2.7, 2.8, -2.4, 2.4, 1.4], ['y_hill', 'Hill with stairs', 280, -2.9, 3.2, -3, 3, 4.2], ['y_fountain', 'Fountain of parts', 360, -2.3, 2.3, -2.3, 2.3, 3.2],
 ];
 const GARDEN: readonly Row[] = [
-  ['sapling', 'Little tree', 25, -0.7, 0.7, -0.7, 0.7, 3.3], ['hedge', 'Hedge', 30, -0.6, 0.7, -1.3, 1.3, 1.2], ['planter', 'Flowers', 40, -0.5, 0.5, -1.1, 1.1, 1], ['mailbox', 'Letter box', 45, -0.6, 0.7, -0.4, 0.5, 2],
-  ['parkbench', 'Bench', 55, -0.6, 0.6, -1.1, 1.1, 1.6], ['tree', 'Big tree', 70, -1.2, 1.2, -1.2, 1.2, 5.8], ['streetlamp', 'Street lamp', 80, -0.5, 0.5, -0.5, 0.5, 5],
+  ['sapling', 'Little tree', 25, -0.7, 0.7, -0.7, 0.7, 3.3], ['hedge', 'Hedge', 30, -0.6, 0.7, -1.3, 1.3, 1.2], ['planter', 'Flowers', 40, -0.5, 0.5, -1.1, 1.1, 1],
+  ['tree', 'Big tree', 70, -1.2, 1.2, -1.2, 1.2, 5.8], ['streetlamp', 'Street lamp', 80, -0.5, 0.5, -0.5, 0.5, 5],
   ['fountain', 'Fountain', 380, -2.5, 2.5, -2.5, 2.5, 3.3],
 ];
+const ANYWHERE: readonly Row[] = [['mailbox', 'Letter box', 45, -0.6, 0.7, -0.4, 0.5, 2], ['parkbench', 'Bench', 55, -0.6, 0.6, -1.1, 1.1, 1.6]];
+/** The garden of the winter town. */
+const ICY: readonly Row[] = [
+  ['w_candle', 'Ice candle', 70, -0.6, 0.6, -0.6, 0.6, 1.5], ['w_lights', 'Winter lights', 110, -0.4, 0.4, -2.4, 2.4, 2.9], ['w_fire', 'Warm fire', 140, -1.8, 1.8, -1.8, 1.8, 1.5],
+  ['w_bridge', 'Snowy bridge', 160, -2.8, 2.8, -1.2, 1.2, 2], ['w_mound', 'Heap of snow', 120, -2.3, 2.2, -2.1, 2, 1.4], ['w_arch', 'Arch of lights', 190, -0.6, 0.6, -2.8, 2.8, 4],
+  ['w_bear', 'Ice bear', 220, -1.3, 1.4, -1.3, 1.3, 2.8], ['w_igloo', 'Igloo', 260, -2.3, 2.5, -2.4, 2.5, 2.1], ['w_slide', 'Ice slide', 300, -3.1, 3.4, -1.7, 1.7, 3.2], ['w_fountain', 'Frozen fountain', 340, -2.6, 2.6, -2.6, 2.6, 3.1],
+];
+/** Two for every car that only the winter has. */
+const OWN_ICY: Record<string, readonly Row[]> = {
+  Tank: [['i_plough', 'Snow plough', 380, -2.5, 2.9, -1.9, 1.9, 3.1], ['i_fort', 'Iron fort', 440, -2.7, 2.7, -2.6, 2.6, 4.4]],
+  Pirate: [['i_cave', 'Treasure cave', 360, -2.5, 2.6, -2.8, 2.8, 3], ['i_ship', 'Frozen ship', 460, -2.9, 2.9, -2.4, 2.4, 4.6]],
+  Nightrider: [['i_flake', 'Neon snowflake', 280, -1.3, 1.3, -1.3, 1.3, 4.3], ['i_rink', 'Neon rink', 420, -3, 3, -3, 3, 1.5]],
+  Cute: [['i_cocoa', 'Cocoa fountain', 340, -2, 2, -2.4, 2.4, 2.9], ['i_igloo', 'Pink igloo', 400, -2.4, 2.6, -2.5, 2.6, 2.3]],
+  Drifter: [['i_snowgun', 'Snowball cannon', 340, -2, 2.2, -1.7, 1.8, 2.9], ['i_circle', 'Ice circle', 400, -2.9, 2.9, -2.9, 2.9, 0.4]],
+  Speedster: [['i_stove', 'Turbo stove', 300, -1.8, 1.8, -1.7, 1.7, 3.2], ['i_ramp', 'Rocket ramp', 420, -2.8, 3, -1.5, 1.5, 2.8]],
+  Rebel: [['i_sleigh', 'Forest sleigh', 300, -1, 1.4, -2.5, 2.6, 2.5], ['i_sauna', 'Sauna', 440, -2.6, 2.5, -2.9, 2.7, 3.9]],
+  Military: [['i_station', 'Radio hut', 380, -2.2, 2.1, -2.4, 2.5, 4.3], ['i_hangar', 'Little hangar', 420, -2.8, 2.6, -2.8, 2.8, 3.6]],
+};
 const GARAGE: readonly Row[] = [
   ['roadcone', 'Road cone', 15, -0.4, 0.4, -0.4, 0.4, 1.1], ['starmat', 'Star mat', 50, -1, 1, -1.5, 1.5, 0.1], ['partylights', 'Party lights', 75, -0.1, 0.3, -2.2, 2.2, 2.6], ['workbench', 'Workbench', 130, -0.6, 0.5, -1.4, 1.4, 2.4],
 ];
@@ -89,18 +110,24 @@ const FROM: Record<WorldId, readonly (readonly [medals: number, size: number, ..
   ],
 };
 
+const BOTH: readonly TownId[] = ['winter', 'yard'];
 const thing = (shelf: Shelf, [id, name, price, left, right, back, front, high]: Row, more: Partial<Thing> = {}): Thing =>
-  ({ id, name, price, shelf, box: [left, right, back, front], foot: footOf(id, [left, right, back, front]), rule: ruleOf(id), high, size: 1, ...(id === 'starmat' ? { flat: true } : {}), ...more });
+  ({ id, name, price, shelf, towns: BOTH, box: [left, right, back, front], foot: footOf(id, [left, right, back, front]), rule: ruleOf(id), high, size: 1, ...(id === 'starmat' ? { flat: true } : {}), ...more });
 
 export const THINGS: readonly Thing[] = [
   ...Object.entries(OWN).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car }))),
-  ...[...KIT, ...GARDEN].map((row) => thing('garden', row)),
+  ...Object.entries(OWN_ICY).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car, towns: ['winter'] }))),
+  ...[...KIT, ...GARDEN].map((row) => thing('garden', row, { towns: ['yard'] })),
+  ...ICY.map((row) => thing('garden', row, { towns: ['winter'] })),
+  ...ANYWHERE.map((row) => thing('garden', row)),
   ...GARAGE.map((row) => thing('garage', row)),
   ...EVENTS.map((row) => thing('event', row)),
-  ...Object.entries(FROM).flatMap(([world, rows]) => rows.map(([medals, size, ...row]) => thing(world as WorldId, row, { medals, size }))),
+  ...Object.entries(FROM).flatMap(([world, rows]) => rows.map(([medals, size, ...row]) => thing(world as WorldId, row, { medals, size, towns: [world as WorldId] }))),
 ];
 const byId = new Map(THINGS.map((t) => [t.id as string, t]));
 export const thingOf = (id: string): Thing | undefined => byId.get(id);
-export const ownThings = (car: string): Thing[] => THINGS.filter((t) => t.car === car);
+/** What the town of the player sells. */
+export const thingsHere = (): Thing[] => THINGS.filter(({ towns }) => towns.includes(townNow()));
+export const ownThings = (car: string): Thing[] => thingsHere().filter((t) => t.car === car);
 /** The name of a prize in the language of the player. */
 export const prizeName = (id: string): string => t(thingOf(id)?.name ?? 'Surprise box');

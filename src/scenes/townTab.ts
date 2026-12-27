@@ -2,9 +2,10 @@ import { sound } from '../audio/sounds';
 import { WORLDS, everythingOpen, medalsIn, type WorldId } from '../career/worlds';
 import { coins } from '../garage/profile';
 import { t, type Text } from '../i18n';
-import { FENCES, HITS, LANDS, MOST, STAGES, TOP_PRICE, build, buyTop, fenceStars, hasTop, hitsOf, landOf, nextFence, nextStep, nutsOf, stageOf, stockOf, switchTop, thingsOf, topOpen, topStands, waiting, type Step } from '../town/plots';
-import { THINGS, type Shelf, type Thing } from '../town/things';
-import { topOf } from '../town/tops';
+import { FENCES, LANDS, MOST, STAGES, TOP_PRICE, build, fenceStars, landOf, nextFence, nextStep, nutsOf, plotOpen, stageOf, stockOf, thingsOf, topStands, waiting, type Step } from '../town/plots';
+import type { TownId } from '../town/plans';
+import { thingsHere, type Shelf, type Thing } from '../town/things';
+import { townNow } from '../town/which';
 import { FLOOR, fetchShelf, party, visit } from '../town/town';
 import { lookAt } from '../town/view';
 import { el } from '../ui/dom';
@@ -13,13 +14,15 @@ import { iconImage } from '../ui/skins/icons';
 import { picture, townThumb } from '../ui/thumbs';
 import { offerFor, payButton } from './offer';
 import { brushCards, drawBrushCard, dropBrush, hasBrushInHand } from './townBrush';
+import { topCard, topForSale, topOption } from './townTop';
 import { costs, heldFits, heldIndex, heldThing, isNew, leaveHand, putDown, takeAway, takeNew, turnHeld } from './townHand';
 
 // The tab where the player builds the garage of the chosen car and puts things around it: its card and its shelf. What fingers do is in `townFingers`.
-const SHELVES: readonly { id: Shelf | 'draw'; name: Text | null; color: string }[] = [
-  { id: 'own', name: null, color: '#ffd23a' }, { id: 'draw', name: 'DRAW', color: '#ff7ab8' }, { id: 'garden', name: 'GARDEN', color: '#6fd13a' }, { id: 'garage', name: 'WORKSHOP', color: '#ff9a3a' }, { id: 'winter', name: 'WINTER', color: '#6fb8ff' }, { id: 'yard', name: 'YARD', color: '#e0632a' },
+const SHELVES: readonly { id: Shelf | 'draw'; name: Text | null; color: string; town?: TownId }[] = [
+  { id: 'own', name: null, color: '#ffd23a' }, { id: 'draw', name: 'DRAW', color: '#ff7ab8' }, { id: 'garden', name: 'GARDEN', color: '#6fd13a' }, { id: 'garage', name: 'WORKSHOP', color: '#ff9a3a' }, { id: 'winter', name: 'WINTER', color: '#6fb8ff', town: 'winter' }, { id: 'yard', name: 'YARD', color: '#e0632a', town: 'yard' },
 ];
 let car = '';
+let town = townNow(); // where the card was drawn last
 let shelf: Shelf | 'draw' = 'own';
 let chosen: 'step' | 'fence' | 'top' | null = null;
 let word = ''; // what went wrong just now
@@ -27,8 +30,7 @@ let draw: () => void = () => undefined; // the whole menu again
 
 export const nuts = (name: string): string => `<span class="nuts">${nutsOf(name).map(({ done }) => iconImage(done ? 'nut' : 'nut_none')).join('')}</span>`;
 /** Something can be built or put down right now. */
-export const townCalls = (name: string): boolean => waiting(name).length > 0 || Math.min(nextStep(name)?.price ?? Infinity, nextFence(name)?.price ?? Infinity, topForSale(name) ? TOP_PRICE : Infinity) <= coins();
-const topForSale = (name: string): boolean => topOpen(name) && !hasTop(name) && stageOf(name) === STAGES.length;
+export const townCalls = (name: string): boolean => plotOpen(name) && (waiting(name).length > 0 || Math.min(nextStep(name)?.price ?? Infinity, nextFence(name)?.price ?? Infinity, topForSale(name) ? TOP_PRICE : Infinity) <= coins());
 
 export const carNow = (): string => car;
 export const drawTab = (): void => draw();
@@ -42,6 +44,7 @@ const locked = ({ medals, shelf: from }: Thing): boolean => !!medals && !everyth
 
 // ---------- the card on the right ----------
 function summary(): string {
+  if (!plotOpen(car)) return `<h2 class="card-title">${car}</h2><p class="about">${t('Win a medal with {car} in this world, then this place is yours.', { car })}</p>`;
   const missing = nutsOf(car).filter(({ done }) => !done);
   const list = missing.length ? `<ul class="needs">${missing.slice(0, 3).map(({ text }) => `<li>${iconImage('nut_none')}${text}</li>`).join('')}</ul>` : `<p class="about">${t('All five nuts! Nothing is missing here.')}</p>`;
   const count = thingsOf(car).length;
@@ -51,32 +54,6 @@ function summary(): string {
 
 /** What may be special about the place of a thing. */
 const hint = ({ rule, car: only }: Thing): string => rule.drive ? t('Drag it, also over the way of the car.') : rule.post ? t('Drag it, also into the line of the fence.') : only ? t('Only {car} has it.', { car: only }) : t('Drag it to its place.');
-
-/** The weapon for the roof: how many hits are missing, then its price, then a switch. */
-function topCard(info: HTMLElement): void {
-  const { name } = topOf(car);
-  const head = (text: string): string => `<h2 class="card-title">${t(name)}</h2><p class="about">${text}</p>`;
-  const roof = stageOf(car) === STAGES.length;
-  if (!topOpen(car)) {
-    info.innerHTML = `${head(t('Hit rivals {all} times with {car}, then you can buy it: {n} of {all}.', { all: HITS, car, n: hitsOf(car) }))}<div class="hits-way"><i style="width:${(hitsOf(car) / HITS) * 100}%"></i></div>`;
-  } else if (!roof) info.innerHTML = head(t('Your hits have opened it. Now it needs a roof to stand on.'));
-  else if (!hasTop(car)) {
-    offerFor(info, head(t('Your hits have opened it. Put it on your roof!')), TOP_PRICE, t('BUY'), () => {
-      if (!buyTop(car)) return;
-      sound('buy');
-      party({ step: 'top' });
-      draw();
-    }, draw);
-    info.querySelector('.offer .plate')?.classList.add('main');
-  } else {
-    info.innerHTML = `${head(t(topStands(car) ? 'It stands on your roof.' : 'It waits in the garage.'))}<div class="offer"></div>`;
-    info.lastElementChild?.append(payButton(t(topStands(car) ? 'TAKE DOWN' : 'PUT UP'), 'mid', true, () => {
-      switchTop(car);
-      sound('put');
-      draw();
-    }));
-  }
-}
 
 export function drawCard(): void {
   const info = el('#info');
@@ -104,7 +81,7 @@ export function drawCard(): void {
   if (step) {
     offerFor(info, `<h2 class="card-title">${t(step.name)}</h2><p class="about">${t(step.text, { n: step.metres ?? 0 })}</p>`, step.price, t(LANDS.includes(step) ? 'BUY' : 'BUILD'), () => erect(step), draw);
     info.querySelector('.offer .plate')?.classList.add('main');
-  } else if (chosen === 'top') topCard(info);
+  } else if (chosen === 'top') topCard(info, car, draw);
   else info.innerHTML = `${summary()}${word ? `<p class="missing">${word}</p>` : ''}`;
 }
 
@@ -184,22 +161,8 @@ function stepCard(what: 'step' | 'fence'): HTMLElement[] {
   return [button];
 }
 
-/** The weapon of the car for the roof, first among its own things. */
-function topOption(): HTMLElement {
-  const { id, name } = topOf(car);
-  const button = option(t(name), chosen === 'top', '#ffd98a', () => {
-    leaveHand();
-    dropBrush();
-    [chosen, word] = [chosen === 'top' ? null : 'top', ''];
-    draw();
-  }, `town-thing top ${hasTop(car) ? 'owned' : topOpen(car) ? '' : 'locked'}`);
-  button.append(picture(townThumb(id)), Object.assign(named(''), { className: 'price', innerHTML: hasTop(car) ? t('ROOF') : topOpen(car) ? String(TOP_PRICE) : `${iconImage('medal_target')}${hitsOf(car)}/${HITS}` }));
-  button.classList.toggle('affordable', topForSale(car) && TOP_PRICE <= coins());
-  return button;
-}
-
 function chips(): void {
-  el('#shelves').replaceChildren(...SHELVES.map(({ id, name, color }) => {
+  el('#shelves').replaceChildren(...SHELVES.filter(({ town = townNow() }) => town === townNow()).map(({ id, name, color }) => {
     const button = document.createElement('button');
     button.textContent = name ? t(name) : t('ONLY {car}', { car: car.toUpperCase() });
     button.dataset.shelf = id;
@@ -217,13 +180,19 @@ function chips(): void {
 /** Draws the tab for a car and returns its cards. */
 export function townOptions(name: string, refresh: () => void): HTMLElement[] {
   draw = refresh;
-  if (name !== car) {
+  if (name !== car || town !== townNow()) {
     leaveHand();
-    [car, chosen, word] = [name, stageOf(name) < STAGES.length && !thingsOf(name).length ? 'step' : null, ''];
+    [car, town, chosen, word] = [name, townNow(), plotOpen(name) && stageOf(name) < STAGES.length && !thingsOf(name).length ? 'step' : null, ''];
     const stars = fenceStars();
     if (stars) word = t('Fences have levels now. {n} stars came back for the old pieces.', { n: stars });
   }
-  void fetchShelf(car, THINGS.filter((one) => one.shelf === shelf && !one.car).map(({ id }) => id));
+  if (!SHELVES.some(({ id, town: only = town }) => id === shelf && only === town)) shelf = 'own'; // the player has come from the other town
+  if (!plotOpen(car)) {
+    drawCard();
+    el('#shelves').replaceChildren();
+    return [];
+  }
+  void fetchShelf(car, thingsHere().filter((one) => one.shelf === shelf && !one.car).map(({ id }) => id));
   chips();
   drawCard();
   const waits = waiting(car);
@@ -231,7 +200,12 @@ export function townOptions(name: string, refresh: () => void): HTMLElement[] {
     leaveHand();
     putAside();
   }, refresh);
-  return [...stepCard('step'), ...stepCard('fence'), ...waits.map(thingCard), ...(shelf === 'own' ? [topOption()] : []), ...THINGS.filter((one) => one.shelf === shelf && (!one.car || one.car === car) && !waits.includes(one)).map(thingCard)];
+  return [...stepCard('step'), ...stepCard('fence'), ...waits.map(thingCard), ...(shelf === 'own' ? [topOption(car, chosen === 'top', () => {
+    leaveHand();
+    dropBrush();
+    [chosen, word] = [chosen === 'top' ? null : 'top', ''];
+    draw();
+  })] : []), ...thingsHere().filter((one) => one.shelf === shelf && (!one.car || one.car === car) && !waits.includes(one)).map(thingCard)];
 }
 
 export function leaveTownTab(): void {

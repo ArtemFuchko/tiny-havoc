@@ -2,14 +2,17 @@ import { sound } from '../audio/sounds';
 import { clamp } from '../core/math';
 import { coins } from '../garage/profile';
 import { t } from '../i18n';
-import { BRUSHES, isSoil, type Brush } from '../town/brushes';
+import { brushes, isSoil, type Brush } from '../town/brushes';
 import type { Point } from '../town/contour';
 import { DRIVE, GARAGE, LARGEST, frontOf, rectOf, rightOf, solid } from '../town/places';
-import { buyBrush, drawingOf, hasBrush, keepLinks, keepSoil, landOf, linksOf, setDrawing, soilOf, stageOf, thingsOf } from '../town/plots';
+import { buyBrush, drawingOf, hasBrush, keepLinks, keepSoil, linksOf, setDrawing, soilOf } from '../town/drawings';
+import { landOf, stageOf, thingsOf } from '../town/plots';
 import { WATER, drawSoil, linksAlong, tidyLine } from '../town/soil';
 import { showStroke } from '../town/stroke';
 import { thingOf } from '../town/things';
 import { visit } from '../town/town';
+import type { TownId } from '../town/plans';
+import { townNow } from '../town/which';
 import type { Box } from '../town/zones';
 import { el } from '../ui/dom';
 import { named, option } from '../ui/option';
@@ -27,7 +30,7 @@ let brush: Brush | typeof RUBBER | null = null;
 let broad = false;
 let line: Point[] = [];
 let car = '';
-const before: { car: string; drawing: ReturnType<typeof drawingOf> }[] = [];
+const before: { town: TownId; car: string; drawing: ReturnType<typeof drawingOf> }[] = [];
 
 export const hasBrushInHand = (): boolean => !!brush;
 export const dropBrush = (): void => {
@@ -98,12 +101,15 @@ export function endLine(): void {
   }
   const now = drawingOf(car);
   if (now.soil === old.soil && now.rows === old.rows) return;
-  before.push({ car, drawing: old });
+  before.push({ town: townNow(), car, drawing: old });
   if (before.length > BACK) before.shift();
   sound('put');
   visit(car, true);
 }
-const canUndo = (): boolean => before[before.length - 1]?.car === car;
+const canUndo = (): boolean => {
+  const last = before[before.length - 1];
+  return last?.car === car && last.town === townNow();
+};
 function undo(): void {
   const last = canUndo() ? before.pop() : undefined;
   if (!last) return;
@@ -148,7 +154,7 @@ export function drawBrushCard(info: HTMLElement, forCar: string, redraw: () => v
 }
 
 export function brushCards(pick: () => void, redraw: () => void): HTMLElement[] {
-  return [RUBBER, ...BRUSHES].map((one) => {
+  return [RUBBER, ...brushes()].map((one) => {
     const rubber = isRubber(one);
     const owned = rubber || hasBrush(one);
     const button = option(rubber ? t('Rubber') : t(one.name), brush?.id === one.id, one.paint, () => {

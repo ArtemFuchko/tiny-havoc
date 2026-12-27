@@ -1,7 +1,8 @@
 import { sound } from '../audio/sounds';
 import { scene } from '../core/renderer';
-import { LIFT, SQUARE } from '../town/layout';
-import { ISLAND } from '../town/roads';
+import { LIFT, plan } from '../town/layout';
+import { islandOf } from '../town/roads';
+import { moveTo } from '../town/which';
 import { celebrate } from '../town/party';
 import { UP, isTown } from '../town/town';
 import { glanceAt } from '../town/view';
@@ -16,7 +17,8 @@ const GAP = 2.5; // metres between two of them
 const SIZE = 0.8;
 const CHEERS = 4.5; // seconds in front of the podium
 /** Corners of the way. */
-const WAY = [[31.5, -31], [29, -12], [28, -1], [25.5, 1.5], [13, 1.5], [SQUARE.x + 5.5, SQUARE.z + 2.5]] as const;
+const SQUARE = { x: -1, z: 1 } as const; // of the winter town
+const WAY = [[31, -31], [31, -14], [31, -1], [28.5, 1.8], [15, 1.8], [SQUARE.x + 7, SQUARE.z + 4]] as const;
 const LENGTHS = WAY.slice(1).map(([x, z], i) => Math.hypot(x - (WAY[i]?.[0] ?? 0), z - (WAY[i]?.[1] ?? 0)));
 const LONG = LENGTHS.reduce((sum, long) => sum + long, 0);
 
@@ -43,10 +45,11 @@ function whereAt(metres: number): { x: number; z: number; turn: number } {
 /** In the end they stand in a half circle and look at the camera. */
 function placeOf(i: number): { x: number; z: number; turn: number } {
   const side = i - (SPECS.length - 1) / 2;
-  return { x: SQUARE.x + 3.7 + side * 1.35 - Math.abs(side) * 0.15, z: SQUARE.z + 3.7 - side * 1.35 - Math.abs(side) * 0.15, turn: -Math.PI / 4 };
+  return { x: SQUARE.x + 4.4 + side * 1.35 - Math.abs(side) * 0.15, z: SQUARE.z + 4.4 - side * 1.35 - Math.abs(side) * 0.15, turn: -Math.PI / 4 };
 }
 
 function start(): void {
+  moveTo('winter'); // where they come from
   marchers = SPECS.map(() => {
     const figure = createFigure(SIZE);
     figure.act('march');
@@ -93,7 +96,7 @@ export function updateParade(dt: number, free: boolean, onEnd: () => void): void
     const end = placeOf(i);
     const [x, z] = [way.x + (end.x - way.x) * late, way.z + (end.z - way.z) * late];
     figure.root.visible = metres > 0;
-    figure.root.position.set(x, UP + (Math.hypot(x - SQUARE.x, z - SQUARE.z) < ISLAND ? LIFT : 0) + 0.02, z);
+    figure.root.position.set(x, UP + (Math.hypot(x - SQUARE.x, z - SQUARE.z) < islandOf(plan()) ? LIFT : 0) + 0.02, z);
     const turn = late < 1 ? way.turn : end.turn;
     figure.root.rotation.y += Math.atan2(Math.sin(turn - figure.root.rotation.y), Math.cos(turn - figure.root.rotation.y)) * Math.min(1, dt * 9);
     figure.act(cheered ? (Math.floor(time * 1.4 + i) % 2 ? 'hop' : 'wave') : late < 1 ? 'march' : 'stand');
@@ -104,7 +107,7 @@ export function updateParade(dt: number, free: boolean, onEnd: () => void): void
   const last = (LONG + (SPECS.length - 1) * GAP + 1) / SPEED;
   if (time > last && !cheered) {
     cheered = true;
-    celebrate(null, SQUARE.x + 3, LIFT + 1, SQUARE.z + 3);
+    celebrate(null, SQUARE.x + 4, LIFT + 1, SQUARE.z + 4);
     sound('caught');
     sound('win');
   }

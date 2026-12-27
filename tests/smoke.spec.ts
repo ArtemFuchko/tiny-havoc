@@ -243,8 +243,35 @@ test('old pieces of fence come back as stars, a fence has levels, a path is draw
   await expect.poll(drawing).toBeUndefined();
 });
 
+test('every world has its own town, shops bring stars', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  test.slow(); // the whole town in sight, drawn on a CPU
+  await page.addInitScript(() => {
+    if (localStorage.getItem('tiny-havoc-town')) return;
+    localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 1000, tested: true }));
+    localStorage.setItem('tiny-havoc-town', JSON.stringify({ plots: { Tank: { stage: 1, things: [], levels: true, rules: 1 } }, stock: {}, had: [] }));
+  });
+  await page.goto('/?car=tank');
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.locator('[data-tab=town]').click();
+  await expect(page.locator('#town-name b')).toHaveText('YARD TOWN');
+  await page.locator('[data-shop=shop_tyres]').click();
+  await page.locator('#info .main').click();
+  await expect(page.locator('#coins')).toHaveText('700');
+  await page.locator('[data-shop=shop_tyres]').dispatchEvent('click'); // the first stars wait at once, their sign never stands still
+  await expect(page.locator('#coins')).toHaveText('715');
+  await expect(page.locator('[data-shop=shop_tyres]')).toHaveCount(0);
+  await page.locator('#next').click();
+  await expect(page.locator('#town-name b')).toHaveText('WINTER TOWN');
+  // Nothing has come along, and without a medal the plot is not there yet.
+  await page.locator('[data-tab=home]').click();
+  await expect(page.locator('#info')).toContainText('Win a medal with Tank');
+  await expect(page.locator('.town-thing')).toHaveCount(0);
+});
+
 test('a computer needs no mouse', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have no keys');
+  await page.addInitScript(() => localStorage.setItem('tiny-havoc-place', 'yard')); // the plots of the winter town open with medals
   await page.goto('/?track=tyre&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   await page.locator('#overlay [data-open-help]').click();
