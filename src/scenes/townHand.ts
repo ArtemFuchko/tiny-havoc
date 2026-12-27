@@ -2,7 +2,7 @@ import { Box3, Vector3 } from 'three';
 import { coins } from '../garage/profile';
 import { FLOOR, fetchShelf, holdUp, party, visit } from '../town/town';
 import { lotOf } from '../town/layout';
-import { fits, frontOf, liftOf, nearest, rectOf, suggest, turnsOf, SIZE, type Placed } from '../town/places';
+import { LARGEST, fits, frontOf, liftOf, nearest, rectOf, rightOf, suggest, turnsOf, type Placed } from '../town/places';
 import { MOST, groundOf, landOf, moveTo, putAway, putNew, stageOf, stockOf, thingsOf } from '../town/plots';
 import { thingOf, type Thing, type ThingId } from '../town/things';
 import { pointed } from '../town/view';
@@ -52,8 +52,8 @@ export function grab(forCar: string, index: number): void {
 
 export function moveHeld(dx: number, dz: number): void {
   if (!held) return;
-  held.wanted.x = clamp(held.wanted.x + dx, -SIZE.x / 2 - 1, SIZE.x / 2 + 1);
-  held.wanted.z = clamp(held.wanted.z + dz, -SIZE.z / 2 - 1, frontOf(landOf(car)) + 1);
+  held.wanted.x = clamp(held.wanted.x + dx, LARGEST.left - 1, rightOf(landOf(car)) + 1);
+  held.wanted.z = clamp(held.wanted.z + dz, LARGEST.back - 1, frontOf(landOf(car)) + 1);
   show();
 }
 export function carryTo(x: number, z: number): void {

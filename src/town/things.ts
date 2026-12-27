@@ -57,6 +57,12 @@ const OWN: Record<string, readonly Row[]> = {
     ['m_radar', 'Radar', 240, -0.7, 1.4, -1.6, 1.7, 3.4], ['m_tent', 'Army tent', 300, -2.1, 2.7, -1.7, 2, 4], ['m_drone', 'Drone', 420, -2.2, 2.2, -2.2, 2.2, 1.8],
   ],
 };
+/** Goes together with what is drawn on the ground, see `brushes`. */
+const KIT: readonly Row[] = [
+  ['y_gearlamp', 'Gear lamp', 90, -0.5, 0.5, -0.6, 0.6, 4.3], ['y_bulbs', 'String of lights', 110, -0.4, 0.4, -2.35, 2.35, 3.1], ['y_bed', 'Flowers in a tyre', 120, -1.3, 1.3, -1.3, 1.3, 1.6],
+  ['y_bridge', 'Little bridge', 160, -2.7, 2.7, -1.2, 1.2, 2], ['y_picnic', 'Picnic table', 170, -1.5, 1.5, -1.5, 1.5, 3.6], ['y_rosearch', 'Rose arch', 190, -0.7, 0.7, -2.6, 2.6, 4],
+  ['y_mound', 'Little hill', 150, -2.7, 2.8, -2.4, 2.4, 1.4], ['y_hill', 'Hill with stairs', 280, -2.9, 3.2, -3, 3, 4.2], ['y_fountain', 'Fountain of parts', 360, -2.3, 2.3, -2.3, 2.3, 3.2],
+];
 const GARDEN: readonly Row[] = [
   ['sapling', 'Little tree', 25, -0.7, 0.7, -0.7, 0.7, 3.3], ['hedge', 'Hedge', 30, -0.6, 0.7, -1.3, 1.3, 1.2], ['planter', 'Flowers', 40, -0.5, 0.5, -1.1, 1.1, 1], ['mailbox', 'Letter box', 45, -0.6, 0.7, -0.4, 0.5, 2],
   ['parkbench', 'Bench', 55, -0.6, 0.6, -1.1, 1.1, 1.6], ['tree', 'Big tree', 70, -1.2, 1.2, -1.2, 1.2, 5.8], ['streetlamp', 'Street lamp', 80, -0.5, 0.5, -0.5, 0.5, 5],
@@ -88,7 +94,7 @@ const thing = (shelf: Shelf, [id, name, price, left, right, back, front, high]: 
 
 export const THINGS: readonly Thing[] = [
   ...Object.entries(OWN).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car }))),
-  ...GARDEN.map((row) => thing('garden', row)),
+  ...[...KIT, ...GARDEN].map((row) => thing('garden', row)),
   ...GARAGE.map((row) => thing('garage', row)),
   ...EVENTS.map((row) => thing('event', row)),
   ...Object.entries(FROM).flatMap(([world, rows]) => rows.map(([medals, size, ...row]) => thing(world as WorldId, row, { medals, size }))),

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { touchMode } from '../core/input';
 import { scene, setMood, type Mood } from '../core/renderer';
 import { WORLDS, worldDone, type World } from '../career/worlds';
 import { moodNow } from '../maps/circuit';
@@ -6,13 +7,15 @@ import { groundReady } from '../maps/ground';
 import { loadProps, put, setOf, sharpen, spot, type Place, type PropName, type Props } from '../maps/kit';
 import { empty, within, world } from '../maps/world';
 import { hand, holdUp as showHeld } from './held';
-import { FURNITURE, LIFT, SQUARE, besides, lotOf, lots, type Lot } from './layout';
+import { lawnsGroup, layLawns, putAll, rowsOf, shoreOf } from './lawn';
+import { LIFT, SQUARE, besides, bridges, furnitureOf, lotOf, lots, type Lot } from './layout';
 import { park } from './parked';
 import { celebrate, endParty, paper, updateParty } from './party';
-import { GARAGE, GATE, PARKING, SIZE, frontOf, liftOf, piecesOf, rectOf, type Placed } from './places';
-import { STAGES, fenceLevel, hasEverything, landOf, plotsEdition, stageOf, thingsOf, topStands, waiting, type Step } from './plots';
+import { GARAGE, PARKING, SIZE, frontOf, gateOf, liftOf, piecesOf, rectOf, rightOf, type Placed } from './places';
+import { STAGES, fenceLevel, hasEverything, drawingOf, landOf, linksOf, plotsEdition, soilOf, stageOf, thingsOf, topStands, waiting, type Step } from './plots';
 import { layShades, shades } from './shade';
-import { buildStreets, layDrives, markPlace } from './streets';
+import { buildStreets, markPlace } from './streets';
+import { strokeMesh } from './stroke';
 import { ownThings, thingOf, type ThingId } from './things';
 import { topOf, topSpot } from './tops';
 import type { Box } from './zones';
@@ -20,8 +23,10 @@ import type { Box } from './zones';
 // The town of the player: it stands high above the maps and takes their place in the menu.
 export const UP = 600;
 export const FLOOR = UP + LIFT + 0.02; // of the plots
-const AIR: Mood = { haze: '#bfe2f2', near: 170, far: 460, sky: '#eef6ff', ground: '#a9b56c', ambient: 1.75, sun: '#ffedc8', power: 3 };
-const CLOSE = 30; // metres around the plot in sight where everything is drawn with all its details
+const AIR: Mood = { haze: '#bfe2f2', near: 260, far: 620, sky: '#eef6ff', ground: '#a9b56c', ambient: 1.75, sun: '#ffedc8', power: 3 };
+const CLOSE = touchMode ? 20 : 30; // metres around the plot in sight where everything is drawn with all its details
+const REMOTE = touchMode ? 85 : 190; // metres from which nothing throws a shadow any more
+const PARTS = 8; // slices of the land far away, those behind the camera are not drawn
 const ADMIRE = 2600; // milliseconds a new roof stays on while the player builds
 const WHITE = new Set(['Cute', 'Drifter', 'Speedster']); // cars with white fences
 
@@ -30,7 +35,7 @@ town.position.y = UP;
 town.visible = false;
 scene.add(town);
 const [streets, stuff, fresh, garage] = [new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group()];
-town.add(streets, stuff, fresh, garage, shades, hand, paper);
+town.add(streets, lawnsGroup, strokeMesh, stuff, fresh, garage, shades, hand, paper);
 
 let props: Props | null = null;
 let here = ''; // the car whose plot is in sight
@@ -64,7 +69,7 @@ function fenceOf({ car, x, z }: Lot): { name: PropName; place: Place }[] {
   const own = (kind: 'f' | 'h' | 'g'): PropName => `${kind}_${car.toLowerCase()}` as PropName;
   const names: PropName[] = !stageOf(car) ? [] : level > 1 ? [own('f'), own('h')] : [level ? own('f') : WHITE.has(car) ? 'whitefence' : 'woodfence'];
   const pieces = names.flatMap((name) => piecesOf(landOf(car)).map((piece) => ({ name, place: spot(x + piece.x, LIFT, z + piece.z, 1, piece.turn * 90) })));
-  return level > 1 ? [...pieces, { name: own('g'), place: spot(x + GATE.x, LIFT, z + GATE.z, 1) }] : pieces;
+  return level > 1 ? [...pieces, { name: own('g'), place: spot(x + gateOf(landOf(car)).x, LIFT, z + PARKING.z, 1) }] : pieces;
 }
 
 /** Puts everything that stands in the town in its place. What is close to the plot in sight has all its details. */
@@ -79,11 +84,20 @@ function draw(): void {
   endParty();
   const [near, far]: [List, List] = [new Map(), new Map()];
   const middle = lotOf(here);
-  const furnish = (list: ReadonlyMap<PropName, readonly Place[]>): void => list.forEach((places, name) => places.forEach((place) => note(Math.hypot(place.x - middle.x, place.z - middle.z) < CLOSE ? near : far, name, place)));
-  furnish(FURNITURE);
+  const remote: List[] = Array.from({ length: PARTS }, () => new Map());
+  const furnish = (list: ReadonlyMap<PropName, readonly Place[]>): void => list.forEach((places, name) => places.forEach((place) => {
+    const [dx, dz] = [place.x - middle.x - 6, place.z - middle.z - 6]; // the picture shows what lies in front of the garage
+    const away = Math.hypot(dx, dz);
+    note(away < CLOSE ? near : away < REMOTE ? far : (remote[Math.floor((Math.atan2(dz, dx) / (2 * Math.PI) + 0.5) * PARTS) % PARTS] as List), name, place);
+  }));
+  furnish(furnitureOf());
+  bridges.forEach(({ x, z, turn }) => note(near, 'k_span', spot(x, 0, z, 1, turn)));
+  layLawns(lots().map(({ car }) => ({ car, cells: soilOf(car), key: drawingOf(car).soil ?? '' })));
   for (const lot of lots()) {
     const { car, x, z } = lot;
-    furnish(besides(lot));
+    furnish(besides(car, landOf(car)));
+    furnish(rowsOf(car, linksOf(car), thingsOf(car)));
+    furnish(shoreOf(car, soilOf(car), drawingOf(car).soil ?? ''));
     const list = car === here ? near : far;
     fenceOf(lot).forEach(({ name, place }) => note(list, name, place));
     if (car !== here) for (const { name, place } of partsOf(car)) note(list, name, { ...place, x: place.x + x + GARAGE.x, y: place.y + LIFT + 0.05, z: place.z + z + GARAGE.z });
@@ -95,25 +109,30 @@ function draw(): void {
   if (hasEverything()) cups.push('cup_town');
   cups.forEach((cup, i) => note(near, cup, spot(SQUARE.x + (i - (cups.length - 1) / 2) * 1.3, LIFT + 1.24, SQUARE.z - (i - (cups.length - 1) / 2) * 1.3, cups.length > 2 ? 0.8 : 1, -45)));
   within(stuff, () => {
-    layDrives();
     for (const { car, x, z } of lots()) if (!stageOf(car)) markPlace(x + GARAGE.x, z + GARAGE.z, 6.6, 5.8, LIFT + 0.04);
-    for (const [name, places] of near) if (all.has(name)) put(all, name, places);
-    for (const [name, places] of far) if (all.has(name)) put(all, name, places, true);
+    putAll(all, near);
+    putAll(all, far, true);
+    remote.forEach((list) => putAll(all, list, true, false));
   });
   drawGarage(all);
   refine();
 }
 
+/** Arches and bridges only touch the ground with their feet. */
+const hasShade = (id: string): boolean => {
+  const one = thingOf(id);
+  return !!one && !one.flat && !one.rule.drive && !one.rule.water;
+};
 /** What the plot in sight needs from close by: large pictures and soft shade under everything. */
 function refine(): void {
   const lot = lotOf(here);
   const things = thingsOf(here).filter((_, i) => i !== hidden);
-  sharpen(['tree', ...besides(lot).keys(), ...[...partsOf(here), ...fenceOf(lot)].map(({ name }) => name), ...things.map(({ id }) => id)]);
+  sharpen(['tree', ...besides(here, landOf(here)).keys(), ...rowsOf(here, linksOf(here), []).keys(), ...shoreOf(here, soilOf(here), drawingOf(here).soil ?? '').keys(), ...[...partsOf(here), ...fenceOf(lot)].map(({ name }) => name), ...things.map(({ id }) => id)]);
   const on = (box: Box, y = 0): { box: Box; y: number } => ({ box: [lot.x + box[0], lot.x + box[1], lot.z + box[2], lot.z + box[3]], y: LIFT + 0.045 + y });
   const garageBox: Box = [GARAGE.x - 3.6, GARAGE.x + 3.8, GARAGE.z - 3.2, GARAGE.z + 3.5];
   layShades([
     ...(stageOf(here) ? [on(garageBox), ...piecesOf(landOf(here)).map(({ x, z, turn }) => on(turn ? [x - 1, x + 1, z - 0.12, z + 0.12] : [x - 0.12, x + 0.12, z - 1, z + 1]))] : []),
-    ...things.filter((placed) => !thingOf(placed.id)?.flat && !(bare && placed.on === 'drive')).map((placed) => on(rectOf(placed), liftOf(placed, stageOf(here)))),
+    ...things.filter((placed) => hasShade(placed.id) && !(bare && placed.on === 'drive')).map((placed) => on(rectOf(placed), liftOf(placed, stageOf(here)))),
   ]);
 }
 
@@ -128,12 +147,12 @@ const showRoof = (): void => garage.children.forEach((o) => (o.visible = !(open 
 
 /** Everything the plots need; the things of a shelf are fetched when it opens. */
 async function fetchThings(ids: readonly PropName[]): Promise<void> {
-  const sets = [...new Set([...ids, 'cottage', 'bakery', 'tree'].map((id) => setOf(id as PropName)))];
+  const sets = [...new Set([...ids, 'cottage', 'bakery', 'tree', 'k_span'].map((id) => setOf(id as PropName)))];
   await Promise.allSettled(sets.map((set) => loadProps([set]))); // a file that does not come leaves a gap, not an empty town
   props = await loadProps([]);
 }
 /** Models of everything that stands on the plots now. Garages that have not been built are not fetched. */
-const placedNow = (): PropName[] => lots().flatMap((lot) => [...thingsOf(lot.car).map(({ id }) => id), ...partsOf(lot.car).map(({ name }) => name), ...fenceOf(lot).map(({ name }) => name)]);
+const placedNow = (): PropName[] => lots().flatMap((lot) => [...thingsOf(lot.car).map(({ id }) => id), ...partsOf(lot.car).map(({ name }) => name), ...fenceOf(lot).map(({ name }) => name), ...rowsOf(lot.car, linksOf(lot.car), []).keys()]);
 /** The garage and the own things of a car and what waits for a place, before the shelf with them opens. */
 export const fetchShelf = (car: string, more: readonly ThingId[] = []): Promise<void> => fetchThings([...ownThings(car), ...waiting(car)].map(({ id }) => id).concat(partOf(car, 'walls'), more));
 
@@ -180,8 +199,8 @@ export function party(what: { step: Step['id'] | 'top' } | { placed: Placed }, l
   draw();
   if ('step' in what) {
     parkCars();
-    if (what.step.startsWith('fence')) return celebrate(null, lot.x + SIZE.x / 2 - 1, LIFT + 1, lot.z + PARKING.z);
-    if (what.step.startsWith('land')) return celebrate(null, lot.x, LIFT + 1, lot.z + (frontOf(landOf(here)) + frontOf(landOf(here) - 1)) / 2);
+    if (what.step.startsWith('fence')) return celebrate(null, lot.x + rightOf(landOf(here)) - 1, LIFT + 1, lot.z + PARKING.z);
+    if (what.step.startsWith('land')) return celebrate(null, lot.x + (rightOf(landOf(here)) - SIZE.x / 2) / 2, LIFT + 1, lot.z + (frontOf(landOf(here)) + frontOf(landOf(here) - 1)) / 2);
     if (what.step === 'top') open = false; // it comes onto a roof that is there
     const parts = garage.children.filter((o) => (what.step === 'top' ? o.userData.name === topOf(here).id : o.userData.kind === what.step));
     garage.remove(...parts);

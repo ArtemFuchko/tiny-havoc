@@ -199,12 +199,12 @@ test('stars build a garage and put things around it', async ({ page }, info) => 
   await expect(page.locator('#coins')).toHaveText('125');
   await page.reload();
   await page.locator('[data-tab=home]').click();
-  await expect(page.locator('#info .about')).toContainText('1 of 30');
+  await expect(page.locator('#info .about')).toContainText('1 of 150');
   await expect(page.locator('.town-thing.step')).toHaveAttribute('aria-label', 'BUILD: Gate');
   expect(errors).toEqual([]);
 });
 
-test('old pieces of fence come back as stars, a fence has levels', async ({ page }, info) => {
+test('old pieces of fence come back as stars, a fence has levels, a path is drawn', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-town')) return;
@@ -227,6 +227,20 @@ test('old pieces of fence come back as stars, a fence has levels', async ({ page
   expect([tank?.land, tank?.fence]).toEqual([1, 1]);
   expect(tank?.things.map(({ id }) => id)).toEqual(['tree']);
   await expect(page.locator('.town-thing.top')).toContainText('0/50');
+  // A brush is bought once, then the ground is drawn with it and one stroke can be taken back.
+  await page.locator('[data-shelf=draw]').click();
+  await page.locator('[data-brush=slabs]').click();
+  await page.locator('#info .main').click();
+  await expect(page.locator('#coins')).toHaveText('460');
+  await page.waitForTimeout(1500); // the camera rises
+  await page.mouse.move(560, 330);
+  await page.mouse.down();
+  await page.mouse.move(700, 400, { steps: 8 });
+  await page.mouse.up();
+  const drawing = (): Promise<string | undefined> => page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town') ?? '{}') as { plots: Record<string, { soil?: string }> }).plots.Tank?.soil);
+  await expect.poll(async () => (await drawing())?.includes('.1')).toBe(true);
+  await page.locator('[data-act=undo]').click();
+  await expect.poll(drawing).toBeUndefined();
 });
 
 test('a computer needs no mouse', async ({ page }, info) => {
