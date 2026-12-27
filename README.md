@@ -58,15 +58,15 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Double Loop | 4650 | Violet, a huge moon | **Two loops side by side**, a bridge, a lake, a pond |
 | Blizzard Cup | 2 x 3070 | A blizzard, then the morning | A loop, a bridge, a spiral; at the end of the first lap **an avalanche** comes down and leaves a ramp |
 
-**Yard** opens with 15 medals: the yard of a car repair shop on a summer day, patched asphalt, boards and plates, walls of tin, heaps and rings of old tyres with lugs.
+**Yard** opens with 15 medals: the yards of car repair shops in summer, patched asphalt, boards and plates, walls of tin, heaps of old tyres with lugs. As wide and as fast as Winter, and again every track has a sky and a stunt of its own.
 
-| Track | Metres | What it has |
-| --- | --- | --- |
-| Tyre Alley | 2540 | A jump, two walls, a ring of tyres |
-| Scrap Loop | 2560 | Two rings, a wall, a jump |
-| Rusty Wall | 2100 | Four walls and hardly any level road |
-| Oil Pit | 2350 | Three jumps over oil, a ring, a wall |
-| Wrench Cup | 2 x 2150 | The final with everything |
+| Track | Metres | Sky | What it has |
+| --- | --- | --- | --- |
+| Tyre Alley | 4220 | Noon | **A car wash** to drive through: turning brushes, foam in the air, water on the glass; a loop, a bridge, two jumps over oil |
+| Scrap Loop | 4340 | Golden dust | **Two scrap presses** over the road: whoever is under a plate when it comes down drives on flat as a pancake for three seconds and pops back; a loop, a spiral, a bridge |
+| Rusty Wall | 4170 | A shower in the sun, a rainbow | **A giant pipe** one can drive up to its ceiling, four walls of tin, a spiral, a lake of oil |
+| Oil Pit | 4430 | Sunset | **A bridge without its middle** that throws cars over everybody else; nodding pumps, a lake of oil, a loop, three jumps |
+| Wrench Cup | 2 x 3240 | Morning, then evening | At the end of the first lap **a giant truck tips its load** and leaves a ramp; a leap, a loop, a press, a lake |
 
 - **Walls**: beside some bends the road goes up into a bank of ice, 45 degrees at its top. The higher a car drives, the faster it gets, so the longer way around the outside costs no time, and a charge and a shield always wait up there. Slow cars slide down.
 - **Dead loops**: cars go through a ring upside down and keep their speed.
@@ -82,7 +82,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 **Rivals come after you.** Two rivals of every race are hunters, nobody knows which. They keep out of fights, take the free road and the inside of the bends and save their weapons for whoever leads. Right behind another car the air pulls along, for everybody: that is how one comes closer again.
 
-**Ways to choose from.** On the winter tracks the road becomes two again and again, and nobody has to do a stunt: a loop, a spiral that takes cars from high up a wall upside down over the road, a frozen lake or river where tyres hardly grip, a bridge that crosses the main road and a tunnel below it. Both roads take the same time. The second one is for getting away from the crowd, and on loops, spirals and jumps a charge and a shield wait for whoever comes first. Bots choose too.
+**Ways to choose from.** The road becomes two again and again, and nobody has to do a stunt: a loop, a spiral that takes cars from high up a wall upside down over the road, a lake of ice or oil where tyres hardly grip, a bridge that crosses the main road (or has lost its middle: too slow means a fall onto the main road below), a tunnel under it, a pipe, a car wash. Both roads take the same time. The second one is for getting away from the crowd, and on loops, spirals and jumps a charge and a shield wait for whoever comes first. Bots choose too.
 
 **Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car; a tap on a lock leads straight into the race where its key can be won. `?all` in the address opens everything, for testing.
 
@@ -192,6 +192,7 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | Turbo, ram, pull of a harpoon | The edges blur and white speed lines fly past; the car and its neighbours stay sharp |
 | Usual top speed | A light blur at the edges, for every car |
 | A hit | Red edges, and what the road is covered with lands on the glass: thick lumps of snow, mud or oil that hold on, run down and are blown aside by the wind. So do hard landings |
+| Rain, or the car wash | Drops that hang, run down and are blown aside; the wash pours water over the whole glass |
 | Driving into an oil lake | Oil with all colours in its edges runs down the glass |
 | The car spins | The colours fade |
 | Charmed by Cute | Hearts all around the picture, the arrows of the buttons change sides. They take the place of the frame of a ready super, which comes back afterwards |
