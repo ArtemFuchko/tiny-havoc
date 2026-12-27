@@ -10,10 +10,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  check:
-    name: check
+  rules:
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # some runners are half as fast as others
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,18 +29,40 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
+  play: # the smoke test in three parts at once, the pictures are drawn by the CPU
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # some runners are half as fast as others
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Build
         run: npm run build
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Smoke test (desktop + mobile)
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.part }}/3
         env:
           CI: 'true'
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.part }}
           path: test-results/
           retention-days: 14
+  check: # green only when everything above is
+    name: check
+    needs: [rules, play]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.rules.result }}" = success && test "${{ needs.play.result }}" = success
