@@ -10,6 +10,9 @@
 .lap span { display: contents; }
 .place { --w: clamp(76px, 24vh, 160px); position: absolute; top: 4px; right: calc(var(--safe-x) + 10px); }
 .place b { font-size: calc(var(--w) * .52); --stroke: .16em; padding-bottom: .12em; }
+.place.doomed { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #ff2a1c); animation: doom .36s ease-in-out infinite alternate; }
+.doomed :is(b, i) { color: #ff2a1c; -webkit-text-stroke-color: #fff; }
+@keyframes doom { from { scale: 1; } to { scale: 1.13; } }
 .place i { position: absolute; right: -8%; bottom: 4%; font-size: calc(var(--w) * .25); }
 .host-buttons { --up: 42px; } /* below the buttons that Telegram keeps in the corners */
 .hud .left { margin-top: var(--up, 0px); }
@@ -117,9 +120,15 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 @keyframes buzz { 0%, 58% { opacity: 1; } 62% { opacity: .45; } 68% { opacity: 1; } 74% { opacity: .6; } 100% { opacity: 1; } }
 @keyframes drift { from { transform: scale(1.03) translateX(-.9%); } to { transform: scale(1.03) translateX(.9%); } }
 @keyframes heartbeat { 0%, 30% { transform: scale(1.035); } 55% { transform: none; } 75% { transform: scale(1.02); } 100% { transform: none; } }
-.confused #game { animation: wobble .5s ease-in-out infinite alternate; }
-@keyframes wobble { from { filter: hue-rotate(-25deg) saturate(1.5); } to { filter: hue-rotate(35deg) saturate(1.5); } }
+/* Charmed: hearts around the picture, the arrows look the other way like the wheels do */
+#charm { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; background: radial-gradient(ellipse 62% 74% at 50% 46%, #ff4f9e00 58%, #ff4f9e70 82%, #ff2f8ee0 118%); }
+.confused #charm { opacity: 1; visibility: visible; transition-delay: 0s; }
+#charm i { position: absolute; animation: beatwave .42s ease-in-out infinite alternate; }
+#charm img { display: block; width: 100%; }
+#controls .arrow { transition: scale .16s, filter .16s; }
+.confused #controls .arrow { scale: -1.08 1.08; filter: sepia(1) saturate(6) hue-rotate(285deg) brightness(1.05); }
+@keyframes beatwave { from { transform: scale(.86) rotate(-9deg); } to { transform: scale(1.1) rotate(9deg); } }
 .paused .hud, .paused #tags, .paused #warning, .paused #controls, .paused #pause-button { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
-  #flash.show, .racing.super-ready #charge, .super-ready #super-button .full, #countdown b { animation: none; }
+  #flash.show, .racing.super-ready #charge, .super-ready #super-button .full, #countdown b, #charm i { animation: none; }
 }

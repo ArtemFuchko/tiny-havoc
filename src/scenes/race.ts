@@ -1,12 +1,11 @@
-import { Vector3 } from 'three';
 import { engineSound } from '../audio/engine';
 import { dull } from '../audio/mixer';
 import { sound } from '../audio/sounds';
-import { admireCar, followCar, leaveOrbit, shakeCamera } from '../core/camera';
-import { clearFx, dust, tyreSmoke, updateFx } from '../core/fx';
+import { admireCar, followCar, leaveOrbit } from '../core/camera';
+import { clearFx, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
-import { clearScreen, freeze, raceTime, screen, splash, updateScreen } from '../core/screen';
+import { clearScreen, raceTime, screen } from '../core/screen';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
@@ -15,12 +14,13 @@ import { isMain } from '../maps/circuit';
 import { starsTimes } from '../career/daily';
 import { giveMedals, type Result } from '../career/medals';
 import { stepAfter } from '../career/onward';
+import { sharpen } from '../maps/kit';
 import { headroom } from '../maps/roofs';
 import { above } from '../maps/stunts';
-import { onGrass, TRACK_LENGTH, plan } from '../maps/track';
+import { TRACK_LENGTH, plan } from '../maps/track';
 import { clearGhost, keepDrive, startGhost, updateGhost } from '../modes/ghost';
 import { platform } from '../platform';
-import { drawGlass, wipeGlass } from '../ui/glass';
+import { wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
 import { clearTags, updateTags } from '../ui/tags';
 import { clearTips, updateTips } from '../ui/tips';
@@ -31,63 +31,14 @@ import { countGains } from './gains';
 import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { setGrid, stepRace } from './rules';
+import { dirtyGlass, raiseDust, smokeTyres, touchDown } from './traces';
 
 const models = new Map<Racer, CarModel>();
-
-const BURNOUT = 1.6; // seconds before and after the start
-
-/** The Drifter burns its tyres on the start line and in every hard corner. */
-function smokeTyres(car: Racer, { smoking, root }: CarModel, dt: number): void {
-  const starting = state.countdown > 0 ? state.countdown < BURNOUT : state.elapsed < BURNOUT;
-  const sliding = Math.abs(car.steer) > 0.45 && car.speed > 24 && car.stun <= 0;
-  if ((!starting && !sliding) || car.air) return;
-  for (const { at: [x, , z] } of smoking) {
-    const wheel = root.localToWorld(new Vector3(x, 0, z));
-    if (Math.random() < dt * (starting ? 34 : 22)) tyreSmoke(wheel.x, wheel.y, wheel.z);
-  }
-}
 
 /** Shadows are drawn around the player. */
 function followSun(player: Racer): void {
   const { x, y, z } = above({ ...player, y: player.road });
   aimSun(x, z, y);
-}
-
-/** Dust and a thud after a jump. */
-function touchDown(car: Racer): void {
-  const { x, y, z } = above(car);
-  for (let i = 0; i < 6 + car.bump * 10; i++) dust(x, y, z);
-  sound('land', car);
-  if (car.isPlayer) {
-    state.deeds.jumps++;
-    shakeCamera(car.bump * 1.6);
-    if (car.bump > 0.45) splash(plan.dirt, 2, car.bump);
-  }
-  car.jolt = Math.max(car.jolt, car.bump * 0.45);
-  car.bump = 0;
-}
-
-const FALLEN = 3; // metres under the road
-let soaked = false; // once per fall
-
-/** Cold water freezes the glass, ink runs down it. */
-function fallIn(car: Racer): void {
-  const metres = car.progress % TRACK_LENGTH;
-  if (!plan.jumps.some(({ at, gap, wet }) => wet && metres > at - 5 && metres < at + gap + 5)) return;
-  if (plan.dirt === 'snow') freeze();
-  else if (!soaked) splash(plan.dirt, 5, 1.1);
-  if (!soaked) sound('splash');
-  soaked = true;
-}
-
-/** What the player's car throws onto the glass. */
-function dirtyGlass(car: Racer, dt: number): void {
-  if (car.air) {
-    if (car.y < car.road - FALLEN) fallIn(car);
-  } else if (onGrass(car) && car.speed > 22 && Math.random() < dt) splash(plan.dirt, 1, 0.55);
-  if (!car.air) soaked = false;
-  updateScreen(car, dt);
-  drawGlass();
 }
 
 /** Everything that moves on the screen but does not change the race. */
@@ -96,10 +47,7 @@ function animate(dt: number): void {
   models.forEach((model, racer) => {
     animateModel(racer, model, dt);
     smokeTyres(racer, model, dt);
-    if (!racer.air && onGrass(racer) && Math.abs(racer.speed) > 12 && Math.random() < dt * 40) {
-      const { x, y, z } = above(racer);
-      dust(x, y, z);
-    }
+    raiseDust(racer, dt);
     if (racer.bump > 0) touchDown(racer);
   });
 }
@@ -122,6 +70,7 @@ export function startRace(selected: number): void {
   clearRace();
   state.rivals = rivalsNow();
   setGrid(SPECS[selected] ?? null);
+  sharpen(['shot_ball']);
   const { player } = state;
   if (!player) return;
   for (const racer of state.racers) {

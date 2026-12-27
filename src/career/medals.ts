@@ -46,10 +46,10 @@ export const medalsOf = (car: string, track: string, mode: ModeId): readonly boo
   const bits = book[car]?.[track]?.[mode] ?? 0;
   return [1, 2, 4].map((bit) => (bits & bit) > 0);
 };
-/** Which ghost a player is used to: 0 the easiest, 2 the best. Two drives of a kind are enough, with any car on any track. */
+/** Which ghost a player is used to: 0 the easiest, 2 the best. One drive of a kind is enough, with any car on any track. */
 export function ghostLevel(): number {
   const all = Object.values(book).flatMap((tracks) => Object.values(tracks).map((modes) => modes.ghost ?? 0));
-  return [4, 2].reduce((level, bit, i) => Math.max(level, all.filter((bits) => bits & bit).length >= 2 ? 2 - i : 0), 0);
+  return [4, 2].reduce((level, bit, i) => Math.max(level, all.some((bits) => bits & bit) ? 2 - i : 0), 0);
 }
 export const tookPart = (track: string): boolean => Object.values(book).some((tracks) => tracks[track]);
 export const allMedals = (): number => Object.values(book).reduce((sum, tracks) => sum + Object.values(tracks).reduce((n, modes) => n + Object.values(modes).reduce((k, bits) => k + [1, 2, 4].filter((b) => bits & b).length, 0), 0), 0);

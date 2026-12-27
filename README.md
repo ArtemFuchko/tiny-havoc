@@ -25,7 +25,7 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 | **Speedster** | 221.8 | 1 | Turbo, no attack | Oil lake over half of the road | The only one with a turbo: runs away, but any hit spins it |
 | **Pirate** | 224 | 3 | Cannonball | Broadside: seven balls ahead and to the sides | Strongest in a crowd |
 | **Cute** | 220.9 | 2 | Homing heart | Swaps left and right for the three nearest cars | Collects crates from further away |
-| **Rebel** | 224.1 | 2 | Three spikes | Harpoon: slows the target, drags itself forward | Lives off the car in front |
+| **Rebel** | 224.1 | 2 | Three spikes | Harpoon on a rope of 320 m: slows the target, pulls itself forward | Lives off the car in front |
 | **Military** | 218 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
 | **Drifter** | 224.6 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
 | **Nightrider** | 222.9 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
@@ -77,8 +77,8 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | --- | --- |
 | Race | The first at the finish |
 | Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves |
-| Ghost | Nobody else is there, so it is no win: beat the times. A see-through car drives the next one through the inside of the bends; it is faster at the start and has to be caught. Behind the last medal waits the own best drive |
-| Knockout | Every 10 seconds the last car blows up, the one that is left wins |
+| Ghost | Nobody else is there, so it is no win: beat the times. A see-through car drives one of them through the inside of the bends; it is faster at the start and has to be caught. From the first drive that is worth a medal it is the own best one |
+| Knockout | Every 10 seconds the last car blows up, the one that is left wins. The place counts only cars that are left, and gets red for the last one |
 
 **Rivals come after you.** Two rivals of every race are hunters, nobody knows which. They keep out of fights, take the free road and the inside of the bends and save their weapons for whoever leads. Right behind another car the air pulls along, for everybody: that is how one comes closer again.
 
@@ -92,7 +92,7 @@ The older maps are hidden and open only by their address: `?track=garage`, `?tra
 
 ## Rules of combat
 
-- A hit takes one piece of armor and more than half of the speed. The last piece makes the car spin for 1.5 seconds; after that the armor is whole again and the car cannot be hit for 2 seconds.
+- A hit takes one piece of armor and more than half of the speed. The last piece makes the car spin for 1.5 seconds, it slides on about 40 metres and loses its speed down to nothing; after that the armor is whole again and the car cannot be hit for 2 seconds.
 - Oil, the air strike and the ram spin a car at once.
 - The air strike drops three bombs, one after another. A yellow mark runs along the road in front of the leader and follows every turn; when it stops and becomes red, the bomb lands there in about a second. Steering alone rarely helps, braking in time does, and it costs the lead. A shield stops the whole strike.
 - Blue crates near the edge of the road give a shield: it blocks one attack and lasts 8 seconds.
@@ -187,6 +187,7 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | A hit | Red edges, and what the road is covered with lands on the glass: snow, oil, mud or ink. So do hard landings and driving on the edge |
 | Driving into an oil lake | Drops of oil that run down |
 | The car spins | The colours fade |
+| Charmed by Cute | Hearts all around the picture, the arrows of the buttons change sides |
 | The player spins a rival nearby | Time slows down for a moment, at most once in 3 seconds |
 | The player shoots | Time slows down little by little, almost stands still and comes back the same way, one second in all (one and a half for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
 | A swap | Violet flash and ripples |

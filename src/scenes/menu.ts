@@ -2,7 +2,7 @@ import { BUILDING } from '../builder/store';
 import { cupsOf, league } from '../career/cups';
 import { anyUnveiling } from '../career/hall';
 import { coins, rememberCar, rememberMap } from '../garage/profile';
-import { closeHall, isHall } from '../hall/room';
+import { isHall } from '../hall/room';
 import { endUnveiling } from '../hall/unveil';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
@@ -19,6 +19,7 @@ import { dress } from '../ui/skins/dress';
 import { logo, picture, tabToy } from '../ui/thumbs';
 import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
+import { loadShots } from '../weapons/looks';
 import { buildPickups } from '../weapons/pickups';
 import { dealtCar, dealtMap } from './deal';
 import { leaveHallTab, openHallTab } from './hallTab';
@@ -80,7 +81,7 @@ function waitForFiles(): void {
 export async function fetchTrack(plan: TrackPlan): Promise<void> {
   map = plan;
   if (openMap(map)) buildPickups();
-  await Promise.all([loadCar(spec()), loadAllCars(), mapReady()]);
+  await Promise.all([loadCar(spec()), loadAllCars(), mapReady(), loadShots()]);
 }
 
 /** Puts new cards on the shelf, the chosen one is always in sight. The shelf stays where it was while the tab is the same. */
@@ -106,7 +107,6 @@ function refresh(): void {
   if (tab !== 'home') leaveTownTab();
   if (tab === 'hall') return refreshHall();
   leaveHallTab();
-  closeHall();
   showTown(tab !== 'maps');
   if (tab === 'home') openTownTab(spec().name);
   else if (tab === 'cars' || tab === 'town') {
@@ -238,7 +238,6 @@ export function closeMenu(): void {
   stopTrying();
   leaveTownTab();
   leaveHallTab();
-  closeHall();
   stopLooking();
   showTown(false);
   closeShowroom();

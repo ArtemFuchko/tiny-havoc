@@ -17,6 +17,7 @@ export const COOLDOWN = 0.45; // seconds between two shots
 const SUPER_TIME = 35; // seconds to fill the meter for the leader
 const LAST_PLACE_BONUS = 0.4; // the last car fills it this much faster
 const TURBO_TIME = 1.5;
+const HARPOON = { reach: 170, pull: 1.8, more: 0.006 }; // metres at the usual pace, seconds, and more of them for every metre of rope
 const RAM_TIME = 3;
 const COMET = { long: 6.5, wide: 2.8, more: 0.9, shove: 20 }; // metres in front of the car and to its sides, seconds after a hit, m/s
 const THROW = 42; // sideways speed of a car caught by the plough, m/s
@@ -24,6 +25,8 @@ const CONFUSE_TIME = 2;
 const CORNER_TIME = 3; // seconds of clean cornering for one Drifter charge
 const SWAP_BAN = 100; // metres before the finish
 
+/** Its rope is long: whoever drives ahead alone is not safe from it. */
+export const harpoonRange = (): number => HARPOON.reach * pace.now;
 const gap = (from: Racer, to: Racer): number => to.progress - from.progress;
 const left = (car: Racer): number => (state.mode === 'race' ? RACE - car.progress : Infinity);
 
@@ -95,7 +98,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     return true;
   },
   harpoon(car) {
-    const target = nearestAhead(car, homingRange());
+    const target = nearestAhead(car, harpoonRange());
     if (!target) return false;
     shootHoming(car, 'harpoon', target, (caught, owner) => {
       if (caught.immune > 0 || caught.ram > 0 || blocks(caught)) return;
@@ -103,7 +106,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
       caught.turbo = 0;
       caught.jolt = 0.8;
       caught.immune = 0.7;
-      owner.pulled = 1.8;
+      owner.pulled = HARPOON.pull + gap(owner, caught) * HARPOON.more;
       owner.hits++;
     });
     sound('harpoon', car);
@@ -120,6 +123,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     for (const r of near) {
       if (r.ram > 0 || blocks(r)) continue;
       r.confused = CONFUSE_TIME;
+      if (r.isPlayer) state.news = 'Left and right are swapped!';
       sparkle(above(r, 1.6), '#ff5fa8');
     }
     sound('charm', car);
