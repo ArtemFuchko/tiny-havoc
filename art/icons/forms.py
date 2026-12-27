@@ -111,3 +111,33 @@ def spiky(at, r, spikes, body, tip, x=0.0, long=.42, bare=None):
             continue
         cyl('collar', o + d * r * .92, o + d * r * 1.06, r * .25, tip, seg=12, bevel=.02)
         cyl('spike', o + d * r * 1.02, o + d * r * (1 + long), r * .19, tip, r2=.012, seg=12, bevel=0)
+
+
+def curl(part, start, along, radius):
+    """Rolls everything of a flat sheet that lies behind the line through `start` up around a cylinder."""
+    along = V(along).normalized()
+    bm = bmesh.new()
+    bm.from_mesh(part.mesh)
+    for i in range(14):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=V(start) + along * i * .085, plane_no=along)
+    for v in bm.verts:
+        d = (v.co - V(start)).dot(along)
+        if d > 0:
+            a, r = d / radius, radius - v.co.z
+            v.co = v.co + along * (math.sin(a) * r - d) + V(0, 0, radius - math.cos(a) * r - v.co.z)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(part.mesh)
+    bm.free()
+
+
+def flat(name, outline, z0, z1, mat, curl_=None, m=None, **kw):
+    """Sheet cut along `outline`, curled at one corner and then turned by `m`. A second material is for its back."""
+    n = len(outline)
+    v = [(x, y, z) for z in (z0, z1) for x, y in outline]
+    f = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+    part = finish(name, kit._bm(v, f, [1] + [0] * (n + 1)), mat, **kw)
+    if curl_:
+        curl(part, *curl_)
+    if m is not None:
+        part.mesh.transform(m)
+    return part

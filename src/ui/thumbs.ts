@@ -6,8 +6,8 @@ const prizes = import.meta.glob<string>('../assets/prizes/*.webp', { query: '?ur
 const url = (name: string): string => pictures[`../assets/thumbs/${name}.webp`] ?? '';
 
 export const carThumb = (car: string): string => url(car.toLowerCase());
-/** What stands on a tab: the chosen car itself, or a toy. */
-export const tabToy = (tab: 'home' | 'maps' | 'style' | 'hall' | 'cars' | 'town', car: string): string => url(`tab_${tab === 'cars' ? car.toLowerCase() : tab === 'town' ? 'maps' : tab}`);
+/** What stands on a tab: the chosen car itself, in the hall cast in gold, or a toy. */
+export const tabToy = (tab: 'home' | 'maps' | 'style' | 'hall' | 'cars' | 'town', car: string): string => url(`tab_${tab === 'cars' ? car.toLowerCase() : tab === 'hall' ? `hall_${car.toLowerCase()}` : tab === 'town' ? 'maps' : tab}`);
 export const logo = (): string => url('logo');
 /** The picture of a whole world for its screen. */
 export const worldPicture = (id: string): string => url(`world_${id}`);

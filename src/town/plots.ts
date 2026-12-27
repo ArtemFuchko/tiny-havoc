@@ -5,7 +5,7 @@ import { fits, stepForward, suggest, tidy, type Ground, type Placed } from './pl
 import { THINGS, ownThings, thingOf, type Thing, type ThingId } from './things';
 
 // The eight plots of the town, one for every car: how far its garage and its land have come and what stands there. Pure data, nothing here changes a race.
-interface Plot { stage: number; things: Placed[]; land?: number; fence?: number; hits?: number; top?: boolean; bare?: boolean; levels?: boolean } // hits: of all races of this car; top: its weapon has been bought; bare: its weapon has been taken off the roof; levels: known since fences have levels
+interface Plot { stage: number; things: Placed[]; land?: number; fence?: number; hits?: number; top?: boolean; bare?: boolean; levels?: boolean; rules?: number } // hits: of all races of this car; top: its weapon has been bought; bare: its weapon has been taken off the roof; levels: known since fences have levels; rules: of the places, when its things were last put right
 interface Town { plots: Record<string, Plot>; stock: Record<string, number>; had: string[]; owed?: number } // stock: owned, but not standing anywhere; owed: stars that come back for old pieces of fence
 
 /** What is built for stars, one after another: the garage in three steps, then more land. */
@@ -60,19 +60,23 @@ function save(): void {
 /** Pieces of fence were things once and cost stars. */
 const OLD_FENCES: Record<string, number> = { whitefence: 20, woodfence: 20, t_fence: 60, t_gate: 180, xfence: 45, plankfence: 45 };
 
+/** Counts up when `places` gets other rules: things that stand wrong then go to the nearest right place, once. */
+const RULES = 1;
+
 function plotOf(car: string): Plot {
-  const plot = (town.plots[car] ??= { stage: 0, things: [], levels: true });
+  const plot = (town.plots[car] ??= { stage: 0, things: [], levels: true, rules: RULES });
+  if (plot.rules === RULES) return plot;
   if (!plot.levels) { // it comes from the time before that
     town.owed = (town.owed ?? 0) + plot.things.reduce((sum, { id }) => sum + (OLD_FENCES[id] ?? 0), 0);
     for (const [id, price] of Object.entries(OLD_FENCES)) {
       town.owed += price * stockOf(id);
       delete town.stock[id];
     }
-    const { things, left } = tidy({ stage: plot.stage, land: plot.land ?? 0, things: plot.things.filter(({ id }) => thingOf(id)).map((placed) => (placed.on === 'drive' ? { ...placed, on: undefined } : placed)) });
-    for (const id of left) town.stock[id] = stockOf(id) + 1;
-    Object.assign(plot, { things, levels: true });
+    for (const placed of plot.things) if (placed.on === 'drive') placed.on = undefined;
   }
-  return plot;
+  const { things, left } = tidy({ stage: plot.stage, land: plot.land ?? 0, things: plot.things.filter(({ id }) => thingOf(id)) });
+  for (const id of left) town.stock[id] = stockOf(id) + 1;
+  return Object.assign(plot, { things, levels: true, rules: RULES });
 }
 /** Pays the stars for the old pieces of fence, once, and tells how many. */
 export function fenceStars(): number {
@@ -121,7 +125,6 @@ export function receive(car: string, id: ThingId): boolean {
 }
 /** Whether every kind of thing that stars can buy has been owned at least once. */
 export const hasEverything = (): boolean => THINGS.every(({ id, shelf }) => shelf === 'event' || town.had.includes(id)) && SPECS.every(({ name }) => stageOf(name) === STAGES.length);
-export const haveBeen = (): number => THINGS.filter(({ id }) => town.had.includes(id)).length;
 
 /** Puts a thing down: from the stock, or for stars. Returns whether that was possible. */
 export function putNew(car: string, placed: Placed): boolean {
@@ -188,4 +191,3 @@ export function nutsOf(car: string): readonly { done: boolean; text: string }[] 
     { done: mine === own.length && fenceLevel(car) === FENCES.length, text: mine < own.length ? t('{n} of {all} things that only {car} has', { n: mine, all: own.length, car }) : t('Its great fence with a gate') },
   ];
 }
-export const nutCount = (car: string): number => nutsOf(car).filter(({ done }) => done).length;
