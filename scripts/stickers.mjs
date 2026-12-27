@@ -4,7 +4,8 @@ import { createServer } from 'vite';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 const { PACKS } = await server.ssrLoadModule('/src/garage/packs/index.ts');
-const all = Object.fromEntries(PACKS.flatMap(({ stickers }) => stickers.map(([id, , , parts]) => [id, parts])));
+const { GOLDEN } = await server.ssrLoadModule('/src/garage/packs/golden.ts');
+const all = Object.fromEntries([...PACKS, { stickers: GOLDEN }].flatMap(({ stickers }) => stickers.map(([id, , , parts]) => [id, parts])));
 writeFileSync(process.argv[2] ?? '/tmp/stickers.json', JSON.stringify(all));
 console.log(Object.keys(all).length, 'stickers');
 await server.close();

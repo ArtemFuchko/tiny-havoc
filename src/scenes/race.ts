@@ -25,12 +25,13 @@ import { setupHud, updateCountdown, updateHud } from '../ui/hud';
 import { clearTags, updateTags } from '../ui/tags';
 import { clearTips, updateTips } from '../ui/tips';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
+import { clearSecret, startSecret, updateSecret } from '../secret/scene';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
 import { countGains } from './gains';
 import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
-import { setGrid, stepRace } from './rules';
+import { createRacer, setGrid, stepRace } from './rules';
 import { dirtyGlass, raiseDust, smokeTyres, touchDown } from './traces';
 
 const models = new Map<Racer, CarModel>();
@@ -50,6 +51,7 @@ function animate(dt: number): void {
     raiseDust(racer, dt);
     if (racer.bump > 0) touchDown(racer);
   });
+  if (state.player) updateSecret(state.player, models.get(state.player), dt);
 }
 
 export function clearRace(): void {
@@ -59,6 +61,7 @@ export function clearRace(): void {
   }
   models.clear();
   clearGhost();
+  clearSecret();
   state.racers = [];
   state.player = null;
   clearFx();
@@ -81,6 +84,7 @@ export function startRace(selected: number): void {
   }
   startLessons(player);
   startGhost(player);
+  startSecret(player, models.get(player), () => createRacer(player.spec, 0, false));
   state.running = true;
   state.countdown = 3.2;
   document.body.classList.remove('finished');

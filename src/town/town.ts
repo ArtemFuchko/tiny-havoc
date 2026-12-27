@@ -158,6 +158,7 @@ export function showTown(on: boolean): void {
   if (on) void townReady();
   if (town.visible !== on || world.visible === on) setMood(on ? AIR : moodNow());
   town.visible = on;
+  if (on) town.add(paper); // the hall has borrowed it
   if (!on) sharpen([]); // a race needs the memory for itself
   else if (props && here) refine();
   world.visible = !on;

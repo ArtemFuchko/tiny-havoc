@@ -40,6 +40,7 @@ import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
 import { updateHall } from './hall/room';
+import { updateParade } from './secret/parade';
 import { updateSigns } from './scenes/signs';
 import { carryOn } from './scenes/townFingers';
 import { updateTown } from './town/town';
@@ -159,6 +160,7 @@ startLoop((dt, real) => {
   carryOn(dt);
   updateView(dt);
   updateHall(dt);
+  updateParade(dt, el('#gift').classList.contains('hidden') && !el('#overlay').classList.contains('hidden'), openMenu);
   updateSigns();
   updateRace(dt, real);
   render();

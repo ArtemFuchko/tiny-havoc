@@ -13,6 +13,10 @@
 @keyframes halo { to { opacity: .55; scale: 1.06; } }
 .pad.locked b { opacity: .75; }
 .pad em, .mode em { position: absolute; right: 0; top: 34%; padding: 2px 7px 3px; border: 3px solid var(--ink); border-radius: 9px; background: #ff4a2e; color: #fff; font-size: clamp(11px, 3.1vh, 16px); line-height: 1; rotate: 7deg; }
+.pad u, .mode u { position: absolute; left: 2%; top: 6%; display: block; width: clamp(26px, 9.4vh, 60px); text-decoration: none; rotate: -14deg; animation: peek 1.6s ease-in-out infinite alternate; pointer-events: none; }
+.mode u { left: -14%; top: -16%; width: 52%; }
+.pad u img, .mode u img { width: 100%; height: auto; margin: 0; }
+@keyframes peek { from { transform: scale(.94); } to { transform: scale(1.08); } }
 .lock { display: block; position: relative; width: clamp(26px, 8.4vh, 48px); height: clamp(20px, 6.4vh, 36px); margin-top: clamp(10px, 3vh, 18px); border: 4px solid var(--ink); border-radius: 7px; background: linear-gradient(#ffd75a, #e59a12); }
 .lock::before { content: ''; position: absolute; left: 18%; right: 18%; bottom: 100%; height: 62%; border: 5px solid var(--ink); border-bottom: 0; border-radius: 99px 99px 0 0; }
 .lock::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22%; height: 46%; translate: -50% -50%; border-radius: 4px; background: var(--ink); }

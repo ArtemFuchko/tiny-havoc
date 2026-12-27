@@ -44,6 +44,11 @@ export function lookAt(name: string, wanted: Sight, floor: number, jump = false)
   if (jump || !on) Object.assign(now, goal, { far: SIGHTS[wanted].far * (on ? 1 : 1.5) });
   on = true;
 }
+/** Something moves through the town and the camera goes with it. */
+export function glanceAt(x: number, z: number): void {
+  [sight, extra] = ['plot', { ...calm }];
+  Object.assign(goal, { x, z });
+}
 export const stopLooking = (): void => void (on = false);
 
 /** The player turns the picture with a finger. */

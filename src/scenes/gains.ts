@@ -5,6 +5,7 @@ import { unveilings } from '../career/hall';
 import { countWeek, eventNow } from '../career/week';
 import { TASK_COINS, countRace, type Deeds, type News } from '../career/tasks';
 import { worldOf } from '../career/worlds';
+import { caughtNow } from '../secret/scene';
 import { payCoins } from '../garage/profile';
 import { plan } from '../maps/track';
 import { countHits } from '../town/plots';
@@ -36,6 +37,7 @@ function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, prese
   if (gain?.risen || allDone || winBox) rows.push(line(iconImage('box'), [gain?.risen && 'New league', allDone && 'All tasks', winBox && '3 wins'].filter(Boolean).join(', ')));
   if (event) rows.unshift(line(iconImage('box'), `Event of the week: ${thingOf(eventNow().prize)?.name}!`));
   if (top) rows.unshift(line(iconImage('medal_target'), `${top} for your roof is on sale now!`));
+  if (caughtNow()) rows.unshift(line(iconImage('golden_penguin'), 'He rides with you now, and brings his sticker'));
   if (present) rows.push(line(iconImage('box'), 'A present for you'));
   return rows.length ? `<ul${rows.length + more > FEW ? ' class="many"' : ''}>${rows.join('')}</ul>` : '';
 }

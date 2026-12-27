@@ -1,4 +1,4 @@
-import { standings } from '../core/state';
+import { standings, state } from '../core/state';
 import { TRACK_LENGTH, plan as map, pointAt, routeCount, routeInfo } from '../maps/track';
 import { ghostSpot } from '../modes/ghost';
 import { GHOST_COLOUR } from '../modes/ghostLook';
@@ -129,6 +129,7 @@ export function drawMinimap(): void {
     const car = order[i] as (typeof order)[number];
     if (!car.isPlayer && !car.out) drawRival(c, ...plan.at(car.x, car.z), car.spec.color, numbers ? String(i + 1) : '');
   }
+  if (state.runner && state.elapsed > 0) drawRival(c, ...plan.at(state.runner.x, state.runner.z), '#ffd23a', '');
   const player = order.find((car) => car.isPlayer);
   if (player) drawPlayer(c, ...plan.at(player.x, player.z), player.heading);
 }

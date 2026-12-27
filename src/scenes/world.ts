@@ -6,6 +6,8 @@ import type { ModeId } from '../core/types';
 import { coins, rememberMap } from '../garage/profile';
 import type { TrackPlan } from '../maps/plan';
 import { MODES, modeOf } from '../modes/modes';
+import { isCaught, printsOn } from '../secret/finds';
+import { isHere, isNear } from '../secret/places';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 import { picture, tabToy, worldPicture } from '../ui/thumbs';
@@ -13,6 +15,8 @@ import { picture, tabToy, worldPicture } from '../ui/thumbs';
 // The world from above: five places along a road, three medals under each, four modes and the way into the race.
 /** Where the places stand on the picture of the world, in percent of its width and height. */
 const PLACES = [[20, 28], [46, 24], [23, 53], [49.5, 53], [79, 40]] as const;
+
+const KEY_TIME = 1300; // milliseconds to read why the race starts
 
 let world: World = WORLDS[0] as World;
 let track: TrackPlan = world.tracks[0] as TrackPlan;
@@ -27,11 +31,35 @@ function choose(next: TrackPlan, nextMode = mode): void {
   track = next;
   mode = modeOpen(track, nextMode) || isOfDay(track, nextMode) ? nextMode : 'race';
   rememberMap(track.name);
+  clearTimeout(going); // the player has chosen something else
   draw();
 }
 
 const open = (at: number): boolean => trackOpen(world, at) || trackOfDay().track === world.tracks[at];
 const medals = (name: string, which: ModeId): string => medalsOf(car, name, which).map((won, i) => iconImage(won ? `medal_${goalsOf(track, which, car)[i]?.icon ?? 'cup'}` : 'medal_none')).join('');
+
+/** Golden footprints where this car still has something to find, the penguin himself where it has caught him. */
+function golden(plan: TrackPlan, id?: ModeId): string {
+  if (isCaught(car, world.id)) return (id ? isHere(car, plan, id) : isNear(car, plan)) ? `<u>${iconImage('golden_penguin')}</u>` : '';
+  const tried = printsOn(car, plan);
+  return tried && !(id && tried.includes(id)) ? `<u>${iconImage('golden_print')}</u>` : '';
+}
+
+/** The race that opens a place or a mode: the first one on the way there that can be driven now. */
+function keyTo(at: number, id: ModeId): { plan: TrackPlan; id: ModeId } {
+  const plan = world.tracks[at] as TrackPlan;
+  if (!open(at)) return keyTo(at - 1, 'race');
+  const before = MODES[MODES.findIndex((m) => m.id === id) - 1];
+  return before && !modeOpen(plan, id) && !isOfDay(plan, id) ? keyTo(at, before.id) : { plan, id };
+}
+let going = 0;
+/** Whoever taps a lock wants to open it, so it leads straight into the race where its key can be won. */
+function openLock(at: number, id: ModeId, what: string): void {
+  const { plan, id: first } = keyTo(at, id);
+  choose(plan, first);
+  tell(`Win a medal here to open ${what}!`);
+  going = window.setTimeout(() => el('#go').click(), KEY_TIME);
+}
 
 function placeOf(plan: TrackPlan, at: number): HTMLElement {
   const [x, y] = PLACES[at] as readonly [number, number];
@@ -39,8 +67,8 @@ function placeOf(plan: TrackPlan, at: number): HTMLElement {
   place.className = `pad${plan === track ? ' active' : ''}${open(at) ? '' : ' locked'}`;
   place.style.cssText = `left:${x}%;top:${y}%`;
   place.setAttribute('aria-label', plan.name);
-  place.innerHTML = `<b>${plan.name}</b><span>${open(at) ? medals(plan.name, mode) : '<i class="lock"></i>'}</span>${trackOfDay().track === plan ? '<em>TODAY x2</em>' : ''}`;
-  place.onclick = () => (open(at) ? choose(plan) : tell(`Win a medal on ${world.tracks[at - 1]?.name ?? 'the track before'} first`));
+  place.innerHTML = `<b>${plan.name}</b><span>${open(at) ? medals(plan.name, mode) : '<i class="lock"></i>'}</span>${trackOfDay().track === plan ? '<em>TODAY x2</em>' : ''}${golden(plan)}`;
+  place.onclick = () => (open(at) ? choose(plan) : openLock(at, 'race', plan.name));
   return place;
 }
 
@@ -48,12 +76,8 @@ function modeButton(id: ModeId): HTMLElement {
   const button = document.createElement('button');
   const ready = modeOpen(track, id) || isOfDay(track, id);
   button.className = `mode ${id}${id === mode ? ' active' : ''}${ready ? '' : ' locked'}`;
-  button.innerHTML = `${iconImage(`mode_${id}`)}<b>${modeOf(id).name}</b>${isOfDay(track, id) ? '<em>x2</em>' : ''}`;
-  button.onclick = () => {
-    if (ready) return choose(track, id);
-    const before = MODES[MODES.findIndex((m) => m.id === id) - 1];
-    tell(`Win a medal in ${before?.name.toLowerCase()} on this track first`);
-  };
+  button.innerHTML = `${iconImage(`mode_${id}`)}<b>${modeOf(id).name}</b>${isOfDay(track, id) ? '<em>x2</em>' : ''}${golden(track, id)}`;
+  button.onclick = () => (ready ? choose(track, id) : openLock(world.tracks.indexOf(track), id, modeOf(id).name.toLowerCase()));
   return button;
 }
 
@@ -100,7 +124,10 @@ export function openWorld(spec: string, named?: TrackPlan): void {
 }
 /** It covers everything, so nothing behind it has to be drawn. */
 export const isWorldShown = (): boolean => !el('#world').classList.contains('hidden');
-export const closeWorld = (): void => el('#world').classList.add('hidden');
+export function closeWorld(): void {
+  clearTimeout(going);
+  el('#world').classList.add('hidden');
+}
 
 export function bindWorld(race: typeof onRace, back: () => void): void {
   onRace = race;

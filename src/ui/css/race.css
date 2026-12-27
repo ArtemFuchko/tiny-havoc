@@ -31,7 +31,7 @@
 .shields.shielded i { filter: drop-shadow(0 0 4px #7fd4ff) drop-shadow(0 0 2px #fff); }
 .speed b { font-size: 2.1em; color: var(--yellow); --stroke: .17em; -webkit-text-stroke-width: .17em; }
 
-#countdown { position: fixed; inset: 0; display: grid; place-items: center; padding-bottom: 32vh; pointer-events: none; font-size: clamp(64px, 24vh, 190px); color: var(--yellow); --stroke: .13em; }
+#countdown { position: fixed; inset: 0; display: grid; place-items: center; padding-bottom: 44vh; pointer-events: none; font-size: clamp(52px, 17.5vh, 150px); color: var(--yellow); --stroke: .13em; }
 #countdown b { display: grid; place-items: center; width: 1.5em; height: 1.59em; padding-bottom: .16em; background: var(--part-round) center / contain no-repeat; animation: jump .32s ease-out; }
 @keyframes jump { from { transform: scale(1.7); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } }
 

@@ -4,7 +4,7 @@ import type { Layer, Recipe } from './synth';
 export type SoundName =
   | 'plasma' | 'spikes' | 'tyre' | 'ball' | 'heart' | 'rocket' | 'harpoon' | 'mine' | 'mineset' | 'oil' | 'volley' | 'whirl' | 'charm' | 'ram' | 'raid' | 'whistle'
   | 'hit' | 'explosion' | 'bang' | 'spin' | 'block' | 'shield' | 'crate' | 'turbo' | 'swap' | 'super' | 'ready' | 'bounce' | 'land' | 'bump' | 'splash' | 'rip' | 'rumble'
-  | 'beep' | 'go' | 'alarm' | 'win' | 'finish' | 'arrive' | 'tap' | 'choose' | 'buy' | 'no' | 'put' | 'lap';
+  | 'beep' | 'go' | 'alarm' | 'win' | 'finish' | 'arrive' | 'tap' | 'choose' | 'buy' | 'no' | 'put' | 'lap' | 'squeak' | 'caught';
 
 const noise = (from: number, to: number, time: number, volume: number, more: Partial<Layer> = {}): Layer => ({ wave: 'noise', from, to, time, volume, ...more });
 const sine = (from: number, to: number, time: number, volume: number, more: Partial<Layer> = {}): Layer => ({ wave: 'sine', from, to, time, volume, ...more });
@@ -76,5 +76,7 @@ export const RECIPES: Record<SoundName, Recipe> = {
   choose: { volume: 0.3, layers: [sine(420, 380, 0.05, 0.8), sine(740, 700, 0.09, 0.7, { at: 0.04 }), noise(3500, 2500, 0.02, 0.3)] },
   buy: { volume: 0.5, layers: [noise(5200, 3000, 0.06, 0.5), ...bell(1760, 0.05, 0.25, 0.5), ...bell(2349, 0.13, 0.7, 0.6), ...[0.02, 0.07, 0.1].map((at) => sine(2600, 2500, 0.07, 0.25, { at, fm: [1.9, 0.9] }))] },
   no: { volume: 0.35, layers: [tone('square', 220, 200, 0.1, 0.5, { low: 1200, fade: 1 }), tone('square', 165, 150, 0.17, 0.5, { at: 0.11, low: 1000, fade: 1.6 })] },
+  squeak: { volume: 0.5, layers: [0, 0.16].flatMap((at) => [sine(620, 1180, 0.11, 0.9, { at, bend: 0.6, fm: [2, 0.7], fade: 2.5 }), tone('square', 610, 1150, 0.1, 0.16, { at, bend: 0.6, low: 2600 })]) },
+  caught: { volume: 0.65, echo: 0.07, layers: [...[C5, E5, G5, C6].flatMap((hz, i) => brass(hz, i * 0.09, i === 3 ? 0.7 : 0.14, 0.4)), ...[C6, E6, G6, 2093, 2637].flatMap((hz, i) => bell(hz, 0.3 + i * 0.07, 0.7, 0.4))] },
   put: { volume: 0.5, layers: [sine(210, 90, 0.1, 1, { bend: 2 }), noise(1300, 500, 0.07, 0.8, { width: 1.6 }), noise(2600, 2000, 0.03, 0.3, { at: 0.05 })] },
 };
