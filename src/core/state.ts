@@ -8,6 +8,7 @@ export const state = {
   elapsed: 0,
   player: null as Racer | null,
   racers: [] as Racer[],
+  runner: null as Racer | null, // drives ahead of the player without taking part: nobody can hit it, it has no place
   finishOrder: [] as Racer[],
   damageFlash: 0,
   mode: 'race' as ModeId,

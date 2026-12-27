@@ -2,7 +2,9 @@ import { buySticker, changeLook, coins, lookOf, ownedStickers, owns, type Look, 
 import { PACKS } from '../garage/packs';
 import { TIERS, stickerOf, stickerToy, type StickerId } from '../garage/stickers';
 import { sound } from '../audio/sounds';
+import { isCaught, letRide, rides } from '../secret/finds';
 import { el } from '../ui/dom';
+import { iconImage } from '../ui/skins/icons';
 import { offerFor, payButton, watchButton } from './offer';
 
 // The right half of the STYLE tab: packs, pictures, trying a sticker on and paying for it. The paint is on the shelf below the car.
@@ -85,10 +87,24 @@ function offer(car: string, refresh: () => void): void {
   (card.lastElementChild as HTMLElement).append(watchButton('WATCH', 'short', { sticker: id }, refresh, got), payButton(`BUY<i class="coin"></i>${price}`, 'short', coins() >= price, buy));
 }
 
+/** Whoever has caught the golden penguin can send him off the roof and call him back. */
+function riderSwitch(car: string, refresh: () => void): void {
+  const button = el('#rider');
+  button.classList.toggle('hidden', !isCaught(car));
+  button.classList.toggle('off', !rides(car, 'winter'));
+  button.innerHTML ||= iconImage('golden_penguin');
+  button.onclick = () => {
+    letRide(car, 'winter', !rides(car, 'winter'));
+    sound('put');
+    refresh();
+  };
+}
+
 let filled = '';
 /** Draws the packs and the pictures of the chosen one: what the player has comes first. The list stays where it was as long as the pack is the same. */
 export function fillStickers(car: string, refresh: () => void): void {
   packStrip(refresh);
+  riderSwitch(car, refresh);
   offer(car, refresh);
   const all = pack === MINE ? ownedStickers() : (PACKS.find(({ id }) => id === pack)?.stickers ?? []).map(([id]) => id);
   const ids = [...all.filter(owns), ...all.filter((id) => !owns(id))].filter((id) => stickerOf(id));

@@ -84,7 +84,9 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 **Ways to choose from.** On the winter tracks the road becomes two again and again, and nobody has to do a stunt: a loop, a spiral that takes cars from high up a wall upside down over the road, a frozen lake or river where tyres hardly grip, a bridge that crosses the main road and a tunnel below it. Both roads take the same time. The second one is for getting away from the crowd, and on loops, spirals and jumps a charge and a shield wait for whoever comes first. Bots choose too.
 
-**Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car. `?all` in the address opens everything, for testing.
+**Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car; a tap on a lock leads straight into the race where its key can be won. `?all` in the address opens everything, for testing.
+
+**A secret.** Somebody golden lives in the winter world. Whoever sees his footprints at the start is close, the rest is for the players to find. What he leaves behind (a passenger for the roof, a sticker, golden paint) is saved in the browser.
 
 **Every day** one track with one mode brings double stars (it is open even if it was not before), and the first race of every car does too.
 
@@ -233,6 +235,7 @@ src/
   garage/    coins, saved looks, stickers
   career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
   hall/      the hall of triumph: its room, statues and how a new one is unveiled
+  secret/    the golden penguin of the winter world
   town/      the town of garages: its streets, plots, land, things and where they may stand, camera
   builder/   the player's own desk: cells, things, a drawn line becomes a track
   maps/      track data (`plans/`), road building, one folder of surroundings per map

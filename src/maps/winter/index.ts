@@ -89,7 +89,7 @@ export async function buildWinter(): Promise<void> {
     rib: ground('w_candy', { roughness: 0.3, relief: 0, shine: 0.5 }),
     bulbs: BULBS,
   });
-  const props = await loadProps(['xmas', 'cabins', 'winter', ...(plan.jumps.some(({ gift }) => gift) ? ['bigpresent' as const] : [])]);
+  const props = await loadProps(['xmas', 'cabins', 'winter', 'penguin', ...(plan.jumps.some(({ gift }) => gift) ? ['bigpresent' as const] : [])]);
   if (plan !== here) return;
   buildPresent(props, BULBS);
   buildRows(props, ROWS);

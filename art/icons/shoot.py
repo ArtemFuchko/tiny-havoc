@@ -6,6 +6,7 @@ import os
 import sys
 
 import tabs  # noqa: F401  (finds the other folders and loads bpy)
+from golden import GOLDEN
 from medals import MEDALS
 from prizes import PRIZES
 from skills import SKILLS
@@ -25,9 +26,9 @@ BIG, LINE = 416, 17  # the photograph and the ink line on it
 SAMPLES = 40
 LARGE = {'box': 480, 'boxopen': 480}  # they fill the screen when a present is opened
 INK = (34, 28, 38)
-TOYS = {**tabs.TOYS, **SKILLS, **SUPERS, **PRIZES, **MEDALS}
+TOYS = {**tabs.TOYS, **SKILLS, **SUPERS, **PRIZES, **MEDALS, **GOLDEN}
 ASIDE = (10, 2.4, 3.2)  # where the camera stands for the buttons
-EYES = {'nut': (10, 3.2, 7.4), 'nut_none': (10, 3.2, 7.4), **{f'medal_{k}': (10, .5, 1.4) for k in ('cup', 'target', 'crate', 'clock', 'none')}, 'mode_hunt': (10, .8, 1.2), 'mode_ghost': (10, .8, 1.2), 'mode_race': (10, 1.2, 1.4),
+EYES = {'golden_penguin': (10, -2.2, 1.6), 'golden_print': (10, -1.6, 2.4), 'nut': (10, 3.2, 7.4), 'nut_none': (10, 3.2, 7.4), **{f'medal_{k}': (10, .5, 1.4) for k in ('cup', 'target', 'crate', 'clock', 'none')}, 'mode_hunt': (10, .8, 1.2), 'mode_ghost': (10, .8, 1.2), 'mode_race': (10, 1.2, 1.4),
         **{f'cup{i}': (10, 1.3, 2.8) for i in range(7)}, 'box': (10, 3.4, 4.4), 'boxopen': (10, 3.0, 5.2), 'land': (10, 3.4, 5.4), 'home': (10, 3.6, 3.4), 'maps': (9, 1.2, 7.2), 'style': (10, .8, 4.2), 'hall': (10, 1.6, 3.6)}
 
 

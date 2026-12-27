@@ -6,11 +6,14 @@ import { isLoaded, loadCar } from '../vehicles/library';
 import { animateParts, createModel, type CarModel } from '../vehicles/model';
 import { lookOf, type Look, type Spot } from '../garage/profile';
 import type { CarSpec } from '../vehicles/specs';
+import type { Figure } from '../secret/figure';
+import { giveRide, sitsOn } from '../secret/rider';
 import { isTown, parkingOf } from '../town/town';
 import { isLooking } from '../town/view';
 
 const SPOT = 26; // metres after the start line, so the arch stands in the background
 let model: CarModel | null = null;
+let rider: Figure | null = null;
 let wanted: CarSpec | null = null;
 let angle = 0;
 let view = 0.75;
@@ -19,6 +22,8 @@ let focus: Spot | null = null;
 export function closeShowroom(): void {
   wanted = null;
   if (!model) return;
+  rider?.dispose();
+  rider = null;
   scene.remove(model.root);
   model.dispose();
   model = null;
@@ -40,11 +45,14 @@ export function showCar(spec: CarSpec, spot: Spot | null = null, look: Look = lo
   model.exhaust.set(0);
   scene.add(model.root);
   aimSun(p.x, p.z, p.y);
+  const shown = model;
+  if (sitsOn(spec.name)) giveRide(spec.name, shown.body, () => model === shown, (figure) => (rider = figure));
 }
 
 export function updateShowroom(dt: number): void {
   if (!model) return;
   angle += dt * 0.35;
+  rider?.update(dt);
   animateParts(model, 6, Math.sin(angle * 3) * 0.06, 0, dt); // a light breeze
   // Turns to the part that is being decorated, otherwise swings around the car. 0 is right in front of it.
   const aim = focus === 'hood' ? 0.45 : focus === 'doors' ? 1.35 : 0.75 + Math.sin(angle) * 0.9;

@@ -241,6 +241,7 @@ test('style and the hall of triumph', async ({ page }, info) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-medals')) return;
     localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3 }));
+    localStorage.setItem('tiny-havoc-golden', JSON.stringify({ winter: { caught: ['Tank'] } }));
     localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Tank: { 'First Snow': { race: 7, hunt: 3 } } }));
   });
   await page.goto('/?car=tank&map=first');
@@ -249,6 +250,8 @@ test('style and the hall of triumph', async ({ page }, info) => {
   await expect(page.locator('#wardrobe')).toBeVisible();
   await page.locator('#options .option').nth(3).click();
   await expect(page.locator('#options .option').nth(3)).toHaveClass(/active/);
+  await page.locator('#rider').click(); // the golden penguin leaves the roof
+  await expect(page.locator('#rider')).toHaveClass(/off/);
   await expect(page.locator('[data-tab=hall]')).toHaveClass(/waiting/);
   await page.locator('[data-tab=hall]').click();
   await expect(page.locator('#info .statue')).toHaveText('Wooden statue');

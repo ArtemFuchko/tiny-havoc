@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { reflections } from '../core/renderer';
+import { GOLD_PAINT } from '../garage/profile';
 import { stickerImage, type StickerId } from '../garage/stickers';
 import { contactTexture, glowTexture } from '../maps/textures';
 import type { CarKit } from './library';
@@ -17,18 +18,24 @@ const REPAINT = `
   diffuseColor.rgb = mix(diffuseColor.rgb, fresh, paintMask);
 }`;
 
+/** Where the paint is, there is polished metal: hardly rough, and the sky is seen in it. */
+const METAL = { '#include <roughnessmap_fragment>': 'roughnessFactor = mix(roughnessFactor, 0.17, texture2D(roughnessMap, vRoughnessMapUv).r);', '#include <metalnessmap_fragment>': 'metalnessFactor = mix(metalnessFactor, 0.82, texture2D(roughnessMap, vRoughnessMapUv).r);' };
+
 /** The painted skin of a car. `paint` replaces the factory colour. */
 export function carPaint(kit: CarKit, factory: string, paint?: string): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({
     map: kit.color, roughnessMap: kit.data, metalnessMap: kit.data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.55,
   });
   if (!paint) return material;
+  const metal = paint === GOLD_PAINT;
+  if (metal) material.envMapIntensity = 1.15;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.oldPaint = { value: new THREE.Color(factory) };
     shader.uniforms.newPaint = { value: new THREE.Color(paint) };
     shader.fragmentShader = `uniform vec3 oldPaint;\nuniform vec3 newPaint;\n${shader.fragmentShader.replace('#include <map_fragment>', REPAINT)}`;
+    if (metal) for (const [chunk, more] of Object.entries(METAL)) shader.fragmentShader = shader.fragmentShader.replace(chunk, `${chunk}\n${more}`);
   };
-  material.customProgramCacheKey = () => 'repaint';
+  material.customProgramCacheKey = () => (metal ? 'gilded' : 'repaint');
   return material;
 }
 

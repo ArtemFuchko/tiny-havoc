@@ -2,6 +2,8 @@ import { STEPS, anyUnveiling, markSeen, stepOf, unveilings, wayOn } from '../car
 import { WORLDS, medalsOfCar, worldOpen, type World } from '../career/worlds';
 import { sound } from '../audio/sounds';
 import { closeHall, isHall, showHall, showNew } from '../hall/room';
+import { allCaught } from '../secret/finds';
+import { askForParade } from '../secret/parade';
 import { el } from '../ui/dom';
 import { option } from '../ui/option';
 import { iconImage } from '../ui/skins/icons';
@@ -59,6 +61,17 @@ function unveilNext(car: string): void {
   if (!started) next = window.setTimeout(() => unveilNext(car), 400); // its files are still on their way
 }
 
+/** Beats the golden drum: all penguins march through the town. */
+function paradeCard(): HTMLElement {
+  const button = option('Parade', false, '#ffb52a', () => {
+    sound('caught');
+    askForParade();
+    el('[data-tab=town]').click();
+  });
+  button.innerHTML = `${iconImage('golden_penguin')}<b>PARADE</b>`;
+  return button;
+}
+
 /** Opens the tab or draws it for another car; returns the rooms for the shelf. `onPick` changes the chosen car. */
 export function openHallTab(car: string, onPick: (car: string) => void, refresh: () => void): HTMLElement[] {
   pick = onPick;
@@ -66,8 +79,8 @@ export function openHallTab(car: string, onPick: (car: string) => void, refresh:
   drawCard(car);
   void showHall(room, car).then(() => unveilNext(car));
   const open = WORLDS.filter(worldOpen);
-  if (open.length < 2) return [];
-  return open.map((world) => {
+  const drum = allCaught(room.id) ? [paradeCard()] : [];
+  return [...(open.length < 2 ? [] : open).map((world) => {
     const button = option(world.name, world === room, world.id === 'winter' ? '#4a7de0' : '#e0a14a', () => {
       if (world !== room) sound('choose');
       room = world;
@@ -76,7 +89,7 @@ export function openHallTab(car: string, onPick: (car: string) => void, refresh:
     });
     button.innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${world.name.toUpperCase()}</b>`;
     return button;
-  });
+  }), ...drum];
 }
 
 export function leaveHallTab(): void {

@@ -10,3 +10,5 @@ export const SPOTS: readonly Spot[] = [FRONT, ...SIDES, ...BACK, LAST];
 export const PLINTH = 0.82; // its height
 /** Where the player's own car stops when it has pulled off a cloth. */
 export const GUEST: Spot = { x: 5.6, y: FLOOR, z: 5.6, turn: 205 };
+/** The golden drum calls all penguins to a parade. */
+export const DRUM: Spot = { x: 5.4, y: FLOOR, z: -4.6, turn: 20 };

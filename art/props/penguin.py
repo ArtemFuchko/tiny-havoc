@@ -5,14 +5,14 @@ PICTURE, SHARP = 1024, True
 
 
 def coat(name, color, light, **kw):
-    return surface(name, color, **{**dict(rough=.24, metal=.35, edge=.7, edge_color=light, wear=0, scratch=.06, dirt=0, tone=.14, shadow='#a0520a', wheel=True, ink=.05), **kw})
+    return surface(name, color, **{**dict(rough=.24, metal=.35, edge=.7, edge_color=light, wear=0, scratch=.06, dirt=0, tone=.14, shadow='#b8620a', wheel=True, ink=.05), **kw})
 
 
 def body():
     o = spot('penguin')
     k = dict(node='penguin')
     up = dict(origin=o, axis=(0, 0, 1), seg=44, sharp=70, **k)
-    gold_, pale = coat('penguin_gold', '#f79a10', '#ffe27a'), coat('penguin_belly', '#fff0b8', '#ffffff', metal=.1, shadow='#d08a2a')
+    gold_, pale = coat('penguin_gold', '#ffb814', '#fff3a8'), coat('penguin_belly', '#fff0b8', '#ffffff', metal=.1, shadow='#d08a2a')
     orange = coat('penguin_beak', '#ff7a14', '#ffd08a', metal=0)
     red = velvet_red()
     lathe('body', [(.10, .0001), (.10, .50), (.22, .78), (.50, .96), (.90, 1.0), (1.30, .88), (1.60, .72), (1.80, .68), (2.05, .69), (2.28, .60), (2.46, .40), (2.56, .16), (2.58, .0001)], gold_, squash=lambda t: 1 - .05 * math.cos(t) ** 2, **up)
@@ -52,7 +52,7 @@ def bead(center, r, n=8, rows=5):
 def wing():
     """Hangs down from the shoulder, its outer side looks along +y."""
     o = spot('penguin_wing', 2.0)
-    gold_ = coat('penguin_gold', '#f79a10', '#ffe27a')
+    gold_ = coat('penguin_gold', '#ffb814', '#fff3a8')
     rings = []
     for z, w, t in ((.08, .10, .06), (0, .26, .10), (-.25, .34, .12), (-.55, .34, .11), (-.82, .26, .08), (-1.0, .12, .05), (-1.06, .02, .02)):
         rings.append([o + V(math.cos(a) * w - .06 * z, math.sin(a) * t - .02 + .10 * z * z, z) for a in (math.tau * i / 18 for i in range(18))])

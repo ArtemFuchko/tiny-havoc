@@ -7,6 +7,7 @@ import type { DriveInput, Racer } from '../core/types';
 import { resetAvalanche, updateAvalanche } from '../modes/avalanche';
 import { judge, startJudging } from '../modes/referee';
 import { TRACK_LENGTH, WALL, headingAt, indexAt, plan, pointAt, routeInfo } from '../maps/track';
+import { runAhead } from '../secret/runner';
 import { collide, drive } from '../vehicles/physics';
 import { updateDraft } from '../vehicles/slipstream';
 import { SPECS, speedOf, type CarSpec } from '../vehicles/specs';
@@ -20,7 +21,7 @@ import { clearStrikes, updateStrikes } from '../weapons/strike';
 const GRID_LANES = [-2.6, 2.6, -7.8, 7.8] as const;
 const BOT_SPREAD = 0.012;
 
-function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
+export function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Racer {
   const lane = GRID_LANES[slot % 4] ?? 0;
   const progress = -5 - Math.floor(slot / 4) * 9;
   const p = pointAt(progress);
@@ -87,10 +88,11 @@ export function stepRace(dt: number, readPlayer: () => DriveInput): void {
   standings().forEach((car, place) => updateAbilities(car, place, dt));
   for (const car of state.racers) {
     if (car.out) continue;
-    updateDraft(car, state.racers, dt);
+    updateDraft(car, car.isPlayer && state.runner ? [...state.racers, state.runner] : state.racers, dt);
     drive(car, car.isPlayer && !car.finished ? readPlayer() : steerRival(car, dt), dt);
     if (!car.isPlayer && !car.finished) useButtons(car, dt);
   }
+  if (state.runner) runAhead(state.runner, dt);
   collide(state.racers.filter((car) => !car.out), dt, ramContact);
   updateShots(dt);
   updateStrikes(dt);

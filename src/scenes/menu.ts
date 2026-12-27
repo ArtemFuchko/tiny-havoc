@@ -11,6 +11,7 @@ import { frontOf } from '../town/places';
 import { landOf } from '../town/plots';
 import { FLOOR, showTown, townReady, visit } from '../town/town';
 import { isLooking, lookAt, pointed, stopLooking, turnView } from '../town/view';
+import { isParade, skipParade } from '../secret/parade';
 import { el } from '../ui/dom';
 import { bindGestures } from '../ui/gestures';
 import { carCard, mapCard } from '../ui/infoCard';
@@ -191,7 +192,7 @@ export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof 
       onPlot.up();
       refresh();
     },
-    tap: (x, y) => (home() ? onPlot.tap() : isHall() ? endUnveiling() : tapTown(x, y)),
+    tap: (x, y) => (home() ? onPlot.tap() : isHall() ? endUnveiling() : isParade() ? skipParade() : tapTown(x, y)),
     cancel: () => undefined,
     view: (dx, dy, closer) => !isHall() && turnView(dx, dy, closer),
   });
@@ -225,7 +226,7 @@ export function openMenu(): void {
 }
 
 /** Goes to a place of the menu: the plot of the car that has just raced, or its statue. */
-export function openPlace(place: 'home' | 'hall'): void {
+export function openPlace(place: 'home' | 'hall' | 'town'): void {
   tab = place;
   refresh();
 }

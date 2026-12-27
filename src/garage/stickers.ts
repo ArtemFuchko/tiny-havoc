@@ -1,4 +1,5 @@
 import { PACKS, type Tier } from './packs';
+import { GOLDEN } from './packs/golden';
 import { draw, type Part } from './pen';
 
 export type StickerId = string;
@@ -13,7 +14,7 @@ export const TIERS: Record<Tier, { name: string; price: number; color: string }>
   4: { name: 'Legendary', price: 4000, color: '#ffc02e' },
 };
 
-const all = new Map<StickerId, Sticker>(PACKS.flatMap((pack) => pack.stickers.map(([id, name, tier, parts]) => [id, { id, name, tier, price: TIERS[tier].price, pack: pack.id, parts }] as const)));
+const all = new Map<StickerId, Sticker>([...PACKS, { id: 'golden', stickers: GOLDEN }].flatMap((pack) => pack.stickers.map(([id, name, tier, parts]) => [id, { id, name, tier, price: TIERS[tier].price, pack: pack.id, parts }] as const)));
 export const stickerOf = (id: StickerId): Sticker | undefined => all.get(id);
 
 /** Rivals decorate their cars too, mostly with stickers of their own pack. */

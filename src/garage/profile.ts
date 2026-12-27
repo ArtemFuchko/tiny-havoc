@@ -9,6 +9,9 @@ interface Profile { layout: Layout; coins: number; owned: StickerId[]; looks: Re
 
 export const PAINTS = ['#dc1c17', '#ff7a10', '#ffc107', '#7cc51e', '#13884a', '#12a7b8', '#1257e6', '#6a1fd0', '#f73fa2', '#f2f0ea', '#8a8f9c', '#25242b'] as const;
 
+/** Polished metal instead of paint, for whoever has caught all golden penguins of a world. */
+export const GOLD_PAINT = '#ffc21f';
+
 const KEY = 'tiny-havoc';
 const PRIZES = [120, 90, 70, 55, 45, 35, 30, 25] as const;
 const HIT_BONUS = 5;
