@@ -1,6 +1,10 @@
 """Large things of the car repair shop out of doors: the workshop, a look-out on tyres, the finish of two wrenches, a pipe. +x is the front."""
-from garagekit import *
-from thingkit import dockwood
+import paint
+from thingkit import *
+from ironkit import again, iron, patch, tyre_pile
+
+PICTURE = 2048
+paint.LINES = .07
 
 
 def gable(o, x0, x1, half, z, rise, node, mat, board, along='x', over=.45):
@@ -70,9 +74,9 @@ def workshop():
     for z in (.42, .74, 1.06):
         box('drawer', (.06, .92, .24), o + V(3.92, -2.7, z), red, bevel=.02, **k)
         box('handle', (.06, .4, .06), o + V(3.97, -2.7, z + .02), steel('own_steel2', '#c8ccd8', rust=.05, wear=.1), bevel=.015, **k)
-    tyre(o + V(3.3, 3.2, 0), 'workshop', r=.62, stack=4)
-    tyre(o + V(2.6, 4.2, 0), 'workshop', r=.58, stack=2)
-    tyre(o + V(3.35, -3.75, .62), 'workshop', r=.62, lean=(.9, -.3, .12))
+    tyre_pile(o, [(3.4, 3.2, 4), (2.6, 4.3, 2)], 'workshop', .62, .42)
+    tread_tyre(o + V(3.35, -3.75, .60), 'workshop', r=.62, h=.40, axis=(.93, -.2, .2), rim='#e8a42a', plain=True)
+    patch(o + V(2.80, 2.95, 1.9), (.9, .62), (1, 0, 0), iron('shop_iron', '#3f8f8a', .5), turn=6, thick=.06, node='workshop')
     for i, (x, y) in enumerate(((3.4, 1.9), (-1.5, 3.9), (1.4, -4.0), (3.3, -1.8))):
         tuft(o + V(x, y, 0), 'workshop', .45, i)
 
@@ -87,11 +91,9 @@ def lookout():
     """A little house on a tower of tyres."""
     o = spot('lookout')
     wood = dockwood()
-    red = surface('r_roof', '#d0302a', rough=.6, edge=.7, edge_color='#ffb8a8', wear=0, tone=.18, scratch=.15, dirt=.15)
+    red = enamel('r_roof', '#d0302a', '#ffb8a8')
     warnblock(o, (2.9, 2.9, .9), 'lookout')
-    tyre(o + V(0, 0, .85), 'lookout', r=1.12, stack=0)
-    for i in range(6):
-        ring('tyre', o + V(.06 * math.sin(i * 2.4), .06 * math.cos(i * 1.7), 1.18 + i * .58), (0, 0, 1), .80, .36, rubber('tyre', '#2e2c36'), seg=26, sides=12, node='lookout')
+    tyre_pile(o + V(0, 0, .88), [(0, 0, 6)], 'lookout', 1.16, .56, n=12)
     k = dict(node='lookout')
     for i in range(5):
         box('floor', (.60, 3.0, .18), o + V(-1.2 + i * .60, 0, 4.55), wood, bevel=.03, **k)
@@ -103,6 +105,11 @@ def lookout():
             box('rail', (2.8, .13, .28), o + V(0, s * 1.36, z), wood, bevel=.03, **k)
             box('rail', (.13, 2.8, .28), o + V(s * 1.36, 0, z), wood, bevel=.03, **k)
     lathe('roof', [(6.85, .0001), (6.85, 2.35), (7.02, 2.30), (8.15, .20), (8.25, .0001)], red, origin=o, axis=(0, 0, 1), seg=8, sharp=20, **k)
+    for i in range(8):
+        t = math.tau * i / 8
+        beam('rib', o + V(math.cos(t) * 2.34, math.sin(t) * 2.34, 7.02), o + V(math.cos(t) * .2, math.sin(t) * .2, 8.20), .15, .10, bright(), bevel=.02, **k)
+    patch(o + V(1.43, .1, 5.18), (1.5, .62), (1, 0, 0), hazard('shop_hazard', wide=.62), turn=3, thick=.07, **k)
+    bolts('bolt', [(o + V(1.43, y, z), (1, 0, 0)) for y in (-1.2, 1.2) for z in (4.95, 5.4)], .06, bolt_mat(), node='lookout')
     ball('knob', o + V(0, 0, 8.3), .16, wood, seg=(12, 8), **k)
     tube('arm', [o + V(1.3, 1.3, 5.9), o + V(1.9, 1.9, 5.9), o + V(1.9, 1.9, 5.5)], .05, steel('own_steel', '#6f6c7a', rust=.25, wear=.4), corner=.12, sides=7, **k)
     glow_ball(o + V(1.9, 1.9, 5.2), .26, '#fff0a0', 'lookout', rim='#ffae2e')
@@ -137,8 +144,7 @@ def yarch():
     silver = steel('wrench', '#b9c0d2', rust=.08, wear=.2, edge=.9, tone=.16)
     for s in (-1, 1):
         warnblock(o + V(0, s * 4.2, 0), (1.9, 1.9, .9), 'yarch')
-        for i in range(3):
-            ring('tyre', o + V(0, s * 4.2, 1.10 + i * .42), (0, 0, 1), .62, .27, rubber('tyre', '#2e2c36'), seg=22, sides=10, node='yarch')
+        tyre_pile(o + V(0, s * 4.2, .90), [(0, 0, 3)], 'yarch', .90, .44)
         wrench(o + V(0, s * 4.15, 2.4), o + V(0, s * 2.95, 5.3), 1.15, silver, 'yarch')
         tuft(o + V(.4, s * 5.3, 0), 'yarch', .4, s)
     stripe = surface('beam_stripes', '#e22a22', rough=.45, edge=.8, edge_color='#ffc0b0', wear=.2, wear_metal=0, tone=.14, scratch=.35, dirt=.15, wheel=True,
@@ -157,11 +163,12 @@ def bigpipe():
     lathe('band', [(2.4, 1.50), (2.4, 1.60), (4.3, 1.60), (4.3, 1.50)], silver, origin=c, axis=(0, 1, 0), seg=30, sharp=35, node='bigpipe')
     for y in (2.4, 4.3):
         lathe('ring', [(y - .14, 1.5), (y - .14, 1.70), (y + .14, 1.70), (y + .14, 1.5)], silver, origin=c, axis=(0, 1, 0), seg=30, sharp=35, node='bigpipe')
+        bolts('bolt', [(c + V(math.cos(t) * 1.70, y, math.sin(t) * 1.70), (math.cos(t), 0, math.sin(t))) for t in (math.tau * i / 14 for i in range(14))], .07, bolt_mat(), node='bigpipe')
     for y in (-2.2, 2.2):
         for s in (-1, 1):
-            warnblock(o + V(s * 1.25, y, 0), (1.3, 1.5, 1.0), 'bigpipe')
-    tyre(o + V(2.4, -2.6, 0), 'bigpipe', r=.6, stack=3)
-    tuft(o + V(2.0, .4, 0), 'bigpipe', .5, 2)
+            warnblock(o + V(s * 1.46, y, 0), (1.3, 1.5, 1.0), 'bigpipe')
+    tyre_pile(o, [(2.30, -.74, 3), (2.34, .74, 1)], 'bigpipe', .70, .44)
+    tuft(o + V(2.3, 2.3, 0), 'bigpipe', .5, 2)
 
 
 def build():

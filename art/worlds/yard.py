@@ -4,7 +4,8 @@ from land import *
 import towngreen
 import yardbig
 import yardjunk
-from garagekit import haze_warning, tyre
+from garagekit import haze_warning
+from ironkit import tread_tyre
 from thingkit import dockwood
 from yardbig import tinroof
 
@@ -39,13 +40,15 @@ lay_road(surface('road_tar', '#6d6876', rough=.8, edge=0, wear=0, scratch=.4, di
 stone, sand = surface('pad_stone', '#8c8590', rough=.9, edge=.8, edge_color='#e8e4ee', wear=0, tone=.24, scratch=.2, dirt=.3), surface('pad_sand', '#e2b46e', rough=.95, edge=0, wear=0, scratch=0, dirt=0, tone=.08, wheel=True,
                                                                                                                                  custom=lambda g, b: g.mix(g.mul(g.smooth(.5, .62, g.noise(.35, 4)), .6), b, '#c8954e'))
 centers = [lay_pad(c, r, stone, sand, red, white) for c, r in zip(PADS, SIZE)]
-rubber_ = surface('tyre', '#2e2c36', rough=.9)
 tin = tinroof('world_tin')
 
 
 def loop(o, R, wide, turn=0, shift=0.0):
-    paints = (rubber_, rubber_, red, rubber_, rubber_, white)
-    small_loop(o, R, wide, turn, shift, tin, rim, lambda p, i: ring('tyre', p, (p - (o + V(0, 0, R + .5))).normalized(), .30, .15, paints[i % 6], seg=14, sides=8))
+    def tyre_at(p, i):
+        out = (p - (o + V(0, 0, R + .5))).normalized()
+        color, light_ = {2: ('#d5332a', '#ffb4a4'), 5: ('#efe9de', '#ffffff')}.get(i % 6, ('#322e36', '#8f8894'))
+        tread_tyre(p - out * .14, 'body', r=.45, h=.28, axis=out, plain=True, color=color, light=light_)
+    small_loop(o, R, wide, turn, shift, tin, rim, tyre_at)
 
 
 # Tyre Alley: an old truck to jump from between heaps of tyres.
@@ -83,13 +86,16 @@ for s in (-1, 1):
 
 HOUSES = (('workshop', 33, 9, 1.0, 14), ('oldtruck', 60, 9, 1.05, -30), ('lookout', 68.5, 14, .95, 0), ('workshop', 7.5, 17, 1.0, 20), ('workshop', 90, 13, 1.05, -16), ('workshop', 33.5, 30.5, .7, 8), ('workshop', 6.5, 68, 1.05, 24), ('bigpipe', 37, 77, 1.05, 74),
           ('workshop', 63, 78, 1.05, -14), ('workshop', 94, 71, 1.05, -20), ('oldtruck', 13, 88, 1.05, 30), ('lookout', 80, 80, .95, 0), ('workshop', 50, 91, 1.0, 4), ('bigpipe', 78, 7, .9, 90), ('workshop', 47, 5, .9, 4), ('oldtruck', 20, 5, .95, 10))
-SMALL = (('tyreheap', 58, 31, .8, 0), ('toolboxes', 69, 28, .9, 10), ('tyreheap', 6, 50, .9, 0), ('yardblock', 37, 60.5, .9, 0), ('tyreheap', 64, 45, .8, 0), ('woodcrates', 64, 67, 1, 10), ('toolboxes', 71, 20, 1, 10), ('woodcrates', 90, 58, 1.1, -16), ('yardblock', 38, 44.5, 1.0, 40), ('plankfence', 31, 81, 1.2, 80),
+SMALL = (('tyreheap', 58, 31, .8, 180), ('toolboxes', 69, 28, .9, 10), ('tyreheap', 6, 50, .9, 180), ('yardblock', 37, 60.5, .9, 0), ('tyreheap', 64, 45, .8, 0), ('woodcrates', 64, 67, 1, 10), ('toolboxes', 71, 20, 1, 10), ('woodcrates', 90, 58, 1.1, -16), ('yardblock', 38, 44.5, 1.0, 40), ('plankfence', 31, 81, 1.2, 80),
          ('plankfence', 57, 84, 1.2, 100), ('plankfence', 10.5, 76, 1.2, 88), ('tyreheap', 30, 45, .7, 0), ('plankfence', 57, 17, 1.1, 90), ('plankfence', 84, 24, 1.2, 80), ('tyreheap', 74, 70, 1, 20), ('plankfence', 26, 15, 1.2, 96), ('plankfence', 88, 86, 1.2, 84))
 for name, px, py, s, t in HOUSES + SMALL:
     p = at(px, py)
     p.z = hill(p.x, p.y) - .1
     stock.put(name, p, s, t)
 scatter_trees(stock, [at(px, py) for _, px, py, _, _ in HOUSES] + [at(px, py) for _, px, py, _, _ in SMALL], (('tree', .62, .95), ('sapling', .2, 1.1), ('hedge', .18, 1.0)), many=95, room=3.2)
+
+p = at(61.5, 31.6)  # where the road turns sharply its inner side has a fold
+stock.put('yardblock', V(p.x, p.y, hill(p.x, p.y) + .1), .95, 4)
 
 link_all()
 light('sun', 3.2, (38, 26, 24), (1.0, .93, .80), .06)

@@ -58,7 +58,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Double Loop | 4650 | Violet, a huge moon | **Two loops side by side**, a bridge, a lake, a pond |
 | Blizzard Cup | 2 x 3070 | A blizzard, then the morning | A loop, a bridge, a spiral; at the end of the first lap **an avalanche** comes down and leaves a ramp |
 
-**Yard** opens with 15 medals: the yard of a car repair shop on a summer day, patched asphalt, boards and plates, walls of tin, rings of old tyres.
+**Yard** opens with 15 medals: the yard of a car repair shop on a summer day, patched asphalt, boards and plates, walls of tin, heaps and rings of old tyres with lugs.
 
 | Track | Metres | What it has |
 | --- | --- | --- |
@@ -189,12 +189,12 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | A hit | Red edges, and what the road is covered with lands on the glass: snow, oil, mud or ink. So do hard landings and driving on the edge |
 | Driving into an oil lake | Drops of oil that run down |
 | The car spins | The colours fade |
-| Charmed by Cute | Hearts all around the picture, the arrows of the buttons change sides |
+| Charmed by Cute | Hearts all around the picture, the arrows of the buttons change sides. They take the place of the frame of a ready super, which comes back afterwards |
 | The player spins a rival nearby | Time slows down for a moment, at most once in 3 seconds |
 | The player shoots | Time slows down little by little, almost stands still and comes back the same way, one second in all (one and a half for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
 | A swap | Violet flash and ripples |
 | A fall on the snowy map | Ice grows from the edges and melts |
-| SUPER is ready | Golden edges |
+| SUPER is ready | A frame in the style of the car bursts in and lives in its own rhythm until the super is used |
 
 None of them changes the race. Slow devices keep the blur for turbo only, the slowest ones lose the blur, the ripples and the faded colours. People who ask their system for less motion see no blur, lines, ripples or flashes.
 

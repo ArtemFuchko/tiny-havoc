@@ -103,9 +103,9 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 #flash.show { animation: flash .45s ease-out; }
 @keyframes flash { 0%, 12% { opacity: 1; } 100% { opacity: 0; } }
 
-/* The super is ready: the frame of the car bursts in and then lives in its own rhythm */
+/* The super is ready: the frame of the car bursts in and then lives in its own rhythm. While the player is charmed the hearts have its place */
 #charge { background: center / 100% 100% no-repeat; transform: scale(1.12); transition: opacity .25s, transform .25s; }
-.racing.super-ready #charge { opacity: 1; transform: none; animation: burst .55s ease-out, var(--life, throb) var(--rhythm, 1.1s) .55s ease-in-out infinite alternate; }
+.racing.super-ready:not(.confused) #charge { opacity: 1; transform: none; animation: burst .55s ease-out, var(--life, throb) var(--rhythm, 1.1s) .55s ease-in-out infinite alternate; }
 #charge[data-car=Speedster] { --life: flicker; --rhythm: .32s; }
 #charge[data-car=Tank] { --life: rattle; --rhythm: .5s; }
 #charge[data-car=Nightrider] { --life: buzz; --rhythm: 1.6s; }
@@ -130,5 +130,5 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 @keyframes beatwave { from { transform: scale(.86) rotate(-9deg); } to { transform: scale(1.1) rotate(9deg); } }
 .paused .hud, .paused #tags, .paused #warning, .paused #controls, .paused #pause-button { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
-  #flash.show, .racing.super-ready #charge, .super-ready #super-button .full, #countdown b, #charm i { animation: none; }
+  #flash.show, .racing.super-ready:not(.confused) #charge, .super-ready #super-button .full, #countdown b, #charm i { animation: none; }
 }

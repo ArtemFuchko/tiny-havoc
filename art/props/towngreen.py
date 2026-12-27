@@ -145,13 +145,6 @@ def podium():
         cup(p, (0, 0, 0), 1.15, name, emblem)
 
 
-def cone_():
-    o = spot('roadcone')
-    orange = surface('cone_orange', '#f2561c', rough=.45, edge=.7, edge_color='#ffd0a0', wear=.1, tone=.12, scratch=.2, dirt=.15, custom=lambda g, b: g.mix(g.mul(g.smooth(.42, .44, g.split(g.pos)[2]), g.inv(g.smooth(.66, .68, g.split(g.pos)[2]))), b, '#fff6ee'))
-    box('base', (.95, .95, .14), o + V(0, 0, .07), orange, bevel=.05, node='roadcone')
-    lathe('cone', [(.12, .36), (1.10, .10), (1.12, .0001)], orange, origin=o, axis=(0, 0, 1), seg=20, sharp=40, node='roadcone')
-
-
 def mailbox():
     o = spot('mailbox')
     red, wood, metal = mail_red(), plank(), steel('tool', '#b4b6c4', rust=.05, wear=.2, ink=.04)
@@ -170,48 +163,8 @@ def mailbox():
         tuft(o + V(.16 * math.cos(i * 2.1), .22 * math.sin(i * 2.1), 0), 'mailbox', .28, i)
 
 
-def rug_():
-    """Red carpet with a star, 3 by 2."""
-    o = spot('starmat')
-    cloth = surface('mat_red', '#cf2a26', rough=.95, edge=.4, edge_color='#ff9a80', wear=0, scratch=.1, dirt=.1, tone=.16,
-                    custom=lambda g, b: g.mix(g.max(g.mul(g.smooth(1.20, 1.21, g.abs(g.sub(g.split(g.pos)[1], o.y))), g.inv(g.smooth(1.32, 1.33, g.abs(g.sub(g.split(g.pos)[1], o.y))))), g.mul(g.smooth(.72, .73, g.abs(g.sub(g.split(g.pos)[0], o.x))), g.inv(g.smooth(.84, .85, g.abs(g.sub(g.split(g.pos)[0], o.x)))))), b, '#ffc83a'))
-    box('mat', (2.0, 3.0, .09), o + V(0, 0, .05), cloth, bevel=.03, node='starmat')
-    pts = [(math.cos(math.pi * i / 5) * (.55 if i % 2 == 0 else .24), math.sin(math.pi * i / 5) * (.55 if i % 2 == 0 else .24)) for i in range(10)]
-    deck('star', [(o.x + x, o.y + y) for x, y in pts], .08, .115, surface('mat_gold', '#ffc83a', rough=.9, wear=0, scratch=0, tone=.12), bevel=.01, node='starmat')
-
-
-def workbench():
-    o = spot('workbench')
-    wood, red, tool = plank(), mail_red(), steel('tool', '#b4b6c4', rust=.05, wear=.2, ink=.04)
-    k = dict(node='workbench')
-    box('top', (1.1, 2.8, .16), o + V(0, 0, 1.05), wood, bevel=.04, **k)
-    box('back', (.12, 2.6, 1.2), o + V(-.52, 0, 1.75), wood, bevel=.04, **k)
-    for x in (-.4, .4):
-        for y in (-1.25, 1.25):
-            box('leg', (.2, .2, 1.0), o + V(x, y, .5), wood, bevel=.03, **k)
-    box('drawers', (.9, 1.1, .62), o + V(0, .6, .66), surface('drawer', '#3f7fc8', rough=.5, edge=.8, wear=.1, tone=.14, scratch=.2, ink=.05), bevel=.04, **k)
-    for z in (.52, .82):
-        box('pull', (.08, .5, .07), o + V(.48, .6, z), tool, bevel=.02, **k)
-    box('case', (.55, .85, .5), o + V(0, -.85, 1.38), red, bevel=.05, **k)
-    tube('grip', [o + V(0, -1.05, 1.62), o + V(0, -1.0, 1.80), o + V(0, -.70, 1.80), o + V(0, -.65, 1.62)], .04, tool, corner=.05, sides=6, **k)
-    for i in range(4):
-        y = .0 + i * .32
-        cyl('wrench', o + V(-.42, y, 1.45), o + V(-.42, y, 2.0), .045, tool, seg=8, **k)
-        ring('jaw', o + V(-.42, y, 2.08), (1, 0, 0), .09, .035, tool, seg=12, sides=6, arc=(0, 270), **k)
-
-
-def lights():
-    """Two posts with a string of coloured bulbs, 4 m along y."""
-    o = spot('partylights')
-    wood = plank()
-    for y in (-2, 2):
-        box('post', (.24, .24, 2.6), o + V(0, y, 1.3), wood, bevel=.04, node='partylights')
-        tuft(o + V(.15, y, 0), 'partylights', .32, y)
-    string([o + V(.14, -2 + 4 * i / 16, 2.45 - .75 * math.sin(math.pi * i / 16)) for i in range(17)], 'partylights', 7, r=.15)
-
-
 def build():
-    for make in (tree, sapling, hedge, planter, parkbench, streetlamp, podium, cone_, mailbox, rug_, workbench, lights):
+    for make in (tree, sapling, hedge, planter, parkbench, streetlamp, podium, mailbox):
         make()
     fence('woodfence', '#c98444', False, None)
     fence('whitefence', '#f6f2ea', True, None)

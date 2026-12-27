@@ -76,10 +76,8 @@ export function updateHud(player: Racer): void {
     el('#action-button').classList.toggle('used-up', player.charges === 0);
   });
   // The super is a grey copy of the button that fills with colour from the bottom.
-  when('super', `${Math.round((1 - player.superMeter) * 100)}%`, (rest) => {
-    el('#super-button').style.setProperty('--rest', rest);
-    document.body.classList.toggle('super-ready', player.superMeter >= 1);
-  });
+  when('super', `${Math.round((1 - player.superMeter) * 100)}%`, (rest) => el('#super-button').style.setProperty('--rest', rest));
+  when('ready', String(player.superMeter >= 1), (yes) => document.body.classList.toggle('super-ready', yes === 'true'));
   when('confused', String(player.confused > 0), (yes) => charm(yes === 'true'));
   drawMinimap();
 }

@@ -19,7 +19,7 @@ const SETS = {
   shots: ['shot_spike', 'shot_tyre', 'shot_heart', 'shot_ball', 'shot_rocket', 'shot_mine', 'shot_harpoon', 'shot_rope', 'shot_bomb', 'shot_plasma', 'shot_swap'],
   penguin: ['penguin', 'penguin_wing', 'penguin_print'],
   yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
-  yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard'],
+  yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard', 'rimtyre', 'rimtyre_red', 'rimtyre_white'],
   weekthings: ['e_balloon', 'e_ufo', 'e_dino', 'e_duck', 'e_robot', 'e_arcade'],
   boot: ['boot'],
   bluecar: ['bluecar'],
@@ -38,7 +38,8 @@ const SETS = {
   garagemilitary: ['military_walls', 'military_gate', 'military_roof'],
   townhouses: ['cottage', 'villa'],
   townshops: ['bakery', 'kiosk', 'watertower', 'fountain'],
-  towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'roadcone', 'mailbox', 'starmat', 'workbench', 'partylights', 'woodfence', 'whitefence'],
+  towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'mailbox', 'woodfence', 'whitefence'],
+  thingsshop: ['workbench', 'roadcone', 'starmat', 'partylights'],
   fences: ['f_tank', 'h_tank', 'g_tank', 'f_pirate', 'h_pirate', 'g_pirate', 'f_nightrider', 'h_nightrider', 'g_nightrider', 'f_cute', 'h_cute', 'g_cute', 'f_drifter', 'h_drifter', 'g_drifter', 'f_speedster', 'h_speedster', 'g_speedster', 'f_rebel', 'h_rebel', 'g_rebel', 'f_military', 'h_military', 'g_military'],
   rooftops: ['top_tank', 'top_pirate', 'top_nightrider', 'top_cute', 'top_drifter', 'top_speedster', 'top_rebel', 'top_military'],
   thingstank: ['t_crane', 't_scrap', 't_fire', 't_flag'],
@@ -117,8 +118,8 @@ const DEGREE = Math.PI / 180;
 export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1 }: Place): THREE.Matrix4 =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size * long, size, size));
 
-/** Puts copies of a prop on the map; `light` takes the version with fewer triangles. Returns its meshes; those that glow have `userData.glows`. */
-export function put(props: Props, name: PropName, spots: readonly Place[], light = false): THREE.InstancedMesh[] {
+/** Puts copies of a prop on the map, on a place of the ground or by a matrix; `light` takes the version with fewer triangles. Returns its meshes; those that glow have `userData.glows`. */
+export function put(props: Props, name: PropName, spots: readonly (Place | THREE.Matrix4)[], light = false): THREE.InstancedMesh[] {
   const prop = props.get(light ? `${name}_far` : name);
   const full = props.get(name);
   if (!prop || !full) throw new Error(`No such prop: ${name}`);
@@ -128,7 +129,7 @@ export function put(props: Props, name: PropName, spots: readonly Place[], light
     const glows = (o.material as THREE.Material).name === 'glow';
     if ((only === 'paint' && glows) || (only === 'glow' && !glows)) return;
     const mesh = add(new THREE.InstancedMesh(o.geometry as THREE.BufferGeometry, glows ? glowing : prop.paint, spots.length));
-    spots.forEach((spot, i) => mesh.setMatrixAt(i, placing(spot).multiply(o.matrixWorld)));
+    spots.forEach((spot, i) => mesh.setMatrixAt(i, (spot instanceof THREE.Matrix4 ? spot.clone() : placing(spot)).multiply(o.matrixWorld)));
     mesh.castShadow = mesh.receiveShadow = !glows;
     Object.assign(mesh.userData, { shared: true, glows });
     mesh.computeBoundingSphere();
