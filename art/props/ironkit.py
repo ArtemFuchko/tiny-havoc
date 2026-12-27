@@ -73,15 +73,18 @@ def patch(at, size, out, mat, turn=0, thick=.09, node='body', detail=1.0, bolt_r
     bolts('bolt', [(m @ V(thick, x * (w / 2 - bolt_r * 2.4), z * (h / 2 - bolt_r * 2.4)), V(out)) for z in (1, -1) for x in (-1, 1)], bolt_r, bolt_mat(), detail=1.6, node=node)
 
 
-def tread_tyre(at, node, r=.60, h=.42, turn=0.0, rim=None, axis=(0, 0, 1), n=13, detail=1.0):
-    """The tyre of a car: lugs over the shoulders, a bead, a ring on its side. `at` is the middle of its lower side; `rim` puts a wheel of that colour into it."""
-    rub = surface('tread_rubber', '#322e36', rough=.86, edge=.75, edge_color='#8f8894', wear=0, scratch=.12, tone=.2, dirt=.30, wheel=True, ink=.05)
+def tread_tyre(at, node, r=.60, h=.42, turn=0.0, rim=None, axis=(0, 0, 1), n=13, detail=1.0, plain=False, color='#322e36', light='#8f8894'):
+    """The tyre of a car: lugs over the shoulders, a bead, a ring on its side. `at` is the middle of its lower side; `rim` puts a wheel of that colour into it.
+    A `plain` one has a third of the triangles, for heaps that stand beside a road in rows."""
+    rub = surface('tread_rubber' + (color if color != '#322e36' else ''), color, rough=.86, edge=.75, edge_color=light, wear=0, scratch=.12, tone=.2, dirt=.30, wheel=True, ink=.05)
     axis = V(axis).normalized()
     o, k = V(at) + axis * h / 2, dict(node=node)
     s, b = h / 2, r - .055 * r / .6
     prof = [(-s * .62, r * .56), (-s, r * .62), (-s * 1.04, r * .72), (-s, b * .84), (-s * .82, b * .965), (-s * .5, b), (s * .5, b), (s * .82, b * .965), (s, b * .84), (s * 1.06, b * .80), (s * 1.06, b * .735), (s, b * .71),
             (s, r * .62), (s * .62, r * .56), (s * .3, r * .60), (-s * .3, r * .60), (-s * .62, r * .56)]
-    lathe('tyre', prof, rub, origin=o, axis=axis, seg=26, sharp=40, detail=1.7 * detail, **k)
+    if plain:
+        n, prof = min(n, 10), [(-s * .5, r * .58), (-s, r * .64), (-s, b * .84), (-s * .7, b), (s * .7, b), (s, b * .84), (s * 1.08, b * .79), (s, b * .73), (s, r * .64), (s * .5, r * .58), (-s * .5, r * .58)]
+    lathe('tyre', prof, rub, origin=o, axis=axis, seg=20 if plain else 26, sharp=40, detail=1.7 * detail, **k)
     base = frame(o, axis)
     spun = lambda count: [base @ Matrix.Rotation(math.tau * i / count, 4, 'X') @ base.inverted() for i in range(1, count)]
     for side in (-1, 1):
@@ -91,9 +94,11 @@ def tread_tyre(at, node, r=.60, h=.42, turn=0.0, rim=None, axis=(0, 0, 1), n=13,
             for x, rr in ((.02, r * 1.025), (s * .80, r), (s * 1.08, b * .90), (s * 1.02, b * .82), (.02, b * .96)):
                 q = a + .30 * (x / s)
                 pts.append(base @ Matrix.Rotation(turn + (math.pi / n if side < 0 else 0), 4, 'X') @ V(side * x, math.cos(q) * rr, math.sin(q) * rr))
-        hull('lug', pts, rub, bevel=.014, seg=1, copies=spun(n), detail=1.9 * detail, **k)
+        hull('lug', pts, rub, bevel=0 if plain else .014, seg=1, copies=spun(n), detail=1.9 * detail, **k)
     if not rim:
         return
+    if plain:
+        return plate_rim(o, base, s, r * .60, rim, node, detail)
     gold_, hole = surface('rim' + rim, rim, rough=.45, metal=.45, edge=.9, edge_color='#ffd890', wear=.28, tone=.25, rust=.2, wheel=True, ink=.05), black()
     q = r * .57
     lathe('lip', [(s * .5, q * .98), (s * .98, q * 1.05), (s * 1.02, q * .98), (s * .86, q * .84), (s * .45, q * .80)], gold_, origin=o, axis=axis, seg=24, sharp=40, detail=1.6 * detail, **k)
@@ -103,7 +108,48 @@ def tread_tyre(at, node, r=.60, h=.42, turn=0.0, rim=None, axis=(0, 0, 1), n=13,
     lathe('hub', [(s * .5, q * .30), (s * .84, q * .27), (s * .98, q * .16), (s * 1.0, .0001)], gold_, origin=o, axis=axis, seg=14, sharp=40, detail=1.8 * detail, **k)
 
 
-def drum(at, node, r=.46, h=1.22, color='#cf2a20', band=True, lid=True, detail=1.0):
+def plate_rim(o, base, s, q, color, node, detail):
+    """A wheel of one pressed plate, its five holes are painted: it stays whole in the light version."""
+    side, up = base.to_3x3() @ V(0, 1, 0), base.to_3x3() @ V(0, 0, 1)
+
+    def look(g, b):
+        flat = lambda d: g.sub(sum_(g, [g.mul(c, k) for c, k in zip(g.split(g.pos), d)]), V(o).dot(d))
+        y, z = flat(side), flat(up)
+        away = g.math('SQRT', g.add(g.pow(y, 2), g.pow(z, 2)))
+        turn = g.mul(g.abs(g.sub(g.math('FRACT', g.add(g.mul(g.math('ARCTAN2', z, y), 5 / math.tau), .25)), .5)), math.tau / 5)
+        far = g.math('SQRT', g.add(g.pow(g.mul(turn, away), 2), g.pow(g.sub(away, q * .58), 2)))
+        return g.mix(g.inv(g.smooth(q * .17, q * .19, far)), b, '#1d1822')
+    mat = surface(f'plate_rim{node}{len(kit.PARTS)}', color, rough=.45, metal=.2, edge=.8, edge_color='#ffe0a0', wear=.2, tone=.2, dirt=.2, wheel=True, ink=.05, custom=look)
+    lathe('rim', [(s * .5, q * .97), (s * .98, q * 1.05), (s * 1.02, q * .96), (s * .70, q * .84), (s * .62, q * .32), (s * .92, q * .26), (s * .96, .0001)], mat, origin=o, axis=base.to_3x3() @ V(1, 0, 0), seg=18, sharp=35, detail=1.8 * detail, node=node)
+
+
+def sum_(g, values):
+    total = values[0]
+    for value in values[1:]:
+        total = g.add(total, value)
+    return total
+
+
+def again(moves, make):
+    """Builds a thing once and puts it also wherever the matrices `moves` take it: one painting for all, so it can be a sharp one."""
+    first = len(kit.PARTS)
+    make()
+    for part in kit.PARTS[first:]:
+        part.copies = part.copies + [m @ c for m in moves for c in (Matrix(), *part.copies)]
+
+
+def tyre_pile(o, stacks, node, r, h, **kw):
+    """Stacks of plain tyres [(x, y, how many)...], each one a little crooked on the one below."""
+    seats = []
+    for q, (x, y, n) in enumerate(stacks):
+        for i in range(n):
+            t = i * 2.4 + q * 1.3
+            seats.append(place(V(o) + V(x + .07 * r * math.sin(t), y + .07 * r * math.cos(t * .7), i * h * 1.07), (2.2 * math.sin(t), 2.2 * math.cos(t * 1.3), math.degrees(t))))
+    top = seats[stacks[0][2] - 1]  # this one is painted: the light falls on it
+    again([m @ top.inverted() for m in seats if m is not top], lambda: tread_tyre(top.translation, node, r=r, h=h, axis=top.to_3x3() @ V(0, 0, 1), plain=True, **kw))
+
+
+def drum(at, node, r=.46, h=1.22, color='#cf2a20', band=True, lid=True, detail=1.0, seg=28):
     """Oil drum: two fat hoops, a rolled edge, a lid with caps, a dent and a painted band."""
     def paint_(g, base):
         x, y, z = g.split(g.pos)
@@ -116,7 +162,7 @@ def drum(at, node, r=.46, h=1.22, color='#cf2a20', band=True, lid=True, detail=1
     dent = lambda t: 1 - .10 * max(0, math.cos(t - 3.9)) ** 14
     top = [(h - .05, r * .93), (h - .05, .0001)] if lid else [(h - .01, r * .80), (h * .55, r * .78), (h * .55, .0001)]
     lathe('barrel', [(0, r * .94), (.03, r * 1.05), (.09, r * 1.05), (.12, r * .97), (h * .33, r * .97), (h * .345, r * 1.09), (h * .385, r * 1.09), (h * .40, r * .97), (h * .635, r * .97), (h * .65, r * 1.09), (h * .69, r * 1.09), (h * .705, r * .97),
-                     (h - .10, r * .97), (h - .08, r * 1.06), (h, r * 1.06), (h + .01, r * .98), *top], mat, origin=at, axis=(0, 0, 1), seg=28, sharp=36, squash=dent, detail=1.5 * detail, node=node)
+                     (h - .10, r * .97), (h - .08, r * 1.06), (h, r * 1.06), (h + .01, r * .98), *top], mat, origin=at, axis=(0, 0, 1), seg=seg, sharp=36, squash=dent, detail=1.5 * detail, node=node)
     if not lid:
         return
     cap = steel('drum_cap', '#b8b4bf', rust=.1, wear=.2, ink=.05)

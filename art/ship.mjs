@@ -10,8 +10,8 @@ const FROM = new URL('./cars/out/', import.meta.url).pathname;
 const ASSETS = new URL('../src/assets/', import.meta.url).pathname;
 const PROPS = new Set(readdirSync(new URL('./props/', import.meta.url)).map((f) => f.replace('.py', '')));
 const FAR_SHARE = 0.2; // triangles left in the far version
-const THIN = { tree: 0.09 }; // three hundred of them stand around the town. Houses would lose their roof tiles
-const NEAR = { d_tower: 0.5, d_pad: 0.5, d_rack: 0.7, drifter_walls: 0.6, h_drifter: 0.6, g_drifter: 0.6 }; // rows of tyres with lugs, also from close by
+const THIN = { tree: 0.09, tyreheap: 0.22, yardblock: 0.4, rimtyre: 0.45, rimtyre_red: 0.45, rimtyre_white: 0.45, lookout: 0.4, yarch: 0.4, bigpipe: 0.26, workshop: 0.21, toolboxes: 0.24, oldtruck: 0.25 }; // three hundred trees stand around the town; tyres need their lugs, phones never see more of them
+const NEAR = { tyreheap: 0.7, d_tower: 0.5, d_pad: 0.5, d_rack: 0.7, drifter_walls: 0.6, h_drifter: 0.6, g_drifter: 0.6 }; // rows of tyres with lugs, also from close by
 const FAR_ERROR = 0.02;
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
@@ -24,7 +24,7 @@ function lighter(primitive, share, error = share < FAR_SHARE ? FAR_ERROR * 4 : F
   const position = primitive.getAttribute('POSITION').getArray();
   const uv = primitive.getAttribute('TEXCOORD_0').getArray();
   const target = Math.max(36, Math.floor((index.length * share) / 3) * 3);
-  const [result] = MeshoptSimplifier.simplifyWithAttributes(index, position, 3, uv, 2, [1.5, 1.5], null, target, error, ['Prune']);
+  const [result] = MeshoptSimplifier.simplifyWithAttributes(index, position, 3, uv, 2, share > FAR_SHARE ? [6, 6] : [1.5, 1.5], null, target, error, ['Prune']);
   return result;
 }
 

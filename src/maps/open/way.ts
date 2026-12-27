@@ -121,7 +121,7 @@ export function buildWay(look: WayLook): void {
 }
 
 /** Something every so many metres on both rims of every loop. */
-function alongRims(every: number, what: (metres: number, side: number, i: number, route: number) => void): void {
+export function alongRims(every: number, what: (metres: number, side: number, i: number, route: number) => void): void {
   for (const { from, to, long, route } of shapes()) {
     const count = Math.round((((to - from) / routeInfo(route).scale) * long) / every);
     for (let i = 1; i < count; i++) for (const side of [-1, 1]) what(from + ((to - from) * i) / count, side, i, route);
@@ -143,22 +143,4 @@ export function buildBulbs(colors: readonly string[], every = 5): void {
     lamps.setColorAt(i, color);
   });
   lamps.computeBoundingSphere();
-}
-
-/** Old tyres around the outer side of the loops, some of them painted red or white. */
-export function buildTyres(every = 3.1): void {
-  const spots: { place: THREE.Matrix4; color: string }[] = [];
-  alongRims(every, (metres, side, i, route) => {
-    const { p, t, u, s } = groundAt(metres, side * (roadEdge(metres, route) + BUMPER * 0.4), route);
-    p.addScaledVector(u, -2.1);
-    spots.push({ place: new THREE.Matrix4().makeBasis(t, u, s).setPosition(p), color: i % 6 === 0 ? '#c8322a' : i % 6 === 3 ? '#e9e4da' : i % 2 ? '#34313c' : '#2a2731' });
-  });
-  if (!spots.length) return;
-  const tyres = add(new THREE.InstancedMesh(new THREE.TorusGeometry(1.05, 0.52, 10, 20), new THREE.MeshStandardMaterial({ roughness: 0.85 }), spots.length));
-  spots.forEach(({ place, color }, i) => {
-    tyres.setMatrixAt(i, place);
-    tyres.setColorAt(i, new THREE.Color(color));
-  });
-  tyres.castShadow = tyres.receiveShadow = true;
-  tyres.computeBoundingSphere();
 }

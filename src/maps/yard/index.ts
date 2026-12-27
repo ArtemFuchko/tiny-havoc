@@ -5,7 +5,8 @@ import { buildHeaven } from '../open/heaven';
 import { buildCanyons } from '../open/canyons';
 import { buildLand, buildVerges, measureLand } from '../open/land';
 import { buildRows, buildWoods, type Row } from '../open/rows';
-import { buildTyres, buildWay, finishAt } from '../open/way';
+import { buildTyres } from '../open/tyres';
+import { buildWay, finishAt } from '../open/way';
 import { plan, pointAt } from '../track';
 
 /** What stands beside the road, from the bumper outwards. */
@@ -35,9 +36,9 @@ export async function buildYard(): Promise<void> {
   buildVerges(earth, 22);
   buildCanyons(earth, new THREE.MeshStandardMaterial({ color: '#17131f', roughness: 0.08, metalness: 0.3 }), 14);
   buildWay({ road, wall: tin, wallTile: 14, bumper: ground('g_kerb', { roughness: 0.55, relief: 1, shine: 0.3, side: THREE.DoubleSide }), bumperTile: 14, shell: tin, shellTile: 14, ramp: ground('w_planks', { roughness: 0.7, relief: 1, side: THREE.DoubleSide }) });
-  buildTyres();
   const props = await loadProps(['yardbig', 'yardjunk', 'towngreen']);
   if (plan !== here) return;
+  buildTyres(props);
   buildRows(props, ROWS, 9);
   buildWoods(props, TREES, 360);
   const { x, y, z, tx, tz } = pointAt(finishAt());

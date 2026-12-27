@@ -18,10 +18,11 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/garagekit.py`, `props/garage<car>.py` | The garages of the town: what all share, then walls, gate and roof of each |
 | `props/housekit.py`, `props/townhouses.py`, `props/townshops.py` | Words for houses (roof tiles one by one, stones at the corners, plaster over bricks, windows, doors, awnings, crates); cottage and villa; bakery, fruit shop, water tower, fountain |
 | `props/leafkit.py`, `props/towngreen.py` | Everything green: hundreds of leaves over a dark body, flowers with petals; trees, bushes, benches and lamps of the town, the podium and the cups |
-| `props/ironkit.py` | Words for props of the quality of a car: wavy sheets, riveted plates, tyres with lugs, drums, windows, rust with a rim |
+| `props/ironkit.py` | Words for props of the quality of a car: wavy sheets, riveted plates, tyres with lugs (`plain` ones for rows beside a road), `tyre_pile`, `again` (builds a thing once and copies it), drums, windows, rust with a rim |
 | `props/fences.py` | The fences of the eight garages: a piece, what stands on its post, the gate |
 | `props/rooftops.py` | The weapon of every car, large, for the roof of its garage |
 | `props/thingkit.py`, `props/things<car>.py` | Things that only one car can put around its garage, and the paint and words they share (rope, crates, boulders, bolt heads) |
+| `props/thingsshop.py` | The workshop shelf that fits every garage: bench, cone, carpet, bulbs |
 | `props/weekthings.py` | Prizes for the events of the week |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
 | `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/garage.py`, `ground/yard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
@@ -49,6 +50,7 @@ How a prop gets as good as a car. Keep adding to this list.
 - **Real parts instead of drawn ones** when they are larger than about 10 cm: tiles, boards, stones at the corners, leaves, bolts, stripes of an awning. Model one, give the rest as `copies=`: they share its paint, so they cost triangles but no picture. Paint 3 to 6 different ones, then nobody sees the copies.
 - **Uneven on purpose**: every tile a little turned, stones of different length, boards that stand out in turns by 1 or 2 cm, a patch in the sail.
 - **Bolts, clamps, caps, feet**: a plain box looks cheap, a box with a foot, a cap and four bolt heads looks like a toy.
+- **Tyres** always come from `tread_tyre`, never a plain ring. In heaps and stacks `tyre_pile` paints one and copies it, so all of them are sharp. A phone only sees the light version: `THIN` in `ship.mjs` keeps enough triangles for the lugs.
 - **Green things** are never balls: `foliage` puts leaves like tiles over an uneven body, dark below, light on top.
 - **Glowing parts** (`glow_rod`, `lamp`, `kit._glow`) sit in a dark frame, otherwise they look pasted on.
 - **Nothing in the same plane**: two faces at the same height give black patches. Let one stand out by at least 4 mm.
