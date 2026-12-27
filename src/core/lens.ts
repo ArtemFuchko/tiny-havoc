@@ -61,9 +61,12 @@ let picture: THREE.FramebufferTexture | null = null;
 export type LensLevel = 'full' | 'boost' | 'off';
 let level: LensLevel = 'full';
 export const setLens = (next: LensLevel): void => void (level = next);
+/** The slowest devices get no copy of the frame. */
+export const isSlow = (): boolean => level === 'off';
 const lensOn = (): boolean => level !== 'off' && !calm.matches;
 
-function copyFrame(): THREE.FramebufferTexture {
+/** What has been drawn so far, as a picture that can be drawn again. */
+export function copyFrame(): THREE.FramebufferTexture {
   renderer.getDrawingBufferSize(size);
   if (picture?.image.width !== size.x || picture.image.height !== size.y) {
     picture?.dispose();

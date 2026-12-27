@@ -1,4 +1,4 @@
-import type { Splash } from '../core/screen';
+import type { Splash } from '../core/wet';
 import type { Slide } from './slide';
 
 /** Everything a map says about its road. Metres; y is the height, z grows to the right of a car that drives to +x. */

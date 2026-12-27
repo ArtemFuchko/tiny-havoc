@@ -184,14 +184,14 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | --- | --- |
 | Turbo, ram, pull of a harpoon | The edges blur and white speed lines fly past; the car and its neighbours stay sharp |
 | Usual top speed | A light blur at the edges, for every car |
-| A hit | Red edges, and what the road is covered with lands on the glass: snow, oil or mud. So do hard landings |
-| Driving into an oil lake | Drops of oil that run down |
+| A hit | Red edges, and what the road is covered with lands on the glass: thick lumps of snow, mud or oil that hold on, run down and are blown aside by the wind. So do hard landings |
+| Driving into an oil lake | Oil with all colours in its edges runs down the glass |
 | The car spins | The colours fade |
 | Charmed by Cute | Hearts all around the picture, the arrows of the buttons change sides. They take the place of the frame of a ready super, which comes back afterwards |
 | The player spins a rival nearby | Time slows down for a moment, at most once in 3 seconds |
 | The player shoots | Time slows down little by little, almost stands still and comes back the same way, one second in all (one and a half for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
 | A swap | Violet flash and ripples |
-| A fall under a jump | In winter ice covers the edges and melts, in the Yard oil runs down the glass |
+| A fall under a jump | In winter a sheet of water runs off, shards of ice grow from the edges, melt and drip; in the Yard oil runs down the glass |
 | SUPER is ready | A frame in the style of the car bursts in and lives in its own rhythm until the super is used |
 
 None of them changes the race. Slow devices keep the blur for turbo only, the slowest ones lose the blur, the ripples and the faded colours. People who ask their system for less motion see no blur, lines, ripples or flashes.
