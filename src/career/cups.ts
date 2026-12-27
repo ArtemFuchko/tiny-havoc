@@ -1,15 +1,16 @@
+import type { Text } from '../i18n';
 import { career, saveCareer } from './store';
 
 // Every car collects its own cups, all of them together decide the league.
-export interface League { name: string; from: number }
+export interface League { name: Text; from: number }
 export const LEAGUES: readonly League[] = [
-  { name: 'Cardboard', from: 0 },
-  { name: 'Wooden', from: 60 },
-  { name: 'Tin', from: 160 },
-  { name: 'Bronze', from: 320 },
-  { name: 'Silver', from: 560 },
-  { name: 'Golden', from: 900 },
-  { name: 'Havoc', from: 1400 },
+  { name: 'Cardboard league', from: 0 },
+  { name: 'Wooden league', from: 60 },
+  { name: 'Tin league', from: 160 },
+  { name: 'Bronze league', from: 320 },
+  { name: 'Silver league', from: 560 },
+  { name: 'Golden league', from: 900 },
+  { name: 'Havoc league', from: 1400 },
 ];
 
 /** Cups for places 1 to 8. A new car cannot lose any, a famous one wins less and loses more. */

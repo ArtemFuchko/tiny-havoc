@@ -1,4 +1,5 @@
 import type { WorldId } from '../career/worlds';
+import { t, type Text } from '../i18n';
 import type { PropName } from '../maps/kit';
 import { footOf, ruleOf, type Box, type Rule } from './zones';
 
@@ -8,7 +9,7 @@ export type ThingId = PropName;
 export type Shelf = 'own' | 'garden' | 'garage' | WorldId | 'event';
 export interface Thing {
   id: ThingId;
-  name: string;
+  name: Text;
   price: number;
   shelf: Shelf;
   car?: string; // only this car can have it
@@ -20,7 +21,7 @@ export interface Thing {
   size: number; // of the model
   flat?: boolean; // other things may stand on it
 }
-type Row = readonly [id: ThingId, name: string, price: number, left: number, right: number, back: number, front: number, high: number];
+type Row = readonly [id: ThingId, name: Text, price: number, left: number, right: number, back: number, front: number, high: number];
 
 const OWN: Record<string, readonly Row[]> = {
   Tank: [
@@ -95,3 +96,5 @@ export const THINGS: readonly Thing[] = [
 const byId = new Map(THINGS.map((t) => [t.id as string, t]));
 export const thingOf = (id: string): Thing | undefined => byId.get(id);
 export const ownThings = (car: string): Thing[] => THINGS.filter((t) => t.car === car);
+/** The name of a prize in the language of the player. */
+export const prizeName = (id: string): string => t(thingOf(id)?.name ?? 'Surprise box');

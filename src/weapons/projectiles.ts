@@ -6,6 +6,7 @@ import { pace } from '../core/pace';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
+import { t } from '../i18n';
 import { edgesAt } from '../maps/curls';
 import { above, advance, between, lift, paceAt } from '../maps/stunts';
 import { follow, headingAt, meet, pointAt } from '../maps/track';
@@ -194,7 +195,7 @@ function step(shot: Shot, dt: number): void {
     const victim = findVictim(shot);
     if (victim) {
       shot.life = 0;
-      if (hit(victim, shot.owner) && shot.kind === 'mine' && shot.owner.isPlayer) state.news = `${victim.spec.name} hit your mine!`;
+      if (hit(victim, shot.owner) && shot.kind === 'mine' && shot.owner.isPlayer) state.news = t('{car} hit your mine!', { car: victim.spec.name });
     }
   }
   const { size, color } = STATS[shot.kind];

@@ -13,6 +13,7 @@ const SCREENS: readonly Screen[] = [
   { id: '#gift', main: '#gift-go' },
   { id: '#league', main: '#league-done', first: '#open-box', back: '#league-done' },
   { id: '#help', main: '#help-done', back: '#help-done' },
+  { id: '#languages', main: '#languages-done', first: '[data-lang].active', back: '#languages-done' },
   { id: '#settings', main: '#settings-done', first: '[data-quality].active', back: '#settings-done' },
   { id: '#pause', main: '#resume' }, // ESC belongs to the pause itself
   { id: '#result', main: '#again', back: '#menu', keys: { KeyQ: '#onward' } },
@@ -30,7 +31,7 @@ let nudge: (x: number, y: number) => boolean = () => false;
 
 const shown = (sel: string): HTMLButtonElement | undefined => [...document.querySelectorAll<HTMLButtonElement>(sel)].find((b) => b.offsetParent && !b.disabled);
 const nameOf = (b: HTMLElement): string => {
-  for (const key of ['tab', 'act', 'spot', 'quality', 'layout', 'setting']) if (b.dataset[key]) return `[data-${key}="${b.dataset[key]}"]`;
+  for (const key of ['tab', 'act', 'spot', 'quality', 'layout', 'setting', 'lang']) if (b.dataset[key]) return `[data-${key}="${b.dataset[key]}"]`;
   return b.id ? `#${b.id}` : `[aria-label="${CSS.escape(b.getAttribute('aria-label') ?? '')}"]`;
 };
 

@@ -1,6 +1,4 @@
-import '@fontsource/kanit/latin-400.css';
-import '@fontsource/kanit/latin-800.css';
-import '@fontsource/kanit/latin-800-italic.css';
+import './ui/css/fonts.css';
 import './ui/css/base.css';
 import './ui/css/race.css';
 import './ui/css/menu.css';
@@ -20,6 +18,7 @@ import { drawStreaks } from './core/streaks';
 import { isBeginner } from './career/gifts';
 import type { Step } from './career/onward';
 import { career } from './career/store';
+import { learnLanguage, t } from './i18n';
 import { mapReady, openMap } from './maps/circuit';
 import { DESK } from './maps/plans/desk';
 import { WINTER } from './maps/plans/winter';
@@ -48,7 +47,9 @@ import { updateView } from './town/view';
 import { el } from './ui/dom';
 import { bindKeys } from './ui/keys';
 import { needsRotation, watchOrientation } from './ui/orientation';
+import { fitWords } from './ui/fit';
 import { bindHelp } from './ui/help';
+import { bindLanguages } from './ui/languages';
 import { bindSettings } from './ui/settings';
 import { liftSplash } from './ui/splash';
 
@@ -59,11 +60,14 @@ const play = (car: number): void => {
 };
 
 // Canvas textures use the game font, so it has to be there first.
-await Promise.allSettled([document.fonts.load('800 40px Kanit', '?'), document.fonts.load('italic 800 40px Kanit', 'TINY')]);
+await learnLanguage();
+await Promise.allSettled([document.fonts.load('800 40px Kanit', '?'), document.fonts.load('italic 800 40px Kanit', 'TINY'), document.fonts.load('italic 800 40px Rubik', t('PLAY'))]);
 watchOrientation();
 bindInput();
 bindSounds();
 bindSettings();
+bindLanguages();
+fitWords();
 bindHelp();
 joinTelegram();
 resize();

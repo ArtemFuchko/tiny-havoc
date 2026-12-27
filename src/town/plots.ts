@@ -1,4 +1,5 @@
 import { coins, payCoins } from '../garage/profile';
+import { t, type Text } from '../i18n';
 import { SPECS } from '../vehicles/specs';
 import { fits, stepForward, suggest, tidy, type Ground, type Placed } from './places';
 import { THINGS, ownThings, thingOf, type Thing, type ThingId } from './things';
@@ -8,7 +9,7 @@ interface Plot { stage: number; things: Placed[]; land?: number; fence?: number;
 interface Town { plots: Record<string, Plot>; stock: Record<string, number>; had: string[]; owed?: number } // stock: owned, but not standing anywhere; owed: stars that come back for old pieces of fence
 
 /** What is built for stars, one after another: the garage in three steps, then more land. */
-export interface Step { id: 'walls' | 'gate' | 'roof' | 'land1' | 'land2' | 'fence1' | 'fence2'; name: string; text: string; price: number }
+export interface Step { id: 'walls' | 'gate' | 'roof' | 'land1' | 'land2' | 'fence1' | 'fence2'; name: Text; text: Text; price: number }
 export const STAGES: readonly Step[] = [
   { id: 'walls', name: 'Walls', text: 'A floor, three walls and a simple fence around everything.', price: 100 },
   { id: 'gate', name: 'Gate', text: 'Rolls up when you drive out.', price: 150 },
@@ -182,9 +183,9 @@ export function nutsOf(car: string): readonly { done: boolean; text: string }[] 
   const own = ownThings(car);
   const mine = own.filter(({ id }) => seen[id]).length;
   return [
-    { done: stageOf(car) === STAGES.length, text: 'Walls, gate and roof' },
-    ...[8, 18, MOST].map((need) => ({ done: count >= need, text: `${count} of ${need} things` })),
-    { done: mine === own.length && fenceLevel(car) === FENCES.length, text: mine < own.length ? `${mine} of ${own.length} things that only ${car} has` : 'Its great fence with a gate' },
+    { done: stageOf(car) === STAGES.length, text: t('Walls, gate and roof') },
+    ...[8, 18, MOST].map((need) => ({ done: count >= need, text: t('{n} of {all} things', { n: count, all: need }) })),
+    { done: mine === own.length && fenceLevel(car) === FENCES.length, text: mine < own.length ? t('{n} of {all} things that only {car} has', { n: mine, all: own.length, car }) : t('Its great fence with a gate') },
   ];
 }
 export const nutCount = (car: string): number => nutsOf(car).filter(({ done }) => done).length;

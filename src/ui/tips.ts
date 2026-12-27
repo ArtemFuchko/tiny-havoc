@@ -1,5 +1,6 @@
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
+import { t, type Text } from '../i18n';
 import { flying } from '../weapons/projectiles';
 import { el } from './dom';
 
@@ -8,7 +9,7 @@ const TIMES = 3; // so often a tip is shown in this browser
 const LONG = 2.6; // seconds
 const KEY = 'tiny-havoc-tips';
 type Tip = 'mine' | 'comet';
-const TEXT: Record<Tip, string> = {
+const TEXT: Record<Tip, Text> = {
   mine: 'Your mine is safe for you. Whoever follows is not!',
   comet: 'Your turbo burns: drive into rivals!',
 };
@@ -38,7 +39,7 @@ function tip(id: Tip): void {
   } catch {
     // Shown again next time.
   }
-  say(TEXT[id]);
+  say(t(TEXT[id]));
 }
 
 export function updateTips(player: Racer, dt: number): void {

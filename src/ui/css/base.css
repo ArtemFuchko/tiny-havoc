@@ -5,7 +5,7 @@
   --yellow: #ffc21c;
   --safe-x: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   --safe-bottom: max(12px, env(safe-area-inset-bottom));
-  font-family: Kanit, system-ui, sans-serif;
+  font-family: Kanit, Rubik, system-ui, sans-serif;
   color: #fff;
   background: #1d1c26;
   color-scheme: dark;
@@ -32,7 +32,7 @@ h1 { font-size: clamp(26px, 9.4vh, 74px); color: var(--yellow); --stroke: .17em;
 .knob.arrow { background-image: var(--part-arrow); }
 .knob.right { transform: scaleX(-1); }
 .knob img { width: 62%; margin-bottom: 6%; pointer-events: none; }
-.plate { flex: none; display: grid; place-items: center; height: var(--h); width: calc(var(--h) * var(--long)); padding: 0 0 calc(var(--h) * .09); color: #fff; font-size: calc(var(--h) * var(--text, .36)); background: center / 100% 100% no-repeat; }
+.plate { flex: none; display: grid; place-items: center; height: var(--h); width: calc(var(--h) * var(--long)); padding: 0 0 calc(var(--h) * .09); color: #fff; font-size: calc(var(--h) * var(--text, .36) * var(--fit, 1)); background: center / 100% 100% no-repeat; }
 .plate.long { --long: 3.774; background-image: var(--plate-long); }
 .plate.mid { --long: 2.542; background-image: var(--plate-mid); }
 .plate.short { --long: 2.03; background-image: var(--plate-short); }

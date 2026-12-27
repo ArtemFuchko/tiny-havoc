@@ -32,7 +32,7 @@
   <div class="knob place"><b id="position">1</b><i id="field">/8</i></div>
   <div class="dash">
     <div id="armor" class="shields"></div>
-    <div class="speed"><b id="speed">0</b> KM/H</div>
+    <div class="speed"><b id="speed">0</b> <span data-t>KM/H</span></div>
   </div>
 </div>
 <div id="tags"></div>
@@ -79,8 +79,8 @@
   <button id="next" class="knob arrow right" tabindex="-1" aria-label="Next car"></button>
   <aside id="wardrobe" class="card">
     <div class="spots">
-      <button class="plate small-plate" data-spot="hood">HOOD</button>
-      <button class="plate small-plate" data-spot="doors">DOORS</button>
+      <button class="plate small-plate" data-spot="hood" data-t>HOOD</button>
+      <button class="plate small-plate" data-spot="doors" data-t>DOORS</button>
       <button id="rider" class="hidden" aria-label="Golden penguin on the roof"></button>
     </div>
     <div id="packs"></div>
@@ -91,7 +91,7 @@
     <div id="shelves"></div>
     <div id="options"></div>
   </div>
-  <button id="start" class="plate long" data-hint="SPACE">PLAY</button>
+  <button id="start" class="plate long" data-hint="SPACE" data-t>PLAY</button>
 </section>
 
 <section id="world" class="hidden">
@@ -109,7 +109,7 @@
   <footer>
     <div id="world-modes"></div>
     <div id="world-goals" class="card"></div>
-    <button id="go" class="plate mid" data-hint="SPACE">RACE<span id="world-double">x2 TODAY</span></button>
+    <button id="go" class="plate mid" data-hint="SPACE" data-t>RACE<span id="world-double" data-t>x2 TODAY</span></button>
   </footer>
 </section>
 
@@ -124,11 +124,11 @@
 </section>
 
 <section id="pause" class="hidden">
-  <h1>PAUSE</h1>
-  <button id="resume" class="plate long" data-hint="SPACE">RESUME</button>
+  <h1 data-t>PAUSE</h1>
+  <button id="resume" class="plate long" data-hint="SPACE" data-t>RESUME</button>
   <div class="row">
-    <button id="restart" class="plate mid">RESTART</button>
-    <button id="leave" class="plate mid">MENU</button>
+    <button id="restart" class="plate mid" data-t>RESTART</button>
+    <button id="leave" class="plate mid" data-t>MENU</button>
   </div>
   <div class="row">
     <button class="knob round-setting" data-setting="sound" aria-label="Sound"><i class="icon speaker"></i></button>
@@ -141,51 +141,62 @@
 <section id="result" class="hidden">
   <h1 id="result-title"></h1>
   <div class="card">
-    <h2 class="card-title">RESULTS <span class="wallet">+<b id="result-coins"></b><i class="coin"></i></span></h2>
+    <h2 class="card-title" data-t>RESULTS <span class="wallet">+<b id="result-coins"></b><i class="coin"></i></span></h2>
     <ol id="result-table"></ol>
   </div>
   <div id="gains"></div>
   <div class="row choices">
-    <button id="menu" class="plate short">MENU</button>
-    <button id="again" class="plate mid" data-hint="SPACE">RACE AGAIN</button>
+    <button id="menu" class="plate short" data-t>MENU</button>
+    <button id="again" class="plate mid" data-hint="SPACE" data-t>RACE AGAIN</button>
     <button id="onward" class="plate mid" data-hint="Q"></button>
   </div>
 </section>
 
 <section id="settings" class="hidden">
   <div class="card">
-    <h2 class="card-title">SETTINGS</h2>
-    <div class="setting touch-only"><b>BUTTONS</b>
+    <h2 class="card-title" data-t>SETTINGS</h2>
+    <div class="setting touch-only"><b data-t>BUTTONS</b>
       <button class="picture-choice" data-layout="split" aria-label="Arrows on both sides"></button>
       <button class="picture-choice" data-layout="left" aria-label="Both arrows on the left, attacks on the right"></button>
     </div>
-    <div class="setting"><b>GRAPHICS</b>
-      <button class="plate short" data-quality="high">HIGH</button>
-      <button class="plate short" data-quality="auto">AUTO</button>
+    <div class="setting"><b data-t>GRAPHICS</b>
+      <button class="plate short" data-quality="high" data-t>HIGH</button>
+      <button class="plate short" data-quality="auto" data-t>AUTO</button>
+    </div>
+    <div class="setting"><b data-t>LANGUAGE</b>
+      <button id="open-languages" class="plate mid active"></button>
     </div>
   </div>
-  <button id="settings-done" class="plate mid">DONE</button>
+  <button id="settings-done" class="plate mid" data-t>DONE</button>
+</section>
+
+<section id="languages" class="hidden">
+  <div class="card">
+    <h2 class="card-title" data-t>LANGUAGE</h2>
+    <div id="language-list"></div>
+  </div>
+  <button id="languages-done" class="plate mid" data-t>DONE</button>
 </section>
 
 <section id="help" class="hidden">
   <div class="card">
-    <h2 class="card-title">HOW TO PLAY</h2>
+    <h2 class="card-title" data-t>HOW TO PLAY</h2>
     <div class="halves">
       <dl class="keys-only">
-        <dt><kbd>&#9664;</kbd><kbd>&#9654;</kbd></dt><dd>Steer, or A and D</dd>
-        <dt><kbd>&#9650;</kbd><kbd>&#9660;</kbd></dt><dd>Gas and brake, or W and S</dd>
-        <dt><kbd>SPACE</kbd></dt><dd>Attack</dd>
-        <dt><kbd>Q</kbd></dt><dd>Super</dd>
-        <dt><kbd>ESC</kbd></dt><dd>Pause</dd>
+        <dt><kbd>&#9664;</kbd><kbd>&#9654;</kbd></dt><dd data-t>Steer, or A and D</dd>
+        <dt><kbd>&#9650;</kbd><kbd>&#9660;</kbd></dt><dd data-t>Gas and brake, or W and S</dd>
+        <dt><kbd>SPACE</kbd></dt><dd data-t>Attack</dd>
+        <dt><kbd>Q</kbd></dt><dd data-t>Super</dd>
+        <dt><kbd>ESC</kbd></dt><dd data-t>Pause</dd>
       </dl>
       <ul class="touch-only">
-        <li><i class="knob arrow"></i><i class="knob arrow right"></i><span>Steer. The gas is automatic.</span></li>
-        <li><i class="knob small"><i class="icon brake"></i></i><span>Brake, hold it to drive back.</span></li>
+        <li><i class="knob arrow"></i><i class="knob arrow right"></i><span data-t>Steer. The gas is automatic.</span></li>
+        <li><i class="knob small"><i class="icon brake"></i></i><span data-t>Brake, hold it to drive back.</span></li>
       </ul>
       <ul id="help-rules"></ul>
     </div>
   </div>
-  <button id="help-done" class="plate mid">GOT IT</button>
+  <button id="help-done" class="plate mid" data-t>GOT IT</button>
 </section>
 
 <section id="league" class="hidden">
@@ -199,16 +210,16 @@
         <div id="box-count"></div>
       </div>
       <div>
-        <div class="today-title">TODAY <small id="today-left"></small></div>
+        <div class="today-title" data-t>TODAY <small id="today-left"></small></div>
         <ul id="today"></ul>
-        <div class="today-title">THIS WEEK <small id="week-left"></small></div>
+        <div class="today-title" data-t>THIS WEEK <small id="week-left"></small></div>
         <div id="week"></div>
       </div>
     </div>
   </div>
   <div class="row">
-    <button id="open-box" class="plate mid">OPEN BOX</button>
-    <button id="league-done" class="plate mid" data-hint="SPACE">DONE</button>
+    <button id="open-box" class="plate mid" data-t>OPEN BOX</button>
+    <button id="league-done" class="plate mid" data-hint="SPACE" data-t>DONE</button>
   </div>
 </section>
 
@@ -216,15 +227,15 @@
   <h1 id="gift-title"></h1>
   <button id="gift-box" aria-label="Open the box" tabindex="-1"></button>
   <div id="gift-prize"></div>
-  <button id="gift-go" class="plate mid" data-hint="SPACE">OPEN</button>
+  <button id="gift-go" class="plate mid" data-hint="SPACE" data-t>OPEN</button>
 </section>
 
-<div id="splash" style="background-image:url(./icons/cover.jpg)"><b>LOADING</b></div>
+<div id="splash" style="background-image:url(./icons/cover.jpg)"><b data-t>LOADING</b></div>
 
 <section id="rotate" role="alert">
   <svg viewBox="0 0 120 120"><rect x="38" y="16" width="44" height="88" rx="8"/><path d="M55 95h10"/></svg>
-  <h2>ROTATE YOUR PHONE</h2>
-  <p>Tiny Havoc is played sideways</p>
+  <h2 data-t>ROTATE YOUR PHONE</h2>
+  <p data-t>Tiny Havoc is played sideways</p>
 </section>
 <script type="module" src="./src/main.ts"></script>
 </body>

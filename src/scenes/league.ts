@@ -1,9 +1,10 @@
 import { boxes } from '../career/box';
 import { LEAGUES, allCups, league, leagueAt } from '../career/cups';
-import { TASK_COINS, WINS_FOR_BOX, hoursLeft, progress, tasksOf, type Task } from '../career/tasks';
+import { TASK_COINS, hoursLeft, progress, tasksOf, type Task } from '../career/tasks';
 import { career } from '../career/store';
 import { daysLeft, eventNow, eventProgress } from '../career/week';
-import { thingOf } from '../town/things';
+import { t } from '../i18n';
+import { prizeName } from '../town/things';
 import { el } from '../ui/dom';
 import { iconImage, type IconId } from '../ui/skins/icons';
 import { townThumb } from '../ui/thumbs';
@@ -28,19 +29,19 @@ function draw(): void {
   const cups = allCups();
   const at = league();
   const next = LEAGUES[at + 1];
-  el('#league-name').textContent = `${LEAGUES[at]?.name} league`;
+  el('#league-name').textContent = t(LEAGUES[at]?.name ?? 'Cardboard league');
   el('#league-cup').innerHTML = cupImage(at);
   el('#league-way').style.setProperty('--way', String(wayUp(cups)));
   el('#league-way').innerHTML = `<b>${cups}${next ? ` / ${next.from}` : ''}</b>`;
-  el('#league-steps').innerHTML = LEAGUES.map((l, i) => `<span class="${i > at ? 'ahead' : ''}" title="${l.name}">${cupImage(i)}</span>`).join('');
+  el('#league-steps').innerHTML = LEAGUES.map((l, i) => `<span class="${i > at ? 'ahead' : ''}" title="${t(l.name)}">${cupImage(i)}</span>`).join('');
   el('#today').innerHTML = tasksOf().map(taskRow).join('');
-  el('#today-left').textContent = `NEW IN ${hoursLeft()} H`;
+  el('#today-left').textContent = t('NEW IN {n} H', { n: hoursLeft() });
   const { text, goal, prize } = eventNow();
   const done = eventProgress();
-  el('#week').innerHTML = `<img src="${townThumb(prize)}" alt=""><div><span>${text}</span><b>${done >= goal ? 'It is yours!' : `Prize: ${thingOf(prize)?.name}`}</b><div class="way" style="--way:${done / goal}"><b>${done} / ${goal}</b></div></div>`;
-  el('#week-left').textContent = daysLeft() === 1 ? 'LAST DAY' : `${daysLeft()} DAYS LEFT`;
+  el('#week').innerHTML = `<img src="${townThumb(prize)}" alt=""><div><span>${t(text)}</span><b>${done >= goal ? t('It is yours!') : `${t('Prize')}: ${prizeName(prize)}`}</b><div class="way" style="--way:${done / goal}"><b>${done} / ${goal}</b></div></div>`;
+  el('#week-left').textContent = daysLeft() === 1 ? t('LAST DAY') : t('{n} DAY LEFT|{n} DAYS LEFT', { n: daysLeft() });
   const waiting = boxes();
-  el('#box-count').innerHTML = `${iconImage('box')}<p>${waiting ? `<b>${waiting === 1 ? 'A box is' : `${waiting} boxes are`} waiting!</b>` : `<b>Surprise box</b><span>All 3 tasks, ${WINS_FOR_BOX} wins (${career.wins}/${WINS_FOR_BOX}) or a new league</span>`}</p>`;
+  el('#box-count').innerHTML = `${iconImage('box')}<p>${waiting ? `<b>${t('{n} box is waiting!|{n} boxes are waiting!', { n: waiting })}</b>` : `<b>${t('Surprise box')}</b><span>${t('All 3 tasks, 3 wins ({wins}/3) or a new league', { wins: career.wins })}</span>`}</p>`;
   el('#open-box').classList.toggle('hidden', !waiting);
 }
 

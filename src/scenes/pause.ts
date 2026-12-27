@@ -2,6 +2,7 @@ import { engineSound } from '../audio/engine';
 import { cupsFor, giveCups } from '../career/cups';
 import { releaseAll } from '../core/input';
 import { state } from '../core/state';
+import { t } from '../i18n';
 import { isMain } from '../maps/circuit';
 import { plan } from '../maps/track';
 import { platform } from '../platform';
@@ -15,7 +16,7 @@ function show(open: boolean): void {
   paused = open;
   releaseAll(); // a thumb that was still on a button must not go on steering
   el('#pause').classList.toggle('hidden', !open);
-  if (open) el('#leave-cost').textContent = leaveCost() ? `Leaving now costs ${leaveCost()} cups` : '';
+  if (open) el('#leave-cost').textContent = leaveCost() ? t('Leaving now costs {n} cup|Leaving now costs {n} cups', { n: leaveCost() }) : '';
   document.body.classList.toggle('paused', open);
 }
 

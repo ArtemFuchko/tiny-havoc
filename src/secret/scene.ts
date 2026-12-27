@@ -8,6 +8,7 @@ import type { Racer } from '../core/types';
 import { worldOf } from '../career/worlds';
 import { goldenSticker } from '../garage/packs/golden';
 import { giveSticker } from '../garage/profile';
+import { t } from '../i18n';
 import { empty } from '../maps/world';
 import { above, lift } from '../maps/stunts';
 import { plan } from '../maps/track';
@@ -127,7 +128,7 @@ function catchHim(player: Racer, model: CarModel, shown: Figure): void {
   noteCaught(caught, world);
   giveSticker(goldenSticker(caught));
   state.runner = null;
-  state.news = isLesson() ? '' : 'You have caught the golden penguin!';
+  state.news = isLesson() ? '' : t('You have caught the golden penguin!');
   sound('caught');
   const at = above(player, 1.6);
   for (let i = 0; i < 4; i++) sparkle(at, i % 2 ? '#ffffff' : '#ffc63b');

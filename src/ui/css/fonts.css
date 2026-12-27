@@ -1,0 +1,13 @@
+/* Kanit is the voice of the game. It has no Cyrillic, there Rubik speaks: as round and as heavy. A browser fetches only the parts it needs. */
+@import '@fontsource/kanit/latin-400.css';
+@import '@fontsource/kanit/latin-800.css';
+@import '@fontsource/kanit/latin-800-italic.css';
+@import '@fontsource/kanit/latin-ext-400.css';
+@import '@fontsource/kanit/latin-ext-800.css';
+@import '@fontsource/kanit/latin-ext-800-italic.css';
+@import '@fontsource/kanit/vietnamese-400.css';
+@import '@fontsource/kanit/vietnamese-800.css';
+@import '@fontsource/kanit/vietnamese-800-italic.css';
+@import '@fontsource/rubik/cyrillic-400.css';
+@import '@fontsource/rubik/cyrillic-800.css';
+@import '@fontsource/rubik/cyrillic-800-italic.css';

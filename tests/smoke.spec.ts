@@ -112,6 +112,26 @@ test('every visit brings another car and another map', async ({ page }, info) =>
   }
 });
 
+test('the game speaks the language of the device', async ({ browser }, info) => {
+  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+  const telegram = `#tgWebAppData=${encodeURIComponent(`user=${encodeURIComponent('{"id":1,"language_code":"de"}')}`)}`;
+  for (const [locale, address, word] of [['uk-UA', '/', 'ГРАТИ'], ['pt-BR', '/', 'JOGAR'], ['ar', '/', 'PLAY'], ['uk-UA', `/${telegram}`, 'SPIELEN']] as const) {
+    const context = await browser.newContext({ locale, viewport: { width: 640, height: 360 } });
+    const page = await context.newPage();
+    await page.goto(address);
+    await expect(page.locator('#start')).toHaveText(word, { timeout: SLOW });
+    if (word === 'ГРАТИ') { // another one can be chosen, and it stays
+      await page.locator('[data-open-settings]').first().click();
+      await page.locator('#open-languages').click();
+      await page.locator('[data-lang=ja]').click();
+      await expect(page.locator('#start')).toHaveText('プレイ', { timeout: SLOW });
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ja', { timeout: SLOW });
+    }
+    await context.close();
+  }
+});
+
 test('a world has five tracks and four modes', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   const errors: string[] = [];
@@ -180,7 +200,7 @@ test('stars build a garage and put things around it', async ({ page }, info) => 
   await page.reload();
   await page.locator('[data-tab=home]').click();
   await expect(page.locator('#info .about')).toContainText('1 of 30');
-  await expect(page.locator('.town-thing.step')).toHaveAttribute('aria-label', 'Build: Gate');
+  await expect(page.locator('.town-thing.step')).toHaveAttribute('aria-label', 'BUILD: Gate');
   expect(errors).toEqual([]);
 });
 

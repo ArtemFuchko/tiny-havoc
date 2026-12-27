@@ -4,6 +4,7 @@ import { pace } from '../core/pace';
 import { flashSwap, slowDown } from '../core/screen';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
+import { t } from '../i18n';
 import { above } from '../maps/stunts';
 import { RACE } from '../maps/track';
 import type { ActionId, SuperId } from '../vehicles/specs';
@@ -123,7 +124,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     for (const r of near) {
       if (r.ram > 0 || blocks(r)) continue;
       r.confused = CONFUSE_TIME;
-      if (r.isPlayer) state.news = 'Left and right are swapped!';
+      if (r.isPlayer) state.news = t('Left and right are swapped!');
       sparkle(above(r, 1.6), '#ff5fa8');
     }
     sound('charm', car);

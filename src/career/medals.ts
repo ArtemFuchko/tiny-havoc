@@ -1,4 +1,5 @@
 import type { ModeId } from '../core/types';
+import { t } from '../i18n';
 import type { TrackPlan } from '../maps/plan';
 import { SPECS, speedOf } from '../vehicles/specs';
 
@@ -18,10 +19,10 @@ function load(): Book {
 const book = load();
 
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
-const win: Goal = { icon: 'cup', text: 'First place', need: 1, have: (r) => (r.place === 1 ? 1 : 0), met: (r) => r.place === 1 };
-const hits = (need: number): Goal => ({ icon: 'target', text: `${need} hits`, need, have: (r) => r.hits, met: (r) => r.hits >= need });
-const crates = (need: number): Goal => ({ icon: 'crate', text: `${need} crates`, need, have: (r) => r.crates, met: (r) => r.crates >= need });
-const time = (need: number): Goal => ({ icon: 'clock', text: `Under ${clock(need)}`, need, have: (r) => r.time, met: (r) => r.place > 0 && r.time <= need });
+const win = (): Goal => ({ icon: 'cup', text: t('First place'), need: 1, have: (r) => (r.place === 1 ? 1 : 0), met: (r) => r.place === 1 });
+const hits = (need: number): Goal => ({ icon: 'target', text: t('{n} hit|{n} hits', { n: need }), need, have: (r) => r.hits, met: (r) => r.hits >= need });
+const crates = (need: number): Goal => ({ icon: 'crate', text: t('{n} crate|{n} crates', { n: need }), need, have: (r) => r.crates, met: (r) => r.crates >= need });
+const time = (need: number): Goal => ({ icon: 'clock', text: t('Under {time}', { time: clock(need) }), need, have: (r) => r.time, met: (r) => r.place > 0 && r.time <= need });
 
 const EASY = 1.02; // times `par`: the first one opens the next mode, so a beginner has to reach it
 const PERFECT = 1.01; // times `ace`: three quarters of what all bends together can give
@@ -35,11 +36,11 @@ export function goalsOf(plan: TrackPlan, mode: ModeId, car: string): readonly Go
   if (mode === 'ghost') return ghostTimes(plan).map((seconds) => time(Math.round((seconds * USUAL_SPEED * 10) / speed) / 10));
   if (plan.crates) {
     const [race, hunt, knockout] = plan.crates;
-    return mode === 'hunt' ? [win, hits(6), crates(hunt)] : mode === 'knockout' ? [win, hits(3), crates(knockout)] : [win, hits(3), crates(race)];
+    return mode === 'hunt' ? [win(), hits(6), crates(hunt)] : mode === 'knockout' ? [win(), hits(3), crates(knockout)] : [win(), hits(3), crates(race)];
   }
-  if (mode === 'hunt') return [win, hits(7), crates(6)];
-  if (mode === 'knockout') return [win, hits(4), crates(7)];
-  return plan.laps > 1 ? [win, hits(6), crates(12)] : [win, hits(4), crates(8)];
+  if (mode === 'hunt') return [win(), hits(7), crates(6)];
+  if (mode === 'knockout') return [win(), hits(4), crates(7)];
+  return plan.laps > 1 ? [win(), hits(6), crates(12)] : [win(), hits(4), crates(8)];
 }
 
 export const medalsOf = (car: string, track: string, mode: ModeId): readonly boolean[] => {

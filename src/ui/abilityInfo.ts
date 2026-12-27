@@ -1,6 +1,7 @@
+import type { Text } from '../i18n';
 import type { ActionId, SuperId } from '../vehicles/specs';
 
-export interface AbilityInfo { title: string; hint: string }
+export interface AbilityInfo { title: Text; hint: Text }
 
 /** Name and short explanation of every button, the pictures are in `skins/icons`. */
 export const ABILITY_INFO: Record<ActionId | SuperId, AbilityInfo> = {

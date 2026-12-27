@@ -1,8 +1,9 @@
+import type { Text } from '../i18n';
 import type { PropName } from '../maps/kit';
 import { GARAGE } from './places';
 
 // The weapon of every car, large, for the roof of its garage. Hits open it, then it costs stars; `x` and `y` are its place on the roof, seen from the middle of the garage.
-export interface Top { id: PropName; name: string; x: number; y: number }
+export interface Top { id: PropName; name: Text; x: number; y: number }
 const TOPS: Record<string, Top> = {
   Tank: { id: 'top_tank', name: 'Giant mace', x: 1.4, y: 4 },
   Pirate: { id: 'top_pirate', name: 'Big cannon', x: 0.9, y: 3.95 },

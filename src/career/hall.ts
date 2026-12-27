@@ -1,14 +1,15 @@
+import type { Text } from '../i18n';
 import { SPECS } from '../vehicles/specs';
 import { WORLDS, medalsOfCar, type World, type WorldId } from './worlds';
 
 // What stands in the hall of triumph: a statue for every car in every world. It grows with the medals this car has won there.
 export type Metal = 'wood' | 'bronze' | 'silver' | 'gold';
-export interface Step { metal: Metal; name: string; from: number }
+export interface Step { metal: Metal; name: Text; from: number }
 export const STEPS: readonly Step[] = [
-  { metal: 'wood', name: 'Wooden', from: 5 },
-  { metal: 'bronze', name: 'Bronze', from: 20 },
-  { metal: 'silver', name: 'Silver', from: 40 },
-  { metal: 'gold', name: 'Golden', from: 60 }, // every medal there is
+  { metal: 'wood', name: 'Wooden statue', from: 5 },
+  { metal: 'bronze', name: 'Bronze statue', from: 20 },
+  { metal: 'silver', name: 'Silver statue', from: 40 },
+  { metal: 'gold', name: 'Golden statue', from: 60 }, // every medal there is
 ];
 
 /** How many steps the statue of a car has made: 0 is no statue yet, 4 is gold. */

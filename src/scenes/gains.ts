@@ -7,9 +7,10 @@ import { TASK_COINS, countRace, type Deeds, type News } from '../career/tasks';
 import { worldOf } from '../career/worlds';
 import { caughtNow } from '../secret/scene';
 import { payCoins } from '../garage/profile';
+import { t } from '../i18n';
 import { plan } from '../maps/track';
 import { countHits } from '../town/plots';
-import { thingOf } from '../town/things';
+import { prizeName } from '../town/things';
 import { topOf } from '../town/tops';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
@@ -32,13 +33,13 @@ function cupLine({ change, after }: Gain): string {
 }
 
 function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, present: boolean, event: boolean, top: string, more: number): string {
-  const rows = finished.map((t) => line(iconImage('tasks'), t.text, `+${TASK_COINS}<i class="coin"></i>`));
-  if (gain?.risen) rows.unshift(line(cupImage(leagueAt(gain.after)), `${LEAGUES[leagueAt(gain.after)]?.name} league!`));
-  if (gain?.risen || allDone || winBox) rows.push(line(iconImage('box'), [gain?.risen && 'New league', allDone && 'All tasks', winBox && '3 wins'].filter(Boolean).join(', ')));
-  if (event) rows.unshift(line(iconImage('box'), `Event of the week: ${thingOf(eventNow().prize)?.name}!`));
-  if (top) rows.unshift(line(iconImage('medal_target'), `${top} for your roof is on sale now!`));
-  if (caughtNow()) rows.unshift(line(iconImage('golden_penguin'), 'He rides with you now, and brings his sticker'));
-  if (present) rows.push(line(iconImage('box'), 'A present for you'));
+  const rows = finished.map(({ text }) => line(iconImage('tasks'), text, `+${TASK_COINS}<i class="coin"></i>`));
+  if (gain?.risen) rows.unshift(line(cupImage(leagueAt(gain.after)), `${t(LEAGUES[leagueAt(gain.after)]?.name ?? 'Cardboard league')}!`));
+  if (gain?.risen || allDone || winBox) rows.push(line(iconImage('box'), [gain?.risen && t('New league'), allDone && t('All tasks'), winBox && t('3 wins')].filter(Boolean).join(', ')));
+  if (event) rows.unshift(line(iconImage('box'), `${t('Event of the week')}: ${prizeName(eventNow().prize)}!`));
+  if (top) rows.unshift(line(iconImage('medal_target'), t('{thing} for your roof is on sale now!', { thing: top })));
+  if (caughtNow()) rows.unshift(line(iconImage('golden_penguin'), t('He rides with you now, and brings his sticker')));
+  if (present) rows.push(line(iconImage('box'), t('A present for you')));
   return rows.length ? `<ul${rows.length + more > FEW ? ' class="many"' : ''}>${rows.join('')}</ul>` : '';
 }
 
@@ -49,11 +50,11 @@ export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
   const fresh = medals.filter(Boolean).length;
   const event = countWeek(deeds, fresh);
   const present = countGift(deeds.car);
-  const top = !deeds.own && countHits(deeds.car, deeds.hits) ? topOf(deeds.car).name : '';
+  const top = !deeds.own && countHits(deeds.car, deeds.hits) ? t(topOf(deeds.car).name) : '';
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
   const world = worldOf(plan);
-  const statue = world && unveilings(world).includes(deeds.car) ? `<button class="plate long" data-hall>${iconImage(`trophy_${world.id}`)}<span>NEW STATUE</span></button>` : '';
-  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? '<p>No cups on your own track</p>' : '') + newsLines(news, gain, present, event, top, statue ? 1.5 : 0) + statue;
+  const statue = world && unveilings(world).includes(deeds.car) ? `<button class="plate long" data-hall>${iconImage(`trophy_${world.id}`)}<span>${t('NEW STATUE')}</span></button>` : '';
+  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? `<p>${t('No cups on your own track')}</p>` : '') + newsLines(news, gain, present, event, top, statue ? 1.5 : 0) + statue;
 }
 
 /** A statue that waits to be unveiled leads straight to the hall. */

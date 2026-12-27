@@ -1,9 +1,10 @@
+import type { Text } from '../i18n';
 import type { ThingId } from '../town/things';
 import { career, saveCareer } from './store';
 import type { Deeds } from './tasks';
 
 // One larger task for a whole week, the same for everybody. Its prize is a thing that no star can buy; every six weeks it comes back.
-export interface Event { text: string; goal: number; prize: ThingId; counts: (deeds: Deeds, medals: number) => number }
+export interface Event { text: Text; goal: number; prize: ThingId; counts: (deeds: Deeds, medals: number) => number }
 const yes = (is: boolean): number => (is ? 1 : 0);
 
 const EVENTS: readonly Event[] = [

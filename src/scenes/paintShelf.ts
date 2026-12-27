@@ -1,4 +1,5 @@
 import { GOLD_PAINT, PAINTS, changeLook, lookOf } from '../garage/profile';
+import { t } from '../i18n';
 import { allCaught } from '../secret/finds';
 import { named, option } from '../ui/option';
 import type { CarSpec } from '../vehicles/specs';
@@ -11,8 +12,8 @@ export function paintOptions({ name, color }: CarSpec, refresh: () => void): HTM
       changeLook(name, { paint });
       refresh();
     });
-    if (!paint) button.append(named('FACTORY'));
-    if (paint === GOLD_PAINT) button.append(named('GOLD'));
+    if (!paint) button.append(named(t('FACTORY')));
+    if (paint === GOLD_PAINT) button.append(named(t('GOLD')));
     button.classList.toggle('metal', paint === GOLD_PAINT);
     return button;
   });

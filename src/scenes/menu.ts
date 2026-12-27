@@ -4,6 +4,7 @@ import { anyUnveiling } from '../career/hall';
 import { coins, rememberCar, rememberMap } from '../garage/profile';
 import { isHall } from '../hall/room';
 import { endUnveiling } from '../hall/unveil';
+import { t, type Text } from '../i18n';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { ORDER, lots } from '../town/layout';
@@ -35,8 +36,7 @@ import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townT
 
 type Tab = 'home' | 'maps' | 'cars' | 'style' | 'town' | 'hall'; // `town` shows all garages at once, `style` has paint and stickers
 let tab: Tab = 'cars';
-let selected = dealtCar();
-let map = dealtMap();
+let [selected, map] = [dealtCar(), dealtMap()];
 const SWIPE = 46; // pixels a finger slides in the hall for the next car
 let swiped = 0;
 let onBuild: (track: TrackPlan | null) => void = () => undefined;
@@ -70,11 +70,11 @@ function waitForFiles(): void {
   const start = el<HTMLButtonElement>('#start');
   const wanted = map;
   start.disabled = true;
-  start.textContent = 'LOADING...';
+  start.textContent = t('LOADING...');
   void loadCar(spec()).then(() => Promise.all([loadAllCars(), mapReady()])).then(() => {
     if (wanted !== map) return;
     start.disabled = false;
-    start.textContent = 'PLAY';
+    start.textContent = t('PLAY');
   });
 }
 
@@ -164,7 +164,7 @@ export function buildMenu(onStart: () => void, onOwn: () => void, build: typeof 
   el('[data-tab=maps]').classList.toggle('hidden', !BUILDING);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
     const name = b.dataset.tab as Tab;
-    b.append(picture(tabToy(name, spec().name)), Object.assign(document.createElement('span'), { textContent: b.dataset.name ?? name.toUpperCase() }));
+    b.append(picture(tabToy(name, spec().name)), Object.assign(document.createElement('span'), { textContent: t((b.dataset.name ?? name.toUpperCase()) as Text) }));
     b.onclick = () => {
       tab = name;
       refresh();

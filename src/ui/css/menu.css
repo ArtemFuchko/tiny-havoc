@@ -12,7 +12,7 @@
 .tabs button { position: relative; display: grid; justify-items: center; width: var(--side); --w: clamp(40px, 12vh, 78px); font-size: clamp(11px, 3.1vh, 16px); --stroke: .3em; transition: transform .1s; }
 .tabs button::before { content: ''; position: absolute; top: calc(var(--w) * -.12); width: calc(var(--w) * 1.3); height: calc(var(--w) * 1.38); background: var(--part-round) center / 100% 100% no-repeat; opacity: 0; transform: scale(.7); transition: transform .14s, opacity .14s; }
 .tabs img { position: relative; width: var(--w); height: var(--w); pointer-events: none; }
-.tabs span { position: relative; margin-top: -.62em; pointer-events: none; }
+.tabs span { position: relative; font-size: calc(1em * var(--fit, 1)); margin-top: -.62em; pointer-events: none; }
 .tabs button:active { transform: scale(.95); }
 .tabs .active { transform: scale(1.08); color: var(--yellow); }
 .tabs .active::before { opacity: 1; transform: none; filter: drop-shadow(2px 0 0 var(--yellow)) drop-shadow(-2px 0 0 var(--yellow)) drop-shadow(0 2px 0 var(--yellow)) drop-shadow(0 -2px 0 var(--yellow)); }
@@ -41,7 +41,7 @@
 #options::-webkit-scrollbar, #packs::-webkit-scrollbar { display: none; }
 .option { position: relative; flex: none; width: calc(var(--tall) * var(--wide, 1.3)); height: var(--tall); --tall: clamp(66px, 20vh, 118px); border: 4px solid var(--ink); border-radius: 13px; background: linear-gradient(165deg, #ffffff70, #0000 55%), var(--paint); box-shadow: 0 5px 0 var(--ink); transition: transform .1s; }
 .option img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 9px; pointer-events: none; }
-.option b { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: clamp(11px, 3.5vh, 17px); --stroke: .28em; pointer-events: none; }
+.option b { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: calc(clamp(11px, 3.5vh, 17px) * var(--fit, 1)); --stroke: .28em; pointer-events: none; }
 .option.active { transform: translateY(-4px); box-shadow: 0 0 0 4px var(--yellow), 0 9px 0 4px var(--ink); }
 .maps .option { --wide: 1.75; }
 .maps .option.build { position: sticky; left: 6px; z-index: 1; --wide: 1.05; padding-bottom: 16px; }
@@ -88,7 +88,7 @@
 /* Paint: two rows of drops for the left thumb */
 #options.style { --tall: clamp(40px, 11.4vh, 74px); display: grid; grid-template-columns: repeat(7, minmax(0, calc(var(--tall) * 1.18))); justify-content: start; gap: 9px clamp(4px, .9vw, 9px); -webkit-mask: none; mask: none; }
 .style .option { --tall: inherit; width: auto; height: calc(var(--tall) - 2px); border-radius: 48% 52% 46% 54% / 56% 52% 48% 44%; }
-.style .option b { bottom: 32%; letter-spacing: -.03em; font-size: clamp(11px, 2.9vh, 14px); --stroke: .3em; }
+.style .option b { bottom: 32%; letter-spacing: -.03em; font-size: calc(clamp(11px, 2.9vh, 14px) * var(--fit, 1)); --stroke: .3em; }
 
 /* Stickers: a list on the right for the right thumb */
 #wardrobe { display: none; position: absolute; right: var(--safe-x); top: clamp(56px, 17vh, 120px); bottom: calc(var(--safe-bottom) + clamp(68px, 21vh, 112px) - 2px); width: var(--right); flex-direction: column; animation: deal .22s ease-out; }
@@ -114,12 +114,12 @@
 @keyframes offered { from { transform: translateY(24px); opacity: 0; } }
 #packs button { flex: none; min-height: clamp(28px, 8.6vh, 40px); padding: 0 11px 2px; border: 3px solid var(--ink); border-radius: 10px; background: linear-gradient(165deg, #ffffff70, #0000 55%), var(--paint); box-shadow: 0 3px 0 var(--ink); color: #fff; font-size: clamp(12px, 3.5vh, 16px); font-weight: 800; font-style: italic; white-space: nowrap; paint-order: stroke fill; -webkit-text-stroke: .28em var(--ink); }
 #packs .active { box-shadow: 0 0 0 3px var(--yellow); }
-.option.sticker { width: auto; height: auto; min-width: 0; border-width: 3px; border-radius: 11px; box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; padding: 2px 4px; background: #e9e4f2; color: var(--ink); font-size: clamp(11px, 3vh, 14px); font-weight: 800; font-style: italic; overflow: hidden; }
+.option.sticker { width: auto; height: auto; min-width: 0; border-width: 3px; border-radius: 11px; box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; padding: 2px 4px; background: #e9e4f2; color: var(--ink); font-size: calc(clamp(11px, 3vh, 14px) * var(--fit, 1)); font-weight: 800; font-style: italic; overflow: hidden; }
 .option.sticker.active { overflow: visible; }
 .option.sticker :is(img, canvas) { display: block; width: 94%; height: auto; object-fit: contain; border-radius: 0; }
 .option.on-sale { background: linear-gradient(#0000 74%, color-mix(in srgb, var(--tier) 88%, #000) 74%), #e9e4f2; }
 .option.on-sale :is(img, canvas) { width: 74%; margin-bottom: 26%; }
-.option.sticker b { bottom: 0; font-size: clamp(11px, 2.9vh, 15px); }
+.option.sticker b { bottom: 0; font-size: calc(clamp(11px, 2.9vh, 15px) * var(--fit, 1)); }
 .option.sticker.active { transform: none; box-shadow: 0 0 0 3px var(--yellow), 0 3px 0 3px var(--ink); }
 .option.sticker b { color: #fff; }
 .option.sticker .price { color: var(--yellow); }

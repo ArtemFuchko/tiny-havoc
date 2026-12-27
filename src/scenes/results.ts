@@ -3,6 +3,7 @@ import type { Step } from '../career/onward';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf } from '../garage/profile';
+import { language, t } from '../i18n';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 import { carThumb, picture } from '../ui/thumbs';
@@ -21,14 +22,14 @@ function drawNext(): void {
   clearTimeout(quiet);
   button.classList.toggle('hidden', !step);
   button.classList.toggle('locked', !step?.open);
-  button.innerHTML = step ? `${step.open ? iconImage(`mode_${step.mode}`) : '<i class="lock"></i>'}<span>NEXT</span>` : '';
+  button.innerHTML = step ? `${step.open ? iconImage(`mode_${step.mode}`) : '<i class="lock"></i>'}<span>${t('NEXT')}</span>` : '';
 }
 
 /** `onNext` is only called for a step that is open. */
 export function bindResults(onNext: (step: Step) => void, onAgain: () => void, onMenu: () => void): void {
   el('#onward').onclick = () => {
     if (step?.open) return onNext(step);
-    el('#onward').textContent = 'WIN A MEDAL';
+    el('#onward').textContent = t('WIN A MEDAL');
     clearTimeout(quiet);
     quiet = window.setTimeout(drawNext, 1600);
   };
@@ -50,8 +51,8 @@ function rowOf(car: Racer, place: number, fresh: boolean): HTMLElement {
   row.classList.toggle('fresh', fresh);
   row.style.setProperty('--paint', (car.isPlayer ? lookOf(car.spec.name).paint : undefined) ?? car.spec.color);
   const cell = (tag: string, text: string): HTMLElement => Object.assign(document.createElement(tag), { textContent: text });
-  const told = !car.finished ? 'racing' : state.mode === 'hunt' ? `${car.hits} ${car.hits === 1 ? 'hit' : 'hits'}` : state.mode === 'knockout' && place === 1 ? 'the last one' : raceClock(car.time);
-  row.append(cell('b', car.finished ? String(place) : ''), picture(carThumb(car.spec.name)), cell('span', car.isPlayer ? `${car.spec.name} (YOU)` : car.spec.name), cell('time', told));
+  const told = !car.finished ? t('racing') : state.mode === 'hunt' ? t('{n} hit|{n} hits', { n: car.hits }) : state.mode === 'knockout' && place === 1 ? t('the last one') : raceClock(car.time);
+  row.append(cell('b', car.finished ? String(place) : ''), picture(carThumb(car.spec.name)), cell('span', car.isPlayer ? `${car.spec.name} (${t('YOU')})` : car.spec.name), cell('time', told));
   return row;
 }
 
@@ -69,7 +70,7 @@ export function updateResults(): void {
 
 export function showResults(place: number, prize: number, record: boolean, next?: Step): void {
   const alone = state.mode === 'ghost';
-  el('#result-title').textContent = alone ? (record ? 'BEST TIME!' : 'FINISH') : place === 1 ? 'YOU WIN!' : `${place}${ENDING[place] ?? 'th'} PLACE`;
+  el('#result-title').textContent = alone ? t(record ? 'BEST TIME!' : 'FINISH') : place === 1 ? t('YOU WIN!') : t('PLACE {nth}', { nth: language() === 'en' ? `${place}${ENDING[place] ?? 'th'}` : place });
   el('#result-coins').textContent = String(prize);
   shown = '';
   arrived = new Set();

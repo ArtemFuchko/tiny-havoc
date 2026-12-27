@@ -2,9 +2,11 @@ import { buySticker, changeLook, coins, lookOf, ownedStickers, owns, type Look, 
 import { PACKS } from '../garage/packs';
 import { TIERS, stickerOf, stickerToy, type StickerId } from '../garage/stickers';
 import { sound } from '../audio/sounds';
+import { language, t, type Text } from '../i18n';
 import { isCaught, letRide, rides } from '../secret/finds';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
+import { SPECS } from '../vehicles/specs';
 import { offerFor, payButton, watchButton } from './offer';
 
 // The right half of the STYLE tab: packs, pictures, trying a sticker on and paying for it. The paint is on the shelf below the car.
@@ -18,6 +20,9 @@ export const stopTrying = (): void => void (trying = null);
 
 /** What the car wears in the menu: its own look plus the sticker that is being tried on. */
 export const wearing = (car: string): Look => (trying ? { ...lookOf(car), [spot]: trying } : lookOf(car));
+
+/** The packs of the cars have their names, which are the same everywhere. */
+const packName = (name: string): string => (SPECS.some((car) => car.name === name) ? name : t(name as Text));
 
 function packStrip(refresh: () => void): void {
   const strip = el('#packs');
@@ -34,7 +39,7 @@ function packStrip(refresh: () => void): void {
     return button;
   };
   const kept = strip.scrollLeft;
-  strip.replaceChildren(chip(MINE, `MY STICKERS ${ownedStickers().length}`, '#ffffff'), ...PACKS.map(({ id, name, color }) => chip(id, name, color)));
+  strip.replaceChildren(chip(MINE, `${t('MY STICKERS')} ${ownedStickers().length}`, '#ffffff'), ...PACKS.map(({ id, name, color }) => chip(id, packName(name), color)));
   strip.scrollLeft = kept;
 }
 
@@ -46,14 +51,14 @@ function option(id: StickerId | null, car: string, refresh: () => void): HTMLEle
   button.className = `option sticker ${paid ? '' : 'on-sale'}`; // what is already owned has no price and no place for it
   button.classList.toggle('active', trying ? trying === id : worn === id);
   button.setAttribute('aria-label', sticker?.name ?? 'No sticker');
-  if (!sticker || !id) button.textContent = 'NONE';
+  if (!sticker || !id) button.textContent = t('NONE');
   else {
     button.style.setProperty('--tier', TIERS[sticker.tier].color);
     button.append(stickerToy(id));
     if (!paid) {
       const tag = document.createElement('b');
       tag.className = sticker.tier === 0 ? 'video' : 'price';
-      tag.textContent = sticker.tier === 0 ? 'FREE' : String(sticker.price);
+      tag.textContent = sticker.tier === 0 ? t('FREE') : String(sticker.price);
       button.append(tag);
     }
   }
@@ -80,11 +85,11 @@ function offer(car: string, refresh: () => void): void {
     changeLook(car, { [spot]: id });
     refresh();
   };
-  const head = `<h2 class="card-title">${name}</h2><p class="tier" style="--tier:${TIERS[tier].color}">${TIERS[tier].name}</p>`;
+  const head = `<h2 class="card-title">${language() === 'en' ? name : t('Sticker')}</h2><p class="tier" style="--tier:${TIERS[tier].color}">${t(TIERS[tier].name)}</p>`;
   const buy = (): void => void (buySticker(id, price) && got());
-  if (tier !== 0) return offerFor(card, head, price, 'BUY', buy, refresh);
+  if (tier !== 0) return offerFor(card, head, price, t('BUY'), buy, refresh);
   card.innerHTML = `${head}<div class="offer"></div>`;
-  (card.lastElementChild as HTMLElement).append(watchButton('WATCH', 'short', { sticker: id }, refresh, got), payButton(`BUY<i class="coin"></i>${price}`, 'short', coins() >= price, buy));
+  (card.lastElementChild as HTMLElement).append(watchButton(t('WATCH'), 'short', { sticker: id }, refresh, got), payButton(`${t('BUY')}<i class="coin"></i>${price}`, 'short', coins() >= price, buy));
 }
 
 /** Whoever has caught the golden penguin can send him off the roof and call him back. */
