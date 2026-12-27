@@ -14,7 +14,7 @@ import { buildBulbs, buildWay, finishAt } from '../open/way';
 import { buildSnowfall } from './weather';
 import { plan, pointAt } from '../track';
 import { onTick } from '../world';
-import { airOf } from './airs';
+import { airOf } from '../airs';
 import { buildAvalanche } from './avalanche';
 import { buildPresent } from './present';
 

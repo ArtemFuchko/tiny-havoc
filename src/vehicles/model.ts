@@ -129,6 +129,16 @@ export function animateParts(model: CarModel, speed: number, push: number, turn:
   for (const { name, part } of model.moving) MOVES[name]?.(part, model.sway, speed, dt);
 }
 
+const POPS = 0.45; // seconds before the end in which a flat car jumps back into its shape
+/** A pancake is low and wide; it springs back and swings a little. */
+function squeezed(flat: number): [number, number, number] {
+  if (flat <= 0) return [1, 1, 1];
+  const back = clamp(1 - flat / POPS, 0, 1);
+  const high = back ? 0.15 + 0.85 * (1 + Math.sin(back * Math.PI * 2.5) * 0.45 * (1 - back)) * Math.min(1, back * 3) : 0.15;
+  const wide = 1 + (1 - Math.min(1, high)) * 0.3;
+  return [wide, high, wide];
+}
+
 /** Moves the model to the car and adds life: spinning wheels, steering, body lean, exhaust flames. */
 export function animateModel(car: Racer, model: CarModel, dt: number): void {
   model.root.position.set(car.x, car.y + 0.02, car.z);
@@ -140,7 +150,8 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   const spun = car.stun / SPIN_TIME;
   model.root.rotation.set(0, car.heading + spun * spun * Math.PI * 4, model.pitch);
   lift(model.root, car.progress, car.route);
-  model.root.visible = !car.out && (car.stun > 0 || car.immune <= 0 || car.ram > 0 || Math.sin(car.immune * 34) > -0.5); // blinks while it cannot be hit
+  model.root.scale.set(...squeezed(car.flat));
+  model.root.visible = !car.out && (car.flat > 0 || car.stun > 0 || car.immune <= 0 || car.ram > 0 || Math.sin(car.immune * 34) > -0.5); // blinks while it cannot be hit
   model.bubble.visible = car.shield > 0 && (car.shield > 2 || Math.sin(car.shield * 20) > 0);
   const push = dt > 0 ? clamp((car.speed - model.lastSpeed) / dt / 40, -1, 1) : 0;
   model.lastSpeed = car.speed;

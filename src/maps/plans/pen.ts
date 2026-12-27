@@ -1,4 +1,4 @@
-import type { DeadLoop, Jump, Shortcut, TrackPlan, Wall } from '../plan';
+import type { DeadLoop, Jump, Press, Shortcut, TrackPlan, Wall } from '../plan';
 import type { Slide } from '../slide';
 
 // Draws the middle of a road like a turtle: straight on, a bend to the left or right, up or down. Loops, walls and jumps are parts of the way.
@@ -13,7 +13,7 @@ const DEGREE = Math.PI / 180;
 
 /** A way beside the main road: it leaves and comes back this far from the middle, positive on the right. */
 export interface Way extends Omit<Shortcut, 'layout'> { leaves: number; returns: number; draw?: (pen: Pen) => unknown } // without `draw` it takes the straight line
-export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts' | 'slide'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
+export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts' | 'slide' | 'presses'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
 
 interface Pose { x: number; z: number; tx: number; tz: number }
 /** A way with a shape of its own. It hardly ever ends exactly where it should, so the rest is spread over all of it. */
@@ -42,6 +42,7 @@ export class Pen {
   private readonly loops: DeadLoop[] = [];
   private readonly walls: Wall[] = [];
   private readonly ways: Shortcut[] = [];
+  private readonly presses: Press[] = [];
   private slides?: Slide;
   private metres = 0;
 
@@ -85,6 +86,13 @@ export class Pen {
     this.go(60);
     this.jumps.push({ at: this.metres, gap, ...more });
     return this.go(gap + 60);
+  }
+
+  /** Two plates of a scrap press hang over the road here. */
+  press(): this {
+    this.go(40);
+    this.presses.push({ at: this.metres });
+    return this.go(40);
   }
 
   /** From the end of the first lap on an avalanche lies here, a ramp in the middle of the road; the hill stands on this side. */
@@ -148,8 +156,8 @@ export class Pen {
     const at = (t: number): Point => [...curve({ x: ax, z: az, tx: hx, tz: hz }, { x: sx, z: sz, tx: ex, tz: ez }, 1, t), ay + (sy - ay) * t * t * (3 - 2 * t)];
     const count = Math.max(2, Math.round((Math.hypot(sx - ax, sz - az) * 1.25) / STEP));
     for (let i = 1; i < count; i++) this.points.push(at(i / count));
-    const { points, jumps, loops, walls, ways } = this;
+    const { points, jumps, loops, walls, ways, presses } = this;
     const length = points.reduce((sum, [x, z], i) => { const [u, w] = points[(i + 1) % points.length] as Point; return sum + Math.hypot(u - x, w - z); }, 0);
-    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest, ...(this.slides ? { slide: this.slides } : {}) };
+    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest, presses, ...(this.slides ? { slide: this.slides } : {}) };
   }
 }

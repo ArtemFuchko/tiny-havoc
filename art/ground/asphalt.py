@@ -24,42 +24,43 @@ def chipped(g, seed=0.0, keep=.42):
     return g.smooth(keep - .03, keep + .03, g.add(g.mul(g.noise(2.2, 6, .7, offset=20 + seed), .75), g.mul(g.noise(.4, 2, offset=22 + seed), .25)))
 
 
-def lines(g, base, paint_='#f3ede0', edge=True, dashes=True, keep=.42):
+def lines(g, base, paint_='#f3ede0', edge=True, dashes=True, keep=.42, half=12.35, lane=4.33):
     """Edge lines and two dashed lanes, painted long ago."""
     x, y, z = g.split(g.pos)
     mark = 0.0
     if edge:
-        mark = g.max(near(g, x, -12.35, .15), near(g, x, 12.35, .15))
+        mark = g.max(near(g, x, -half, .15), near(g, x, half, .15))
     if dashes:
         long = g.max(near(g, y, -8.8, 2.9), near(g, y, 4.2, 2.9))
-        mark = g.max(mark, g.mul(g.max(near(g, x, -4.33, .14), near(g, x, 4.33, .14)), long))
+        mark = g.max(mark, g.mul(g.max(near(g, x, -lane, .14), near(g, x, lane, .14)), long))
     return g.mix(g.mul(mark, chipped(g, keep=keep)), base, paint_)
 
 
-def tracks(g, base, color='#1d1a24', much=.34):
+def tracks(g, base, color='#1d1a24', much=.34, wheels=(-9.6, -6.6, -1.5, 1.5, 6.6, 9.6)):
     """Darker where the wheels go, with the pattern of tyres."""
     x, y, z = g.split(g.pos)
     out = 0.0
-    for at in (-9.6, -6.6, -1.5, 1.5, 6.6, 9.6):
+    for at in wheels:
         out = g.max(out, near(g, g.add(x, g.mul(g.sub(g.noise(.12, 1, offset=at), .5), 1.6)), at, .45, .28))
     return g.mix(g.mul(g.mul(out, much), g.add(.45, g.mul(g.noise(.9, 4, .6, vec=(1, .22), offset=4), .9))), base, color)
 
 
-def asphalt():
+def asphalt(size=ROAD, wide={}, wheels={}, patches=((-7.6, 8.4, 4.6, 2.6, 5), (8.4, -4.5, 2.6, 3.8, -4))):
+    """`wide` goes to `lines`, `wheels` to `tracks`, for a road of another width."""
     def look(g, base):
         stones = g.voronoi(4.6)
         tint = g.split(g.voronoi(4.6, out='Color'))[0]
         base = g.scale(base, g.add(.80, g.mul(tint, .42)))
         base = g.scale(base, g.add(.62, g.mul(g.inv(g.smooth(.10, .34, stones)), .46)))
         base = g.scale(base, g.add(.84, g.mul(g.noise(.22, 3, offset=2), .34)))
-        base = tracks(g, base)
-        return lines(g, g.mix(g.mul(cracks(g), .85), base, '#16131b'), keep=.38)
+        base = tracks(g, base, **wheels)
+        return lines(g, g.mix(g.mul(cracks(g), .85), base, '#16131b'), keep=.38, **wide)
     ground = surface('asphalt', '#7d7886', rough=.9, edge=0, wear=0, scratch=0, dirt=.16, dirt_color='#8a6a48', tone=.10, shade=.9, custom=look, wheel=True)
-    hills = on_grid(waves(256, *ROAD, 3, 1.4), *ROAD)
-    sheet('asphalt', ROAD, lambda x, y: hills(x, y) * .05, ground)
+    hills = on_grid(waves(256, *size, 3, 1.4), *size)
+    sheet('asphalt', size, lambda x, y: hills(x, y) * .05, ground)
     tar = surface('tar', '#55505e', rough=.95, edge=.35, edge_color='#8d8796', wear=0, scratch=.2, dirt=.1, tone=.2, wheel=True,
                   custom=lambda g, b: tracks(g, g.scale(b, g.add(.78, g.mul(g.inv(g.smooth(.08, .3, g.voronoi(6))), .3))), much=.2))
-    for x, y, w, h, turn in ((-7.6, 8.4, 4.6, 2.6, 5), (8.4, -4.5, 2.6, 3.8, -4)):
+    for x, y, w, h, turn in patches:
         edge = [(math.cos(t) * w / 2 * (1 + .10 * math.sin(5 * t + x)), math.sin(t) * h / 2 * (1 + .12 * math.sin(4 * t + y))) for t in (math.tau * i / 40 for i in range(40))]
         edge = [(max(-w * .46, min(w * .46, a * 1.25)), max(-h * .46, min(h * .46, b * 1.25))) for a, b in edge]
         deck('patch', [(x + a * math.cos(math.radians(turn)) - b * math.sin(math.radians(turn)), y + a * math.sin(math.radians(turn)) + b * math.cos(math.radians(turn))) for a, b in edge], -.1, .07, tar, bevel=.05)

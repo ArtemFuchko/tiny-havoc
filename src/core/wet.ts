@@ -11,6 +11,7 @@ export interface Drop { kind: Kind; x: number; y: number; r: number; vx: number;
 export const wet = {
   drops: [] as Drop[],
   wash: 0, // a sheet of water runs over the whole glass: 1 at first, then it runs out
+  rain: 0, // how hard it rains onto the glass, 0 to 1
   frost: 0, // 1 at the moment of a fall into cold water; ice grows from the edges, stays and melts until it is 0
 };
 
@@ -82,6 +83,14 @@ function drip(dt: number): void {
   else add('water', Math.random() < 0.5 ? aside : wide - aside, random(0.25, 0.95), random(0.007, 0.016));
 }
 
+/** Drops of rain at the edges of the glass; the road stays free. */
+function shower(dt: number): void {
+  if (Math.random() > dt * 26 * wet.rain) return;
+  const aside = random(0, NARROW * 1.15) * wide;
+  const above = Math.random() < 0.3;
+  add('water', above ? random(0, wide) : Math.random() < 0.5 ? aside : wide - aside, above ? random(0.88, 1) : random(0.2, 1), random(0.008, 0.02));
+}
+
 function run(drop: Drop, dt: number, wind: number): void {
   const { fall, ease, dry, trail } = NATURE[drop.kind];
   drop.r -= (drop.r * dry + THIN) * (drop.trail ? 2.4 : drop.kind === 'snow' ? 1 + wind * 0.5 : 1) * dt;
@@ -113,10 +122,11 @@ export function updateWet(dt: number, wind: number, aspect: number): void {
   wet.wash = Math.max(0, wet.wash - dt / WASH_TIME);
   wet.frost = Math.max(0, wet.frost - dt / FROST_TIME);
   drip(dt);
+  shower(dt);
   for (const drop of [...wet.drops]) run(drop, dt, wind);
   wet.drops = wet.drops.filter(({ x, y, r }) => r > SMALL && y > -0.1 && y < 1.2 && x > -0.2 && x < wide + 0.2);
 }
 
 export function dryGlass(): void {
-  Object.assign(wet, { drops: [], wash: 0, frost: 0 });
+  Object.assign(wet, { drops: [], wash: 0, rain: 0, frost: 0 });
 }

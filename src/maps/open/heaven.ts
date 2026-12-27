@@ -7,19 +7,21 @@ import { add, onTick } from '../world';
 export interface Heaven {
   colors: readonly (readonly [height: number, color: string])[]; // 0 is straight up, 1 the horizon
   stars?: number;
-  moon?: { turn: number; height: number; color: string; size?: number };
+  moon?: { turn: number; height: number; color: string; size?: number; sun?: boolean }; // a sun has no craters
   clouds?: number;
+  cloud?: readonly [belly: string, bright: string];
+  rainbow?: number; // how strong
   ranges: readonly { peak: string; foot: string; high: number; far: number; rough: number }[]; // mountains, the farthest first
 }
 
 /** Round white clouds with a shaded belly. */
-function paintClouds(c: CanvasRenderingContext2D, w: number, h: number, count: number): void {
+function paintClouds(c: CanvasRenderingContext2D, w: number, h: number, count: number, [belly, bright]: readonly [string, string]): void {
   const random = seeded(31);
   for (let i = 0; i < count; i++) {
     const [x, y] = [random() * w, h * (0.24 + random() * 0.2)];
     const size = (14 + random() * 26) * (1.25 - y / h);
     const puffs = Array.from({ length: 7 }, (_, k) => [x + (k - 3) * size * 0.62 + random() * 8, y - Math.sin(((k + 0.6) / 7) * Math.PI) * size * (0.5 + random() * 0.4), size * (0.55 + 0.45 * Math.sin(((k + 0.6) / 7) * Math.PI))] as const);
-    for (const [paint, down] of [['#b9d6ea', size * 0.16], ['#ffffff', 0]] as const) {
+    for (const [paint, down] of [[belly, size * 0.16], [bright, 0]] as const) {
       c.fillStyle = paint;
       c.beginPath();
       for (const [px, py, r] of puffs) for (const off of [-w, 0, w]) {
@@ -31,7 +33,23 @@ function paintClouds(c: CanvasRenderingContext2D, w: number, h: number, count: n
   }
 }
 
-function buildDome({ colors, stars = 0, moon, clouds = 0 }: Heaven): THREE.Mesh {
+/** Seven soft bands from the horizon and back, opposite of the sun. */
+function paintRainbow(c: CanvasRenderingContext2D, w: number, h: number, strong: number): void {
+  const [x, y] = [w * 0.62, h * 0.535];
+  const bands = ['#ff3b3b', '#ff9a2e', '#ffe14a', '#4fd05a', '#3aa8ff', '#4a5ae8', '#9a4fe0'];
+  const wide = 7;
+  c.lineWidth = wide + 1.5;
+  bands.forEach((color, i) => {
+    c.strokeStyle = color;
+    c.globalAlpha = 0.42 * strong;
+    c.beginPath();
+    c.ellipse(x, y, 250 - i * wide, 232 - i * wide, 0, Math.PI, Math.PI * 2);
+    c.stroke();
+  });
+  c.globalAlpha = 1;
+}
+
+function buildDome({ colors, stars = 0, moon, clouds = 0, cloud = ['#b9d6ea', '#ffffff'], rainbow = 0 }: Heaven): THREE.Mesh {
   const map = canvasTexture(2048, 1024, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h / 2);
     for (const [k, color] of colors) g.addColorStop(k, color);
@@ -46,7 +64,8 @@ function buildDome({ colors, stars = 0, moon, clouds = 0 }: Heaven): THREE.Mesh 
       c.arc(random() * w, y, r, 0, Math.PI * 2);
       c.fill();
     }
-    paintClouds(c, w, h, clouds);
+    paintClouds(c, w, h, clouds, cloud);
+    if (rainbow) paintRainbow(c, w, h, rainbow);
     if (!moon) return;
     const k = (moon.size ?? 34) / 34;
     c.translate(moon.turn * w, moon.height * h);
@@ -61,6 +80,7 @@ function buildDome({ colors, stars = 0, moon, clouds = 0 }: Heaven): THREE.Mesh 
     c.beginPath();
     c.arc(x, y, 34, 0, Math.PI * 2);
     c.fill();
+    if (moon.sun) return;
     c.fillStyle = 'rgba(150,175,225,.55)';
     for (const [dx, dy, r] of [[-10, -8, 8], [12, 6, 6], [-4, 14, 5], [14, -14, 4]] as const) {
       c.beginPath();

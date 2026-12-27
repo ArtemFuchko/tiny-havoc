@@ -4,16 +4,18 @@ from land import *
 import towngreen
 import yardbig
 import yardjunk
-from garagekit import haze_warning
-from ironkit import tread_tyre
+import yardoil
+import yardpress
+import yardtruck
+import yardwash
+from ironkit import hazard, iron, tread_tyre
 from thingkit import dockwood
-from yardbig import tinroof
 
 DRAFT = '--draft' in sys.argv
 bodywork.fresh()
 paint.SAMPLES['ao'] = 2 if DRAFT else 4
 stock = Stock()
-for module in (yardbig, yardjunk, towngreen):
+for module in (yardbig, yardjunk, towngreen, yardwash, yardpress, yardoil, yardtruck):
     stock.take(module)
 
 
@@ -40,49 +42,59 @@ lay_road(surface('road_tar', '#6d6876', rough=.8, edge=0, wear=0, scratch=.4, di
 stone, sand = surface('pad_stone', '#8c8590', rough=.9, edge=.8, edge_color='#e8e4ee', wear=0, tone=.24, scratch=.2, dirt=.3), surface('pad_sand', '#e2b46e', rough=.95, edge=0, wear=0, scratch=0, dirt=0, tone=.08, wheel=True,
                                                                                                                                  custom=lambda g, b: g.mix(g.mul(g.smooth(.5, .62, g.noise(.35, 4)), .6), b, '#c8954e'))
 centers = [lay_pad(c, r, stone, sand, red, white) for c, r in zip(PADS, SIZE)]
-tin = tinroof('world_tin')
-
-
-def loop(o, R, wide, turn=0, shift=0.0):
-    def tyre_at(p, i):
-        out = (p - (o + V(0, 0, R + .5))).normalized()
-        color, light_ = {2: ('#d5332a', '#ffb4a4'), 5: ('#efe9de', '#ffffff')}.get(i % 6, ('#322e36', '#8f8894'))
-        tread_tyre(p - out * .14, 'body', r=.45, h=.28, axis=out, plain=True, color=color, light=light_)
-    small_loop(o, R, wide, turn, shift, tin, rim, tyre_at)
-
-
-# Tyre Alley: an old truck to jump from between heaps of tyres.
+# Tyre Alley: the car wash.
 o = centers[0]
-stock.put('oldtruck', o + V(-1.6, -.6, .5), .74, -78)
-stock.put('tyreheap', o + V(-.4, 3.8, .5), .7, 10)
-stock.put('tyreheap', o + V(-.2, -4.2, .5), .6, 170)
-# Scrap Loop: two rings of tyres.
+for x in (-3.5, -1.1):
+    stock.put('wash_hall', o + V(x, 0, .5), .8)
+stock.put('wash_front', o + V(.35, 0, .5), .8)
+for s in (-1, 1):
+    stock.put('wash_brush', o + V(1.7, s * 1.75, .5), .85, 40 * s)
+    stock.put('tyreheap', o + V(-.6, s * 5.0, .5), .6, 10 * s)
+# Scrap Loop: the press, one plate up, one down.
 o = centers[1]
-loop(o + V(-1.4, -2.4, 0), 2.3, .95, 82, .9)
-loop(o + V(-1.4, 2.6, 0), 2.3, .95, 98, .9)
-# Rusty Wall: tin around the bend.
+stock.put('press_frame', o + V(-1.6, 0, .5), .92)
+stock.put('press_plate', o + V(-1.6, -2.19, 2.7), .92)
+stock.put('press_plate', o + V(-1.6, 2.19, .75), .92)
+stock.put('scrapcubes', o + V(2.6, -2.9, .5), 1.0, 20)
+stock.put('scrapcube', o + V(3.3, 2.4, .5), 1.1, -24)
+# Rusty Wall: a pipe around the bend, open at the top.
 o = centers[2]
-r0, r1, z = 4.6, 4.95, 4.0
-ring_ = lambda t: [o + V(-math.cos(t) * r, math.sin(t) * r, h) for r, h in ((r0 - 1.7, .5), (r0 - .4, .9), (r0 + .1, 2.0), (r0 + .25, z), (r1, z), (r1 + .1, .5))]
-loft('wall', [ring_(math.radians(-72 + i * 6)) for i in range(25)], tin, sharp=60)
-tube('top', [o + V(-math.cos(t) * (r0 + .3), math.sin(t) * (r0 + .3), z + .1) for t in (math.radians(-72 + i * 6) for i in range(25))], .26, rim, corner=0, sides=10)
-stock.put('toolboxes', o + V(-.2, -1.6, .5), .7, 10)
-stock.put('yardblock', o + V(.4, 2.4, .5), .75, -14)
-# Oil Pit: a black pool between two ramps.
+R, r = 4.2, 1.9
+mid = lambda t: o + V(2.6 - math.cos(t) * R, math.sin(t) * R, .5 + r)
+rolled = lambda t, q: [mid(t) + V(-math.cos(t) * math.sin(a) * q, math.sin(t) * math.sin(a) * q, -math.cos(a) * q) for a in (math.radians(-142 + 284 * i / 22) for i in range(23))]
+rust = iron('world_rust', '#c4622a', .62, 3, edge_color='#ffc890')
+turns = [math.radians(-66 + i * 6) for i in range(23)]
+loft('pipe', [rolled(t, r) + rolled(t, r + .2)[::-1] for t in turns], rust, sharp=60)
+for i in range(0, 23, 4):
+    tube('collar', rolled(turns[max(0, min(22, i + (1 if i == 0 else -1 if i > 20 else 0)))], r + .26), .17, hazard('world_hazard', wide=.5) if i in (0, 20) else iron('world_collar', '#6f6c7a', .3, 5), corner=0, sides=9)
+stock.put('toolboxes', o + V(3.2, -1.3, .5), .75, 10)
+stock.put('yardblock', o + V(3.4, 1.6, .5), .8, -14)
+# Oil Pit: a black pool, over it a bridge without its middle, a pump that drinks.
 o = centers[3]
-deck('oil', [(o.x - 1.2 + math.cos(t) * (2.5 + .3 * math.sin(3 * t + 1)), o.y + math.sin(t) * (3.2 + .25 * math.sin(5 * t))) for t in (math.tau * i / 40 for i in range(40))], o.z + .5, .08, surface('oil', '#17141f', rough=.04, edge=.3, edge_color='#8a86d0', wear=0, scratch=0, dirt=0, tone=.1), bevel=.03)
+deck('oil', [(o.x + .4 + math.cos(t) * (2.7 + .3 * math.sin(3 * t + 1)), o.y + math.sin(t) * (3.6 + .25 * math.sin(5 * t))) for t in (math.tau * i / 40 for i in range(40))], o.z + .5, .08, surface('oil', '#17141f', rough=.04, edge=.3, edge_color='#8a86d0', wear=0, scratch=0, dirt=0, tone=.1), bevel=.03)
 wood = dockwood()
 for s in (-1, 1):
-    hull('ramp', [o + V(x, y, h) for x in (-2.8, .4) for y, h in ((s * 5.6, .5), (s * 3.0, .5), (s * 3.0, 1.9))], wood, bevel=.04)
-    box('edge', (3.4, .3, .5), o + V(-1.2, s * 3.0, 1.75), haze_warning(), bevel=.06)
-stock.put('bigpipe', o + V(-4.0, 0, .5), .55, 0)
-# The final: a big ring behind two wrenches.
+    top = lambda t: .55 + 2.0 * math.sin(t * math.pi / 2)
+    rows = [[o + V(x, s * (5.9 - 4.2 * t), top(t) + h) for x, h in ((-1.55, 0), (1.55, 0), (1.55, -.24), (-1.55, -.24))] for t in (k / 8 for k in range(9))]
+    loft('bridge', rows, wood, sharp=40)
+    for x in (-1.6, 1.6):
+        tube('rim', [o + V(x, s * (5.9 - 4.2 * k / 8), top(k / 8) + .10) for k in range(9)], .16, rim, corner=0, sides=9)
+        cyl('post', o + V(x * .9, s * 2.0, .5), o + V(x * .9, s * 2.0, 2.2), .16, hazard('world_hazard', wide=.5), seg=12)
+    stock.put('leap_end', o + V(0, s * 1.75, 2.62), .42, -90 * s)
+stock.put('pump_base', o + V(-4.1, -.4, .5), .62, 90)
+stock.put('pump_beam', o + V(-4.1, -.4, .5 + 3.05 * .62), .62, 90, 14)
+# The final: the giant truck tips its load behind two wrenches.
 o = centers[4]
-loop(o + V(-2.6, 0, 0), 3.5, 1.6, 86, 1.4)
-stock.put('yarch', o + V(2.6, 0, .5), .82, 0)
-for s in (-1, 1):
-    stock.put('lookout', o + V(-3.4, s * 6.2, .5), .55, 0)
-    stock.put('woodcrates', o + V(.6, s * 6.0, .5), .8, 10 * s)
+truck, size = o + V(-3.4, 2.6, .5), 1.08
+stock.put('dump_truck', truck, size, 90)
+stock.put('dump_bed', truck + V(0, -1.75 * size, 1.42 * size), size, 90, 42)
+heap_ = surface('world_heap', '#cf9550', rough=.95, edge=.6, edge_color='#f0cf98', wear=0, tone=.26, scratch=0, dirt=.1, wheel=True)
+loft('heap', [[o + V(-3.4 + math.cos(a) * 2.6 * q, -2.6 + math.sin(a) * 2.5 * q, .45 + h) for a in (math.tau * i / 22 for i in range(22))] for q, h in ((1, 0), (.82, .5), (.55, 1.2), (.2, 1.62))], heap_, sharp=60)
+for x, y, z, a in ((-2.0, -3.3, 1.3, (.7, -.4, 1)), (-4.6, -3.6, 1.1, (-.6, -.5, 1)), (-1.2, -1.6, .75, (.4, .1, 1)), (-5.9, -2.0, .6, (0, .1, 1)), (-3.2, -5.2, .6, (0, 0, 1))):
+    tread_tyre(o + V(x, y, z), 'body', r=.62, h=.38, axis=a, plain=True)
+stock.put('yarch', o + V(2.9, 0, .5), .86, 0)
+stock.put('lookout', o + V(1.0, -6.7, .5), .5, 0)
+stock.put('woodcrates', o + V(.8, 6.3, .5), .8, 10)
 
 HOUSES = (('workshop', 33, 9, 1.0, 14), ('oldtruck', 60, 9, 1.05, -30), ('lookout', 68.5, 14, .95, 0), ('workshop', 7.5, 17, 1.0, 20), ('workshop', 90, 13, 1.05, -16), ('workshop', 33.5, 30.5, .7, 8), ('workshop', 6.5, 68, 1.05, 24), ('bigpipe', 37, 77, 1.05, 74),
           ('workshop', 63, 78, 1.05, -14), ('workshop', 94, 71, 1.05, -20), ('oldtruck', 13, 88, 1.05, 30), ('lookout', 80, 80, .95, 0), ('workshop', 50, 91, 1.0, 4), ('bigpipe', 78, 7, .9, 90), ('workshop', 47, 5, .9, 4), ('oldtruck', 20, 5, .95, 10))

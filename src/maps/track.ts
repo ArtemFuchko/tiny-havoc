@@ -3,7 +3,7 @@ import { angleDelta, clamp } from '../core/math';
 import { setPace } from '../core/pace';
 import type { TrackPlan } from './plan';
 import { WINTER } from './plans/winter';
-import { hump, joinLane, type Join } from './forks';
+import { breakBridge, hump, joinLane, type Join } from './forks';
 import { heightLine, humpAt } from './heights';
 import { heapAt } from './slide';
 import type { TrackSample } from './sample';
@@ -70,11 +70,12 @@ export function useTrack(next: TrackPlan): void {
   RACE = next.finish ?? LAPS * length;
   routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half, lure: 0, grip: 1, rise: 0, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
   const bare = sampleLine(plan.layout, true, []).samples;
-  for (const { layout, half, lure, grip = 1, wall, rise = 0 } of plan.shortcuts) {
+  for (const { layout, half, lure, grip = 1, wall, rise = 0, gap = 0 } of plan.shortcuts) {
     const line = sampleLine(layout, false, []);
     const [first, last] = [layout[0], layout[layout.length - 1]] as [readonly number[], readonly number[]];
     const [from, to] = [nearestMain(first[0] as number, first[1] as number), nearestMain(last[0] as number, last[1] as number)];
     const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half, routeInfo(0).half, wall ? TAKE : 0, rise);
+    if (gap) breakBridge(line.samples, join, gap);
     const at = (sample: number): number => from + ((to - from) * sample) / (line.samples.length - 1);
     const own = { from: at(join.apart[0]), to: at(join.apart[1]) };
     routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, lure, grip, rise, scale: (to - from) / line.length, from, to, join, own });

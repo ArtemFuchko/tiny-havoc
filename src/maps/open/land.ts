@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp } from '../../core/math';
 import { WALL_WAY, halfAt, reachAt, shiftAt, squeezeAt, wallAt } from '../curls';
+import { isPipe, pipeWide } from '../pipes';
 import { TRACK_LENGTH, pointAt, routeCount } from '../track';
 import { add } from '../world';
 import { DEEP, VERGE, canyonAt, pondAt } from './canyons';
@@ -32,6 +33,7 @@ export function bumps(x: number, z: number, size: number): number {
 export function rim(metres: number, side: number, route = 0): { aside: number; up: number } {
   const share = route ? 0 : wallAt(metres, side);
   const flat = halfAt(metres, route) + LIP;
+  if (isPipe(route)) return { aside: pipeWide(metres, route, flat) + 0.8, up: 0 };
   if (!share) return { aside: flat + shiftAt(metres, route), up: 0 };
   // The same bend as the wall itself, only partly grown.
   const lean = share * WALL_WAY.steep;

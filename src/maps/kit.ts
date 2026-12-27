@@ -30,6 +30,10 @@ const SETS = {
   townshops: ['bakery', 'kiosk', 'watertower', 'fountain'],
   towngreen: ['tree', 'sapling', 'hedge', 'planter', 'parkbench', 'streetlamp', 'podium', 'cup_winter', 'cup_town', 'mailbox', 'woodfence', 'whitefence'],
   yardrows: ['k_bloom', 'k_tyre_red', 'k_tyre_white', 'k_post', 'k_stone', 'k_reed', 'k_lily', 'k_span'],
+  yardwash: ['wash_hall', 'wash_front', 'wash_brush', 'wash_roll'],
+  yardpress: ['press_frame', 'press_plate', 'scrapcubes', 'scrapcube'],
+  yardtruck: ['dump_truck', 'dump_bed', 'dump_load'],
+  yardoil: ['pump_base', 'pump_beam', 'oil_tank', 'leap_end'],
   towncars: ['van', 'snowplough'],
   towncentre: ['tower_base', 'tower_tyres', 'tower_band', 'tower_top', 'towtruck'],
   shopsyard: ['shop_tyres', 'shop_paint', 'shop_parts', 'shop_cafe'],
@@ -91,7 +95,7 @@ async function loadSet(set: SetName): Promise<void> {
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice)|^(yardrows|winterrows|wintergarden|towncentre|towncars|shopsyard|shopswinter|snowroofs|bigpresent|hallroom|penguin|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
+const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice)|^(yardrows|winterrows|wintergarden|towncentre|towncars|yardwash|yardpress|yardtruck|yardoil|shopsyard|shopswinter|snowroofs|bigpresent|hallroom|penguin|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {

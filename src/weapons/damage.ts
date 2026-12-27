@@ -50,6 +50,22 @@ export function spin(car: Racer, by: Racer): boolean {
   return true;
 }
 
+export const FLAT_TIME = 3;
+const PRESSED = 0.3; // share of the speed left under the scrap press
+/** Pressed flat: most of the speed is gone, but for a while nothing hits a car that is as low as a pancake. It costs no armor. */
+export function flatten(car: Racer): boolean {
+  if (car.flat > 0 || untouchable(car) || blocks(car)) return false;
+  car.flat = FLAT_TIME;
+  car.immune = FLAT_TIME + 0.4;
+  car.speed *= PRESSED;
+  car.vx *= PRESSED;
+  car.vz *= PRESSED;
+  car.turbo = 0;
+  sound('squash', car);
+  feel(car, 2);
+  return true;
+}
+
 /** One normal hit: takes a piece of armor and most of the speed. The last piece makes the car spin. */
 export function hit(car: Racer, by: Racer): boolean {
   if (untouchable(car)) return false;

@@ -1,4 +1,5 @@
 import { WALL_WAY, shapes } from '../maps/curls';
+import { LEAP } from '../maps/forks';
 import { plan, routeInfo } from '../maps/track';
 import { pace } from '../core/pace';
 
@@ -28,6 +29,15 @@ export function bonusSpots(): Bonus[] {
     const [first, second] = [gap * 0.55, gap + 9];
     spots.push({ kind: 'charge', metres: at + first, offset: 0, route: 0, high: flight(first, lift, ramp) }, { kind: 'shield', metres: at + second, offset: 0, route: 0, high: flight(second, lift, ramp) });
   }
+  plan.shortcuts.forEach(({ kind, gap }, i) => {
+    const { own, scale } = routeInfo(i + 1);
+    const middle = (own.from + own.to) / 2;
+    // Over the missing middle of a bridge, high up on both sides of a pipe, between the brushes of a wash.
+    const put = (which: Bonus['kind'], far: number, offset = 0, high = 0): void => void spots.push({ kind: which, metres: middle + far * scale, offset, route: i + 1, high });
+    if (gap) for (const [which, far] of [['charge', gap * 0.45], ['shield', gap + 8]] as const) put(which, far - gap / 2, 0, flight(far, LEAP.lift, LEAP.ramp));
+    if (kind === 'pipe') [put('charge', -24, -19), put('shield', 24, 19)];
+    if (kind === 'wash') [put('charge', -14), put('shield', 16)];
+  });
   const { slide } = plan;
   if (slide) for (const [kind, far] of [['charge', 16], ['shield', 40]] as const) spots.push({ kind, metres: slide.at + far, offset: 0, route: 0, high: flight(far, slide.lift, slide.ramp), late: true });
   return spots;

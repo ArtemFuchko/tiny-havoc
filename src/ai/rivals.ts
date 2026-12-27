@@ -3,12 +3,14 @@ import { pace } from '../core/pace';
 import { state } from '../core/state';
 import type { DriveInput, Racer } from '../core/types';
 import { edgesAt, wallAt, WALL_WAY } from '../maps/curls';
-import { onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH } from '../maps/track';
+import { PRESS, isLow, plateOver } from '../maps/press';
+import { onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH, plan } from '../maps/track';
 import { activeHazards, gapTo } from '../weapons/hazards';
 import { isComet, nearestAhead } from '../weapons/abilities';
 import { flying } from '../weapons/projectiles';
 import { freeRoad, inside } from './chase';
 
+const lapOf = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 const CLIMBERS = 0.42; // share of them, roughly
 const CAR_GAP = 3.4; // sideways room a rival wants when passing
 
@@ -33,6 +35,20 @@ function dodgeDanger(car: Racer): number | null {
   return null;
 }
 
+const SEES = 1.6; // seconds before the scrap press in which a rival looks at the plates
+/** The line between the plates, when the one on its own side will be down as it gets there. */
+function besidePlates(car: Racer): number | null {
+  for (const { at } of plan.presses ?? []) {
+    const far = at - lapOf(car.progress);
+    if (car.route || far < -PRESS.long || far > SEES * car.top) continue;
+    const side = plateOver(car.line, 1.6);
+    if (!side || !notices(car, at + Math.floor(car.progress / TRACK_LENGTH))) return null;
+    const when = state.elapsed + far / Math.max(20, car.speed);
+    return [-0.16, 0, 0.16].some((d) => isLow(side, when + d)) ? side * (PRESS.aside - PRESS.half - 2.6) : null;
+  }
+  return null;
+}
+
 /** Some rivals like to drive on walls. Whoever does it once does it on the whole wall. */
 function upTheWall(car: Racer): number | null {
   for (const side of [-1, 1]) {
@@ -49,7 +65,7 @@ function pickLine(car: Racer, dt: number): void {
     car.line += (prey.offset - car.line) * damp(9, dt);
     return;
   }
-  const escape = dodgeDanger(car);
+  const escape = besidePlates(car) ?? dodgeDanger(car);
   let push = 0;
   for (const other of state.racers) {
     if (other === car) continue;
@@ -68,7 +84,6 @@ function pickLine(car: Racer, dt: number): void {
 const DECIDES = 45; // metres before a fork where a rival makes up its mind
 const MISSED = 32; // metres after a fork where it is too late to turn
 
-const lapOf = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 /** Once per fork a rival decides whether to risk the shortcut. */
 function pickRoute(car: Racer, dt: number): void {
   // Pushed onto a shortcut: stay on it. Pushed past its entrance: forget it, otherwise the car would press against the edge of the road.

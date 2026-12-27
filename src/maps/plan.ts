@@ -14,13 +14,14 @@ export interface TrackPlan {
   shortcuts: readonly Shortcut[];
   loops?: readonly DeadLoop[];
   walls?: readonly Wall[];
-  slide?: Slide; // an avalanche comes down between two laps
+  slide?: Slide; // an avalanche comes down between two laps, or a truck tips its load
+  presses?: readonly Press[];
   half: number; // how far from the middle a car can get
   pace?: number; // how fast everybody is here, 1 where nothing is said
   crates?: readonly [race: number, hunt: number, knockout: number]; // how many a good driver collects, for the medals
   par?: number; // seconds a clean drive along the middle takes for the race alone, for the medals of the ghost mode
   ace?: number; // the same for the best line through all bends that was found
-  air?: 'aurora' | 'amber' | 'violet' | 'blizzard'; // a sky and a light of its own, otherwise that of its world
+  air?: 'aurora' | 'amber' | 'violet' | 'blizzard' | 'dusty' | 'shower' | 'sunset' | 'evening'; // a sky and a light of its own, otherwise that of its world
   finish?: number; // a sprint: the race ends here, metres after the start line, and not after some laps
 }
 
@@ -40,9 +41,12 @@ export interface Jump {
   gift?: boolean; // a giant present stands over the hole, cars fly through it
 }
 
+/** Two steel plates over the road that come down in turns, one on each side of the middle. */
+export interface Press { at: number }
+
 /** Another way between two places of the loop. */
 export interface Shortcut {
-  kind: 'loop' | 'spiral' | 'lake' | 'river' | 'bridge' | 'tunnel'; // what it looks like; a loop, a spiral and a bridge also go through the air, a tunnel under the ground
+  kind: 'loop' | 'spiral' | 'lake' | 'river' | 'bridge' | 'tunnel' | 'pipe' | 'wash'; // what it looks like; a loop, a spiral and a bridge also go through the air, a tunnel under the ground, a pipe rolls itself up, a wash is a hall full of brushes
   layout: readonly (readonly [x: number, z: number])[]; // open line that starts and ends on the main road and takes its heights from there
   half: number; // half width a car centre may use
   lure: number; // share of rivals that dare to take it, 0..1
@@ -50,6 +54,7 @@ export interface Shortcut {
   radius?: number; // of a loop
   wall?: number; // a spiral begins on the wall beside the main road, this far from the middle of it
   rise?: number; // of a bridge: how high it is in the middle; of a tunnel, less than nothing: how deep
+  gap?: number; // of a bridge: its middle is missing, this many metres; cars fly over the main road
   look?: 'pink' | 'mint'; // another colour than its kind has, for two of a kind side by side
   grip?: number; // share of the usual grip, on ice that nobody has roughened
 }
