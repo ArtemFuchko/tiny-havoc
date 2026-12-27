@@ -1,20 +1,19 @@
 import { clamp } from '../core/math';
 import { state } from '../core/state';
 import { isBoosting, type Racer } from '../core/types';
-import { onGrass } from '../maps/track';
 import { bufferOf, mixer, type Desk } from './mixer';
 import { MOTORS, motorLoop } from './motors';
 import { hear } from './sounds';
 import { RATE, dice } from './synth';
 
-// Everything that sounds as long as the car drives: its engine, the wind, tyres in a corner, the edge of the road, and the rival next to it.
+// Everything that sounds as long as the car drives: its engine, the wind, tyres in a corner, and the rival next to it.
 const GEARS = [0, 13, 24, 34, 60] as const; // m/s
 const SHIFT = 0.14; // seconds without gas between two gears
 const EARSHOT = 34; // metres to a rival's engine
 const SOUND_SPEED = 340;
 
 interface Voice { source: AudioBufferSourceNode; dull: BiquadFilterNode; gain: GainNode; pan: StereoPannerNode }
-interface Ride { name: string; motor: Voice; wind: Voice; skid: Voice; edge: Voice; gear: number; shift: number; speed: number; steady: number }
+interface Ride { name: string; motor: Voice; wind: Voice; skid: Voice; gear: number; shift: number; speed: number; steady: number }
 let ride: Ride | null = null;
 let rival: { car: Racer; voice: Voice } | null = null;
 const loops = new Map<string, AudioBuffer>();
@@ -80,12 +79,12 @@ export function engineSound(car: Racer | null, dt = 0): void {
   if (!desk) return;
   const now = desk.context.currentTime;
   if (!car || (ride && ride.name !== car.spec.name)) {
-    if (ride) [ride.motor, ride.wind, ride.skid, ride.edge].forEach((v) => stop(v, now));
+    if (ride) [ride.motor, ride.wind, ride.skid].forEach((v) => stop(v, now));
     if (rival) stop(rival.voice, now);
     [ride, rival] = [null, null];
   }
   if (!car) return;
-  ride ??= { name: car.spec.name, motor: voice(car.spec.name, desk, 'lowpass', 900), wind: voice('noise', desk, 'lowpass', 500), skid: voice('noise', desk, 'bandpass', 1500, 9), edge: voice('noise', desk, 'lowpass', 190), gear: 0, shift: 0, speed: 0, steady: 0 };
+  ride ??= { name: car.spec.name, motor: voice(car.spec.name, desk, 'lowpass', 900), wind: voice('noise', desk, 'lowpass', 500), skid: voice('noise', desk, 'bandpass', 1500, 9), gear: 0, shift: 0, speed: 0, steady: 0 };
   const speed = Math.abs(car.speed);
   ride.shift = Math.max(0, ride.shift - dt);
   if (speed > (GEARS[ride.gear + 1] as number) + 0.5 && ride.gear < GEARS.length - 2) [ride.gear, ride.shift] = [ride.gear + 1, SHIFT];
@@ -105,7 +104,5 @@ export function engineSound(car: Racer | null, dt = 0): void {
   const sliding = car.stun > 0 ? speed / 30 : speed > 22 ? clamp((Math.abs(car.steer) - 0.45) * 2, 0, 1) : 0;
   to(ride.skid.gain.gain, car.air ? 0 : clamp(sliding, 0, 1) * 0.16, now, 0.04);
   to(ride.skid.dull.frequency, 1050 + speed * 12, now);
-  const edge = !car.air && onGrass(car) ? clamp(speed / 30, 0, 1) : 0;
-  to(ride.edge.gain.gain, edge * (0.3 + 0.25 * Math.sin(car.progress * 2.2)), now, 0.012);
   hearRival(car, desk, now);
 }

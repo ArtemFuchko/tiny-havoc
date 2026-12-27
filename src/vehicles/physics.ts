@@ -3,7 +3,7 @@ import { pace } from '../core/pace';
 import { isBoosting, type DriveInput, type Racer } from '../core/types';
 import { WALL_WAY, curled, edgesAt, stretchAt, tiltAt } from '../maps/curls';
 import { advance } from '../maps/stunts';
-import { TRACK_LENGTH, follow, headingAt, meet, onGrass, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
+import { TRACK_LENGTH, follow, headingAt, meet, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
 import { PULL } from './slipstream';
 
@@ -69,7 +69,6 @@ function accelerate(car: Racer, input: DriveInput, dt: number): void {
 /** Keeps the car between the guardrails and updates its place on the track. */
 function settle(car: Racer, dt: number): TrackSpot {
   const spot = follow(car.x, car.z, car.sample, car.route);
-  const { open } = routeInfo(spot.route);
   const edge = edgesAt(spot.along, spot.route)[spot.offset < 0 ? 0 : 1];
   // Shortest way from the old place to the new one, so crossing the start line keeps counting up.
   const step = (spot.along - car.progress) / TRACK_LENGTH;
@@ -77,8 +76,7 @@ function settle(car: Racer, dt: number): TrackSpot {
   car.sample = spot.sample;
   car.route = spot.route;
   car.offset = spot.offset;
-  if (!car.air && onGrass(car) && !tiltAt(spot.along, car.offset)) car.speed *= 1 - 0.6 * dt;
-  if (open || Math.abs(car.offset) <= Math.abs(edge)) return spot;
+  if (Math.abs(car.offset) <= Math.abs(edge)) return spot;
   // Slide along the rail instead of stopping dead.
   const excess = car.offset - edge;
   car.x += spot.tz * excess;

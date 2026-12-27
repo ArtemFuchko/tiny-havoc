@@ -17,7 +17,7 @@ import { iconImage } from '../ui/skins/icons';
 import { cupImage, wayUp } from './league';
 
 // What a finished race has brought besides stars: medals, cups, finished tasks, boxes. Stands on the right side of the results.
-export const MEDAL_COINS = 40;
+const MEDAL_COINS = 40;
 const FEW = 4; // so many lines have room in full size
 const line = (picture: string, text: string, value = ''): string => `<li>${picture}<span>${text}</span><b>${value}</b></li>`;
 
@@ -43,18 +43,18 @@ function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, prese
   return rows.length ? `<ul${rows.length + more > FEW ? ' class="many"' : ''}>${rows.join('')}</ul>` : '';
 }
 
-/** Counts the race and shows what it has brought. Cups are only for a real race against the others, own tracks give nothing. */
+/** Counts the race and shows what it has brought. Cups are only for a real race against the others. */
 export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
-  const gain = deeds.own || deeds.mode === 'ghost' ? null : giveCups(deeds.car, deeds.place);
+  const gain = deeds.mode === 'ghost' ? null : giveCups(deeds.car, deeds.place);
   const news = countRace(deeds);
   const fresh = medals.filter(Boolean).length;
   const event = countWeek(deeds, fresh);
   const present = countGift(deeds.car);
-  const top = !deeds.own && countHits(deeds.car, deeds.hits) ? t(topOf(deeds.car).name) : '';
+  const top = countHits(deeds.car, deeds.hits) ? t(topOf(deeds.car).name) : '';
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
   const world = worldOf(plan);
   const statue = world && unveilings(world).includes(deeds.car) ? `<button class="plate long" data-hall>${iconImage(`trophy_${world.id}`)}<span>${t('NEW STATUE')}</span></button>` : '';
-  el('#gains').innerHTML = (deeds.own ? '' : medalRow(deeds, medals)) + (gain ? cupLine(gain) : deeds.own ? `<p>${t('No cups on your own track')}</p>` : '') + newsLines(news, gain, present, event, top, statue ? 1.5 : 0) + statue;
+  el('#gains').innerHTML = medalRow(deeds, medals) + (gain ? cupLine(gain) : '') + newsLines(news, gain, present, event, top, statue ? 1.5 : 0) + statue;
 }
 
 /** A statue that waits to be unveiled leads straight to the hall. */

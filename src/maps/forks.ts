@@ -1,8 +1,7 @@
-import { RAIL, WALL, type TrackSample } from './sizes';
+import type { TrackSample } from './sample';
 
 // Where a shortcut leaves the main road and comes back.
-/** Room between the middle of a lane and the barrier beside it; the main road has the same between WALL and RAIL. */
-export const laneEdge = (half: number): number => half + RAIL - WALL;
+const RIM = 1.7; // metres between a car at the edge and the barrier
 
 const CORNER = 0.08; // share of a lane at both ends where its slope begins and ends softly
 const FLAT = 10; // samples after a fork where a lane stops leaning with the main road
@@ -33,7 +32,7 @@ const climb = (t: number): number => (t > 0.5 ? 1 - climb(1 - t) : t < CORNER ? 
 export function joinLane(lane: TrackSample[], main: readonly TrackSample[], start: number, end: number, half: number, mainHalf: number, take = 0, rise = 0): Join {
   const n = main.length;
   const middle = Math.floor(lane.length / 2);
-  const near = laneEdge(mainHalf) + laneEdge(half);
+  const near = mainHalf + half + 2 * RIM;
   const apart: [number, number] = [middle, middle];
   const gates: [number, number] = [start, end];
   const follow = (from: number, to: number, first: number, side: 0 | 1): void => {

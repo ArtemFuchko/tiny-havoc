@@ -5,7 +5,7 @@ import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture } from '../maps/textures';
 import { real } from '../maps/stunts';
-import { TRACK_LENGTH, TRACK_WIDTH, pointAt } from '../maps/track';
+import { TRACK_LENGTH, pointAt } from '../maps/track';
 import { spin } from './damage';
 
 // Places on the road that spin a car: oil lakes and the marks of an air strike (`strike`).
@@ -104,12 +104,12 @@ export function remove(h: Hazard): void {
   hazards = hazards.filter((other) => other !== h);
 }
 
-/** Covers the half of the road the owner is driving on. */
+const PUDDLE = 6.5; // metres to each side, it begins at the middle of the road
+/** Covers the side of the road the owner is driving on. */
 export function spillOil(owner: Racer): void {
-  const half = TRACK_WIDTH / 4;
   const onMain = owner.route === 0;
-  const spot = { route: owner.route, progress: owner.progress - 9, offset: onMain ? Math.sign(owner.offset || 1) * half : 0 };
-  place({ kind: 'oil', owner, ...spot, along: 6.5, across: onMain ? half : 3, life: OIL_LIFE, hunting: 0, target: null }, oilMaterial);
+  const spot = { route: owner.route, progress: owner.progress - 9, offset: onMain ? Math.sign(owner.offset || 1) * PUDDLE : 0 };
+  place({ kind: 'oil', owner, ...spot, along: 6.5, across: onMain ? PUDDLE : 3, life: OIL_LIFE, hunting: 0, target: null }, oilMaterial);
 }
 
 /** Metres from a hazard to a car along the road, the short way round the lap. */

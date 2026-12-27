@@ -3,8 +3,6 @@ import { cupsFor, giveCups } from '../career/cups';
 import { releaseAll } from '../core/input';
 import { state } from '../core/state';
 import { t } from '../i18n';
-import { isMain } from '../maps/circuit';
-import { plan } from '../maps/track';
 import { platform } from '../platform';
 import { el } from '../ui/dom';
 
@@ -24,7 +22,7 @@ const TRY_OUT = 10; // seconds in which a race can be left for nothing
 /** Who leaves is last. Otherwise nobody would ever lose a cup. */
 function leaveCost(): number {
   const { player, elapsed, racers } = state;
-  return player && isMain(plan) && elapsed > TRY_OUT ? Math.abs(Math.min(0, cupsFor(player.spec.name, racers.length))) : 0;
+  return player && elapsed > TRY_OUT ? Math.abs(Math.min(0, cupsFor(player.spec.name, racers.length))) : 0;
 }
 
 /** Only a race that the player is driving can be paused. */

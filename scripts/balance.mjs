@@ -1,10 +1,10 @@
 // Races bots against each other with the real game rules and prints how often every car wins.
-// Usage: npm run balance -- 400 [garage | street | desk | stadium | winter1 ... winter5]
+// Usage: npm run balance -- 400 [winter1 ... winter5 | yard1 ... yard5]
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 
 const races = Number(process.argv[2] ?? 200);
-const map = process.argv[3] ?? 'garage';
+const map = process.argv[3] ?? 'winter1';
 const server = await createServer({ server: { port: 5198 }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
@@ -14,8 +14,7 @@ await page.route('**/balance.html', (route) => route.fulfill({ contentType: 'tex
 await page.goto('http://localhost:5198/balance.html');
 const { table, seconds } = await page.evaluate(async ([count, map]) => {
   const [{ setGrid, stepRace }, { state }, { useTrack }, { buildPickups }, plans] = await Promise.all([import('/src/scenes/rules.ts'), import('/src/core/state.ts'), import('/src/maps/track.ts'), import('/src/weapons/pickups.ts'), import(`/src/maps/plans/${map.replace(/\d/, '')}.ts`)]);
-  const world = plans[map.replace(/\d/, '').toUpperCase()];
-  useTrack(Array.isArray(world) ? world[Number(map.at(-1)) - 1] : world);
+  useTrack(plans[map.replace(/\d/, '').toUpperCase()][Number(map.at(-1)) - 1]);
   buildPickups();
   const total = {};
   let time = 0;

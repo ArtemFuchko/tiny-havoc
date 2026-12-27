@@ -1,4 +1,4 @@
-"""Winter things: snowman, lost mitten, sled, snow shovel, fir tree, snowballs."""
+"""Winter things: snowman, sled, fir tree."""
 from frost import *
 
 
@@ -36,22 +36,6 @@ def snowman():
     cap('hat_snow', o + V(-.13, .04, 4.4), .4, .2, 'snowman', seg=16, seed=4)
 
 
-def mitten():
-    """Lies on its back, fingers along +x."""
-    o = spot('mitten')
-    red = surface('wool_red', '#cf1f1f', rough=.95, edge=.35, edge_color='#ff8a78', wear=0, scratch=0, dirt=0, tone=.14, custom=knitted(7))
-    white = surface('wool_white', '#f3e9e2', rough=.95, edge=.3, edge_color='#ffffff', wear=0, scratch=0, dirt=0, tone=.1, custom=knitted(7))
-    def slice_(x, w, z0, z1, y=0.0, n=14):
-        return [o + V(x, y + math.cos(t) * w, (z0 + z1) / 2 + math.sin(t) * (z1 - z0) / 2) for t in (2 * math.pi * i / n for i in range(n))]
-    k = dict(node='mitten', sharp=70)
-    loft('hand', [slice_(-1.0, .62, .06, .62), slice_(-.7, .74, .02, .78), slice_(-.1, .92, 0, .92), slice_(.6, .96, 0, .94), slice_(1.2, .82, .04, .84), slice_(1.55, .52, .14, .68), slice_(1.7, .18, .3, .5)], red, sub=1, **k)
-    loft('thumb', [[o + V(x + math.sin(a) * math.cos(t) * -r, y + math.cos(a) * math.cos(t) * r, .42 + math.sin(t) * r * .9) for t in (2 * math.pi * i / 12 for i in range(12))] for x, y, r, a in ((-.75, .35, .30, .9), (-.35, .72, .36, .8), (.1, 1.04, .36, .6), (.5, 1.22, .32, .4), (.8, 1.3, .2, .3), (.9, 1.32, .07, .3))], red, sub=1, **k)
-    loft('cuff', [slice_(-1.75, .74, 0, .84), slice_(-1.7, .82, -.02, .9), slice_(-1.15, .82, -.02, .9), slice_(-.8, .78, 0, .84), slice_(-.74, .6, .1, .7)], white, sub=1, **k)
-    loft('hole', [slice_(-1.772, .56, .13, .69), slice_(-1.70, .5, .18, .62)], black(), node='mitten')
-    cap('snow', o + V(.9, -.2, .84), .5, .2, 'mitten', stretch=(1.2, .9), seed=2)
-    cap('foot', o + V(0, .1, -.03), 1.5, .2, 'mitten', stretch=(1.45, 1), seg=26, seed=5)
-
-
 def sled():
     """Wooden sled, front at +x."""
     o = spot('sled')
@@ -74,27 +58,6 @@ def sled():
     cap('foot', o + V(-.2, 0, -.03), 1.2, .14, 'sled', stretch=(1.9, 1), seg=26, seed=1)
 
 
-def shovel():
-    """Snow shovel stuck in a heap."""
-    o = spot('shovel')
-    blade = surface('blade', '#e8a81c', rough=.4, edge=.8, edge_color='#fff0a0', wear=.22, wear_color='#8a6a30', tone=.16, scratch=.5, dirt=.15, custom=frosted(.15))
-    wood = surface('shaft', '#a8662c', rough=.6, edge=.7, edge_color='#ffd090', wear=.1, tone=.28, scratch=.35, dirt=.1)
-    up = V(-.26, .05, 1).normalized()
-    m = frame(o + V(.3, 0, .35), up, up=(1, 0, 0))
-    rows = []
-    for h, w, sag in ((-.3, .85, .0), (.4, .9, .03), (1.0, .86, .06), (1.25, .5, .0), (1.3, .2, -.05)):
-        line = [(math.cos(math.pi * i / 8) * w, sag + .22 * (math.cos(math.pi * i / 8)) ** 2) for i in range(9)]
-        rows.append([m @ V(h, y, z) for y, z in line] + [m @ V(h, y, z - .07) for y, z in reversed(line)])
-    loft('blade', rows, blade, bevel=.015, node='shovel')
-    for y in (-.4, 0, .4):
-        beam('rib', m @ V(.0, y, .02), m @ V(1.0, y, .05), .06, .08, blade, bevel=.02, node='shovel')
-    cyl('shaft', m @ V(.7, 0, -.03), m @ V(4.0, 0, -.03), .085, wood, seg=12, node='shovel')
-    grip = dark('grip', '#2c2c36', edge=.7, edge_color='#9d97b0')
-    tube('grip', [m @ V(3.9, 0, -.03), m @ V(4.1, .3, -.03), m @ V(4.5, .3, -.03), m @ V(4.5, -.3, -.03), m @ V(4.1, -.3, -.03), m @ V(3.9, 0, -.03)], .075, grip, corner=.12, sides=8, node='shovel')
-    cap('heap', o + V(0, 0, -.05), 1.5, .8, 'shovel', seg=26, seed=3)
-    cap('heap', o + V(.7, .6, -.05), .9, .55, 'shovel', seg=20, seed=7)
-
-
 def fir():
     o = spot('fir')
     green = surface('needles', '#1f6b45', rough=.9, edge=.9, edge_color='#8fe0a8', wear=0, scratch=0, dirt=0, tone=.3, custom=frosted(.35), shade=.9)
@@ -110,13 +73,6 @@ def fir():
     cap('foot', o + V(0, 0, -.03), 1.4, .3, 'fir', seg=24, seed=4)
 
 
-def snowballs():
-    o = spot('snowballs')
-    for x, y, z, r in ((0, 0, .72, .8), (1.35, .3, .5, .58), (.5, -1.1, .42, .5), (.6, -.1, 1.7, .42)):
-        ball('ball', o + V(x, y, z), r, snow(), (1, 1, .94), (0, 0, r * 90), seg=(20, 12), node='snowballs')
-    cap('foot', o + V(.4, -.2, -.03), 1.6, .24, 'snowballs', seg=24, seed=8)
-
-
 def build():
-    for make in (snowman, mitten, sled, shovel, fir, snowballs):
+    for make in (snowman, sled, fir):
         make()

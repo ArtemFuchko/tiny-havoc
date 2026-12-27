@@ -6,7 +6,7 @@ import { buildHeaven } from '../open/heaven';
 import { hillTop } from '../open/hills';
 import { smooth } from '../rings';
 import { DOWN, avalanche, type Slide } from '../slide';
-import type { Flakes } from '../street/weather';
+import type { Flakes } from './weather';
 import { glowTexture, seeded } from '../textures';
 import { plan, pointAt } from '../track';
 import { add, onTick } from '../world';

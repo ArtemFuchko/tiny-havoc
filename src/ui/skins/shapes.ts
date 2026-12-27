@@ -5,7 +5,7 @@ export type Cut = 'slant' | 'iron' | 'hex' | 'tyre' | 'plank' | 'candy' | 'can' 
 
 const TAU = Math.PI * 2;
 /** Rounds the corners of a polygon: every corner is cut by up to `r` and bent. */
-export function rounded(points: readonly (readonly [number, number])[], r: number): string {
+function rounded(points: readonly (readonly [number, number])[], r: number): string {
   const n = points.length;
   return `${points.map(([x, y], i) => {
     const [px, py] = points[(i + n - 1) % n] as readonly [number, number];

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { WALL_WAY, edgesAt, groundAt, halfAt, shapes, wallAt } from '../curls';
 import { humpAt } from '../heights';
-import { ribbon } from '../ribbon';
-import type { Rib } from '../sweep';
+import { ribbon, type Rib } from '../ribbon';
 import { checkers } from '../textures';
 import { RACE, TRACK_LENGTH, plan, pointAt, routeCount, routeInfo } from '../track';
 import { add } from '../world';

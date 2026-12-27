@@ -4,7 +4,7 @@ import type { Pen, Way } from './pen';
 // Every way comes with the road that goes around it: `pen.way(LOOP, aroundLoop)`.
 type Draw = (pen: Pen) => unknown;
 
-export const LOOP: Way = { kind: 'loop', half: 8, open: false, lure: 0.4, side: 1, leaves: 9.5, returns: 9.5 };
+export const LOOP: Way = { kind: 'loop', half: 8, lure: 0.4, side: 1, leaves: 9.5, returns: 9.5 };
 export const aroundLoop: Draw = (p) => p.left(90, 75).right(180, 75).left(90, 75);
 
 /** Two loops side by side, far enough from each other for both ways in and both ways out; the main road goes around both. */
@@ -15,23 +15,23 @@ export const TWO_LOOPS: readonly Way[] = [
 ];
 
 /** From high up a wall on the right it takes cars upside down over the road and sets them down on the left. */
-export const SPIRAL: Way = { kind: 'spiral', half: 7, open: false, lure: 0.35, side: 1, wall: 32, leaves: 32, returns: -9.5 };
+export const SPIRAL: Way = { kind: 'spiral', half: 7, lure: 0.35, side: 1, wall: 32, leaves: 32, returns: -9.5 };
 export const underSpiral: Draw = (p) => p.go(60).right(42, 100).left(84, 100).right(42, 100);
 
 /** Crosses the main road high above it. */
-export const BRIDGE: Way = { kind: 'bridge', half: 9, open: false, lure: 0.45, rise: 13, leaves: 9.5, returns: -9.5, draw: (p) => p.right(24, 150).left(48, 150).right(24, 150).left(24, 150).right(48, 150).left(24, 150) };
+export const BRIDGE: Way = { kind: 'bridge', half: 9, lure: 0.45, rise: 13, leaves: 9.5, returns: -9.5, draw: (p) => p.right(24, 150).left(48, 150).right(24, 150).left(24, 150).right(48, 150).left(24, 150) };
 export const underBridge: Draw = (p) => p.left(24, 150).right(48, 150).left(24, 150).right(24, 150).left(48, 150).right(24, 150);
 
 /** Ice that nobody has roughened. */
-export const LAKE: Way = { kind: 'lake', half: 9, open: false, lure: 0.45, grip: 0.38, leaves: 9.5, returns: 9.5, draw: (p) => p.right(34, 160).left(68, 160).right(34, 160) };
+export const LAKE: Way = { kind: 'lake', half: 9, lure: 0.45, grip: 0.38, leaves: 9.5, returns: 9.5, draw: (p) => p.right(34, 160).left(68, 160).right(34, 160) };
 export const besideLake: Draw = (p) => p.left(34, 160).right(68, 160).left(34, 160);
 
 /** The frozen river beside the road: both sides see each other all the time. */
-export const RIVER: Way = { kind: 'river', half: 9, open: false, lure: 0.45, grip: 0.55, leaves: 9.5, returns: 9.5, draw: (p) => p.right(20, 180).left(20, 180).go(250).left(20, 180).right(20, 180) };
+export const RIVER: Way = { kind: 'river', half: 9, lure: 0.45, grip: 0.55, leaves: 9.5, returns: 9.5, draw: (p) => p.right(20, 180).left(20, 180).go(250).left(20, 180).right(20, 180) };
 export const besideRiver: Draw = (p) => p.left(20, 180).right(20, 180).go(250).right(20, 180).left(20, 180);
 
 /** Down under the ice, below the main road and up on its other side. */
-export const TUNNEL: Way = { kind: 'tunnel', half: 9, open: false, lure: 0.45, rise: -12.5, leaves: 9.5, returns: -9.5, draw: (p) => p.right(24, 190).left(48, 190).right(24, 190).left(24, 190).right(48, 190).left(24, 190) };
+export const TUNNEL: Way = { kind: 'tunnel', half: 9, lure: 0.45, rise: -12.5, leaves: 9.5, returns: -9.5, draw: (p) => p.right(24, 190).left(48, 190).right(24, 190).left(24, 190).right(48, 190).left(24, 190) };
 export const overTunnel: Draw = (p) => p.left(24, 190).right(48, 190).left(24, 190).right(24, 190).left(48, 190).right(24, 190);
 
 /** A pond in the middle of the road; whoever does not want to jump drives past it. */

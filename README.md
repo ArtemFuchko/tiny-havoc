@@ -16,7 +16,7 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 
 **No favourite.** Fast cars are fragile, slow ones are hard to stop, and some weapons reach the leader anywhere on the track. There are no power upgrades: stars buy stickers and build garages, so a new player is as strong as an old one.
 
-**A small world seen from a toy's height.** The cars are toys, and the tracks will show it: a child's room, a sand castle, a snowy yard with human footprints, a kitchen table.
+**A small world seen from a toy's height.** The cars are toys, and everything around them is one too: houses like out of a present, heaps of tyres, a loop of tin. All of it stands out of doors under the open sky.
 
 ## The cars
 
@@ -89,8 +89,6 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 **A secret.** Somebody golden lives in the winter world. Whoever sees his footprints at the start is close, the rest is for the players to find. What he leaves behind (a passenger for the roof, a sticker, golden paint) is saved in the browser.
 
 **Every day** one track with one mode brings double stars (it is open even if it was not before), and the first race of every car does too.
-
-The older maps are hidden and open only by their address: `?track=garage`, `?track=snowy`, `?track=school`, `?track=stadium`. The Yard has taken the place of the garage.
 
 ## Rules of combat
 
@@ -186,14 +184,14 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | --- | --- |
 | Turbo, ram, pull of a harpoon | The edges blur and white speed lines fly past; the car and its neighbours stay sharp |
 | Usual top speed | A light blur at the edges, for every car |
-| A hit | Red edges, and what the road is covered with lands on the glass: snow, oil, mud or ink. So do hard landings and driving on the edge |
+| A hit | Red edges, and what the road is covered with lands on the glass: snow, oil or mud. So do hard landings |
 | Driving into an oil lake | Drops of oil that run down |
 | The car spins | The colours fade |
 | Charmed by Cute | Hearts all around the picture, the arrows of the buttons change sides. They take the place of the frame of a ready super, which comes back afterwards |
 | The player spins a rival nearby | Time slows down for a moment, at most once in 3 seconds |
 | The player shoots | Time slows down little by little, almost stands still and comes back the same way, one second in all (one and a half for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
 | A swap | Violet flash and ripples |
-| A fall on the snowy map | Ice grows from the edges and melts |
+| A fall under a jump | In winter ice covers the edges and melts, in the Yard oil runs down the glass |
 | SUPER is ready | A frame in the style of the car bursts in and lives in its own rhythm until the super is used |
 
 None of them changes the race. Slow devices keep the blur for turbo only, the slowest ones lose the blur, the ripples and the faded colours. People who ask their system for less motion see no blur, lines, ripples or flashes.
@@ -210,11 +208,9 @@ While the game is being made, every browser gets 10 000 stars once to try everyt
 
 Every time the game opens, the car and one of the open tracks are dealt at random, never the same ones as last time. The player can still choose others.
 
-`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
+`?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
-`?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
-
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs from top to bottom, left and right ride through the town, R turns a thing, M shows the whole town. A track can be drawn by driving the pen with left and right. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs from top to bottom, left and right ride through the town, R turns a thing, M shows the whole town. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
 
 Next: a third world; music; records of friends; CrazyGames release.
 
@@ -241,8 +237,7 @@ src/
   hall/      the hall of triumph: its room, statues and how a new one is unveiled
   secret/    the golden penguin of the winter world
   town/      the town of garages: its streets, plots, land, things and where they may stand, camera
-  builder/   the player's own desk: cells, things, a drawn line becomes a track
-  maps/      track data (`plans/`), road building, one folder of surroundings per map
+  maps/      track data (`plans/`), road building, one folder of surroundings per world
   ai/        rival driving and tactics
   ui/        HUD, tags, minimap, styles (`css/`), buttons in the style of every car (`skins/`)
   audio/     synthesised sounds

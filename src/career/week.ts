@@ -37,7 +37,6 @@ export const daysLeft = (): number => 7 - ((dayNow() - FIRST_MONDAY) % 7);
 
 /** Counts a finished race and tells whether it has brought the prize, which then waits as a present. */
 export function countWeek(deeds: Deeds, medals: number): boolean {
-  if (deeds.own) return false;
   const { counts, goal, prize } = eventNow();
   const before = eventProgress();
   career.weekDone = before + counts(deeds, medals);

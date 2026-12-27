@@ -3,7 +3,6 @@ import './ui/css/base.css';
 import './ui/css/race.css';
 import './ui/css/menu.css';
 import './ui/css/panels.css';
-import './ui/css/builder.css';
 import './ui/css/career.css';
 import './ui/css/town.css';
 import './ui/css/world.css';
@@ -19,21 +18,14 @@ import { isBeginner } from './career/gifts';
 import type { Step } from './career/onward';
 import { career } from './career/store';
 import { learnLanguage, t } from './i18n';
-import { mapReady, openMap } from './maps/circuit';
-import { DESK } from './maps/plans/desk';
 import { WINTER } from './maps/plans/winter';
 import { updateWorld } from './maps/world';
-import { buildMenu, chooseMap, closeMenu, fetchTrack, menuReady, nudgeMenu, openMenu, openPlace, selectedCar, selectedMap, selectedName } from './scenes/menu';
+import { buildMenu, closeMenu, fetchTrack, menuReady, nudgeMenu, openMenu, openPlace, selectedCar, selectedMap, selectedName } from './scenes/menu';
 import { bindWorld, chosenTrack, closeWorld, isWorldShown, openWorld } from './scenes/world';
-import { bindBuilder, drawWithKeys, isBuilding, nudge, openBuilder } from './scenes/builder';
-import { builderPicture } from './scenes/builderView';
 import { bindGains } from './scenes/gains';
 import { bindGifts, openGifts } from './scenes/gift';
 import { bindLeague } from './scenes/league';
 import { bindPause, isPaused } from './scenes/pause';
-import type { TrackPlan } from './maps/plan';
-import { loadAllCars } from './vehicles/library';
-import { buildPickups } from './weapons/pickups';
 import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
@@ -72,23 +64,6 @@ bindHelp();
 joinTelegram();
 resize();
 new ResizeObserver(resize).observe(el('#game')); // also when a browser bar slides in or out
-/** The player goes to the desk to build and comes back with a track to race on, or without one. */
-const build = async (track: TrackPlan | null): Promise<void> => {
-  unlockAudio();
-  chooseMap(track ?? DESK);
-  closeMenu();
-  openMap(DESK);
-  buildPickups();
-  document.body.classList.add('fetching');
-  await mapReady();
-  document.body.classList.remove('fetching');
-  openBuilder(track);
-};
-bindBuilder((track, race) => {
-  chooseMap(track ?? DESK);
-  openMenu();
-  if (race) void menuReady().then(loadAllCars).then(() => play(selectedCar()));
-});
 const toWorld = (): void => {
   unlockAudio();
   const beginner = isBeginner();
@@ -106,7 +81,7 @@ const race = async (): Promise<void> => {
   play(selectedCar());
 };
 bindWorld(() => void race(), closeWorld);
-buildMenu(toWorld, () => play(selectedCar()), (track) => void build(track));
+buildMenu(toWorld);
 const again = (): void => play(selectedCar());
 const toMenu = (): void => {
   stopRace();
@@ -141,16 +116,11 @@ bindGains(() => openGifts(toHall));
 bindPause(again, toMap);
 bindGifts();
 bindLeague(() => openGifts(openMenu));
-bindKeys((x, y) => nudge(x, y) || nudgeMenu(x, y));
+bindKeys(nudgeMenu);
 openMenu();
 liftSplash(menuReady());
 startLoop((dt, real) => {
   if (needsRotation()) return;
-  if (isBuilding()) {
-    drawWithKeys(dt);
-    if (builderPicture()) render();
-    return;
-  }
   if (isPaused()) {
     render(); // the picture stays, also when the window changes its size
     drawLens();

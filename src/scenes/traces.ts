@@ -6,7 +6,7 @@ import { freeze, splash, updateScreen } from '../core/screen';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { above } from '../maps/stunts';
-import { onGrass, TRACK_LENGTH, plan } from '../maps/track';
+import { plan } from '../maps/track';
 import { drawGlass } from '../ui/glass';
 import type { CarModel } from '../vehicles/model';
 
@@ -45,29 +45,19 @@ export function touchDown(car: Racer): void {
 const FALLEN = 3; // metres under the road
 let soaked = false; // once per fall
 
-/** Cold water freezes the glass, ink runs down it. */
-function fallIn(car: Racer): void {
-  const metres = car.progress % TRACK_LENGTH;
-  if (!plan.jumps.some(({ at, gap, wet }) => wet && metres > at - 5 && metres < at + gap + 5)) return;
-  if (plan.dirt === 'snow') freeze();
-  else if (!soaked) splash(plan.dirt, 5, 1.1);
-  if (!soaked) sound('splash');
+/** Under every jump there is something wet: cold water freezes the glass, oil runs down it. */
+function fallIn(): void {
+  if (soaked) return;
   soaked = true;
-}
-
-/** Dust beside the road. */
-export function raiseDust(car: Racer, dt: number): void {
-  if (car.air || !onGrass(car) || Math.abs(car.speed) <= 12 || Math.random() >= dt * 40) return;
-  const { x, y, z } = above(car);
-  dust(x, y, z);
+  sound('splash');
+  if (plan.dirt === 'snow') freeze();
+  else splash('oil', 5, 1.1);
 }
 
 /** What the player's car throws onto the glass. */
 export function dirtyGlass(car: Racer, dt: number): void {
-  if (car.air) {
-    if (car.y < car.road - FALLEN) fallIn(car);
-  } else if (onGrass(car) && car.speed > 22 && Math.random() < dt) splash(plan.dirt, 1, 0.55);
   if (!car.air) soaked = false;
+  else if (car.y < car.road - FALLEN) fallIn();
   updateScreen(car, dt);
   drawGlass();
 }

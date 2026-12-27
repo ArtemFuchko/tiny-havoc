@@ -98,4 +98,4 @@ def style():
     flat('heart', rounded(star(.54, .28), .08), .06, .10, amber, m=front, **k)
 
 
-TOYS = {'maps': track, 'style': style, 'home': house, **{f'hall_{car}': (lambda car=car: statue(car)) for car in CARS}}
+TOYS = {'town': track, 'style': style, 'home': house, **{f'hall_{car}': (lambda car=car: statue(car)) for car in CARS}}

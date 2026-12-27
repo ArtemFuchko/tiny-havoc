@@ -17,7 +17,7 @@ import bodywork
 import nodes
 import paint
 import studio
-from paper import *
+from props import *
 
 OUT = os.path.join(HERE, '..', '..', 'src', 'assets', 'surfaces')
 RND = random.Random(5)

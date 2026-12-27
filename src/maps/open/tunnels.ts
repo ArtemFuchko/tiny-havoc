@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import { state } from '../../core/state';
 import { smooth } from '../rings';
-import { ribbon } from '../ribbon';
+import { ribbon, type Rib } from '../ribbon';
 import { addRoof } from '../roofs';
-import type { Rib } from '../sweep';
 import { pointAt, raisedAt, routeCount, routeInfo } from '../track';
 import { add } from '../world';
 import { BUMPER, bumps, landAt, roadEdge } from './land';

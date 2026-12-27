@@ -38,7 +38,7 @@ export function bindResults(onNext: (step: Step) => void, onAgain: () => void, o
 }
 
 /** 83.456 becomes 1:23.46 */
-export function raceClock(seconds: number): string {
+function raceClock(seconds: number): string {
   const hundredths = Math.round(seconds * 100);
   const rest = hundredths % 6000;
   return `${Math.floor(hundredths / 6000)}:${String(Math.floor(rest / 100)).padStart(2, '0')}.${String(rest % 100).padStart(2, '0')}`;

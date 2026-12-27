@@ -4,13 +4,13 @@ import { loadProps, put, spot, type PropName, type Props } from '../maps/kit';
 import { empty, within } from '../maps/world';
 
 // The golden penguin as a figure that can stand, hop, wave, slide on its belly, ride on a roof and dive into the snow. +x is its front, its feet stand on the ground.
-export type Pose = 'hidden' | 'stand' | 'hop' | 'wave' | 'flop' | 'slide' | 'ride' | 'sit' | 'march' | 'dive';
+type Pose = 'hidden' | 'stand' | 'hop' | 'wave' | 'flop' | 'slide' | 'ride' | 'sit' | 'march' | 'dive';
 /** `lean` forward and `roll` to the right in radians, `left` and `right` lift the wings, 0 hangs down. */
 interface Shape { x: number; y: number; lean: number; roll: number; yaw: number; left: number; right: number; back: number; squash: number }
 const SHOULDER = { x: -0.02, y: 1.5, z: 0.74 };
 const BELLY = 0.96; // how far its middle is from the snow when it slides
 const LIES = Math.PI / 2;
-export const TALL = 2.6;
+const TALL = 2.6;
 
 const wave = (t: number, speed: number, size: number): number => Math.sin(t * speed) * size;
 const shape = (more: Partial<Shape>): Shape => ({ x: 0, y: 0, lean: 0, roll: 0, yaw: 0, left: 0.25, right: 0.25, back: 0, squash: 0, ...more });

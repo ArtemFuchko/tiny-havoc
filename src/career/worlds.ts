@@ -4,7 +4,7 @@ import type { TrackPlan } from '../maps/plan';
 import { WINTER } from '../maps/plans/winter';
 import { YARD } from '../maps/plans/yard';
 import { SPECS } from '../vehicles/specs';
-import { allMedals, medalsOf, tookPart } from './medals';
+import { allMedals, medalsOf } from './medals';
 
 // Worlds, their tracks and what is open. A track opens with a medal on the one before it, a mode with a medal in the mode before it, a world with medals anywhere.
 export type WorldId = 'winter' | 'yard';
@@ -14,7 +14,7 @@ export const WORLDS: readonly World[] = [
   { id: 'yard', name: 'Yard', tracks: YARD, needs: 15 },
 ];
 const ORDER: readonly ModeId[] = ['race', 'hunt', 'ghost', 'knockout'];
-export const MEDALS_EACH = 3; // in one mode on one track
+const MEDALS_EACH = 3; // in one mode on one track
 
 /** `?all` opens everything in this browser, for testing. */
 const OPEN = 'tiny-havoc-all';
@@ -55,4 +55,3 @@ export function nextTrack(car: string): TrackPlan {
   }
   return WINTER[0] as TrackPlan;
 }
-export const isNew = (track: TrackPlan): boolean => !tookPart(track.name);
