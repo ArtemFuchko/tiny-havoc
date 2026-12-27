@@ -60,9 +60,25 @@ export function joinLane(lane: TrackSample[], main: readonly TrackSample[], star
   const [low, high] = [(lane[first] as TrackSample).y, (lane[last] as TrackSample).y];
   const long = Math.max(1, last - first); // a sample is about a metre
   for (let i = first; i <= last; i++) (lane[i] as TrackSample).y = low + (high - low) * climb((i - first) / long) + rise * hump((i - first) / long, rise < 0, long);
-  lane.forEach((p, i) => {
-    const [a, b] = [lane[Math.max(0, i - 1)], lane[Math.min(lane.length - 1, i + 1)]] as [TrackSample, TrackSample];
-    p.slope = (b.y - a.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1);
-  });
+  measureSlopes(lane);
   return { apart, gates };
+}
+const measureSlopes = (lane: TrackSample[]): void => lane.forEach((p, i) => {
+  const [a, b] = [lane[Math.max(0, i - 1)], lane[Math.min(lane.length - 1, i + 1)]] as [TrackSample, TrackSample];
+  p.slope = (b.y - a.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1);
+});
+
+/** The ramp in front of the missing middle of a bridge. */
+export const LEAP = { ramp: 30, lift: 2.6 };
+/** Takes `gap` metres out of the middle of a bridge; a ramp throws cars over them. */
+export function breakBridge(lane: TrackSample[], { apart: [first, last] }: Join, gap: number): void {
+  const edge = (first + last - gap) / 2;
+  for (let i = first; i <= last; i++) {
+    const p = lane[i] as TrackSample;
+    if (i <= edge && i > edge - LEAP.ramp) p.y += LEAP.lift * ((i - edge) / LEAP.ramp + 1) ** 2;
+  }
+  measureSlopes(lane);
+  for (let i = Math.floor(edge) + 1; i < edge + gap; i++) Object.assign(lane[i] as TrackSample, { solid: false });
+  const lip = lane[Math.floor(edge)] as TrackSample; // no road behind it that could bend it down
+  lip.slope = (lane[Math.floor(edge) - 1] as TrackSample).slope;
 }

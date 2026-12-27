@@ -29,6 +29,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/thingsshop.py` | The workshop shelf that fits every garage: bench, cone, carpet, bulbs |
 | `props/weekthings.py` | Prizes for the events of the week |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
+| `props/yardwash.py`, `props/yardpress.py`, `props/yardtruck.py`, `props/yardoil.py` | The stunts of the Yard: the car wash with its brushes, the scrap press and cars pressed into cubes, the giant truck (body, bed and load apart, the bed turns), pumps, tanks and the torn ends of a bridge |
 | `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/asphalt.py`, `ground/yard.py`, `ground/garden.py`, `ground/snowyard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
 | `worlds/scene.py`, `worlds/land.py`, `worlds/winter.py`, `worlds/yard.py` | The picture of a world for its screen, put together from the props: `python winter.py` in `worlds/`; `--piece` takes only a part of it anew |
 | `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/prizes.py`, `icons/medals.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |

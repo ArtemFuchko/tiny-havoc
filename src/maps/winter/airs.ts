@@ -1,13 +1,7 @@
-import type { Mood } from '../../core/renderer';
-import type { Heaven } from '../open/heaven';
-import type { Flakes } from './weather';
-import type { TrackPlan } from '../plan';
+import type { Air } from '../airs';
 
-// Every track of the winter world has an hour and a weather of its own, so one knows at a glance where one is.
-export interface Air { mood: Mood; heaven: Heaven; flakes?: Partial<Flakes>; aurora?: readonly string[]; morning?: Pick<Air, 'mood' | 'heaven'> } // `morning` comes after an avalanche
-type AirName = 'night' | NonNullable<TrackPlan['air']>;
-
-export const AIRS: Record<AirName, Air> = {
+/** Every track of the winter world has an hour and a weather of its own. */
+export const WINTER_AIRS = {
   night: {
     mood: { haze: '#4a72d2', near: 190, far: 820, sky: '#a9c1ff', ground: '#5468c0', ambient: 1.8, sun: '#e6eaff', power: 2 },
     heaven: {
@@ -53,7 +47,7 @@ export const AIRS: Record<AirName, Air> = {
       ranges: [{ peak: '#62729a', foot: '#56668a', high: 150, far: 760, rough: 1 }],
     },
     flakes: { size: 0.95, fall: 1.9, wind: 30, many: 1700 },
-    morning: {
+    later: {
       mood: { haze: '#ffc9a8', near: 190, far: 840, sky: '#ffe6d2', ground: '#8fa0d8', ambient: 1.85, sun: '#ffe2b0', power: 2.6 },
       heaven: {
         colors: [[0, '#3f78d8'], [0.45, '#7fb0f0'], [0.75, '#ffd0b8'], [0.92, '#ffb27a'], [1, '#ffe0a0']],
@@ -62,5 +56,4 @@ export const AIRS: Record<AirName, Air> = {
       },
     },
   },
-};
-export const airOf = (plan: TrackPlan): Air => AIRS[plan.air ?? 'night'];
+} satisfies Record<string, Air>;

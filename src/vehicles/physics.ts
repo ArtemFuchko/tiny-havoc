@@ -2,6 +2,7 @@ import { angleDelta, clamp, damp } from '../core/math';
 import { pace } from '../core/pace';
 import { isBoosting, type DriveInput, type Racer } from '../core/types';
 import { WALL_WAY, curled, edgesAt, stretchAt, tiltAt } from '../maps/curls';
+import { isPipe } from '../maps/pipes';
 import { advance } from '../maps/stunts';
 import { TRACK_LENGTH, follow, headingAt, meet, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
@@ -42,7 +43,7 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
   car.heading -= car.steer * TURN_RATE * pace.now * authority * bite * (car.air ? AIR_CONTROL : 1) * dt;
   if (!car.isPlayer || car.finished || car.speed < 8 || Math.abs(away) > 1.2) return;
   const bend = fork ? 0 : angleDelta(headingAt(car.progress, car.route), headingAt(car.progress + 6, car.route)) / 6;
-  const held = car.route > 0 && curled(car.progress, car.route);
+  const held = car.route > 0 && !isPipe(car.route) && curled(car.progress, car.route);
   car.heading += bend * car.speed * (held ? HELD.bend : ROAD_ASSIST) * dt;
   // Hands off: line up with the road, in a loop also drift back to its middle instead of scraping along the edge.
   const inward = held ? clamp(car.offset * HELD.inward, -0.16, 0.16) : 0;
@@ -50,7 +51,7 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
 }
 
 /** What a wall adds to the top speed, so the way over it is no detour. */
-const banked = ({ progress, offset, route }: Racer): number => (tiltAt(progress, offset, route) / WALL_WAY.steep) * (offset / BEND);
+const banked = ({ progress, offset, route }: Racer): number => (route ? 0 : (tiltAt(progress, offset, route) / WALL_WAY.steep) * (offset / BEND));
 
 function accelerate(car: Racer, input: DriveInput, dt: number): void {
   if (car.air) return; // wheels have nothing to push against
@@ -92,8 +93,8 @@ function settle(car: Racer, dt: number): TrackSpot {
 function slideDown(car: Racer, dt: number): void {
   const tilt = tiltAt(car.progress, car.offset, car.route);
   if (!tilt || car.air) return;
-  const pull = Math.sin(tilt) * SLIDE * (1.12 - clamp(car.speed / HOLDS, 0, 1)) * dt;
-  const { tx, tz } = pointAt(car.progress);
+  const pull = (Math.abs(tilt) > Math.PI / 2 ? Math.sign(tilt) : Math.sin(tilt)) * SLIDE * (1.12 - clamp(car.speed / HOLDS, 0, 1)) * dt;
+  const { tx, tz } = pointAt(car.progress, car.route);
   car.vx += tz * pull;
   car.vz -= tx * pull;
 }

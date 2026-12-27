@@ -45,8 +45,8 @@ class Stock:
             self.things[name] = [(p, back @ m) for p in PARTS[before:] if p.node == name for m in studio.every_placement(p)]
         del PARTS[before:]
 
-    def put(self, name, place, size=1.0, turn=0.0):
-        m = Matrix.Translation(place) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Scale(size, 4)
+    def put(self, name, place, size=1.0, turn=0.0, lean=0.0):
+        m = Matrix.Translation(place) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Rotation(math.radians(-lean), 4, 'Y') @ Matrix.Scale(size, 4)
         for part, local in self.things[name]:
             if part.glow and not part.mesh.materials:
                 part.mesh.materials.append(paint.glow_material())

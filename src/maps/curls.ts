@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { clamp } from '../core/math';
+import { isPipe, pipeHalf, pipeTilt, rolled, rolledAt } from './pipes';
 import { RING, SPIRAL, flatFrame, insideOf, knowWalls, lap, shapes, smooth, type Frame } from './rings';
 import { plan, pointAt, routeInfo } from './track';
 
@@ -13,8 +14,9 @@ const NEAR = 24; // metres around a loop or a wall where flat places are still c
 /** Is there a loop, a spiral or a wall near this place? Everywhere else the flat place is the real one. */
 export function curled(metres: number, route = 0): boolean {
   const all = shapes();
-  if (!all.length && !plan.walls) return false;
   const m = lap(metres);
+  if (isPipe(route)) return rolledAt(m, route) > 0;
+  if (!all.length && !plan.walls) return false;
   const { scale, from } = routeInfo(route);
   const room = NEAR * scale;
   if (all.some((shape) => shape.route === route && m > (shape.kind === 'spiral' ? from : shape.from - shape.lead) - room && m < shape.to + shape.lead + room)) return true;
@@ -63,7 +65,7 @@ export function loopSides(metres: number, route = 0): readonly number[] {
 /** Half width of a road without its walls, for the middle of a car. */
 export const halfAt = (metres: number, route = 0): number => {
   const { half } = routeInfo(route);
-  return route ? half : half + (RING.half - half) * squeezeAt(metres);
+  return isPipe(route) ? pipeHalf(lap(metres), route) : route ? half : half + (RING.half - half) * squeezeAt(metres);
 };
 
 /** Where a spiral still lies on the wall of the main road: how far from the middle of that road, and how far it has come, 0 to 1. */
@@ -79,7 +81,7 @@ const FLARE = 5; // metres a spiral is wider at its beginning, towards the road,
 /** How far to the left (negative) and to the right the middle of a car can get. */
 export function edgesAt(metres: number, route = 0): readonly [left: number, right: number] {
   if (route) {
-    const { half } = routeInfo(route);
+    const half = halfAt(metres, route);
     const take = onTake(metres, route);
     const flare = take ? FLARE * (1 - smooth(take.share)) : 0;
     return [-half - (take && take.at > 0 ? flare : 0), half + (take && take.at < 0 ? flare : 0)];
@@ -91,6 +93,7 @@ export function edgesAt(metres: number, route = 0): readonly [left: number, righ
 
 /** How steep the ground is on a wall, in radians, positive on the right. */
 export function tiltAt(metres: number, offset: number, route = 0): number {
+  if (isPipe(route)) return pipeTilt(lap(metres), offset, route);
   if (route || !plan.walls || !offset) return 0;
   const side = Math.sign(offset);
   const share = wallAt(metres, side);
@@ -157,6 +160,7 @@ export function groundAt(metres: number, offset: number, route = 0): Frame {
   const spiral = route ? onSpiral(metres, offset, route) : null;
   if (spiral) return spiral;
   const { p, t, u, s } = middleAt(metres, route);
+  if (isPipe(route)) return rolled({ p: p.addScaledVector(u, pointAt(metres, route).bank * offset), t, u, s }, offset, lap(metres), route);
   const tilt = tiltAt(metres, offset, route);
   if (!tilt) return { p: p.addScaledVector(s, offset).addScaledVector(u, pointAt(metres, route).bank * offset), t, u, s };
   const { aside, up } = onWall(metres, offset);

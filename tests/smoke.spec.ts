@@ -12,15 +12,13 @@ test.beforeEach(({ page }) => page.addInitScript(() => {
   if (!localStorage.getItem('tiny-havoc-career')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7 }));
 }));
 
-test('a new player gets the best picture', async ({ context }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('a new player gets the best picture', async ({ context }) => {
   const page = await context.newPage();
   await page.goto('/?track=tyre&car=military');
   await expect(page.locator('[data-quality=high]')).toHaveAttribute('aria-pressed', 'true', { timeout: SLOW });
 });
 
-test('the first race teaches and brings a present', async ({ context }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('the first race teaches and brings a present', async ({ context }) => {
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -72,8 +70,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
-test('leaving during the countdown takes the numbers away', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('leaving during the countdown takes the numbers away', async ({ page }) => {
   await page.goto('/?track=tyre&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   // The countdown lasts three seconds and CI may need longer for one picture, so the page itself stops the race with the first number.
@@ -94,8 +91,7 @@ test('leaving during the countdown takes the numbers away', async ({ page }, inf
   await expect(page.locator('#countdown')).toBeHidden();
 });
 
-test('every visit brings another car and another map', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('every visit brings another car and another map', async ({ page }) => {
   const seen: string[][] = [];
   for (let visit = 0; visit < 3; visit++) {
     await page.goto('/?all');
@@ -112,8 +108,7 @@ test('every visit brings another car and another map', async ({ page }, info) =>
   }
 });
 
-test('the game speaks the language of the device', async ({ browser }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('the game speaks the language of the device', async ({ browser }) => {
   const telegram = `#tgWebAppData=${encodeURIComponent(`user=${encodeURIComponent('{"id":1,"language_code":"de"}')}`)}`;
   for (const [locale, address, word] of [['uk-UA', '/', 'ГРАТИ'], ['pt-BR', '/', 'JOGAR'], ['ar', '/', 'PLAY'], ['uk-UA', `/${telegram}`, 'SPIELEN']] as const) {
     const context = await browser.newContext({ locale, viewport: { width: 640, height: 360 } });
@@ -133,7 +128,6 @@ test('the game speaks the language of the device', async ({ browser }, info) => 
 });
 
 test('a world has five tracks and four modes', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -155,8 +149,7 @@ test('a world has five tracks and four modes', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
-test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('cups, tasks of the day and a surprise box', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('tiny-havoc-career')?.includes('cups')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ cups: { Tank: 50, Cute: 15 }, best: 1, boxes: 1, races: 7 }));
   });
@@ -176,8 +169,7 @@ test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
   expect(saved[1].coins > 10_000 || saved[1].owned.length === 1).toBe(true);
 });
 
-test('stars build a garage and put things around it', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('stars build a garage and put things around it', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -204,8 +196,7 @@ test('stars build a garage and put things around it', async ({ page }, info) => 
   expect(errors).toEqual([]);
 });
 
-test('old pieces of fence come back as stars, a fence has levels, a path is drawn', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('old pieces of fence come back as stars, a fence has levels, a path is drawn', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-town')) return;
     localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 1000, tested: true }));
@@ -243,8 +234,7 @@ test('old pieces of fence come back as stars, a fence has levels, a path is draw
   await expect.poll(drawing).toBeUndefined();
 });
 
-test('every world has its own town, shops bring stars', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('every world has its own town, shops bring stars', async ({ page }) => {
   test.slow(); // the whole town in sight, drawn on a CPU
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-town')) return;
@@ -269,8 +259,7 @@ test('every world has its own town, shops bring stars', async ({ page }, info) =
   await expect(page.locator('.town-thing')).toHaveCount(0);
 });
 
-test('a computer needs no mouse', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'phones have no keys');
+test('a computer needs no mouse', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tiny-havoc-place', 'yard')); // the plots of the winter town open with medals
   await page.goto('/?track=tyre&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
@@ -296,8 +285,7 @@ test('a computer needs no mouse', async ({ page }, info) => {
   expect((await snap(page)).running).toBe(true);
 });
 
-test('style and the hall of triumph', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
+test('style and the hall of triumph', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-medals')) return;
@@ -323,9 +311,9 @@ test('style and the hall of triumph', async ({ page }, info) => {
   await expect(page.locator('#overlay')).toHaveAttribute('data-open', 'town');
 });
 
-for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gift', 'the giant present works'], ['blizzard', 'the cup with its avalanche works']] as const) {
+for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gift', 'the giant present works'], ['blizzard', 'the cup with its avalanche works'],
+  ['scrap', 'the scrap press works'], ['rusty', 'the pipe one can drive on the ceiling of works'], ['oil', 'the bridge without its middle works'], ['wrench', 'the giant truck works']] as const) {
   test(title, async ({ page }, info) => {
-    test.skip(info.project.name === 'mobile', 'one screen size is enough');
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

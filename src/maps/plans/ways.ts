@@ -1,6 +1,6 @@
 import type { Pen, Way } from './pen';
 
-// The ways the tracks of the winter world are made of. Both roads take the same time: a way is for getting away from the crowd, or for the crates that wait on a loop, a spiral or over a pond.
+// The ways the tracks of all worlds are made of. Both roads take the same time: a way is for getting away from the crowd, or for the crates that wait on a loop, a spiral or over a pond.
 // Every way comes with the road that goes around it: `pen.way(LOOP, aroundLoop)`.
 type Draw = (pen: Pen) => unknown;
 
@@ -34,7 +34,19 @@ export const besideRiver: Draw = (p) => p.left(20, 180).right(20, 180).go(250).r
 export const TUNNEL: Way = { kind: 'tunnel', half: 9, lure: 0.45, rise: -12.5, leaves: 9.5, returns: -9.5, draw: (p) => p.right(24, 190).left(48, 190).right(24, 190).left(24, 190).right(48, 190).left(24, 190) };
 export const overTunnel: Draw = (p) => p.left(24, 190).right(48, 190).left(24, 190).right(24, 190).left(48, 190).right(24, 190);
 
+/** A bridge without its middle: a leap over the main road and everybody on it. Whoever is too slow comes down there. */
+export const LEAP: Way = { ...BRIDGE, gap: 50, lure: 0.42 };
+
+/** A giant pipe; one can drive up to its ceiling. */
+export const PIPE: Way = { kind: 'pipe', half: 9, lure: 0.45, leaves: 9.5, returns: 9.5, draw: (p) => p.right(34, 220).left(68, 220).right(34, 220) };
+export const besidePipe: Draw = (p) => p.left(34, 220).right(68, 220).left(34, 220);
+
+/** The car wash: wet and full of foam, tyres hold a little less. */
+export const WASH: Way = { kind: 'wash', half: 9, lure: 0.45, grip: 0.75, leaves: 9.5, returns: 9.5, draw: (p) => p.right(22, 170).left(22, 170).go(170).left(22, 170).right(22, 170) };
+export const besideWash: Draw = (p) => p.left(22, 170).right(22, 170).go(170).right(22, 170).left(22, 170);
+
 /** A pond in the middle of the road; whoever does not want to jump drives past it. */
 export const POND = { half: 9.5, ramp: 26, lift: 1.7 } as const;
-/** What all tracks of this kind have in common. */
+/** What all tracks of a world have in common. */
 export const FAST = { laps: 1, theme: 'winter', dirt: 'snow', half: 19, pace: 1.9 } as const;
+export const YARDS = { ...FAST, theme: 'yard', dirt: 'mud' } as const;
