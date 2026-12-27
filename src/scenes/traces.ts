@@ -11,6 +11,7 @@ import { above } from '../maps/stunts';
 import { plan } from '../maps/track';
 import { drawGlass } from '../ui/glass';
 import type { CarModel } from '../vehicles/model';
+import { POPS } from '../weapons/damage';
 
 // What cars leave behind in a race: smoke of tyres, dust, a thud after a jump, water and snow on the glass.
 const BURNOUT = 1.6; // seconds before and after the start
@@ -28,6 +29,13 @@ export function smokeTyres(car: Racer, { smoking, root }: CarModel, dt: number):
     const wheel = root.localToWorld(new Vector3(x, 0, z));
     if (Math.random() < dt * (starting ? 34 : 22)) tyreSmoke(wheel.x, wheel.y, wheel.z);
   }
+}
+
+const flat = new WeakSet<Racer>();
+/** A flat car jumps back into its shape with the sound of a spring. */
+export function springBack(car: Racer): void {
+  if (car.flat > POPS) flat.add(car);
+  else if (flat.delete(car) && car.flat > 0) sound('boing', car);
 }
 
 /** Dust and a thud after a jump. */

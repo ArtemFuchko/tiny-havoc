@@ -76,8 +76,8 @@ export async function buildYard(): Promise<void> {
     lanes: {
       floor: {
         loop: road, spiral: tin, bridge: planks, pipe: rust,
-        lake: ground('y_road', { roughness: 0.08, relief: 0.5, shine: 1.3, color: '#8d82ae', ...both }),
-        wash: ground('y_tiles', { roughness: 0.1, relief: 0.6, shine: 1, repeat: [2, 2], ...both }),
+        lake: ground('y_road', { roughness: 0.27, relief: 0.5, shine: 0.9, color: '#8d82ae', ...both }),
+        wash: ground('y_tiles', { roughness: 0.24, relief: 0.6, shine: 1, repeat: [2, 2], ...both }),
       },
       arrows: '#ffb81c',
       pole: ground('y_hazard', { roughness: 0.6, relief: 0.6 }),

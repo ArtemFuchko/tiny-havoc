@@ -83,7 +83,9 @@ export function buildLand(material: THREE.Material, tile: number): void {
     const outer = rim(metres, Math.sign(offset) || 1, route);
     const under = smooth(outer.aside + VERGE - 2, outer.aside + VERGE - 12, far);
     const pit = !route && ((canyonAt(metres, 5) && far < outer.aside + VERGE - 5) || Math.abs(offset) < pondAt(metres, 5) + 4 * Math.sign(pondAt(metres, 5))) ? DEEP + 5 : 0;
-    position.set([x, y - under * (2 + outer.up) - pit - cutAt(x, z), z], n * 3);
+    const other = route ? otherRoad(x, z, route) : null; // where a way leaves the main road it can lie higher
+    const low = Math.min(y - under * (2 + outer.up), other && other.gap < CELL * 1.4 ? other.y - 1.5 : Infinity);
+    position.set([x, low - pit - cutAt(x, z), z], n * 3);
     uv.set([x / tile, -z / tile], n * 2);
   }
   // Several pieces, so the renderer can leave out what is behind the camera.

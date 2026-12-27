@@ -6,7 +6,7 @@ import { isBoosting, type Racer } from '../core/types';
 import type { Look } from '../garage/profile';
 import { lift } from '../maps/stunts';
 import { COOLDOWN, isComet } from '../weapons/abilities';
-import { SPIN_TIME } from '../weapons/damage';
+import { POPS, SPIN_TIME } from '../weapons/damage';
 import { createComet, type Comet } from './comet';
 import { createExhaust, type Exhaust } from './exhaust';
 import { carKit, sharpPaint, type CarKit, type Hub, type Mark } from './library';
@@ -129,7 +129,6 @@ export function animateParts(model: CarModel, speed: number, push: number, turn:
   for (const { name, part } of model.moving) MOVES[name]?.(part, model.sway, speed, dt);
 }
 
-const POPS = 0.45; // seconds before the end in which a flat car jumps back into its shape
 /** A pancake is low and wide; it springs back and swings a little. */
 function squeezed(flat: number): [number, number, number] {
   if (flat <= 0) return [1, 1, 1];

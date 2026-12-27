@@ -34,12 +34,13 @@ function hand(lists: Lists, name: PropName, metres: number, place: Place): void 
 }
 
 const CLOSE = 20; // metres from a part where its things get all their triangles; a phone does without
+const REACH = touchMode ? 85 : 130; // times its size, from there on a thing is a few points high
 const BULBS = { many: 500, reach: 90 }; // small lights of a thing are seen from close by only
 
 /** Small things are left out sooner than houses, and everything further away is the light version. */
 function show(props: Props, lists: Lists, sight: number, close = touchMode ? 0 : CLOSE, shadow = true): void {
   const parts = [...lists.values()].flatMap(({ name, places }) => {
-    const reach = Math.min(sight, Math.max(...places.map((p) => p.size)) * 130);
+    const reach = Math.min(sight, Math.max(...places.map((p) => p.size)) * REACH);
     const far = put(props, name, places, true);
     const near = close > 0 ? put(props, name, places) : [];
     if (!shadow) for (const mesh of far) mesh.castShadow = false;

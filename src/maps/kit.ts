@@ -148,7 +148,7 @@ export function put(props: Props, name: PropName, spots: readonly (Place | THREE
     const mesh = add(new THREE.InstancedMesh(o.geometry as THREE.BufferGeometry, glows ? glowing : paint, spots.length));
     spots.forEach((spot, i) => mesh.setMatrixAt(i, (spot instanceof THREE.Matrix4 ? spot.clone() : placing(spot)).multiply(o.matrixWorld)));
     mesh.castShadow = mesh.receiveShadow = !glows;
-    Object.assign(mesh.userData, { shared: true, glows });
+    Object.assign(mesh.userData, { shared: true, glows, prop: light ? `${name} far` : name });
     mesh.computeBoundingSphere();
     painted.push(mesh);
   });

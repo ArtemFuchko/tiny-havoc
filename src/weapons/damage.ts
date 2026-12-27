@@ -51,6 +51,7 @@ export function spin(car: Racer, by: Racer): boolean {
 }
 
 export const FLAT_TIME = 3;
+export const POPS = 0.45; // seconds before the end in which a flat car jumps back into its shape
 const PRESSED = 0.3; // share of the speed left under the scrap press
 /** Pressed flat: most of the speed is gone, but for a while nothing hits a car that is as low as a pancake. It costs no armor. */
 export function flatten(car: Racer): boolean {

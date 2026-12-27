@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Air } from '../airs';
 import { put, spot, type Props } from '../kit';
 import { buildHeap } from '../open/heap';
+import { landAt } from '../open/land';
 import { buildLater } from '../open/later';
 import { smooth } from '../rings';
 import { DOWN, avalanche, type Slide } from '../slide';
@@ -18,10 +19,11 @@ const TYRES = 34;
 const CLOUDS = 22;
 
 function buildTruck(props: Props, { at, side }: Slide): { tip: (since: number) => void; edge: THREE.Vector3 } {
-  const { x, y, z, tx, tz } = pointAt(at - 14);
+  const { x, z, tx, tz } = pointAt(at - 14);
   const truck = add(new THREE.Group());
   const [ox, oz] = [-tz * side, tx * side]; // away from the road, that is where its front looks
-  truck.position.set(x + ox * ASIDE, y - 0.3, z + oz * ASIDE);
+  const stand = [-9, 0, 9].map((ahead) => landAt(x + ox * (ASIDE + ahead), z + oz * (ASIDE + ahead)).y);
+  truck.position.set(x + ox * ASIDE, Math.min(...stand) - 0.15, z + oz * ASIDE);
   truck.rotation.y = Math.atan2(-oz, ox);
   const bed = new THREE.Group();
   bed.position.set(HINGE.x * SIZE, HINGE.y * SIZE, 0);

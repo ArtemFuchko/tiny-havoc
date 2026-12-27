@@ -32,7 +32,7 @@ import { countGains } from './gains';
 import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { createRacer, setGrid, stepRace } from './rules';
-import { dirtyGlass, smokeTyres, touchDown } from './traces';
+import { dirtyGlass, smokeTyres, springBack, touchDown } from './traces';
 
 const models = new Map<Racer, CarModel>();
 
@@ -47,6 +47,7 @@ function animate(dt: number): void {
   updateFx(dt);
   models.forEach((model, racer) => {
     animateModel(racer, model, dt);
+    springBack(racer);
     smokeTyres(racer, model, dt);
     if (racer.bump > 0) touchDown(racer);
   });
