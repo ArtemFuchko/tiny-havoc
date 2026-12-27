@@ -70,7 +70,7 @@ export function updateResults(): void {
 
 export function showResults(place: number, prize: number, record: boolean, next?: Step): void {
   const alone = state.mode === 'ghost';
-  el('#result-title').textContent = alone ? t(record ? 'BEST TIME!' : 'FINISH') : place === 1 ? t('YOU WIN!') : t('PLACE {nth}', { nth: language() === 'en' ? `${place}${ENDING[place] ?? 'th'}` : place });
+  el('#result-title').textContent = alone ? t(record ? 'NEW RECORD!' : 'FINISH') : place === 1 ? t('YOU WIN!') : t('PLACE {nth}', { nth: language() === 'en' ? `${place}${ENDING[place] ?? 'th'}` : place });
   el('#result-coins').textContent = String(prize);
   shown = '';
   arrived = new Set();
