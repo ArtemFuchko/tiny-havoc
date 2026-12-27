@@ -7,11 +7,7 @@ import { add } from './world';
 
 // Things from `art/props`. One paint picture per set, copies of a prop share one draw call.
 const SETS = {
-  tools: ['chest', 'can', 'wrench', 'screwdriver', 'hammer'],
-  parts: ['tyres', 'engine', 'plug', 'nut', 'bolt', 'gear', 'battery', 'lamp', 'jack'],
-  redcar: ['redcar'],
-  street: ['hydrant', 'cone', 'coffee', 'bin', 'post'],
-  winter: ['snowman', 'mitten', 'sled', 'shovel', 'fir', 'snowballs'],
+  winter: ['snowman', 'sled', 'fir'],
   xmas: ['xtree', 'gift_red', 'gift_blue', 'gift_green', 'gift_violet', 'cane', 'xlamp', 'xfence'],
   cabins: ['cabin', 'chalet', 'beacon', 'xarch'],
   bigpresent: ['bigbox', 'bigskin'],
@@ -21,13 +17,6 @@ const SETS = {
   yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
   yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard', 'rimtyre', 'rimtyre_red', 'rimtyre_white'],
   weekthings: ['e_balloon', 'e_ufo', 'e_dino', 'e_duck', 'e_robot', 'e_arcade'],
-  boot: ['boot'],
-  bluecar: ['bluecar'],
-  houses: ['redhouse', 'bluehouse', 'shop'],
-  books: ['book_red', 'book_blue', 'book_green', 'book_orange', 'book_violet', 'textbook', 'notebook'],
-  desk: ['pencil', 'pencil_red', 'eraser', 'sharpener', 'cup', 'desklamp', 'clock'],
-  school: ['globe', 'apple', 'calculator', 'glue', 'scissors', 'paperball', 'tape', 'plane'],
-  case: ['pencilcase', 'ruler', 'ink'],
   garagetank: ['tank_walls', 'tank_gate', 'tank_roof'],
   garagepirate: ['pirate_walls', 'pirate_gate', 'pirate_roof'],
   garagenightrider: ['nightrider_walls', 'nightrider_gate', 'nightrider_roof'],
@@ -52,8 +41,6 @@ const SETS = {
   thingsmilitary: ['m_radar', 'm_drone', 'm_sacks', 'm_tent', 'm_light', 'm_drop'],
 } as const;
 export type SetName = keyof typeof SETS;
-/** Under the bright lamps of these maps full red turns pink, so the paint is a little darker. */
-const DIM: Partial<Record<SetName, number>> = { redcar: 0.62, desk: 0.74, school: 0.84, books: 0.84, case: 0.84 };
 export type PropName = (typeof SETS)[SetName][number];
 /** The set a prop belongs to. */
 export const setOf = (name: PropName): SetName => (Object.keys(SETS) as SetName[]).find((set) => (SETS[set] as readonly string[]).includes(name)) as SetName;
@@ -72,7 +59,6 @@ glowing.userData.shared = true;
 async function loadSet(set: SetName): Promise<void> {
   const [{ nodes }, map, data] = await Promise.all([loadShape(`maps/${set}`), loadPicture(`maps/${set}_color`, true), loadPicture(`maps/${set}_data`, false)]);
   const paint = addGrain(new THREE.MeshStandardMaterial({ map, roughnessMap: data, metalnessMap: data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.6 }));
-  paint.color.setScalar(DIM[set] ?? 1);
   paint.userData.shared = true;
   looks.set(set, { paint, small: map });
   nodes.forEach((node, name) => arrived.set(name, { node, paint }));
@@ -115,7 +101,7 @@ export async function loadProps(sets: readonly SetName[]): Promise<Props> {
 }
 
 const DEGREE = Math.PI / 180;
-export const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1 }: Place): THREE.Matrix4 =>
+const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1 }: Place): THREE.Matrix4 =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size * long, size, size));
 
 /** Puts copies of a prop on the map, on a place of the ground or by a matrix; `light` takes the version with fewer triangles. Returns its meshes; those that glow have `userData.glows`. */

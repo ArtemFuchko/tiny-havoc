@@ -1,6 +1,6 @@
 import type { Mood } from '../../core/renderer';
 import type { Heaven } from '../open/heaven';
-import type { Flakes } from '../street/weather';
+import type { Flakes } from './weather';
 import type { TrackPlan } from '../plan';
 
 // Every track of the winter world has an hour and a weather of its own, so one knows at a glance where one is.

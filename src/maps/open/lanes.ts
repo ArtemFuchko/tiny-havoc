@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { groundAt, shapes } from '../curls';
-import { ribbon } from '../ribbon';
+import { ribbon, type Rib } from '../ribbon';
 import type { Shortcut, Wall } from '../plan';
-import type { Rib } from '../sweep';
 import { plan, pointAt, routeCount, routeInfo } from '../track';
 import { add } from '../world';
 import { BUMPER, roadEdge } from './land';
@@ -62,7 +61,7 @@ function buildLane(route: number, from: number, to: number, floor: THREE.Materia
 }
 
 /** Bright arrows on the ground, pointing along the road. */
-export function layArrows(places: readonly { metres: number; offset: number }[], color: string, route = 0): void {
+function layArrows(places: readonly { metres: number; offset: number }[], color: string, route = 0): void {
   const paint = new THREE.MeshBasicMaterial({ color, polygonOffset: true, polygonOffsetFactor: -6, side: THREE.DoubleSide });
   const { scale } = routeInfo(route);
   const position: number[] = [];

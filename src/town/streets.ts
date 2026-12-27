@@ -1,12 +1,20 @@
 import * as THREE from 'three';
 import { ground } from '../maps/ground';
-import { boxes } from '../maps/pieces';
 import { add } from '../maps/world';
 import { BLOCKS, CROSSINGS, DASHES, DEEP, EDGE, KERB, LIFT, PAVEMENT, SQUARE, STREET, WIDE, lots } from './layout';
 import { GARAGE, PARKING, SIZE } from './places';
 
 // The ground of the town: asphalt everywhere, blocks with kerbs lie on it, their pavements and lawns on top.
 interface Field { x: number; z: number; wide: number; deep: number; round: number }
+
+/** Boxes of one material in one draw call: [x, y, z, width, height, depth]. */
+function boxes(material: THREE.Material, list: readonly (readonly [number, number, number, number, number, number])[], shadow = true): THREE.InstancedMesh {
+  const mesh = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, list.length));
+  list.forEach(([x, y, z, w, h, d], i) => mesh.setMatrixAt(i, new THREE.Matrix4().makeScale(w, h, d).setPosition(x, y, z)));
+  mesh.castShadow = shadow;
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
 /** Outline of a field with round corners, clockwise from above. */
 function outline({ x, z, wide, deep, round }: Field, inwards = 0): THREE.Vector2[] {

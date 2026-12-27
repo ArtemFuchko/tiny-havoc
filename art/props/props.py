@@ -23,3 +23,8 @@ def spot(name, height=0.0):
     pivot(name, o)
     kit.STATIC.add(name)
     return o
+
+
+def lacquer(name, color, **kw):
+    """Painted wood and shiny plastic."""
+    return surface(name, color, **{**dict(rough=.32, edge=.75, edge_color='#ffffff', wear=.1, wear_metal=0, tone=.14, scratch=.25, dirt=.12, wheel=True), **kw})

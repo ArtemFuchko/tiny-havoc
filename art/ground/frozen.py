@@ -1,7 +1,7 @@
 """The winter world: ice road, ice cliffs, snow, striped bumpers, wrapping paper."""
 from tile import *
 from frost import snow
-from garage import near, scatter
+from asphalt import near, scatter
 
 ROAD = (28, 28)
 WIDE = (40.8, 28)
@@ -122,7 +122,7 @@ def wrap():
 
 def planks():
     """Snowy boards of a bridge, across the road, 28 by 14."""
-    from garage import timbers
+    from asphalt import timbers
     mats = timbers(('#a5632f', '#94552a', '#b4703a'), 'plank', then=lambda g, b: g.mix(g.smooth(.60, .70, g.noise(.5, 5, .6, offset=30)), b, '#eef4ff'))
     box('under', (28, 14, .2), (0, 0, -.7), black('gap', '#2a1a1c'), bevel=0)
     for i in range(7):

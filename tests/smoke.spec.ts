@@ -15,7 +15,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => {
 test('a new player gets the best picture', async ({ context }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
   const page = await context.newPage();
-  await page.goto('/?track=garage&car=military');
+  await page.goto('/?track=tyre&car=military');
   await expect(page.locator('[data-quality=high]')).toHaveAttribute('aria-pressed', 'true', { timeout: SLOW });
 });
 
@@ -38,7 +38,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-  await page.goto('/?track=garage&car=military');
+  await page.goto('/?track=tyre&car=military');
   if (info.project.name === 'mobile') {
     // An upright phone gets the "rotate" screen instead of the game.
     await expect(page.locator('#rotate')).toBeVisible();
@@ -74,7 +74,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
 
 test('leaving during the countdown takes the numbers away', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'one screen size is enough');
-  await page.goto('/?track=garage&car=military');
+  await page.goto('/?track=tyre&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   // The countdown lasts three seconds and CI may need longer for one picture, so the page itself stops the race with the first number.
   await page.evaluate(() => {
@@ -160,7 +160,7 @@ test('cups, tasks of the day and a surprise box', async ({ page }, info) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('tiny-havoc-career')?.includes('cups')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ cups: { Tank: 50, Cute: 15 }, best: 1, boxes: 1, races: 7 }));
   });
-  await page.goto('/?track=garage&car=tank');
+  await page.goto('/?track=first&car=tank');
   await expect(page.locator('#league-button b')).toHaveText('65', { timeout: SLOW });
   await page.locator('#league-button').click();
   await expect(page.locator('#league-name')).toHaveText('Wooden league');
@@ -231,7 +231,7 @@ test('old pieces of fence come back as stars, a fence has levels', async ({ page
 
 test('a computer needs no mouse', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'phones have no keys');
-  await page.goto('/?track=garage&car=military');
+  await page.goto('/?track=tyre&car=military');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   await page.locator('#overlay [data-open-help]').click();
   await expect(page.locator('#help kbd').first()).toBeVisible();
@@ -282,59 +282,7 @@ test('style and the hall of triumph', async ({ page }, info) => {
   await expect(page.locator('#overlay')).toHaveAttribute('data-open', 'town');
 });
 
-test('a track drawn on the desk can be raced', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'one screen size is enough');
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?track=school&car=military&build');
-  await page.locator('[data-tab=maps]').click();
-  await page.locator('.option.build').click();
-  await expect(page.locator('#builder')).toBeVisible({ timeout: SLOW });
-  // A book lands in the middle of the picture, on the free part of the desk.
-  await page.locator('.thing').first().click();
-  await page.locator('[data-act=ok]').click();
-  await page.locator('[data-act=new]').click();
-  const { width, height } = page.viewportSize() ?? { width: 1280, height: 720 };
-  const at = (x: number, y: number): [number, number] => [x * width, y * height];
-  await page.mouse.move(...at(0.2, 0.62));
-  await page.mouse.down();
-  for (const [x, y] of [[0.44, 0.62], [0.48, 0.7], [0.44, 0.78], [0.2, 0.78], [0.16, 0.7], [0.2, 0.63]] as const) await page.mouse.move(...at(x, y), { steps: 5 });
-  await page.mouse.up();
-  await expect(page.locator('#builder-hint')).toContainText('LOOKS GOOD');
-  await page.locator('[data-act=ok]').click();
-  await expect(page.locator('#builder-hint')).toHaveText('School desk 1');
-  await page.locator('[data-act=race]').click();
-  await expect(page.locator('#countdown')).toBeVisible({ timeout: SLOW });
-  expect((await snap(page)).running).toBe(true);
-  expect(errors).toEqual([]);
-  // It is still there after the page has been opened again.
-  await page.goto('/?track=school&car=military&build');
-  await page.locator('[data-tab=maps]').click();
-  await page.locator('.flip.down').click();
-  await expect(page.locator('#options .active')).toHaveAttribute('aria-label', 'School desk 1');
-  // Five tracks, two of them from the time when players typed the names. A new one takes the number that is missing.
-  await page.evaluate(() => {
-    const world = JSON.parse(localStorage.getItem('tiny-havoc-desk') ?? '{}');
-    const [{ drawn, plan }] = world.tracks;
-    world.tracks = ['School desk 1', 'My road', 'School desk 5', 'School desk 2', 'Another'].map((name) => ({ drawn, plan: { ...plan, name } }));
-    localStorage.setItem('tiny-havoc-desk', JSON.stringify(world));
-  });
-  await page.goto('/?track=school&car=military&build');
-  await page.locator('[data-tab=maps]').click();
-  await page.locator('.option.build').click();
-  await expect(page.locator('#builder')).toBeVisible({ timeout: SLOW });
-  const chips = page.locator('#builder-tracks .chip');
-  await expect(chips).toHaveText(['1', '2', '3', '4', '5']);
-  await chips.nth(2).click();
-  await expect(page.locator('#builder-hint')).toHaveText('School desk 3');
-  await page.locator('[data-act=delete]').click();
-  await expect(chips).toHaveText(['1', '2', '4', '5']);
-  await page.locator('[data-act=new]').click();
-  await expect(chips).toHaveText(['1', '2', '3', '4', '5']);
-  await expect(page.locator('#builder-tracks .chip.active')).toHaveText('3');
-});
-
-for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gift', 'the giant present works'], ['blizzard', 'the cup with its avalanche works'], ['snowy', 'the hidden snowy street still works'], ['school', 'the hidden school desk still works'], ['stadium', 'the hidden stadium still works']] as const) {
+for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gift', 'the giant present works'], ['blizzard', 'the cup with its avalanche works']] as const) {
   test(title, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'one screen size is enough');
     const errors: string[] = [];

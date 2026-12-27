@@ -18,7 +18,7 @@ const BENDS = [0.4, 0.7, 1] as const; // how much of the inside of a bend it tak
 const EYES = 160; // metres it looks ahead
 
 const keyOf = (car: string, { name, road }: TrackPlan): string => `tiny-havoc-ghost-${car}-${name}${road ? `-${road}` : ''}`;
-export function bestDrive(car: string, track: TrackPlan): Drive | null {
+function bestDrive(car: string, track: TrackPlan): Drive | null {
   try {
     return JSON.parse(localStorage.getItem(keyOf(car, track)) ?? 'null') as Drive | null;
   } catch {

@@ -1,6 +1,6 @@
 import { clamp } from '../core/math';
 import type { Racer } from '../core/types';
-import { locate, pointAt, routeInfo, solidFrom, type TrackSpot } from '../maps/track';
+import { locate, pointAt, solidFrom, type TrackSpot } from '../maps/track';
 
 // Heights: ramps, flying, landing and falling into a hole.
 const GRAVITY = 32;
@@ -10,11 +10,8 @@ const VOID = 11; // metres below the road where a fall is over
 const RESTART_SPEED = 13;
 const SAFE_AFTER_FALL = 1.6;
 
-/** Height of the road under a car, or null over a hole and beside a road without barriers. */
-function groundUnder(car: Racer, spot: TrackSpot): number | null {
-  const { open, half } = routeInfo(spot.route);
-  return !spot.solid || (open && Math.abs(car.offset) > half + 0.6) ? null : spot.y;
-}
+/** Height of the road under a car, or null over a hole. */
+const groundUnder = (spot: TrackSpot): number | null => (spot.solid ? spot.y : null);
 
 /** Puts a fallen car back on the road behind the hole. The fall itself and the slow start cost about two seconds. */
 function putBack(car: Racer): void {
@@ -30,7 +27,7 @@ function putBack(car: Racer): void {
 
 /** Moves the car up and down. Call it after the car has moved and `spot` is its place on the road. */
 export function rideHeights(car: Racer, spot: TrackSpot, dt: number): void {
-  const ground = groundUnder(car, spot);
+  const ground = groundUnder(spot);
   car.road = spot.y;
   car.slope = spot.slope;
   const along = Math.max(0, car.vx * spot.tx + car.vz * spot.tz);

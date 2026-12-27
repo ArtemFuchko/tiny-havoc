@@ -20,7 +20,6 @@ export async function inStudio(width, height, work) {
     const { SPECS } = await import('/src/vehicles/specs.ts');
     const { loadCar } = await import('/src/vehicles/library.ts');
     const { createModel } = await import('/src/vehicles/model.ts');
-    const circuit = await import('/src/maps/circuit.ts');
     const kit = await import('/src/maps/kit.ts');
     const { within } = await import('/src/maps/world.ts');
     R.renderer.setPixelRatio(1);
@@ -99,7 +98,7 @@ export async function inStudio(width, height, work) {
       c.drawImage(cut, ...place);
       return out;
     };
-    window.studio = { THREE, R, SPECS, glass, look, carAlone, propAlone, outlined, ...circuit };
+    window.studio = { THREE, R, SPECS, carAlone, propAlone, outlined };
   }, font);
   try {
     await work(page);

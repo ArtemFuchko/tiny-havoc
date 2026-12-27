@@ -17,11 +17,10 @@ const SCREENS: readonly Screen[] = [
   { id: '#settings', main: '#settings-done', first: '[data-quality].active', back: '#settings-done' },
   { id: '#pause', main: '#resume' }, // ESC belongs to the pause itself
   { id: '#result', main: '#again', back: '#menu', keys: { KeyQ: '#onward' } },
-  { id: '#builder', main: '#builder-acts .main', back: '[data-act=cancel], #builder-back', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]' } },
   { id: '#world', main: '#go', first: '.pad.active', back: '#world-back' },
-  { id: '#overlay', main: '#info .main, #start', first: '#options .active, #options .town-thing', back: '[data-act=away]', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]', KeyM: '[data-tab=town]', KeyB: '.build', Digit1: '[data-tab=hall]', Digit2: '[data-tab=town]', Digit3: '[data-tab=cars]', Digit4: '[data-tab=home]', Digit5: '[data-tab=style]' } },
+  { id: '#overlay', main: '#info .main, #start', first: '#options .active, #options .town-thing', back: '[data-act=away]', keys: { KeyR: '[data-act=turn]', Delete: '[data-act=away]', Backspace: '[data-act=away]', KeyM: '[data-tab=town]', Digit1: '[data-tab=hall]', Digit2: '[data-tab=town]', Digit3: '[data-tab=cars]', Digit4: '[data-tab=home]', Digit5: '[data-tab=style]' } },
 ];
-const OPENS = '[data-tab], .option:not(.build, .thing, .town-thing), .pad:not(.locked), .mode:not(.locked)'; // open as soon as they are reached
+const OPENS = '[data-tab], .option:not(.town-thing), .pad:not(.locked), .mode:not(.locked)'; // open as soon as they are reached
 const FINGERS_OFF = 900; // milliseconds after a screen has opened: whoever still hammers on SPACE to shoot must not press anything
 
 let top: Screen | undefined;
@@ -78,12 +77,6 @@ function walk(screen: Screen, side: Side): void {
   if (!current(screen)) settle(screen);
   const from = current(screen);
   if (!from) return;
-  const flip = side[1] && from.closest('.world')?.querySelector<HTMLButtonElement>(side[1] < 0 ? '.flip.up' : '.flip.down');
-  if (flip) {
-    flip.click();
-    mark = '#options .active';
-    return settle(screen, shown('#options .active'));
-  }
   // From a tab to its shelf and back again, whatever else lies between them.
   if (from.matches('[data-tab]') && side[0] > 0) return settle(screen, shown('#options .active') ?? shown('#options .option'));
   const next = neighbour(screen, from, side);
@@ -114,7 +107,7 @@ function onKey(e: KeyboardEvent): void {
   press(screen, at && !free ? at : shown(screen.main));
 }
 
-/** `onNudge` moves what the player holds on the desk and tells whether the arrows have work there. */
+/** `onNudge` moves what the player holds over the plot and tells whether the arrows have work there. */
 export function bindKeys(onNudge: typeof nudge): void {
   nudge = onNudge;
   addEventListener('keydown', onKey);

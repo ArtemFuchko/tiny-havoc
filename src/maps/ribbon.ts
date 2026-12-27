@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { curled, groundAt, stretchAt } from './curls';
-import { beside, type Rib } from './sweep';
+import { beside } from './sample';
 import { TRACK_LENGTH, pointAt, routeInfo } from './track';
 import { add } from './world';
+
+/** Point of a cross-section: sideways offset, height, texture coordinate. */
+export type Rib = readonly [offset: number, height: number, u: number];
 
 /** Pulls a changing cross-section along a road, through loops and up walls. */
 export interface RibbonOptions {

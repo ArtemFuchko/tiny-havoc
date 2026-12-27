@@ -14,8 +14,6 @@ export function within(group: THREE.Object3D, work: () => void): void {
   home = before;
 }
 let age = 0;
-/** Changes with every new map: whoever waited for a file can see that its map is gone. */
-export const era = (): number => age;
 
 type Tick = (dt: number, time: number) => void;
 let ticks: Tick[] = [];

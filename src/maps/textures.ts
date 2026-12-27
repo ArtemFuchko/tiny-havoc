@@ -50,54 +50,6 @@ export function blurred(c: CanvasRenderingContext2D, radius: number, paint: (lay
   c.drawImage(soften(layer, radius), -pad, -pad);
 }
 
-/** Asphalt with worn driving lines, white edges and two dashed lanes. One tile is 26 m long. */
-export const asphalt = (): THREE.CanvasTexture => canvasTexture(1024, 1024, (c, w, h) => {
-  const random = seeded(7);
-  c.fillStyle = '#6d6a74';
-  c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 15000; i++) {
-    c.fillStyle = random() > 0.5 ? 'rgba(255,240,225,.055)' : 'rgba(10,8,18,.09)';
-    c.fillRect(random() * w, random() * h, 2 + random() * 3, 2 + random() * 6);
-  }
-  for (let i = 0; i < 46; i++) {
-    c.fillStyle = `rgba(18,14,24,${0.03 + random() * 0.05})`;
-    c.fillRect(w * (0.08 + random() * 0.84), 0, 4 + random() * 26, h);
-  }
-  c.fillStyle = '#ece7df';
-  c.fillRect(w * 0.018, 0, w * 0.011, h);
-  c.fillRect(w * 0.971, 0, w * 0.011, h);
-  c.fillStyle = 'rgba(236,231,223,.8)';
-  for (const x of [1 / 3, 2 / 3]) for (const y of [0.05, 0.55]) c.fillRect(w * x - 5, h * y, 10, h * 0.22);
-});
-
-export const curbStripes = (): THREE.CanvasTexture => canvasTexture(64, 256, (c, w, h) => {
-  c.fillStyle = '#f1ece6';
-  c.fillRect(0, 0, w, h);
-  c.fillStyle = '#d3231f';
-  c.fillRect(0, 0, w, h / 2);
-  const random = seeded(3);
-  for (let i = 0; i < 260; i++) {
-    c.fillStyle = 'rgba(40,20,20,.07)';
-    c.fillRect(random() * w, random() * h, 6, 3);
-  }
-});
-
-export const grass = (): THREE.CanvasTexture => canvasTexture(512, 512, (c, w, h) => {
-  const random = seeded(11);
-  c.fillStyle = '#5c8a38';
-  c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 90; i++) {
-    c.fillStyle = random() > 0.5 ? 'rgba(130,170,66,.13)' : 'rgba(40,82,36,.13)';
-    c.beginPath();
-    c.arc(random() * w, random() * h, 16 + random() * 46, 0, Math.PI * 2);
-    c.fill();
-  }
-  for (let i = 0; i < 5200; i++) {
-    c.fillStyle = random() > 0.5 ? 'rgba(170,205,88,.25)' : 'rgba(30,66,28,.25)';
-    c.fillRect(random() * w, random() * h, 2, 4 + random() * 5);
-  }
-});
-
 export const checkers = (columns: number, rows: number): THREE.CanvasTexture => canvasTexture(columns * 32, rows * 32, (c) => {
   for (let x = 0; x < columns; x++) {
     for (let y = 0; y < rows; y++) {

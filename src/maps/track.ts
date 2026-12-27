@@ -2,16 +2,16 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import { angleDelta, clamp } from '../core/math';
 import { setPace } from '../core/pace';
 import type { TrackPlan } from './plan';
-import { GARAGE } from './plans/garage';
+import { WINTER } from './plans/winter';
 import { hump, joinLane, type Join } from './forks';
 import { heightLine, humpAt } from './heights';
 import { heapAt } from './slide';
-import { GRASS, WALL, type TrackSample } from './sizes';
+import type { TrackSample } from './sample';
 
 // Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
-export * from './sizes';
+export type { TrackSample } from './sample';
 export interface TrackSpot extends TrackSample { sample: number; offset: number; along: number; route: number }
-interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; open: boolean; lure: number; grip: number; rise: number; scale: number; join: Join; own: { from: number; to: number } }
+interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; lure: number; grip: number; rise: number; scale: number; join: Join; own: { from: number; to: number } }
 
 const NO_HUMP = { up: 0, steep: 0, hole: false };
 const TAKE = 40; // metres a way that begins on a wall can be reached from it
@@ -21,7 +21,7 @@ export let TRACK_LENGTH = 0;
 export let LAPS = 4;
 /** Metres from the start line to the finish. */
 export let RACE = 0;
-export let plan: TrackPlan = GARAGE;
+export let plan: TrackPlan = WINTER[0] as TrackPlan;
 
 const curveOf = (line: readonly (readonly [number, number, number?])[], closed: boolean): CatmullRomCurve3 => {
   const curve = new CatmullRomCurve3(line.map(([x, z]) => new Vector3(x, 0, z)), closed, 'centripetal');
@@ -33,7 +33,6 @@ const metresOf = (curve: CatmullRomCurve3, line: ArrayLike<unknown>, closed: boo
   const marks = curve.getLengths(2000);
   return Array.from(line, (_, i) => marks[Math.round((i / (closed ? line.length : line.length - 1)) * 2000)] ?? 0);
 };
-export const knotMetres = (line: TrackPlan['layout']): number[] => metresOf(curveOf(line, true), line, true);
 
 function sampleLine(line: readonly (readonly [number, number, number?])[], closed: boolean, jumps: TrackPlan['jumps']): { samples: TrackSample[]; length: number } {
   const curve = curveOf(line, closed);
@@ -69,24 +68,22 @@ export function useTrack(next: TrackPlan): void {
   const { samples, length } = sampleLine(plan.layout, true, plan.jumps.filter(({ half }) => !half));
   TRACK_LENGTH = length;
   RACE = next.finish ?? LAPS * length;
-  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half ?? WALL, open: false, lure: 0, grip: 1, rise: 0, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
+  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half, lure: 0, grip: 1, rise: 0, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
   const bare = sampleLine(plan.layout, true, []).samples;
-  for (const { layout, half, open, lure, grip = 1, wall, rise = 0 } of plan.shortcuts) {
+  for (const { layout, half, lure, grip = 1, wall, rise = 0 } of plan.shortcuts) {
     const line = sampleLine(layout, false, []);
     const [first, last] = [layout[0], layout[layout.length - 1]] as [readonly number[], readonly number[]];
     const [from, to] = [nearestMain(first[0] as number, first[1] as number), nearestMain(last[0] as number, last[1] as number)];
     const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half, routeInfo(0).half, wall ? TAKE : 0, rise);
     const at = (sample: number): number => from + ((to - from) * sample) / (line.samples.length - 1);
     const own = { from: at(join.apart[0]), to: at(join.apart[1]) };
-    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, open, lure, grip, rise, scale: (to - from) / line.length, from, to, join, own });
+    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, lure, grip, rise, scale: (to - from) / line.length, from, to, join, own });
   }
 }
 
 const lap = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 export const routeCount = (): number => routes.length;
-export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'open' | 'lure' | 'grip' | 'rise' | 'scale' | 'own'>> => routes[route] as Route;
-/** Beside the road, where cars get slower. Tracks that say how wide they are have nothing there but a bumper. */
-export const onGrass = ({ route, offset }: { route: number; offset: number }): boolean => !route && !plan.half && Math.abs(offset) > GRASS;
+export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | 'half' | 'lure' | 'grip' | 'rise' | 'scale' | 'own'>> => routes[route] as Route;
 /** Is this place of the lap covered by the shortcut? */
 export const onRoute = (metres: number, route: number): boolean => lap(metres) >= routeInfo(route).from && lap(metres) <= routeInfo(route).to;
 
@@ -199,11 +196,4 @@ export function solidFrom(metres: number, route = 0): number {
   return at;
 }
 
-/** Distance from any point of the map to the nearest road, for placing scenery. */
-export function distanceToTrack(x: number, z: number): number {
-  let best = Infinity;
-  for (const { samples } of routes) for (const s of samples) best = Math.min(best, (x - s.x) ** 2 + (z - s.z) ** 2);
-  return Math.sqrt(best);
-}
-
-useTrack(GARAGE);
+useTrack(plan);

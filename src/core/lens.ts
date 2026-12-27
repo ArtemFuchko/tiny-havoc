@@ -61,7 +61,7 @@ let picture: THREE.FramebufferTexture | null = null;
 export type LensLevel = 'full' | 'boost' | 'off';
 let level: LensLevel = 'full';
 export const setLens = (next: LensLevel): void => void (level = next);
-export const lensOn = (): boolean => level !== 'off' && !calm.matches;
+const lensOn = (): boolean => level !== 'off' && !calm.matches;
 
 function copyFrame(): THREE.FramebufferTexture {
   renderer.getDrawingBufferSize(size);

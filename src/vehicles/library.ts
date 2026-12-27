@@ -3,7 +3,7 @@ import { loadPicture, loadShape } from '../core/models';
 import { SPECS, type CarSpec } from './specs';
 
 // Finished car models. They are made by the scripts in `art/`, see `art/README.md`.
-export type Vec = readonly [number, number, number];
+type Vec = readonly [number, number, number];
 /** Seat of a left wheel; the right one is its mirror image. */
 export interface Hub { kind: string; at: Vec; r: number; steer: boolean; camber: number }
 /** Named spot on the body: exhaust pipes, tyre smoke, light under the car. */

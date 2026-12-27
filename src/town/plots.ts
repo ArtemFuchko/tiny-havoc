@@ -112,7 +112,7 @@ export function build(car: string, step = nextStep(car)): Step | null {
 
 const had = (id: string): void => void (town.had.includes(id) || town.had.push(id));
 /** A present: it waits in the stock until it finds its place. */
-export function giveThing(id: ThingId): void {
+function giveThing(id: ThingId): void {
   town.stock[id] = stockOf(id) + 1;
   had(id);
   save();

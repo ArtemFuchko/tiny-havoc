@@ -14,7 +14,7 @@ export const BUMPER = 2.2; // width of what stands beside the road
 const CELL = 7;
 const AROUND = 330; // metres of country beyond the road
 
-export const smooth = (a: number, b: number, x: number): number => {
+const smooth = (a: number, b: number, x: number): number => {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };

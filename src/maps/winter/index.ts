@@ -11,7 +11,7 @@ import { buildLand, buildVerges, measureLand } from '../open/land';
 import { buildRows, buildWoods, type Row } from '../open/rows';
 import { buildTunnels, underRoof } from '../open/tunnels';
 import { buildBulbs, buildWay, finishAt } from '../open/way';
-import { buildSnowfall } from '../street/weather';
+import { buildSnowfall } from './weather';
 import { plan, pointAt } from '../track';
 import { onTick } from '../world';
 import { airOf } from './airs';

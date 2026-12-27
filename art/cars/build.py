@@ -1,6 +1,6 @@
 """Builds one car for the game: python build.py speedster [--size=2048] [--spp=4] [--shape=1 for a quick draft of the shape only]
 
-Props of a map: python build.py ../props/tools. Raw shape and pictures go to art/cars/out, game pictures to src/assets/cars. Then `node ship.mjs` packs the shape."""
+Props of a map: python build.py ../props/xmas. Raw shape and pictures go to art/cars/out, game pictures to src/assets/cars. Then `node ship.mjs` packs the shape."""
 import importlib
 import os
 import sys

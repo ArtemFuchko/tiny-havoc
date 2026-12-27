@@ -11,10 +11,8 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `cars/sheets.py` | Pattern drawings seen from the top, side, front and rear |
 | `cars/studio.py`, `cars/look.py`, `cars/peek.py` | Quick preview pictures of cars and of props |
 | `cars/sight.py`, `cars/atlas.py`, `cars/pack.py`, `cars/export.py`, `cars/build.py` | Drop hidden faces, unwrap, pack, bake and save one car |
-| `props/tools.py`, `props/parts.py`, `props/redcar.py` | Things in the garage. One script is one paint picture, `spot(name)` starts a new prop |
-| `props/street.py`, `props/winter.py`, `props/boot.py`, `props/bluecar.py`, `props/houses.py` | Things on the snowy street; `props/frost.py` has their snow, icicles, bricks and knitting |
-| `props/books.py`, `props/desk.py`, `props/school.py`, `props/case.py` | Things on the school desk; `props/paper.py` has their covers, pages and squared paper |
-| `props/festive.py`, `props/xmas.py`, `props/cabins.py` | The winter world: bulbs, stripes, bows and logs; tree, presents, lantern; houses and the arch |
+| `props/props.py` | Common start of every prop script. One script is one paint picture, `spot(name)` starts a new prop |
+| `props/frost.py`, `props/festive.py`, `props/winter.py`, `props/xmas.py`, `props/cabins.py` | The winter world: words for snow, icicles, bricks and knitting; for bulbs, stripes, bows and logs; snowman, sled, fir; tree, presents, lantern; houses and the arch |
 | `props/garagekit.py`, `props/garage<car>.py` | The garages of the town: what all share, then walls, gate and roof of each |
 | `props/housekit.py`, `props/townhouses.py`, `props/townshops.py` | Words for houses (roof tiles one by one, stones at the corners, plaster over bricks, windows, doors, awnings, crates); cottage and villa; bakery, fruit shop, water tower, fountain |
 | `props/leafkit.py`, `props/towngreen.py` | Everything green: hundreds of leaves over a dark body, flowers with petals; trees, bushes, benches and lamps of the town, the podium and the cups |
@@ -25,7 +23,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/thingsshop.py` | The workshop shelf that fits every garage: bench, cone, carpet, bulbs |
 | `props/weekthings.py` | Prizes for the events of the week |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
-| `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/garage.py`, `ground/yard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
+| `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/asphalt.py`, `ground/yard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
 | `worlds/scene.py`, `worlds/land.py`, `worlds/winter.py`, `worlds/yard.py` | The picture of a world for its screen, put together from the props: `python winter.py` in `worlds/`; `--piece` takes only a part of it anew |
 | `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/prizes.py`, `icons/medals.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |
 | `cover/key-art.jpg`, `cover/cut.py` | Key art, painted with ChatGPT from pictures of our cars, and the script that cuts the cover and the icon out of it |
@@ -38,8 +36,8 @@ uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python bpy nump
 cd cars
 ../.venv/bin/python look.py pirate front back   # preview in /tmp/r_pirate_*.png
 ../.venv/bin/python build.py pirate             # about 5 minutes: pictures and the raw shape
-../.venv/bin/python build.py ../props/tools     # props work the same way
-cd .. && npm ci && node ship.mjs pirate tools   # packs the shapes into src/assets
+../.venv/bin/python build.py ../props/xmas      # props work the same way
+cd .. && npm ci && node ship.mjs pirate xmas   # packs the shapes into src/assets
 ```
 
 ## Craft notes: what has proved itself

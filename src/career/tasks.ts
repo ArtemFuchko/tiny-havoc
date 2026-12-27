@@ -6,12 +6,12 @@ import { career, saveCareer } from './store';
 
 // Three tasks a day, the same for everybody: an easy one, one about driving and one about fighting.
 /** What the player did in one race. */
-export interface Deeds { car: string; map: string; mode: ModeId; own: boolean; place: number; hits: number; spins: number; supers: number; crates: number; jumps: number; shortcuts: number }
+export interface Deeds { car: string; map: string; mode: ModeId; place: number; hits: number; spins: number; supers: number; crates: number; jumps: number; shortcuts: number }
 export interface Task { id: string; text: string; goal: number; counts: (deeds: Deeds) => number }
 const yes = (is: boolean): number => (is ? 1 : 0);
 
 export const TASK_COINS = 60;
-export const WINS_FOR_BOX = 3;
+const WINS_FOR_BOX = 3;
 
 const MAPS = WINTER.map(({ name }) => name);
 const EASY: readonly ((dice: number) => Task)[] = [

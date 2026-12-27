@@ -104,27 +104,6 @@ export function aimSun(x: number, z: number, y = 0): void {
   sun.position.copy(middle).addScaledVector(SUN, AWAY);
 }
 
-let haze: { near: number; far: number } | null = null; // of the map, while nothing is hidden by it
-
-/** Bird's eye view: no haze, and shadows over the whole picture. They are drawn again only when this is called. */
-export function clearAir(x: number, z: number, reach: number): void {
-  haze ??= { near: fog.near, far: fog.far };
-  Object.assign(fog, { near: 9000, far: 9999 });
-  boxShadows(reach, reach, reach * 4, -0.0006);
-  sun.shadow.camera.up.set(0, 1, 0);
-  sun.target.position.set(x, 0, z);
-  sun.position.copy(SUN_OFFSET).setLength(reach * 2).add(sun.target.position);
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
-}
-export function endClearAir(): void {
-  if (!haze) return;
-  Object.assign(fog, haze);
-  haze = null;
-  boxAhead();
-  renderer.shadowMap.autoUpdate = true;
-}
-
 export function setShadows(on: boolean): void {
   sun.castShadow = on;
 }

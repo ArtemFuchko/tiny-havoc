@@ -4,7 +4,7 @@ import { RING, SPIRAL, flatFrame, insideOf, knowWalls, lap, shapes, smooth, type
 import { plan, pointAt, routeInfo } from './track';
 
 // The ground of a road that is not flat: dead loops, spirals and walls to drive on. What the race makes of them is in `stunts`.
-export { RING, shapes, type Frame } from './rings';
+export { shapes, type Frame } from './rings';
 /** A wall is a bank, never upright: it begins `foot` metres inside the edge of the road and goes up in a wide bend until it is `steep` (radians). `rise` metres of road until it is fully there, `fall` where a spiral has left it;
  * `reach` is how far up it a car can get, `rest` the same behind that spiral. */
 export const WALL_WAY = { foot: 2, radius: 22, steep: 0.8, rise: 75, fall: 36, reach: 20, rest: 3.5 };

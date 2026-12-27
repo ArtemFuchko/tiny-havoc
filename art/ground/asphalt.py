@@ -1,4 +1,4 @@
-"""The repair shop: asphalt, boards, sheet metal, kerbs, floor and wall."""
+"""Asphalt and kerbs of the town, and the words for lines, cracks, tracks and boards that the other grounds share."""
 from tile import *
 
 ROAD = (26, 26)  # as wide as the road
@@ -88,54 +88,6 @@ def timbers(tones=TONES, name='wood', **kw):
     return [surface(f'{name}{i}', c, rough=.62, edge=.8, edge_color='#ffd9a0', wear=.12, wear_color='#8a5a30', wear_metal=0, scratch=.35, dirt=.22, dirt_color='#3a2012', tone=.2, custom=look, wheel=True) for i, c in enumerate(tones)]
 
 
-def floorboards(size, rows, mats, thick=.5, gap=.07, uneven=.05, cuts=2, nails=True):
-    """Boards along y, staggered."""
-    w, h = size
-    wide = w / rows
-    nail = steel('nail', '#5a5560', rust=.4, wear=.2)
-    for i in range(rows):
-        shift = RND.random() * h
-        ends = sorted((shift + h * k / cuts + RND.uniform(-.1, .1) * h) % h for k in range(cuts))
-        for k, start in enumerate(ends):
-            long = (ends[(k + 1) % cuts] - start) % h or h
-            y = start + long / 2 - h / 2
-            x = -w / 2 + (i + .5) * wide
-            top = RND.uniform(-uneven, uneven)
-            box('board', (wide - gap, long - gap, thick), (x, y, top - thick / 2), mats[RND.randrange(len(mats))], rot=(0, RND.uniform(-.6, .6), 0), bevel=.055, seg=2)
-            for e in (-1, 1) if nails else ():
-                for s in (-.32, .32):
-                    cyl('nail', (x + s * wide, y + e * (long / 2 - .38), top - .02), (x + s * wide, y + e * (long / 2 - .38), top + .025), .085, nail, seg=12, bevel=.012)
-
-
-def wood():
-    mats = timbers(then=lambda g, b: lines(g, tracks(g, b, '#2a140a', .26), dashes=False, keep=.45))
-    box('under', (*ROAD, .2), (0, 0, -.7), black('gap', '#1c0f0a'), bevel=0)
-    floorboards(ROAD, 9, mats)
-
-
-def metal():
-    def look(g, base):
-        x, y, z = g.split(g.pos)
-        brushed = g.noise(3.2, 4, .6, vec=(.12, 2.4), offset=3)
-        base = g.scale(base, g.add(.78, g.mul(brushed, .40)))
-        return lines(g, tracks(g, base, '#16131c', .3), dashes=False, keep=.46)
-    plate = steel('plate', '#8f8c9a', rust=.52, wear=.42, wear_color='#c3c0cc', scratch=.9, tone=.26, dirt=.4, custom=look, wheel=True)
-    bolt = steel('rivet', '#b2afbc', rust=.2, wear=.3, wheel=True)
-    box('under', (*ROAD, .2), (0, 0, -.6), black('gap', '#15121a'), bevel=0)
-    for x, y, w, h in ((-6.5, 6.5, 13, 13), (6.5, 6.5, 13, 13), (-9.75, -6.5, 6.5, 13), (0, -6.5, 13, 13), (9.75, -6.5, 6.5, 13)):
-        top = RND.uniform(-.03, .03)
-        box('plate', (w - .10, h - .10, .4), (x, y, top - .2), plate, rot=(RND.uniform(-.12, .12), RND.uniform(-.15, .15), 0), bevel=.05, seg=2)
-        spots = [(s * (w / 2 - .5), -h / 2 + .5 + (h - 1) * i / 7) for s in (-1, 1) for i in range(8)] + [(-w / 2 + .5 + (w - 1) * i / 7, s * (h / 2 - .5)) for s in (-1, 1) for i in range(1, 7)]
-        ball('rivet', (x, y, top + .02), .19, bolt, scale=(1, 1, .6), seg=(16, 8))
-        scatter(spots)
-        # Raised pattern, so that shoes and tyres do not slip.
-        n, m = int(w / .95), int(h / .95)
-        places = [(((i + .5) / n - .5) * (w - 1.7), ((j + .5) / m - .5) * (h - 1.7), (i + j) % 2) for i in range(n) for j in range(m)]
-        for turn in (0, 1):
-            ball('grip', (x, y, top), .29, plate, scale=(1, .36, .2), rot=(0, 0, 45 - 90 * turn), seg=(12, 6))
-            scatter([(a, b) for a, b, k in places if k == turn])
-
-
 def scatter(places):
     """More copies of the last part; it stands at the first place itself."""
     part = kit.PARTS[-1]
@@ -154,45 +106,4 @@ def kerb():
             box('stone', (1.52, 1.70, .5), (0, y + k * .87, -.25 + RND.uniform(-.02, .02)), mat, rot=(0, 3.5, RND.uniform(-.8, .8)), bevel=.09, seg=3)
 
 
-def concrete():
-    """Four slabs, cracked and stained. Here a metre of the model is six in the game."""
-    def look(g, base):
-        base = g.scale(base, g.add(.80, g.mul(g.noise(.5, 5, .6, offset=2), .40)))
-        base = g.mix(g.mul(g.smooth(.60, .74, g.noise(.30, 3, .55, offset=11)), .55), base, '#4a3d3a')
-        base = g.mix(g.mul(g.smooth(.64, .78, g.noise(.36, 3, .5, offset=17)), .42), base, '#c49a6a')
-        return g.mix(g.mul(cracks(g, .5, .010, 5.0, .47), .8), base, '#2a2024')
-    mats = [surface(f'slab{i}', c, rough=.9, edge=.6, edge_color='#d8cabb', wear=.3, wear_color='#6f655f', wear_metal=0, scratch=.3, dirt=.2, tone=.18, custom=look, wheel=True) for i, c in enumerate(('#9b918a', '#92887f'))]
-    box('under', (16, 16, .2), (0, 0, -.7), black('gap', '#241c1c'), bevel=0)
-    for i, (x, y) in enumerate(((-4, -4), (4, -4), (4, 4), (-4, 4))):
-        box('slab', (7.93, 7.93, .5), (x, y, -.25 + RND.uniform(-.02, .02)), mats[i % 2], bevel=.07, seg=2)
-    iron = steel('grate', '#5d5863', rust=.4, wear=.3, wheel=True)
-    box('drain', (1.7, .62, .1), (-1.6, 3.1, .0), black('hole', '#120e12'), bevel=.02)
-    for i in range(9):
-        box('bar', (.09, .56, .1), (-2.32 + i * .18, 3.1, .05), iron, bevel=.02)
-    for dy in (-.33, .33):
-        box('rim', (1.8, .09, .12), (-1.6, 3.1 + dy, .05), iron, bevel=.02)
-
-
-def wall():
-    """Boards from the ceiling to the floor, 14 by 14: plaster colour above, blue below a yellow rail."""
-    above, below = timbers(('#d6b483', '#cda876', '#dfc092'), 'above'), timbers(('#5878a8', '#4f6d9c', '#6384b4'), 'below')
-    box('under', (14, 14, .2), (0, 0, -.6), black('gap', '#2a1c14'), bevel=0)
-    for i in range(9):
-        x, w = -7 + (i + .5) * 14 / 9, 14 / 9
-        box('board', (w - .05, 9.2, .4), (x, 2.4, -.2 + RND.uniform(-.03, .03)), above[RND.randrange(3)], bevel=.05)
-        box('board', (w - .05, 4.75, .4), (x, -4.6, -.16 + RND.uniform(-.03, .03)), below[RND.randrange(3)], bevel=.05)
-    rail = surface('rail', '#e8a51c', rough=.4, edge=.8, edge_color='#fff0b0', wear=.35, wear_color='#7a5a30', wear_metal=0, dirt=.25, wheel=True)
-    box('rail', (18, .34, .3), (0, -2.05, .12), rail, bevel=.07, seg=3)
-    box('skirting', (18, .55, .35), (0, -6.72, .15), timbers(('#6b4326',), 'dark')[0], bevel=.08, seg=3)
-
-
-def beam():
-    """Rough timber for legs, tables and beams, 6 by 6."""
-    box('under', (6, 6, .2), (0, 0, -.6), black('gap', '#1c0f0a'), bevel=0)
-    floorboards((6, 6), 3, timbers(('#c67f38', '#b8702d', '#d08c45')), cuts=1, uneven=.03)
-
-
-PICTURES = {
-    'g_asphalt': (asphalt, ROAD, (2048, 2048)), 'g_wood': (wood, ROAD, (2048, 2048)), 'g_metal': (metal, ROAD, (2048, 2048)), 'g_kerb': (kerb, (1.6, 7), (256, 1024)),
-    'g_floor': (concrete, (16, 16), (1536, 1536)), 'g_wall': (wall, (14, 14), (1536, 1536)), 'g_beam': (beam, (6, 6), (512, 512)),
-}
+PICTURES = {'g_asphalt': (asphalt, ROAD, (2048, 2048)), 'g_kerb': (kerb, (1.6, 7), (256, 1024))}

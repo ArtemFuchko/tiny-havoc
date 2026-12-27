@@ -1,6 +1,6 @@
 """Out of doors in summer: grass, trodden earth, a wall of corrugated iron, paving stones, a road of asphalt, boards and plates."""
 from tile import *
-from garage import ROAD, asphalt, chipped, cracks, near, scatter, timbers, tracks
+from asphalt import ROAD, asphalt, chipped, cracks, near, scatter, timbers, tracks
 
 
 def grass():

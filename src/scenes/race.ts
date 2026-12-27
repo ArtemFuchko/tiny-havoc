@@ -10,7 +10,6 @@ import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
 import { rivalLook } from '../garage/stickers';
-import { isMain } from '../maps/circuit';
 import { starsTimes } from '../career/daily';
 import { giveMedals, type Result } from '../career/medals';
 import { stepAfter } from '../career/onward';
@@ -32,7 +31,7 @@ import { countGains } from './gains';
 import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { createRacer, setGrid, stepRace } from './rules';
-import { dirtyGlass, raiseDust, smokeTyres, touchDown } from './traces';
+import { dirtyGlass, smokeTyres, touchDown } from './traces';
 
 const models = new Map<Racer, CarModel>();
 
@@ -48,7 +47,6 @@ function animate(dt: number): void {
   models.forEach((model, racer) => {
     animateModel(racer, model, dt);
     smokeTyres(racer, model, dt);
-    raiseDust(racer, dt);
     if (racer.bump > 0) touchDown(racer);
   });
   if (state.player) updateSecret(state.player, models.get(state.player), dt);
@@ -144,11 +142,11 @@ function finishRace(player: Racer): void {
   sound(place === 1 ? 'win' : 'finish');
   const result: Result = { place, hits: player.hits, crates: state.deeds.crates, time: player.time };
   const record = keepDrive(player);
-  const medals = isMain(plan) ? giveMedals(player.spec.name, plan, state.mode, result) : [];
+  const medals = giveMedals(player.spec.name, plan, state.mode, result);
   // Nobody else drives in the ghost mode, so it counts neither as a win nor as a place in front.
   const alone = state.mode === 'ghost';
   const prize = payPrize(alone ? (record ? 3 : 5) : place, player.hits, starsTimes(player.spec.name, plan, state.mode));
-  countGains({ car: player.spec.name, map: plan.name, mode: state.mode, own: !isMain(plan), place: alone ? 8 : place, hits: player.hits, ...state.deeds }, medals);
+  countGains({ car: player.spec.name, map: plan.name, mode: state.mode, place: alone ? 8 : place, hits: player.hits, ...state.deeds }, medals);
   showResults(place, prize, record, stepAfter(plan, state.mode));
 }
 
