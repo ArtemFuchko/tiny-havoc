@@ -8,6 +8,7 @@ import { MAX_CHARGES } from '../weapons/abilities';
 import { ABILITY_INFO } from './abilityInfo';
 import { prepareCharge } from './charge';
 import { el } from './dom';
+import { charm } from './glass';
 import { drawMinimap } from './minimap';
 import { dress } from './skins/dress';
 import { iconImage } from './skins/icons';
@@ -55,8 +56,12 @@ function drawGoals(player: Racer): void {
 
 export function updateHud(player: Racer): void {
   const [word, value] = stage(player);
-  write('#position', String(standings().indexOf(player) + 1));
-  write('#field', `/${state.racers.length}`);
+  const place = standings().indexOf(player) + 1;
+  const field = state.racers.filter((car) => !car.out).length; // in a knockout fewer and fewer
+  write('#position', String(place));
+  write('#field', `/${field}`);
+  // The last one blows up next, so that has to be seen without counting.
+  when('doomed', String(state.mode === 'knockout' && place === field && field > 1), (yes) => el('.place').classList.toggle('doomed', yes === 'true'));
   write('#lap-word', word);
   write('#lap', value);
   drawGoals(player);
@@ -74,7 +79,7 @@ export function updateHud(player: Racer): void {
     el('#super-button').style.setProperty('--rest', rest);
     document.body.classList.toggle('super-ready', player.superMeter >= 1);
   });
-  when('confused', String(player.confused > 0), (yes) => document.body.classList.toggle('confused', yes === 'true'));
+  when('confused', String(player.confused > 0), (yes) => charm(yes === 'true'));
   drawMinimap();
 }
 

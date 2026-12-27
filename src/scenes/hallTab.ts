@@ -1,7 +1,7 @@
 import { STEPS, anyUnveiling, markSeen, stepOf, unveilings, wayOn } from '../career/hall';
 import { WORLDS, medalsOfCar, worldOpen, type World } from '../career/worlds';
 import { sound } from '../audio/sounds';
-import { isHall, showHall, showNew } from '../hall/room';
+import { closeHall, isHall, showHall, showNew } from '../hall/room';
 import { el } from '../ui/dom';
 import { option } from '../ui/option';
 import { iconImage } from '../ui/skins/icons';
@@ -83,4 +83,5 @@ export function leaveHallTab(): void {
   curtain(false);
   clearTimeout(next);
   shown = 0;
+  closeHall();
 }

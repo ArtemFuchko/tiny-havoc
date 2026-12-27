@@ -2,6 +2,7 @@ import { screen, type Splash } from '../core/screen';
 import { state } from '../core/state';
 import { blurred, seeded } from '../maps/textures';
 import { el } from './dom';
+import { iconImage } from './skins/icons';
 
 // Things that stick to the glass: lumps of snow, drops of oil, mud, ice. They live in the page above the picture and cost the renderer nothing.
 type Ink = CanvasRenderingContext2D;
@@ -136,7 +137,16 @@ export function drawGlass(): void {
   el('#damage').classList.toggle('show', state.damageFlash > 0);
 }
 
+const HEARTS = [[0, 14, 19], [8, 37, 12], [1, 58, 17], [15, 5, 11], [19, 80, 12], [30, -2, 9]] as const; // from the left edge, from the top, size: share of the screen; the same on the right
+/** The super of Cute: hearts all around the picture, and the arrows of the buttons change sides. */
+export function charm(on: boolean): void {
+  const glass = el('#charm');
+  if (on && !glass.childElementCount) glass.innerHTML = [0, 1].flatMap((right) => HEARTS.map(([x, y, size], i) => `<i style="${right ? 'right' : 'left'}:${x}%;top:${y}%;width:${size}vh;animation-delay:${-0.17 * (i + right * 2)}s">${iconImage('heart')}</i>`)).join('');
+  document.body.classList.toggle('confused', on);
+}
+
 export function wipeGlass(): void {
+  charm(false);
   el('#glass').replaceChildren();
   drawGlass();
 }

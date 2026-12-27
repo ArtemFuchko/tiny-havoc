@@ -9,7 +9,7 @@ import { PULL } from './slipstream';
 
 // Speeds and strengths at the usual pace, a fast track makes all of them greater.
 const BOOST_SPEED = 13; // added to the usual top speed
-const SPIN_BRAKE = 7; // how hard a spinning car stops
+const SLIDES = 2; // a spinning car slides on and loses its speed gradually, down to nothing when the spin is over: 1 evenly, more is harder at first
 const REVERSE_SPEED = 10;
 const ACCEL = 24;
 const BOOST_ACCEL = 42;
@@ -100,7 +100,7 @@ export function drive(car: Racer, input: DriveInput, dt: number): void {
   const spinning = car.stun > 0;
   car.throttle = spinning ? 0 : input.throttle;
   if (spinning) {
-    if (!car.air) car.speed *= 1 - damp(SPIN_BRAKE, dt);
+    if (!car.air) car.speed *= (car.stun / (car.stun + dt)) ** SLIDES;
     car.steer = 0;
   } else {
     accelerate(car, input, dt);

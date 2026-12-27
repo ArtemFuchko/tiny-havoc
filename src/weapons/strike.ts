@@ -12,7 +12,7 @@ import { lift, real } from '../maps/stunts';
 import { onRoute, pointAt } from '../maps/track';
 import { spin } from './damage';
 import { createSheet, decal, drape, inside, moveHazard, place, remove, removeSheet, type Hazard, type Spot } from './hazards';
-import { createBomb } from './looks';
+import { createBomb, forget } from './looks';
 
 // Air strike: bombs hunt one car, one after another. A mark runs along the road in front of the car and follows every turn of it,
 // then it stands still and a bomb comes down there. Dodging means braking or swerving after the mark has stopped, three times in a row.
@@ -105,7 +105,7 @@ function hunt(raid: Raid, dt: number): void {
 }
 
 function clean({ body, fill }: Bomb): void {
-  scene.remove(body);
+  forget(body);
   removeSheet(fill);
 }
 

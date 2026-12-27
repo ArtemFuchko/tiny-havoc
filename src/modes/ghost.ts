@@ -1,5 +1,5 @@
 import { type Material, Mesh } from 'three';
-import { ghostLevel, goalsOf, medalsOf } from '../career/medals';
+import { ghostLevel, goalsOf } from '../career/medals';
 import { angleDelta, clamp } from '../core/math';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
@@ -10,7 +10,7 @@ import { RACE, headingAt, plan, pointAt, routeInfo } from '../maps/track';
 import { createModel, type CarModel } from '../vehicles/model';
 import { fadeGhost, ghostEdge, ghostSkin } from './ghostLook';
 
-// The glowing car of the ghost mode: the player's own best drive, or as long as there is a faster medal a steady drive in its time.
+// The glowing car of the ghost mode: the player's own best drive, or as long as there is none a steady drive in the time of a medal.
 interface Drive { time: number; path: number[]; ways?: number[] } // metres and offset ten times a second, both in decimetres, and which way beside the main road it took
 const EVERY = 0.1;
 const START = 1.3; // seconds a steady drive needs to be at full speed: less than any car, so it is ahead from the first metre and has to be caught
@@ -53,14 +53,11 @@ export function startGhost(player: Racer): void {
   ways = [];
   if (state.mode !== 'ghost') return;
   const best = bestDrive(player.spec.name, plan);
-  const won = medalsOf(player.spec.name, plan.name, 'ghost');
   const goals = goalsOf(plan, 'ghost', player.spec.name);
-  // Whoever has not driven the time of the last medal yet has something to chase, also when medals are there from easier days.
-  // On a new track a good driver does not have to begin with the slow one.
-  const usual = ghostLevel();
-  const level = goals.findIndex(({ need }, i) => i >= usual && (!won[i] || i === goals.length - 1) && (!best || need < best.time));
-  drive = level < 0 ? best : null;
-  steady = goals[level]?.need ?? best?.time ?? 60;
+  // The best drive counts from the first try: once it is worth a medal, it is the ghost. Before that somebody else shows the way, on a new track as well as the player is used to.
+  drive = best && best.time <= (goals[0]?.need ?? 0) ? best : null;
+  const level = ghostLevel();
+  steady = goals[level]?.need ?? 60;
   skill = BENDS[level] ?? 1;
   const model = createModel(player.spec);
   const parts: Mesh[] = [];

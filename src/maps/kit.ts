@@ -16,6 +16,7 @@ const SETS = {
   cabins: ['cabin', 'chalet', 'beacon', 'xarch'],
   bigpresent: ['bigbox', 'bigskin'],
   hallroom: ['hall_room', 'hall_plinth', 'hall_cloth', 'hall_drum'],
+  shots: ['shot_spike', 'shot_tyre', 'shot_heart', 'shot_ball', 'shot_rocket', 'shot_mine', 'shot_harpoon', 'shot_rope', 'shot_bomb', 'shot_plasma', 'shot_swap'],
   penguin: ['penguin', 'penguin_wing', 'penguin_print'],
   yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
   yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard'],
@@ -77,7 +78,7 @@ async function loadSet(set: SetName): Promise<void> {
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things)|^(bigpresent|hallroom|penguin|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
+const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things)|^(bigpresent|hallroom|penguin|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {

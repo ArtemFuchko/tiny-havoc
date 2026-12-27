@@ -1,4 +1,4 @@
-import type { Mesh } from 'three';
+import type { Group } from 'three';
 import { sound } from '../audio/sounds';
 import { dust, explode, trail } from '../core/fx';
 import { angleDelta, clamp, damp } from '../core/math';
@@ -10,7 +10,8 @@ import { edgesAt } from '../maps/curls';
 import { above, advance, between, lift, paceAt } from '../maps/stunts';
 import { follow, headingAt, meet, pointAt } from '../maps/track';
 import { hit } from './damage';
-import { aimCable, blink, createCable, createShotMesh } from './looks';
+import { blink, createShotMesh, forget, type Rope } from './looks';
+import { clearTethers, hookSize, showRope, tie, trailRope, updateTethers } from './tether';
 
 export type ShotKind = 'plasma' | 'spikes' | 'tyre' | 'heart' | 'ball' | 'rocket' | 'mine' | 'harpoon' | 'swap';
 
@@ -23,19 +24,20 @@ const STATS: Record<ShotKind, Stats> = {
   ball: { speed: 58, life: 1.3, reach: 3, color: '#8b8893', size: 1.2 },
   rocket: { speed: 42, life: 3.5, reach: 2.6, color: '#ff9a2e', size: 2 },
   mine: { speed: 0, life: 22, reach: 2.7, color: '#ff8a2a', size: 0 },
-  harpoon: { speed: 95, life: 2, reach: 2.8, color: '#ffffff', size: 0.5 },
+  harpoon: { speed: 95, life: 3.4, reach: 2.8, color: '#ffffff', size: 0 },
   swap: { speed: 0, life: 6, reach: 3, color: '#b14bff', size: 2.6 },
 };
 /** Metres at which missiles still find somebody: on a fast track everything is further apart. */
 export const homingRange = (): number => 80 * pace.now;
+const ROLLS: Partial<Record<ShotKind, number>> = { plasma: 9, spikes: 5, rocket: 4, ball: 7, swap: 6 }; // turns around their nose, radians per second
 const TALL = 2.6; // a car that jumps higher than this is missed
 const TOSS = { time: 0.55, high: 2.4, from: 2.6, back: 2.2, ahead: 9.5 }; // how the mace throws a mine over the cabin: seconds, metres; it starts behind and lands in front of the car
 
 export interface Shot {
   kind: ShotKind;
   owner: Racer;
-  mesh: Mesh;
-  cable: Mesh | null;
+  mesh: Group;
+  rope: Rope | null;
   age: number;
   life: number;
   x: number; z: number; vx: number; vz: number;
@@ -58,10 +60,9 @@ export const flying = (): readonly Shot[] => shots;
 function launch(kind: ShotKind, owner: Racer, extra: Partial<Shot>): Shot {
   const mesh = createShotMesh(kind);
   scene.add(mesh);
-  const cable = kind === 'harpoon' ? createCable() : null;
-  if (cable) scene.add(cable);
+  const rope = kind === 'harpoon' ? showRope() : null;
   const shot: Shot = {
-    kind, owner, mesh, cable, age: 0, life: STATS[kind].life,
+    kind, owner, mesh, rope, age: 0, life: STATS[kind].life,
     x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, high: 0, pitch: 0, route: owner.route, sample: owner.sample,
     target: null, speed: 0, progress: owner.progress + 3, offset: owner.offset, onArrive: null, ...extra,
   };
@@ -180,7 +181,13 @@ function step(shot: Shot, dt: number): void {
     if (moveHoming(shot, target, dt)) {
       shot.life = 0;
       if (shot.onArrive) shot.onArrive(target, shot.owner);
-      else hit(target, shot.owner);
+      if (shot.rope && shot.owner.pulled > 0) {
+        tie(shot.owner, target, shot.rope, shot.mesh);
+        shot.rope = null; // it stays where it has caught him
+        return;
+      }
+      if (shot.onArrive) return;
+      hit(target, shot.owner);
     }
   } else if (!(shot.kind === 'mine' ? moveMine : moveStraight)(shot, dt)) shot.life = 0;
   else {
@@ -193,8 +200,12 @@ function step(shot: Shot, dt: number): void {
   const { size, color } = STATS[shot.kind];
   shot.mesh.position.set(shot.x, shot.y + (shot.kind === 'mine' ? 0.12 + shot.high : shot.kind === 'tyre' ? 0.95 : 1.1), shot.z);
   if (shot.kind === 'tyre') shot.mesh.rotateZ(-shot.age * 24);
+  else if (shot.kind in ROLLS) shot.mesh.rotateX(shot.age * (ROLLS[shot.kind] ?? 0));
   lift(shot.mesh, shot.progress, shot.route);
-  if (shot.cable) aimCable(shot.cable, above(shot.owner, 1), above(shot, 1));
+  if (shot.rope) {
+    shot.mesh.scale.setScalar(hookSize(shot.progress - shot.owner.progress));
+    trailRope(shot.rope, shot.owner, shot, shot.age);
+  }
   if (size) trail(above(shot, 1), color, size);
 }
 
@@ -211,16 +222,17 @@ function minesStopMissiles(): void {
 }
 
 function remove(shot: Shot): void {
-  scene.remove(shot.mesh);
-  if (shot.cable) scene.remove(shot.cable);
+  forget(shot.mesh);
+  if (shot.rope) forget(shot.rope.group);
 }
 
 export function updateShots(dt: number): void {
   for (const shot of shots) step(shot, clamp(dt, 0, 0.05));
   minesStopMissiles();
+  updateTethers(dt);
   shots = shots.filter((shot) => {
     if (shot.life > 0) return true;
-    remove(shot);
+    if (shot.kind !== 'harpoon' || shot.rope) remove(shot);
     return false;
   });
 }
@@ -228,4 +240,5 @@ export function updateShots(dt: number): void {
 export function clearShots(): void {
   shots.forEach(remove);
   shots = [];
+  clearTethers();
 }
