@@ -2,6 +2,7 @@ import { STEPS, anyUnveiling, markSeen, stepOf, unveilings, wayOn } from '../car
 import { WORLDS, medalsOfCar, worldOpen, type World } from '../career/worlds';
 import { sound } from '../audio/sounds';
 import { closeHall, isHall, showHall, showNew } from '../hall/room';
+import { t } from '../i18n';
 import { allCaught } from '../secret/finds';
 import { askForParade } from '../secret/parade';
 import { el } from '../ui/dom';
@@ -22,15 +23,15 @@ let pick: (car: string) => void = () => undefined;
 function plaques(car: string): string {
   const step = stepOf(car, room);
   const share = wayOn(car, room)?.share ?? 0;
-  return `<div class="plaques">${STEPS.map(({ metal, name }, i) => `<i class="${metal}${i < step ? ' won' : ''}" style="--share:${i === step ? Math.round(share * 100) : 0}%" title="${name}"></i>`).join('')}</div>`;
+  return `<div class="plaques">${STEPS.map(({ metal, name }, i) => `<i class="${metal}${i < step ? ' won' : ''}" style="--share:${i === step ? Math.round(share * 100) : 0}%" title="${t(name)}"></i>`).join('')}</div>`;
 }
 /** The first statue needs few medals, so every one of them is seen. */
 const sockets = (car: string): string => `<div class="sockets">${Array.from({ length: FIRST }, (_, i) => iconImage(i < medalsOfCar(car, room) ? 'medal_cup' : 'medal_none')).join('')}</div>`;
 
 function drawCard(car: string): void {
   const step = stepOf(car, room);
-  const words = step === 0 ? 'A statue waits under the cloth' : `${STEPS[step - 1]?.name} statue`;
-  el('#info').innerHTML = `<h2 class="card-title">${car}</h2><p class="statue">${words}</p>${step ? plaques(car) : sockets(car)}<p class="hint">${step === STEPS.length ? 'Every medal of this world!' : `Medals in ${room.name} make it grow`}</p>`;
+  const words = t(STEPS[step - 1]?.name ?? 'A statue waits under the cloth');
+  el('#info').innerHTML = `<h2 class="card-title">${car}</h2><p class="statue">${words}</p>${step ? plaques(car) : sockets(car)}<p class="hint">${step === STEPS.length ? t('Every medal of this world!') : t('Medals in {world} make it grow', { world: t(room.name) })}</p>`;
 }
 
 /** Buttons step aside while something is unveiled. */
@@ -68,7 +69,7 @@ function paradeCard(): HTMLElement {
     askForParade();
     el('[data-tab=town]').click();
   });
-  button.innerHTML = `${iconImage('golden_penguin')}<b>PARADE</b>`;
+  button.innerHTML = `${iconImage('golden_penguin')}<b>${t('PARADE')}</b>`;
   return button;
 }
 
@@ -87,7 +88,7 @@ export function openHallTab(car: string, onPick: (car: string) => void, refresh:
       shown = 0;
       refresh();
     });
-    button.innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${world.name.toUpperCase()}</b>`;
+    button.innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${t(world.name).toUpperCase()}</b>`;
     return button;
   }), ...drum];
 }

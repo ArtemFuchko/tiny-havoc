@@ -1,3 +1,4 @@
+import type { Text } from '../i18n';
 import { PACKS, type Tier } from './packs';
 import { GOLDEN } from './packs/golden';
 import { draw, type Part } from './pen';
@@ -6,7 +7,7 @@ export type StickerId = string;
 export interface Sticker { id: StickerId; name: string; tier: Tier; price: number; pack: string; parts: readonly Part[] }
 
 /** A race pays 25 to 120 coins, so even a common sticker takes a few good races. */
-export const TIERS: Record<Tier, { name: string; price: number; color: string }> = {
+export const TIERS: Record<Tier, { name: Text; price: number; color: string }> = {
   0: { name: 'Video', price: 900, color: '#3fd07a' },
   1: { name: 'Common', price: 500, color: '#c6ccd9' },
   2: { name: 'Rare', price: 1000, color: '#45a5ff' },

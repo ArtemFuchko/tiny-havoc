@@ -4,10 +4,11 @@ import { isBeginner, lessonOver } from '../career/gifts';
 import { touchMode } from '../core/input';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
+import { t, type Text } from '../i18n';
 import { el } from '../ui/dom';
 
 // The first race of a new player: one short line at a time, the next one comes when the player has done it.
-interface Lesson { text: readonly [touch: string, keys: string]; button?: string; done: (car: Racer) => boolean; when?: (car: Racer) => boolean }
+interface Lesson { text: readonly [touch: Text, keys: Text]; button?: string; done: (car: Racer) => boolean; when?: (car: Racer) => boolean }
 let steered = 0;
 let shots = 0; // charges that were there in the last frame
 let shot = false;
@@ -37,7 +38,7 @@ export function startLessons(car: Racer): void {
 function say(lesson: Lesson | undefined): void {
   const line = el('#lesson');
   line.classList.toggle('hidden', !lesson);
-  if (lesson) line.textContent = lesson.text[touchMode ? 0 : 1];
+  if (lesson) line.textContent = t(lesson.text[touchMode ? 0 : 1]);
   document.body.dataset.lesson = lesson?.button ?? '';
 }
 

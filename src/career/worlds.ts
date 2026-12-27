@@ -1,4 +1,5 @@
 import type { ModeId } from '../core/types';
+import type { Text } from '../i18n';
 import type { TrackPlan } from '../maps/plan';
 import { WINTER } from '../maps/plans/winter';
 import { YARD } from '../maps/plans/yard';
@@ -7,7 +8,7 @@ import { allMedals, medalsOf, tookPart } from './medals';
 
 // Worlds, their tracks and what is open. A track opens with a medal on the one before it, a mode with a medal in the mode before it, a world with medals anywhere.
 export type WorldId = 'winter' | 'yard';
-export interface World { id: WorldId; name: string; tracks: readonly TrackPlan[]; needs: number }
+export interface World { id: WorldId; name: Text; tracks: readonly TrackPlan[]; needs: number }
 export const WORLDS: readonly World[] = [
   { id: 'winter', name: 'Winter', tracks: WINTER, needs: 0 },
   { id: 'yard', name: 'Yard', tracks: YARD, needs: 15 },

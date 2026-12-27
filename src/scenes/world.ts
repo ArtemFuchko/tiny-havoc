@@ -4,6 +4,7 @@ import { WORLDS, fullCar, fullWorld, medalsOfCar, medalsOfWorld, modeOpen, nextT
 import { state } from '../core/state';
 import type { ModeId } from '../core/types';
 import { coins, rememberMap } from '../garage/profile';
+import { t, type Text } from '../i18n';
 import type { TrackPlan } from '../maps/plan';
 import { MODES, modeOf } from '../modes/modes';
 import { isCaught, printsOn } from '../secret/finds';
@@ -57,7 +58,7 @@ let going = 0;
 function openLock(at: number, id: ModeId, what: string): void {
   const { plan, id: first } = keyTo(at, id);
   choose(plan, first);
-  tell(`Win a medal here to open ${what}!`);
+  tell(t('Win a medal here to open {what}!', { what }));
   going = window.setTimeout(() => el('#go').click(), KEY_TIME);
 }
 
@@ -67,8 +68,8 @@ function placeOf(plan: TrackPlan, at: number): HTMLElement {
   place.className = `pad${plan === track ? ' active' : ''}${open(at) ? '' : ' locked'}`;
   place.style.cssText = `left:${x}%;top:${y}%`;
   place.setAttribute('aria-label', plan.name);
-  place.innerHTML = `<b>${plan.name}</b><span>${open(at) ? medals(plan.name, mode) : '<i class="lock"></i>'}</span>${trackOfDay().track === plan ? '<em>TODAY x2</em>' : ''}${golden(plan)}`;
-  place.onclick = () => (open(at) ? choose(plan) : openLock(at, 'race', plan.name));
+  place.innerHTML = `<b>${t(plan.name as Text)}</b><span>${open(at) ? medals(plan.name, mode) : '<i class="lock"></i>'}</span>${trackOfDay().track === plan ? `<em>${t('TODAY x2')}</em>` : ''}${golden(plan)}`;
+  place.onclick = () => (open(at) ? choose(plan) : openLock(at, 'race', t(plan.name as Text)));
   return place;
 }
 
@@ -76,8 +77,8 @@ function modeButton(id: ModeId): HTMLElement {
   const button = document.createElement('button');
   const ready = modeOpen(track, id) || isOfDay(track, id);
   button.className = `mode ${id}${id === mode ? ' active' : ''}${ready ? '' : ' locked'}`;
-  button.innerHTML = `${iconImage(`mode_${id}`)}<b>${modeOf(id).name}</b>${isOfDay(track, id) ? '<em>x2</em>' : ''}${golden(track, id)}`;
-  button.onclick = () => (ready ? choose(track, id) : openLock(world.tracks.indexOf(track), id, modeOf(id).name.toLowerCase()));
+  button.innerHTML = `${iconImage(`mode_${id}`)}<b>${t(modeOf(id).name)}</b>${isOfDay(track, id) ? '<em>x2</em>' : ''}${golden(track, id)}`;
+  button.onclick = () => (ready ? choose(track, id) : openLock(world.tracks.indexOf(track), id, t(modeOf(id).name)));
   return button;
 }
 
@@ -96,10 +97,10 @@ function draw(): void {
   el('#world-places').replaceChildren(...world.tracks.map(placeOf));
   el('#world-modes').replaceChildren(...MODES.map(({ id }) => modeButton(id)));
   const won = medalsOf(car, track.name, mode);
-  el('#world-goals').innerHTML = `<b>${track.name}, ${modeOf(mode).name.toLowerCase()}</b><p>${modeOf(mode).text}</p><ul>${goalsOf(track, mode, car).map(({ icon, text }, i) => `<li class="${won[i] ? 'won' : ''}">${iconImage(`medal_${icon}`)}<span>${text}</span></li>`).join('')}</ul>`;
-  el('#world-name').textContent = world.name;
+  el('#world-goals').innerHTML = `<b>${t(track.name as Text)}: ${t(modeOf(mode).name)}</b><p>${t(modeOf(mode).text)}</p><ul>${goalsOf(track, mode, car).map(({ icon, text }, i) => `<li class="${won[i] ? 'won' : ''}">${iconImage(`medal_${icon}`)}<span>${text}</span></li>`).join('')}</ul>`;
+  el('#world-name').textContent = t(world.name);
   el('#world-car').innerHTML = `${iconImage('medal_cup')}<b>${medalsOfCar(car, world)}<i>/${fullCar(world)}</i></b><small>${car}</small>`;
-  el('#world-all').innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${medalsOfWorld(world)}<i>/${fullWorld(world)}</i></b><small>all cars</small>`;
+  el('#world-all').innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${medalsOfWorld(world)}<i>/${fullWorld(world)}</i></b><small>${t('all cars')}</small>`;
   el('#world-all').classList.toggle('done', worldDone(world));
   el('#world-coins').textContent = String(coins());
   el('#world-double').classList.toggle('hidden', !firstToday(car));
@@ -111,7 +112,7 @@ function turn(step: number): void {
   const { track: ofDay } = trackOfDay();
   if (worldOpen(next)) choose(next.tracks[0] as TrackPlan);
   else if (next.tracks.includes(ofDay)) choose(ofDay); // the only one that can be raced there
-  else tell(`${next.name} opens with ${next.needs} medals, you have ${allMedals()}`);
+  else tell(t('{world} opens with {all} medals, you have {n}', { world: t(next.name), all: next.needs, n: allMedals() }));
 }
 
 /** `named` is a track from the address; otherwise the last one, or the first that still has medals to win. */
@@ -131,6 +132,7 @@ export function closeWorld(): void {
 
 export function bindWorld(race: typeof onRace, back: () => void): void {
   onRace = race;
+  el('#world').dataset.loading = t('LOADING...');
   el('#world-back').append(picture(tabToy('home', '')));
   el('#world-back').onclick = back;
   el('#go').onclick = () => {

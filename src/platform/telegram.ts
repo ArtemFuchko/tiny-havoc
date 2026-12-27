@@ -23,6 +23,16 @@ function receiveEvent(name: string, data: unknown): void {
   if (name === 'content_safe_area_changed') leaveCorners(Number((data as { top?: unknown } | null)?.top) > 0);
 }
 
+/** The language the player reads Telegram in; it comes with the address. Nothing else is read there. */
+export function telegramLanguage(): string {
+  try {
+    const data = new URLSearchParams(new URLSearchParams(location.hash.slice(1)).get('tgWebAppData') ?? '');
+    return String((JSON.parse(data.get('user') ?? '{}') as { language_code?: unknown }).language_code ?? '');
+  } catch {
+    return '';
+  }
+}
+
 /** Opens on the whole screen, and a swipe down steers instead of closing the game. */
 export function joinTelegram(): void {
   if (!inTelegram) return;

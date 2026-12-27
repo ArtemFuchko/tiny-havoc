@@ -1,8 +1,9 @@
 import type { ModeId } from '../core/types';
+import type { Text } from '../i18n';
 import type { ActionId } from '../vehicles/specs';
 
 // Four ways to drive the same track. How they decide who has won is in `referee`.
-export interface Mode { id: ModeId; name: string; text: string }
+export interface Mode { id: ModeId; name: Text; text: Text }
 export const MODES: readonly Mode[] = [
   { id: 'race', name: 'Race', text: 'Be the first at the finish.' },
   { id: 'hunt', name: 'Hunt', text: 'Hit more rivals than anybody else in 75 seconds. Weapons load by themselves.' },

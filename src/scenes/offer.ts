@@ -1,4 +1,5 @@
 import { VIDEO_COINS, coins, rewardVideo, videoWait, type VideoPrize } from '../garage/profile';
+import { t } from '../i18n';
 import { platform } from '../platform';
 
 // Buttons of the card on the right: paying with stars or with a video.
@@ -19,7 +20,7 @@ export function payButton(text: string, size: Size, able: boolean, onPress: () =
 export function watchButton(reward: string, size: Size, prize: VideoPrize, refresh: () => void, onWatched = refresh): HTMLButtonElement {
   const wait = videoWait();
   clearTimeout(alarm);
-  const button = payButton(`<i class="play"></i>${wait ? `${Math.ceil(wait / 60)} MIN` : reward}`, size, !wait, () => {
+  const button = payButton(`<i class="play"></i>${wait ? t('{n} MIN', { n: Math.ceil(wait / 60) }) : reward}`, size, !wait, () => {
     busy = true;
     refresh();
     void platform.rewardedAd().then((watched) => {
@@ -35,6 +36,6 @@ export function watchButton(reward: string, size: Size, prize: VideoPrize, refre
 /** Pays when there are enough stars, otherwise says how many are missing and offers a video. */
 export function offerFor(card: HTMLElement, head: string, price: number, word: string, pay: () => void, refresh: () => void): void {
   const missing = price - coins();
-  card.innerHTML = `${head}${missing > 0 ? `<p class="missing">You need <i class="coin"></i>${missing} more</p>` : ''}<div class="offer"></div>`;
+  card.innerHTML = `${head}${missing > 0 ? `<p class="missing">${t('You need {stars} more', { stars: `<i class="coin"></i>${missing}` })}</p>` : ''}<div class="offer"></div>`;
   (card.lastElementChild as HTMLElement).append(missing > 0 ? watchButton(`+${VIDEO_COINS}<i class="coin"></i>`, 'mid', 'coins', refresh) : payButton(`${word}<i class="coin"></i>${price}`, 'mid', true, pay));
 }

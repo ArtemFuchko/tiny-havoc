@@ -2,6 +2,7 @@ import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { pace } from '../core/pace';
 import { goalsOf, medalsOf } from '../career/medals';
+import { t } from '../i18n';
 import { LAPS, RACE, TRACK_LENGTH, plan } from '../maps/track';
 import { HUNT_TIME } from '../modes/modes';
 import { MAX_CHARGES } from '../weapons/abilities';
@@ -30,19 +31,19 @@ export function setupHud(player: Racer): void {
   prepareCharge(name);
   shown.clear();
   el('#action-button .knob').innerHTML = iconImage(action);
-  el('#action-button').title = ABILITY_INFO[action].title;
+  el('#action-button').title = t(ABILITY_INFO[action].title);
   document.querySelectorAll('#super-button .knob').forEach((knob) => (knob.innerHTML = iconImage(ultimate)));
-  el('#super-button').title = ABILITY_INFO[ultimate].title;
+  el('#super-button').title = t(ABILITY_INFO[ultimate].title);
 }
 
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 /** The plate under the map: laps, the way that is left, or the time. */
 function stage(player: Racer): readonly [word: string, value: string] {
-  if (state.mode === 'hunt') return ['TIME', clock(Math.max(0, Math.ceil(HUNT_TIME - state.elapsed)))];
-  if (state.mode === 'knockout') return ['BOOM', String(Math.max(0, Math.ceil(state.fuse)))];
+  if (state.mode === 'hunt') return [t('TIME'), clock(Math.max(0, Math.ceil(HUNT_TIME - state.elapsed)))];
+  if (state.mode === 'knockout') return [t('BOOM'), String(Math.max(0, Math.ceil(state.fuse)))];
   if (state.mode === 'ghost') return ['', `${clock(state.elapsed)}.${Math.floor((state.elapsed * 10) % 10)}`];
   if (LAPS < 2 && plan.finish) return ['', `${Math.max(0, Math.round((RACE - player.progress) / 10) * 10)} M`];
-  return ['LAP', `${Math.min(LAPS, Math.max(0, Math.floor(player.progress / TRACK_LENGTH)) + 1)}/${LAPS}`];
+  return [t('LAP'), `${Math.min(LAPS, Math.max(0, Math.floor(player.progress / TRACK_LENGTH)) + 1)}/${LAPS}`];
 }
 
 /** What is still missing for the medals that can be counted during the race. */

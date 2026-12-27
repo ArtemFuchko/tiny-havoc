@@ -1,0 +1,31 @@
+// Words are longer in some languages than in others. Letters that do not fit on their button get smaller until they do, and large again when the word changes.
+/** What is fitted: the button, the words on it, and how much of its width belongs to them. Plates have round ends, a label under a picture may be wider than it, a sign for a video needs room. */
+const PLACES: readonly (readonly [button: string, words: string, share: number])[] = [['.plate', '', 0.82], ['[data-tab]', 'span', 1.2], ['.mode', 'b', 1.28], ['.option:has(.video)', 'b', 0.72], ['.option', 'b', 0.94]];
+const BUTTONS = PLACES.map(([button]) => button).join();
+
+function fit(button: HTMLElement): void {
+  const [, inside, share] = PLACES.find(([selector]) => button.matches(selector)) ?? ['', '', 1];
+  button.style.removeProperty('--fit');
+  const words = (inside && button.querySelector(inside)) || button;
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  const [width, room] = [range.getBoundingClientRect().width, button.getBoundingClientRect().width * share];
+  if (room && width > room) button.style.setProperty('--fit', String(Math.floor((room / width) * 100) / 100)); // the letters take `--fit` into their size
+}
+
+/** A button that is hidden has no width, so each is measured when it appears and when its words change. */
+export function fitWords(): void {
+  const sizes = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target as HTMLElement)));
+  const watch = (root: ParentNode): void => root.querySelectorAll<HTMLElement>(BUTTONS).forEach((button) => sizes.observe(button));
+  watch(document);
+  new MutationObserver((changes) => {
+    for (const { target, addedNodes } of changes) {
+      const button = target instanceof Element ? target.closest<HTMLElement>(BUTTONS) : null;
+      if (button) fit(button);
+      else for (const node of addedNodes) if (node instanceof HTMLElement) {
+        if (node.matches(BUTTONS)) sizes.observe(node);
+        else if (node.childElementCount) watch(node);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+}

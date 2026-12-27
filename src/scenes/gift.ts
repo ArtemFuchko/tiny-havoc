@@ -1,6 +1,7 @@
 import { sound } from '../audio/sounds';
 import { boxes, isPresent, openBox } from '../career/box';
 import { TIERS, stickerOf, stickerToy } from '../garage/stickers';
+import { language, t } from '../i18n';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 import { picture, prizePicture } from '../ui/thumbs';
@@ -15,8 +16,8 @@ function show(): void {
   el('#gift').className = 'closed';
   el('#gift-box').innerHTML = iconImage('box');
   el('#gift-prize').replaceChildren();
-  el('#gift-title').textContent = isPresent() ? 'A PRESENT!' : more > 1 ? `${more} BOXES` : 'SURPRISE BOX';
-  el('#gift-go').textContent = 'OPEN';
+  el('#gift-title').textContent = isPresent() ? t('A PRESENT!') : more > 1 ? t('{n} BOX|{n} BOXES', { n: more }) : t('SURPRISE BOX');
+  el('#gift-go').textContent = t('OPEN');
 }
 
 function open(): void {
@@ -27,22 +28,22 @@ function open(): void {
   if ('coins' in prize) {
     card.style.setProperty('--tier', '#ffc21c');
     card.innerHTML = `<i class="coin"></i><b>+${prize.coins}</b>`;
-    el('#gift-title').textContent = 'STARS!';
+    el('#gift-title').textContent = t('STARS!');
   } else if ('thing' in prize) {
     const { thing, car, stands } = prize;
     card.style.setProperty('--tier', '#7fd6ff');
-    card.replaceChildren(picture(prizePicture(thing.id)), Object.assign(document.createElement('b'), { className: 'small', textContent: `${stands ? 'NOW IN' : 'WAITS IN'} ${car.toUpperCase()}'S GARAGE` }));
-    el('#gift-title').textContent = thing.name;
+    card.replaceChildren(picture(prizePicture(thing.id)), Object.assign(document.createElement('b'), { className: 'small', textContent: t(stands ? "NOW IN {car}'S GARAGE" : "WAITS IN {car}'S GARAGE", { car: car.toUpperCase() }) }));
+    el('#gift-title').textContent = t(thing.name);
   } else {
     const sticker = stickerOf(prize.sticker);
     const { name, color } = TIERS[sticker?.tier ?? 1];
     card.style.setProperty('--tier', color);
-    card.replaceChildren(stickerToy(prize.sticker), Object.assign(document.createElement('b'), { textContent: name.toUpperCase() }));
-    el('#gift-title').textContent = sticker?.name ?? '';
+    card.replaceChildren(stickerToy(prize.sticker), Object.assign(document.createElement('b'), { textContent: t(name).toUpperCase() }));
+    el('#gift-title').textContent = language() === 'en' ? sticker?.name ?? '' : t('A sticker!'); // their names are only there in English
   }
   el('#gift-box').innerHTML = iconImage('boxopen');
   el('#gift').className = 'open';
-  el('#gift-go').textContent = boxes() ? 'NEXT BOX' : 'NICE!';
+  el('#gift-go').textContent = boxes() ? t('NEXT BOX') : t('NICE!');
   sound('buy');
   sound('ready');
 }
