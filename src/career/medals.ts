@@ -23,13 +23,16 @@ const hits = (need: number): Goal => ({ icon: 'target', text: `${need} hits`, ne
 const crates = (need: number): Goal => ({ icon: 'crate', text: `${need} crates`, need, have: (r) => r.crates, met: (r) => r.crates >= need });
 const time = (need: number): Goal => ({ icon: 'clock', text: `Under ${clock(need)}`, need, have: (r) => r.time, met: (r) => r.place > 0 && r.time <= need });
 
-const PACE = [1.04, 1, 0.975] as const; // the first one opens the next mode, so a beginner has to reach it; times `par`, the time of a clean drive along the middle. Whoever cuts every bend needs about 0.96
+const EASY = 1.02; // times `par`: the first one opens the next mode, so a beginner has to reach it
+const PERFECT = 1.01; // times `ace`: three quarters of what all bends together can give
+/** A clean drive, half of the inside of every bend, nearly the best line there is. */
+const ghostTimes = ({ par = 60, ace = par * 0.955 }: TrackPlan): readonly number[] => [par * EASY, (par + ace) / 2, ace * PERFECT];
 const USUAL_SPEED = 222; // of the car those times are for
 
 export function goalsOf(plan: TrackPlan, mode: ModeId, car: string): readonly Goal[] {
   const spec = SPECS.find(({ name }) => name === car);
   const speed = spec ? speedOf(spec, plan.pace ?? 1) : USUAL_SPEED;
-  if (mode === 'ghost') return PACE.map((k) => time(Math.round(((plan.par ?? 60) * k * USUAL_SPEED * 10) / speed) / 10));
+  if (mode === 'ghost') return ghostTimes(plan).map((seconds) => time(Math.round((seconds * USUAL_SPEED * 10) / speed) / 10));
   if (plan.crates) {
     const [race, hunt, knockout] = plan.crates;
     return mode === 'hunt' ? [win, hits(6), crates(hunt)] : mode === 'knockout' ? [win, hits(3), crates(knockout)] : [win, hits(3), crates(race)];
@@ -43,6 +46,11 @@ export const medalsOf = (car: string, track: string, mode: ModeId): readonly boo
   const bits = book[car]?.[track]?.[mode] ?? 0;
   return [1, 2, 4].map((bit) => (bits & bit) > 0);
 };
+/** Which ghost a player is used to: 0 the easiest, 2 the best. Two drives of a kind are enough, with any car on any track. */
+export function ghostLevel(): number {
+  const all = Object.values(book).flatMap((tracks) => Object.values(tracks).map((modes) => modes.ghost ?? 0));
+  return [4, 2].reduce((level, bit, i) => Math.max(level, all.filter((bits) => bits & bit).length >= 2 ? 2 - i : 0), 0);
+}
 export const tookPart = (track: string): boolean => Object.values(book).some((tracks) => tracks[track]);
 export const allMedals = (): number => Object.values(book).reduce((sum, tracks) => sum + Object.values(tracks).reduce((n, modes) => n + Object.values(modes).reduce((k, bits) => k + [1, 2, 4].filter((b) => bits & b).length, 0), 0), 0);
 

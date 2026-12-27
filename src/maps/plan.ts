@@ -19,7 +19,8 @@ export interface TrackPlan {
   half?: number; // how far from the middle a car can get, usually WALL
   pace?: number; // how fast everybody is here, 1 where nothing is said
   crates?: readonly [race: number, hunt: number, knockout: number]; // how many a good driver collects, for the medals
-  par?: number; // seconds a good driver needs for the race alone, for the medals of the ghost mode
+  par?: number; // seconds a clean drive along the middle takes for the race alone, for the medals of the ghost mode
+  ace?: number; // the same for the best line through all bends that was found
   air?: 'aurora' | 'amber' | 'violet' | 'blizzard'; // a sky and a light of its own, otherwise that of its world
   finish?: number; // a sprint: the race ends here, metres after the start line, and not after some laps
 }

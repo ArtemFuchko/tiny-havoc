@@ -1,18 +1,21 @@
 import { type Material, Mesh } from 'three';
-import { goalsOf, medalsOf } from '../career/medals';
+import { ghostLevel, goalsOf, medalsOf } from '../career/medals';
+import { angleDelta, clamp } from '../core/math';
 import { scene } from '../core/renderer';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
 import { lift } from '../maps/stunts';
-import { RACE, headingAt, plan, pointAt } from '../maps/track';
+import { RACE, headingAt, plan, pointAt, routeInfo } from '../maps/track';
 import { createModel, type CarModel } from '../vehicles/model';
 import { fadeGhost, ghostEdge, ghostSkin } from './ghostLook';
 
-// The glowing car of the ghost mode: the player's own best drive, or before there is one a steady drive in the time of the next medal.
+// The glowing car of the ghost mode: the player's own best drive, or as long as there is a faster medal a steady drive in its time.
 interface Drive { time: number; path: number[]; ways?: number[] } // metres and offset ten times a second, both in decimetres, and which way beside the main road it took
 const EVERY = 0.1;
-const START = 3.5; // seconds a steady drive needs to be at full speed
+const START = 1.3; // seconds a steady drive needs to be at full speed: less than any car, so it is ahead from the first metre and has to be caught
+const BENDS = [0.4, 0.7, 1] as const; // how much of the inside of a bend it takes, for every medal
+const EYES = 160; // metres it looks ahead
 
 const keyOf = (car: string, { name, road }: TrackPlan): string => `tiny-havoc-ghost-${car}-${name}${road ? `-${road}` : ''}`;
 export function bestDrive(car: string, track: TrackPlan): Drive | null {
@@ -26,6 +29,7 @@ export function bestDrive(car: string, track: TrackPlan): Drive | null {
 let body: CarModel | null = null;
 let drive: Drive | null = null;
 let steady = 0;
+let skill = 1;
 let spot = { x: 0, z: 0 }; // on the flat map, also in a loop
 let record: number[] = [];
 let ways: number[] = [];
@@ -36,6 +40,13 @@ function paced(seconds: number): number {
   return -5 + (seconds < START ? (top * seconds ** 2) / (2 * START) : top * (seconds - START / 2));
 }
 
+/** Its line through the bends, metres from the middle: it shows how to drive them. */
+function lineAt(metres: number): number {
+  let turn = 0;
+  for (let d = -20; d < EYES; d += 10) turn += angleDelta(headingAt(metres + d), headingAt(metres + d + 10)) * (d < EYES * 0.6 ? 1 : 0.5);
+  return clamp(-turn * 1.6, -1, 1) * (routeInfo(0).half - 2.4) * skill;
+}
+
 export function startGhost(player: Racer): void {
   clearGhost();
   record = [];
@@ -43,9 +54,14 @@ export function startGhost(player: Racer): void {
   if (state.mode !== 'ghost') return;
   const best = bestDrive(player.spec.name, plan);
   const won = medalsOf(player.spec.name, plan.name, 'ghost');
-  const next = goalsOf(plan, 'ghost', player.spec.name).find((_, i) => !won[i]);
-  drive = best && (!next || best.time < next.need) ? best : null;
-  steady = next?.need ?? best?.time ?? 60;
+  const goals = goalsOf(plan, 'ghost', player.spec.name);
+  // Whoever has not driven the time of the last medal yet has something to chase, also when medals are there from easier days.
+  // On a new track a good driver does not have to begin with the slow one.
+  const usual = ghostLevel();
+  const level = goals.findIndex(({ need }, i) => i >= usual && (!won[i] || i === goals.length - 1) && (!best || need < best.time));
+  drive = level < 0 ? best : null;
+  steady = goals[level]?.need ?? best?.time ?? 60;
+  skill = BENDS[level] ?? 1;
   const model = createModel(player.spec);
   const parts: Mesh[] = [];
   model.root.traverse((o) => void (o instanceof Mesh && parts.push(o)));
@@ -78,7 +94,7 @@ export function updateGhost(player: Racer): void {
   const route = drive?.ways?.[i] ?? 0;
   // Where it changes from one road to another its place in between means nothing.
   const same = !drive?.ways || drive.ways[i + 1] === route;
-  const offset = drive ? step(i, 1) + (same ? (step(i + 1, 1) - step(i, 1)) * (at - i) : 0) : 0;
+  const offset = drive ? step(i, 1) + (same ? (step(i + 1, 1) - step(i, 1)) * (at - i) : 0) : lineAt(metres) * clamp(state.elapsed / 3, 0, 1);
   const p = pointAt(metres, route);
   // Next to the player it fades, otherwise it would hide the own car.
   const seen = Math.min(1, (Math.hypot(metres - player.progress, offset - player.offset) - 2.5) / 3);

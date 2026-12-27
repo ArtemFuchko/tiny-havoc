@@ -40,10 +40,11 @@
 #help kbd { min-width: 2.2em; padding: .28em .6em .34em; border: 3px solid var(--ink); border-radius: 8px; background: #fff; box-shadow: 0 3px 0 var(--ink); font: inherit; font-weight: 800; line-height: 1; text-align: center; }
 
 /* Finish */
-#result { position: fixed; inset: 0; padding: 8px 0 8px max(var(--safe-x), 3vw); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(4px, 1.6vh, 16px); background: linear-gradient(90deg, #1d1c26a0, #1d1c2600 60%); animation: appear .5s ease-out .5s both; }
+#result { --table: min(47vw, 560px); position: fixed; inset: 0; padding: 8px 0 8px max(var(--safe-x), 3vw); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(4px, 1.6vh, 16px); background: linear-gradient(90deg, #1d1c26a0, #1d1c2600 60%); animation: appear .5s ease-out .5s both; }
 @keyframes appear { from { opacity: 0; transform: translateX(-24px); } }
 #result h1 { font-size: clamp(32px, 12vh, 96px); transform: rotate(-2deg); }
-#result .card { width: min(47vw, 560px); }
+.host-buttons #result h1 { margin-left: 112px; } /* beside the button that closes the game in Telegram */
+#result .card { width: var(--table); }
 #result .card-title { display: flex; justify-content: space-between; font-size: clamp(15px, 4.6vh, 26px); }
 #result .wallet { font-size: 1em; -webkit-text-stroke: .2em var(--ink); }
 #result-table { margin: 0; padding: 3px 6px 5px; list-style: none; font-weight: 800; font-style: italic; font-size: clamp(13px, 3.9vh, 21px); }
@@ -58,7 +59,7 @@
 #result-table .fresh { animation: arrive .45s ease-out; }
 @keyframes arrive { from { transform: translateX(-18px); background: #fff; } }
 .choices { gap: 4px; margin-left: -8px; animation: wake 1.3s step-end; } /* a thumb that was still steering must not press them */
-.choices .plate { --h: clamp(46px, min(16.5vh, 7.4vw), 96px); --text: .28; }
+.choices .plate { --h: min(16.5vh, (var(--table) + 8px) / 7.12); --text: .28; } /* all three together are as wide as the table */
 .choices .short { --text: .25; }
 #onward { grid-auto-flow: column; justify-content: center; align-items: center; gap: .15em; --text: .34; }
 #onward img { width: 1.75em; margin: -.4em 0; }
