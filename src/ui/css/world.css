@@ -1,6 +1,6 @@
 /* A world from above: its picture fills the screen, the places of the five tracks lie on it. */
 #world { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #1c3a94; }
-#world-land { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.8vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); background: center / cover no-repeat; }
+#world-land { position: absolute; left: 50%; top: 0; width: max(100vw, 177.8vh); aspect-ratio: 16 / 9; transform: translate(-50%, calc((100vh - max(100vh, 56.25vw)) * .2)); /* a long phone cuts off more below, where the modes are */ background: center / cover no-repeat; }
 #world-land::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#101a50a0, #0000 22%, #0000 62%, #101a50d0); pointer-events: none; }
 #world-places { position: absolute; inset: 0; z-index: 1; }
 .pad { position: absolute; translate: -50% -50%; display: grid; justify-items: center; align-content: end; gap: 1px; width: clamp(120px, 38vh, 260px); height: clamp(76px, 25vh, 190px); font-style: italic; font-weight: 800; transition: transform .12s; }

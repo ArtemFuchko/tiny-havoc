@@ -323,7 +323,8 @@ test('style and the hall of triumph', async ({ page }, info) => {
   await expect(page.locator('#overlay')).toHaveAttribute('data-open', 'town');
 });
 
-for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gift', 'the giant present works'], ['blizzard', 'the cup with its avalanche works']] as const) {
+for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gift', 'the giant present works'], ['blizzard', 'the cup with its avalanche works'],
+  ['scrap', 'the scrap press works'], ['rusty', 'the pipe one can drive on the ceiling of works'], ['oil', 'the bridge without its middle works'], ['wrench', 'the giant truck works']] as const) {
   test(title, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile', 'one screen size is enough');
     const errors: string[] = [];
