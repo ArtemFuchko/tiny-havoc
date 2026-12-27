@@ -8,6 +8,7 @@ const LOOP = 170; // straight road a loop takes
 const ON_WALL = 44; // metres a way that begins on a wall goes on beside the main road
 const RUN_UP = 125; // metres to get up that wall
 const WALL_FADES = 36; // ... and behind it until the wall is gone
+const WALL_EARLY = 30; // metres a wall beside a bend begins before what is drawn, and ends behind it
 const DEGREE = Math.PI / 180;
 
 /** A way beside the main road: it leaves and comes back this far from the middle, positive on the right. */
@@ -97,7 +98,7 @@ export class Pen {
   wall(side: 'left' | 'right', draw: (pen: this) => unknown): this {
     const from = this.metres;
     draw(this);
-    this.walls.push({ from, to: this.metres, side: side === 'right' ? 1 : -1 });
+    this.walls.push({ from: from - WALL_EARLY, to: this.metres + WALL_EARLY, side: side === 'right' ? 1 : -1 });
     return this;
   }
 

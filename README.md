@@ -55,7 +55,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | First Snow | 4700 | Night | Every kind of way once: a loop, a spiral, a lake, a bridge |
 | Frozen River | 4340 | Green northern lights | A river beside the road, **a tunnel under the ice**, a bridge |
 | Gift Run | 4380 | Amber evening, slow snow | Five holes to jump over, the last one **inside a giant present** |
-| Double Loop | 4630 | Violet, a huge moon | **Two loops side by side**, a bridge, a lake, a pond |
+| Double Loop | 4650 | Violet, a huge moon | **Two loops side by side**, a bridge, a lake, a pond |
 | Blizzard Cup | 2 x 3070 | A blizzard, then the morning | A loop, a bridge, a spiral; at the end of the first lap **an avalanche** comes down and leaves a ramp |
 
 **Yard** opens with 15 medals: the yard of a car repair shop on a summer day, patched asphalt, boards and plates, walls of tin, rings of old tyres.
@@ -68,7 +68,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Oil Pit | 2350 | Three jumps over oil, a ring, a wall |
 | Wrench Cup | 2 x 2150 | The final with everything |
 
-- **Walls**: beside some bends the road goes up into a wall of ice. Fast cars drive on it, slow ones slide down. Many crates hang there.
+- **Walls**: beside some bends the road goes up into a bank of ice, 45 degrees at its top. The higher a car drives, the faster it gets, so the longer way around the outside costs no time, and a charge and a shield always wait up there. Slow cars slide down.
 - **Dead loops**: cars go through a ring upside down and keep their speed.
 
 **Modes.** Every track can be driven in four ways:

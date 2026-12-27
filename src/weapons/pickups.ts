@@ -77,12 +77,12 @@ function hang({ mesh, x, y, z, drop, metres, route }: Pickup): void {
   lift(mesh, metres, route);
 }
 
-/** Distance from the middle of the road; every second crate next to a wall hangs on it. */
+/** Distance from the middle of the road; some next to a wall hang on it. */
 function somewhere(metres: number, usual: number, route: number): number {
   const side = Math.random() < 0.5 ? -1 : 1;
   const [low, high] = edgesAt(metres, route);
   const spread = usual * Math.max(1, routeInfo(0).half / SPREAD_OF);
-  if (!route && wallAt(metres, side) > 0.9 && Math.random() < 0.7) return (side < 0 ? low : high) - side * WALL_WAY.reach * (0.15 + Math.random() * 0.6);
+  if (!route && wallAt(metres, side) > 0.9 && Math.random() < 0.35) return (side < 0 ? low : high) - side * WALL_WAY.reach * (0.15 + Math.random() * 0.6);
   return Math.max(low + 2, Math.min(high - 2, (Math.random() * 2 - 1) * spread));
 }
 
