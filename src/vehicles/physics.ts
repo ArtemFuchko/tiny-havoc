@@ -1,7 +1,7 @@
 import { angleDelta, clamp, damp } from '../core/math';
 import { pace } from '../core/pace';
 import { isBoosting, type DriveInput, type Racer } from '../core/types';
-import { curled, edgesAt, stretchAt, tiltAt } from '../maps/curls';
+import { WALL_WAY, curled, edgesAt, stretchAt, tiltAt } from '../maps/curls';
 import { advance } from '../maps/stunts';
 import { TRACK_LENGTH, follow, headingAt, meet, onGrass, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
@@ -27,6 +27,7 @@ const BODY = 1.2; // each car is two circles of this radius
 const TALL = 1.8;
 const SLIDE = 46; // how hard a wall pulls a car down
 const HOLDS = 40; // m/s at which it hardly does any more
+const BEND = 100; // metres, radius of a usual bend with a wall: high up on it a car is as much faster as its way around the outside is longer
 const BODY_REACH = 1.15; // ... this far ahead of and behind its centre
 
 function turn(car: Racer, input: DriveInput, dt: number): void {
@@ -48,10 +49,13 @@ function turn(car: Racer, input: DriveInput, dt: number): void {
   if (input.steer === 0) car.heading -= (away - inward) * damp(held ? HELD.lineUp : LINE_UP, dt);
 }
 
+/** What a wall adds to the top speed, so the way over it is no detour. */
+const banked = ({ progress, offset, route }: Racer): number => (tiltAt(progress, offset, route) / WALL_WAY.steep) * (offset / BEND);
+
 function accelerate(car: Racer, input: DriveInput, dt: number): void {
   if (car.air) return; // wheels have nothing to push against
   const boosting = isBoosting(car);
-  const limit = car.top * (1 + PULL * car.draft) + (boosting ? BOOST_SPEED * pace.now ** 0.4 : 0);
+  const limit = car.top * (1 + PULL * car.draft + banked(car)) + (boosting ? BOOST_SPEED * pace.now ** 0.4 : 0);
   if (input.throttle > 0 || boosting) {
     if (car.speed < limit) car.speed = Math.min(limit, car.speed + (boosting ? BOOST_ACCEL : ACCEL) * pace.now * dt);
     else car.speed += (limit - car.speed) * damp(1.6, dt);

@@ -5,8 +5,8 @@ import { TRACK_LENGTH, plan, pointAt, routeInfo } from './track';
 
 // The shape of dead loops and spirals: a way in the air for a straight piece of the flat map. A loop belongs to the main road or has a road of its own,
 // a spiral always has one: it takes over cars from high up a wall, carries them over the road upside down and sets them down on the other side.
-/** `drift` is the road a loop takes on the flat map, `lead` the way in and out, `apart` keeps these two side by side. */
-export const RING = { radius: 20, drift: 60, lead: 50, half: 8, apart: 19 };
+/** `drift` is the road a loop takes on the flat map, `lead` the way in and out (`own` on a road of its own), `apart` keeps these two side by side with a gap between their bumpers. */
+export const RING = { radius: 20, drift: 60, lead: 50, own: 82, half: 8, apart: 28 };
 /** `take` metres it still lies on the wall, then it turns over in `long` metres, `radius` around its own middle; `melt` metres until the bend of the wall is flat. */
 export const SPIRAL = { take: 42, long: 165, radius: 15, melt: 16 };
 const STEPS = 160;
@@ -57,7 +57,7 @@ function buildLoop(at: number, side: number, radius: number, route: number): Sha
     .addScaledVector(middle.s, side * RING.apart * (smooth(k) - 0.5))
     .addScaledVector(UP, radius * (1 - Math.cos(k * Math.PI * 2)));
   const { frames, length } = follow(place, () => middle.s.clone());
-  return { route, kind: 'loop', from: at - (drift / 2) * scale, to: at + (drift / 2) * scale, lead: RING.lead * scale, side, long: length / drift, frames };
+  return { route, kind: 'loop', from: at - (drift / 2) * scale, to: at + (drift / 2) * scale, lead: (route ? RING.own : RING.lead) * scale, side, long: length / drift, frames };
 }
 
 /** `lean`, `aside` and `up` say how the wall lies where the spiral leaves it, seen from the middle of its own road. */

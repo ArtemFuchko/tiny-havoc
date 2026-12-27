@@ -1,15 +1,15 @@
 import type { TrackPlan } from '../plan';
 import { Pen } from './pen';
-import { BRIDGE, FAST, LAKE, POND, TWO_LOOPS, aroundLoop, besideLake, underBridge } from './ways';
+import { BRIDGE, FAST, LAKE, POND, TWO_LOOPS, aroundLoops, besideLake, underBridge } from './ways';
 
 /** Under a violet sky with a huge moon: two loops side by side, a road around both. */
 export const LOOPS: TrackPlan = {
-  ...FAST, name: 'Double Loop', road: 2, color: '#8a5cd8', air: 'violet', par: 55.5, ace: 52.9, crates: [10, 11, 10],
+  ...FAST, name: 'Double Loop', road: 3, color: '#8a5cd8', air: 'violet', par: 55.6, ace: 53.1, crates: [10, 11, 10],
   ...new Pen()
     .go(250).wall('left', (p) => p.go(40).right(120, 110, 6).go(50))
     .go(110).way(BRIDGE, underBridge)
     .go(70).right(80, 110, -6)
-    .go(240).way(TWO_LOOPS, aroundLoop)
+    .go(240).way(TWO_LOOPS, aroundLoops)
     .go(100).left(60, 115, 6).go(60)
     .wall('left', (p) => p.go(40).right(150, 105, -6).go(50))
     .go(60).way(LAKE, besideLake)

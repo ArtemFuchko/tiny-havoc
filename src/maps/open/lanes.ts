@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { groundAt, shapes } from '../curls';
 import { ribbon } from '../ribbon';
-import type { Shortcut } from '../plan';
+import type { Shortcut, Wall } from '../plan';
 import type { Rib } from '../sweep';
 import { plan, pointAt, routeCount, routeInfo } from '../track';
 import { add } from '../world';
@@ -61,17 +61,16 @@ function buildLane(route: number, from: number, to: number, floor: THREE.Materia
   }
 }
 
-/** Three arrows on the main road and on the first metres of the lane, so everybody sees in time that there is a choice. */
-function buildArrows(route: number, color: string, from: number): void {
+/** Bright arrows on the ground, pointing along the road. */
+export function layArrows(places: readonly { metres: number; offset: number }[], color: string, route = 0): void {
   const paint = new THREE.MeshBasicMaterial({ color, polygonOffset: true, polygonOffsetFactor: -6, side: THREE.DoubleSide });
   const { scale } = routeInfo(route);
   const position: number[] = [];
   const index: number[] = [];
-  for (let k = 0; k < 4; k++) for (const s of [-1, 1]) {
-    const start = from + (12 + k * 13) * scale;
+  for (const { metres, offset } of places) for (const s of [-1, 1]) {
     const n = position.length / 3;
     for (const [m, o] of [[0, 3.6], [2.2, 3.6], [5.6, 0], [7.8, 0]] as const) {
-      const { p, u } = groundAt(start + m * scale, s * o, route);
+      const { p, u } = groundAt(metres + m * scale, offset + s * o, route);
       position.push(...p.addScaledVector(u, RISE + 0.03).toArray());
     }
     index.push(n, n + 1, n + 2, n + 1, n + 3, n + 2);
@@ -80,6 +79,11 @@ function buildArrows(route: number, color: string, from: number): void {
   geometry.setIndex(index);
   add(new THREE.Mesh(geometry, paint));
 }
+
+/** Some on the main road and on the first metres of the lane, so everybody sees in time that there is a choice. */
+const atFork = (route: number, from: number): { metres: number; offset: number }[] => [0, 1, 2, 3].map((k) => ({ metres: from + (12 + k * 13) * routeInfo(route).scale, offset: 0 }));
+/** The way up a wall. */
+const upWall = ({ from, side }: Wall): { metres: number; offset: number }[] => [0, 1, 2, 3, 4].map((k) => ({ metres: from + 34 + k * 15, offset: side * (routeInfo(0).half - 3 + k * 3.4) }));
 
 /** The lower side of a bridge. */
 function buildDeck(route: number, { shell, shellTile }: Under): void {
@@ -119,7 +123,8 @@ export function buildLanes(rims: Rims & Under, { floor, arrows, pole }: LaneLook
     const spiral = shapes().find((shape) => shape.route === route && shape.kind === 'spiral');
     buildLane(route, spiral ? spiral.from : from, to, floor[ice] ?? pole, rims);
     buildDeck(route, rims);
-    buildArrows(route, arrows, from);
+    layArrows(atFork(route, from), arrows, route);
   }
+  for (const wall of plan.walls ?? []) if (wall.cut === undefined) layArrows(upWall(wall), arrows);
   buildPoles(pole);
 }

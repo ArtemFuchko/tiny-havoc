@@ -5,8 +5,9 @@ import { plan, pointAt, routeInfo } from './track';
 
 // The ground of a road that is not flat: dead loops, spirals and walls to drive on. What the race makes of them is in `stunts`.
 export { RING, shapes, type Frame } from './rings';
-/** A wall begins `foot` metres inside the edge of the road and goes up in a bend; `reach` is how far up it a car can get, `rest` the same where a spiral has left it. */
-export const WALL_WAY = { foot: 2, radius: 10, steep: 1.4, rise: 34, reach: 20, rest: 3.5 };
+/** A wall is a bank, never upright: it begins `foot` metres inside the edge of the road and goes up in a wide bend until it is `steep` (radians). `rise` metres of road until it is fully there, `fall` where a spiral has left it;
+ * `reach` is how far up it a car can get, `rest` the same behind that spiral. */
+export const WALL_WAY = { foot: 2, radius: 22, steep: 0.8, rise: 75, fall: 36, reach: 20, rest: 3.5 };
 const NEAR = 24; // metres around a loop or a wall where flat places are still checked
 
 /** Is there a loop, a spiral or a wall near this place? Everywhere else the flat place is the real one. */
@@ -31,7 +32,7 @@ export function stretchAt(metres: number, route = 0): number {
 export function wallAt(metres: number, side: number): number {
   const m = lap(metres);
   const wall = plan.walls?.find((w) => w.side === side && m > w.from && m < w.to);
-  return wall ? smooth((m - wall.from) / WALL_WAY.rise) * smooth((wall.to - m) / WALL_WAY.rise) : 0;
+  return wall ? smooth((m - wall.from) / WALL_WAY.rise) * smooth((wall.to - m) / (wall.cut === undefined ? WALL_WAY.rise : WALL_WAY.fall)) : 0;
 }
 
 /** How far up the wall a car can get here. */
@@ -49,6 +50,15 @@ export function squeezeAt(metres: number, route = 0): number {
 
 /** How far aside a loop moves the road at the ground, to either side. */
 export const shiftAt = (metres: number, route = 0): number => (RING.apart / 2) * squeezeAt(metres, route);
+
+/** Where the road in front of a loop, under it and behind it really lies on the ground: metres aside of the flat map. */
+export function loopSides(metres: number, route = 0): readonly number[] {
+  const m = lap(metres);
+  const near = shapes().find((shape) => shape.kind === 'loop' && shape.route === route && m > shape.from - shape.lead && m < shape.to + shape.lead);
+  if (!near) return [0];
+  const aside = near.side * shiftAt(metres, route);
+  return m < near.from ? [-aside] : m > near.to ? [aside] : [-aside, aside];
+}
 
 /** Half width of a road without its walls, for the middle of a car. */
 export const halfAt = (metres: number, route = 0): number => {
@@ -99,7 +109,7 @@ function middleAt(metres: number, route: number): Frame {
     // In front of a loop the road goes aside, behind it comes back.
     const near = m <= from ? (m - from) / lead + 1 : 1 - (m - to) / lead;
     frame.p.addScaledVector(frame.s, (m <= from ? -side : side) * (RING.apart / 2) * smooth(near));
-    frame.t.addScaledVector(frame.s, (-side * RING.apart * 3 * near * (1 - near)) / RING.lead).normalize();
+    frame.t.addScaledVector(frame.s, (-side * RING.apart * 3 * near * (1 - near) * routeInfo(route).scale) / lead).normalize();
     frame.s.set(-frame.t.z, 0, frame.t.x);
   }
   return frame;

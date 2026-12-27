@@ -7,10 +7,11 @@ type Draw = (pen: Pen) => unknown;
 export const LOOP: Way = { kind: 'loop', half: 8, open: false, lure: 0.4, side: 1, leaves: 9.5, returns: 9.5 };
 export const aroundLoop: Draw = (p) => p.left(90, 75).right(180, 75).left(90, 75);
 
-/** Two loops side by side, the main road goes around both. */
+/** Two loops side by side, far enough from each other for both ways in and both ways out; the main road goes around both. */
+export const aroundLoops: Draw = (p) => p.left(90, 77).right(180, 77).left(90, 77);
 export const TWO_LOOPS: readonly Way[] = [
-  { ...LOOP, lure: 0.28, side: -1, leaves: -2, returns: -2, look: 'pink', draw: (p) => p.go(30).left(9, 260).right(9, 260).go(76).right(9, 260).left(9, 260).go(30) },
-  { ...LOOP, lure: 0.28, side: 1, leaves: 17, returns: 17, look: 'mint', draw: (p) => p.go(30).right(9, 260).left(9, 260).go(76).left(9, 260).right(9, 260).go(30) },
+  { ...LOOP, lure: 0.28, side: -1, leaves: -2, returns: -2, look: 'pink', draw: (p) => p.go(4).left(15.6, 223).right(15.6, 223).go(60).right(15.6, 223).left(15.6, 223).go(4) },
+  { ...LOOP, lure: 0.28, side: 1, leaves: 17, returns: 17, look: 'mint', draw: (p) => p.go(4).right(15.6, 223).left(15.6, 223).go(60).left(15.6, 223).right(15.6, 223).go(4) },
 ];
 
 /** From high up a wall on the right it takes cars upside down over the road and sets them down on the left. */

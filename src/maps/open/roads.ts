@@ -1,3 +1,4 @@
+import { loopSides } from '../curls';
 import { RING, shapes } from '../rings';
 import { TRACK_LENGTH, pointAt, raisedAt, routeCount, routeInfo, type TrackSample } from '../track';
 import { Near } from './near';
@@ -63,8 +64,11 @@ export function measureRoads(): void {
   for (const { route, from, to, scale } of groundRoads()) for (let metres = from; metres < to; metres += 2.5 * scale) mark(metres, route, all, route ? lanes : main);
 }
 function mark(metres: number, route: number, ...lists: Near<Mark>[]): void {
-  const p = pointAt(metres, route);
-  for (const list of lists) list.add(p.x, p.z, { p, metres, route });
+  const flat = pointAt(metres, route);
+  for (const aside of loopSides(metres, route)) {
+    const p = aside ? { ...flat, x: flat.x - flat.tz * aside, z: flat.z + flat.tx * aside } : flat;
+    for (const list of lists) list.add(p.x, p.z, { p, metres, route });
+  }
 }
 
 /** The nearest place of any road. */

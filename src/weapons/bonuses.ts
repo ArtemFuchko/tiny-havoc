@@ -1,4 +1,4 @@
-import { shapes } from '../maps/curls';
+import { WALL_WAY, shapes } from '../maps/curls';
 import { plan, routeInfo } from '../maps/track';
 import { pace } from '../core/pace';
 
@@ -13,12 +13,16 @@ function flight(far: number, lift: number, ramp: number): number {
   return Math.max(0, lift + ((2 * lift) / ramp) * far - (GRAVITY * far ** 2) / (2 * v ** 2));
 }
 
-/** Loops and spirals with a road of their own, and jumps that nobody has to take. */
+/** Loops and spirals with a road of their own, walls, and jumps that nobody has to take. */
 export function bonusSpots(): Bonus[] {
   const spots: Bonus[] = [];
   for (const { route, from, to } of shapes()) if (route) {
     const at = (share: number): number => from + (to - from) * share;
     spots.push({ kind: 'charge', metres: at(0.45), offset: 0, route, high: 0 }, { kind: 'shield', metres: at(0.62), offset: 0, route, high: 0 });
+  }
+  for (const { from, to, side, cut } of plan.walls ?? []) if (cut === undefined) {
+    const [middle, offset] = [(from + to) / 2, side * (routeInfo(0).half + WALL_WAY.reach * 0.5)];
+    spots.push({ kind: 'charge', metres: middle - 14, offset, route: 0, high: 0 }, { kind: 'shield', metres: middle + 14, offset, route: 0, high: 0 });
   }
   for (const { at, gap, half, lift = 2.3, ramp = 15 } of plan.jumps) if (half) {
     const [first, second] = [gap * 0.55, gap + 9];
