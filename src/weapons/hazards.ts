@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { scene } from '../core/renderer';
-import { splash } from '../core/screen';
+import { splash } from '../core/wet';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { canvasTexture } from '../maps/textures';

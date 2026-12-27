@@ -1,7 +1,8 @@
 import { sound } from '../audio/sounds';
 import { shakeCamera } from '../core/camera';
 import { explode, sparkle } from '../core/fx';
-import { slowDown, splash } from '../core/screen';
+import { slowDown } from '../core/screen';
+import { splash } from '../core/wet';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { above } from '../maps/stunts';

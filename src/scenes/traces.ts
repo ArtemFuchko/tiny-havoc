@@ -2,7 +2,9 @@ import { Vector3 } from 'three';
 import { sound } from '../audio/sounds';
 import { shakeCamera } from '../core/camera';
 import { dust, tyreSmoke } from '../core/fx';
-import { freeze, splash, updateScreen } from '../core/screen';
+import { view } from '../core/renderer';
+import { updateScreen } from '../core/screen';
+import { freeze, splash, updateWet } from '../core/wet';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { above } from '../maps/stunts';
@@ -59,5 +61,6 @@ export function dirtyGlass(car: Racer, dt: number): void {
   if (!car.air) soaked = false;
   else if (car.y < car.road - FALLEN) fallIn();
   updateScreen(car, dt);
+  updateWet(dt, Math.min(1, Math.max(0, car.speed) / car.top), view.width / view.height);
   drawGlass();
 }

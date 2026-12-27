@@ -6,6 +6,7 @@ import { clearFx, updateFx } from '../core/fx';
 import { actionHeld, readDriver, superHeld } from '../core/input';
 import { aimSun, scene } from '../core/renderer';
 import { clearScreen, raceTime, screen } from '../core/screen';
+import { dryGlass } from '../core/wet';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
@@ -105,6 +106,7 @@ function endDriving(): void {
   engineSound(null);
   state.damageFlash = 0;
   clearScreen();
+  dryGlass();
   dull(0);
   wipeGlass();
   clearTags();

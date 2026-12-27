@@ -9,6 +9,7 @@ import './ui/css/world.css';
 import { bindSounds, unlockAudio } from './audio/sounds';
 import { bindInput } from './core/input';
 import { drawLens } from './core/lens';
+import { drawPane } from './core/pane';
 import { startLoop } from './core/loop';
 import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
@@ -124,6 +125,7 @@ startLoop((dt, real) => {
   if (isPaused()) {
     render(); // the picture stays, also when the window changes its size
     drawLens();
+    drawPane(0);
     return;
   }
   if (isWorldShown()) return;
@@ -139,6 +141,7 @@ startLoop((dt, real) => {
   updateRace(dt, real);
   render();
   drawLens();
+  drawPane(dt);
   drawStreaks(dt);
 });
 

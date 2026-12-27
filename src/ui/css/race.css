@@ -86,19 +86,11 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 #warning svg { width: clamp(30px, 10vh, 54px); fill: #ff2a1c; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #000); }
 #warning-arrow { width: clamp(24px, 8vh, 42px) !important; }
 
-/* What happens on the glass */
+/* What the page lays over the picture for a moment. Snow, mud, oil and ice are drawn by core/pane */
 #damage { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 110px #ff2a1c; transition: opacity .1s; }
 #damage.show { opacity: 1; }
-#frost, #glass, #charge, #flash { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-#frost, #charge, #flash { opacity: 0; }
-#frost { background: center / 100% 100% no-repeat; }
-#glass i { position: absolute; aspect-ratio: 192 / 224; background: center / contain no-repeat; transform-origin: 50% 20%; animation: slide 1.3s ease-in both; }
-@keyframes slide {
-  0% { opacity: 0; transform: rotate(var(--turn)) scale(.2); }
-  7% { opacity: 1; transform: rotate(var(--turn)) scale(1.12); }
-  13%, 40% { opacity: 1; transform: rotate(var(--turn)); }
-  100% { opacity: 0; transform: translateY(30vh) rotate(var(--turn)) scale(.84, 1.5); }
-}
+#charge, #flash { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#charge, #flash { opacity: 0; }
 #flash { background: radial-gradient(#f0d4ff70, #7b2cffb8); }
 #flash.show { animation: flash .45s ease-out; }
 @keyframes flash { 0%, 12% { opacity: 1; } 100% { opacity: 0; } }
@@ -128,7 +120,7 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 #controls .arrow { transition: scale .16s, filter .16s; }
 .confused #controls .arrow { scale: -1.08 1.08; filter: sepia(1) saturate(6) hue-rotate(285deg) brightness(1.05); }
 @keyframes beatwave { from { transform: scale(.86) rotate(-9deg); } to { transform: scale(1.1) rotate(9deg); } }
-.paused .hud, .paused #tags, .paused #warning, .paused #controls, .paused #pause-button { visibility: hidden; }
+.paused .hud, .paused #lesson, .paused #tags, .paused #warning, .paused #controls, .paused #pause-button { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #flash.show, .racing.super-ready:not(.confused) #charge, .super-ready #super-button .full, #countdown b, #charm i { animation: none; }
 }

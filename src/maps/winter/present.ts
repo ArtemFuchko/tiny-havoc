@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { sound } from '../../audio/sounds';
-import { splash } from '../../core/screen';
+import { splash } from '../../core/wet';
 import { state } from '../../core/state';
 import type { Racer } from '../../core/types';
 import { put, type Props } from '../kit';
