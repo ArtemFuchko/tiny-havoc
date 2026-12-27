@@ -1,3 +1,4 @@
+import type { TownId } from '../town/plans';
 import type { ThingId } from '../town/things';
 
 // What the player has reached: cups of every car, today's tasks, boxes that wait. Lives in the browser, next to the profile.
@@ -12,7 +13,7 @@ export interface Career {
   races: number; // finished in all
   lastGift: number; // the race that brought the last present
   giftDay: string;
-  gifts: { id: ThingId; car: string }[]; // not opened yet
+  gifts: { id: ThingId; car: string; town?: TownId }[]; // not opened yet, and the town they belong to
   week: number; // of the event below
   weekDone: number;
   weekCars: string[]; // that were in the top 3 this week

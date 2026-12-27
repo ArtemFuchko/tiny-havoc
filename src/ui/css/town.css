@@ -4,11 +4,26 @@
 #overlay .shelf { pointer-events: none; }
 #overlay .shelf > * { pointer-events: auto; }
 #overlay:is([data-open=cars], [data-open=home], [data-open=town]) { background: linear-gradient(#1d1c2660, #0000 20%, #0000 74%, #1d1c2670); }
-#overlay[data-open=town] #info { display: none; }
+#overlay[data-open=town]:not(.shopping) #info { display: none; }
 #overlay.holding #start, #overlay.drawing #start, .drawing #logo { display: none; }
 .drawing > * { transition: opacity .16s; }
 .stroking > :not(#logo) { opacity: .07; pointer-events: none !important; }
 .drawing .hand-acts { margin-top: 6px; }
+
+/* The name of the town with an arrow at each end. */
+#town-name { --wide: min(calc(var(--right) - 2 * var(--arrow) - 12px), 300px); position: absolute; right: calc(var(--safe-x) + 8px + var(--arrow)); bottom: 25vh; z-index: 2; box-sizing: border-box; width: var(--wide); min-height: 11.5vh; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 3px 8px 5px; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 var(--ink); font-size: clamp(13px, 4.1vh, 22px); font-weight: 800; font-style: italic; line-height: 1.1; text-align: center; pointer-events: none; }
+#town-name span { display: inline-flex; align-items: center; gap: 2px; }
+#town-name img { width: 1.4em; height: 1.4em; }
+#overlay { --arrow: clamp(38px, 11.5vh, 60px); }
+#overlay:not([data-open=town]) #town-name { display: none; }
+#overlay[data-open=town] :is(#previous, #next) { --w: var(--arrow); top: auto; bottom: calc(25vh + (11.5vh - var(--arrow)) / 2); }
+#overlay[data-open=town] #next { right: calc(var(--safe-x) + 4px); }
+#overlay[data-open=town] #previous { left: auto; right: calc(var(--safe-x) + 12px + var(--arrow) + min(calc(var(--right) - 2 * var(--arrow) - 12px), 300px)); }
+@media (max-height: 520px) {
+  .sign { padding: 1px 6px 2px 2px; border-width: 2px; border-radius: 9px; font-size: 11px; }
+  .sign > img { width: 25px; height: 25px; }
+  .sign.shop > img { width: 21px; height: 21px; }
+}
 
 #signs { position: absolute; inset: 0; pointer-events: none !important; }
 .sign { position: absolute; left: 0; top: 0; display: grid; grid-template: auto auto / auto auto; align-items: center; column-gap: 5px; padding: 2px 10px 4px 4px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 var(--ink); font-size: clamp(12px, 3.6vh, 19px); font-style: italic; line-height: 1.05; pointer-events: auto; }
@@ -16,6 +31,13 @@
 .sign > img { grid-row: 1 / 3; width: clamp(30px, 9.6vh, 52px); height: clamp(30px, 9.6vh, 52px); object-fit: contain; }
 .sign .nuts { margin: 0; justify-self: start; }
 .sign.active { background: var(--yellow); }
+.sign.shop { grid-template: auto / auto auto; padding: 1px 8px 2px 3px; border-radius: 10px; font-size: clamp(11px, 3.1vh, 16px); background: #e9e2f2; }
+.sign.shop > img { grid-row: 1; width: clamp(24px, 7.4vh, 40px); height: clamp(24px, 7.4vh, 40px); }
+.sign.shop b { display: flex; align-items: center; gap: 2px; }
+.sign.shop b img { width: 1.4em; height: 1.4em; }
+.sign.affordable { background: #c9f2b4; }
+@keyframes beckon { to { scale: 1.12; } }
+.sign.stars { padding-left: 8px; background: var(--yellow); animation: beckon 1s ease-in-out infinite alternate; }
 
 .nuts { display: inline-flex; vertical-align: -.18em; margin-left: .1em; }
 .nuts img { width: .92em; height: .92em; margin-right: -.08em; }

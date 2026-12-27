@@ -22,7 +22,7 @@
 #next { right: calc(var(--safe-x) + var(--right) + 1.5vw); }
 #previous:active { transform: scale(.92); }
 #next:active { transform: scale(-.92, .92); }
-#overlay:not([data-open=cars], [data-open=style], [data-open=hall]) :is(#previous, #next) { display: none; }
+#overlay:not([data-open=cars], [data-open=style], [data-open=hall], [data-open=town]) :is(#previous, #next) { display: none; }
 
 #info { position: absolute; right: var(--safe-x); top: clamp(56px, 17vh, 120px); width: var(--right); font-size: clamp(12px, 3.3vh, 16px); line-height: 1.2; animation: deal .22s ease-out; }
 #info:empty { display: none; }

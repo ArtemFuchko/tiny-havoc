@@ -29,7 +29,7 @@ LARGE = {'box': 480, 'boxopen': 480}  # they fill the screen when a present is o
 INK = (34, 28, 38)
 TOYS = {**tabs.TOYS, **SKILLS, **SUPERS, **PRIZES, **MEDALS, **GOLDEN, **BRUSHES}
 ASIDE = (10, 2.4, 3.2)  # where the camera stands for the buttons
-EYES = {**{name: (10, 5.2, 8.0) for name in BRUSHES}, 'draw_bloom': (10, 4.0, 4.4), 'draw_halftyres': (10, 4.6, 4.2), 'draw_posts': (10, 4.6, 3.8), 'draw_rubber': (10, 2.0, 7.0), 'brush': (10, 0, 1.5),
+EYES = {**{name: (10, 5.2, 8.0) for name in BRUSHES}, 'draw_bloom': (10, 4.0, 4.4), 'draw_halftyres': (10, 4.6, 4.2), 'draw_posts': (10, 4.6, 3.8), 'draw_snowhedge': (10, 4.0, 4.4), 'draw_lowwall': (10, 4.2, 4.2), 'draw_icicles': (10, 4.6, 3.8), 'draw_rubber': (10, 2.0, 7.0), 'brush': (10, 0, 1.5),
         'golden_penguin': (10, -2.2, 1.6), 'golden_print': (10, -1.6, 2.4), 'nut': (10, 3.2, 7.4), 'nut_none': (10, 3.2, 7.4), **{f'medal_{k}': (10, .5, 1.4) for k in ('cup', 'target', 'crate', 'clock', 'none')}, 'mode_hunt': (10, .8, 1.2), 'mode_ghost': (10, .8, 1.2), 'mode_race': (10, 1.2, 1.4),
         **{f'cup{i}': (10, 1.3, 2.8) for i in range(7)}, 'box': (10, 3.4, 4.4), 'boxopen': (10, 3.0, 5.2), 'land': (10, 3.4, 5.4), 'home': (10, 3.6, 3.4), 'town': (9, 1.2, 7.2), 'style': (10, .8, 4.2), **{f'hall_{car}': (10, 1.6, 3.6) for car in tabs.CARS}}
 

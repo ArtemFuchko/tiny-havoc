@@ -25,7 +25,7 @@ export function openBox(): Prize | null {
   const thing = gift && thingOf(gift.id);
   if (gift && thing) {
     saveCareer();
-    return { thing, car: gift.car, stands: receive(gift.car, gift.id) };
+    return { thing, car: gift.car, stands: receive(gift.car, gift.id, gift.town ?? 'yard') };
   }
   if (career.boxes <= 0) return null;
   career.boxes--;

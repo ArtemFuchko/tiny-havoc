@@ -1,22 +1,17 @@
 import * as THREE from 'three';
-import { ground } from '../maps/ground';
 import { add } from '../maps/world';
-import { even, type Point } from './contour';
-import { LIFT, SQUARE, dashes, townGround } from './layout';
+import { even, field, surfaceOf, type Point } from './contour';
+import { LIFT, bridges, dashes, plan, townGround } from './layout';
 import { layEdge, layGround, type Rib } from './pave';
-import { FINE, HILLS, ISLAND, OUTER, RIVER, hillAt, type Road } from './roads';
+import type { Road } from './plans';
+import { hillAt, islandOf } from './roads';
+import { theme } from './theme';
 
-// The ground of the town: streets with kerbs, the river in its bed, the square and the grass between them. The plots have a ground of their own, see `lawn`.
+// The ground of a town: streets with kerbs, the river in its bed, the square and the land between them. The plots have a ground of their own, see `lawn`.
 export const [WATER_LEVEL, BED] = [LIFT - 0.34, LIFT - 1.1];
-export const looksOf = { // the same everywhere, so nobody sees where a plot ends
-  grass: () => ground('y_grass', { roughness: 0.95, relief: 0.8, color: '#e2ecd6' }),
-  water: () => ground('y_water', { roughness: 0.16, relief: 0.5, shine: 0.9 }),
-  bank: () => ground('y_bank', { roughness: 0.85, relief: 0.9 }),
-};
-export const GRASS_TILE = 9;
-/** The land of the plots is a little lighter, so the town looks like a patchwork from above. */
-export const plotGrass = (): THREE.Material => ground('y_grass', { roughness: 0.95, relief: 0.8, color: '#fbf6c8' });
 const KERB: readonly Rib[] = [[0, -0.02, 0], [0.03, 0.15, 0.24], [0.1, LIFT + 0.07, 0.3], [0.56, LIFT + 0.07, 0.92], [0.66, LIFT - 0.02, 1]];
+/** Around the rink on the square. */
+const RIM: readonly Rib[] = [[-0.12, LIFT + 0.05, 0], [-0.08, LIFT + 0.34, 0.25], [0.02, LIFT + 0.42, 0.45], [0.34, LIFT + 0.42, 0.85], [0.46, LIFT, 1]];
 /** From the grass down into the water. */
 export const BANK: readonly Rib[] = [[-0.34, BED, 0.1], [-0.16, WATER_LEVEL + 0.1, 0.3], [-0.02, LIFT + 0.07, 0.5], [0.24, LIFT + 0.07, 0.8], [0.36, LIFT - 0.03, 1]];
 
@@ -35,7 +30,8 @@ export function markPlace(x: number, z: number, wide: number, deep: number, y: n
 
 /** A road or a river far out, where nobody looks closely: a band on the grass. */
 function band(material: THREE.Material, { points, half }: Road, wide: number, y: number, tile: number): void {
-  const outside = ({ x, z }: Point): boolean => x < FINE.x + 0.6 || x > FINE.x + FINE.wide - 0.6 || z < FINE.z + 0.6 || z > FINE.z + FINE.deep - 0.6;
+  const { fine } = plan();
+  const outside = ({ x, z }: Point): boolean => x < fine.x + 0.6 || x > fine.x + fine.wide - 0.6 || z < fine.z + 0.6 || z > fine.z + fine.deep - 0.6;
   const triangles: number[] = [];
   for (let i = 0; i + 1 < points.length; i++) {
     const [a, b] = [points[i], points[i + 1]] as [Point, Point];
@@ -53,13 +49,15 @@ function band(material: THREE.Material, { points, half }: Road, wide: number, y:
 }
 
 function hill(material: THREE.Material, x: number, z: number, round: number): void {
+  const now = plan();
+  const { landTile } = theme();
   const [rings, sides] = [12, 40];
   const [position, uv, index]: [number[], number[], number[]] = [[], [], []];
   for (let r = 0; r <= rings; r++) for (let s = 0; s <= sides; s++) {
     const a = (s / sides) * Math.PI * 2;
     const [px, pz] = [x + (Math.cos(a) * round * r) / rings, z + (Math.sin(a) * round * r) / rings];
-    position.push(px, LIFT + hillAt(px, pz), pz);
-    uv.push(px / GRASS_TILE, -pz / GRASS_TILE);
+    position.push(px, LIFT + hillAt(now, px, pz), pz);
+    uv.push(px / landTile, -pz / landTile);
     if (r === rings || s === sides) continue;
     const n = r * (sides + 1) + s;
     index.push(n, n + 1, n + sides + 1, n + 1, n + sides + 2, n + sides + 1);
@@ -72,34 +70,43 @@ function hill(material: THREE.Material, x: number, z: number, round: number): vo
   add(new THREE.Mesh(shape, material)).receiveShadow = true;
 }
 
-/** Everything that never changes. */
+/** Stones of an edge do not stick out of the planks of a bridge. */
+const besideBridges = (p: Point): boolean => bridges().every(({ x, z, turn }) => {
+  const [sin, cos] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
+  return Math.abs((p.x - x) * cos - (p.z - z) * sin) > 5.7 || Math.abs((p.x - x) * sin + (p.z - z) * cos) > 4.5;
+});
+
+/** Everything of a town that never changes. */
 export function buildStreets(): void {
   const { streets, grass, water } = townGround();
-  const looks = { grass: looksOf.grass(), water: looksOf.water(), asphalt: ground('g_asphalt', { roughness: 0.95, relief: 0.6, color: '#dcd8e2' }), stones: ground('g_kerb', { roughness: 0.6, relief: 0.8 }), paving: ground('y_paving', { roughness: 0.85, relief: 0.9 }) };
-  layGround(looks.asphalt, streets, 0, 12);
-  layGround(looks.grass, grass, LIFT, GRASS_TILE);
-  layGround(looks.water, water, WATER_LEVEL, 9);
-  layEdge(looks.stones, streets.lines.map((line) => even(line, 1)), KERB, 4.6);
-  layEdge(looksOf.bank(), water.lines.map((line) => even(line, 1)), BANK, 4);
-  // The square inside the roundabout: a ring of grass, then stones.
-  const disc = (round: number, y: number, look: THREE.Material, tile: number): void => {
-    const triangles = Array.from({ length: 48 }, (_, i) => [i, i + 1].map((k) => (k / 48) * Math.PI * 2)).flatMap(([a = 0, b = 0]) => [SQUARE.x, SQUARE.z, SQUARE.x + Math.cos(b) * round, SQUARE.z + Math.sin(b) * round, SQUARE.x + Math.cos(a) * round, SQUARE.z + Math.sin(a) * round]);
-    layGround(look, { triangles, lines: [] }, y, tile);
-  };
-  disc(ISLAND - 1.6, LIFT + 0.04, looks.paving, 4);
+  const { square, outer, river, hills, zebras, fine: { x, z, wide, deep } } = plan();
+  const look = theme();
+  const [land, asphalt, stones, ice, bank] = [look.land(), look.asphalt(), look.kerb(), look.water(), look.bank()];
+  layGround(asphalt, streets, 0, 12);
+  layGround(land, grass, LIFT, look.landTile);
+  layGround(ice, water, WATER_LEVEL, 9);
+  layEdge(stones, streets.lines.map((line) => even(line, 1)), KERB, 4.6, 0, 0, besideBridges);
+  layEdge(bank, water.lines.map((line) => even(line, 1)), BANK, 4, 0, 0, besideBridges);
+  // The square inside the roundabout: a ring of grass or snow, then stones.
+  const round = islandOf(plan()) - 1.6;
+  const triangles = Array.from({ length: 48 }, (_, i) => [i, i + 1].map((k) => (k / 48) * Math.PI * 2)).flatMap(([a = 0, b = 0]) => [square.x, square.z, square.x + Math.cos(b) * round, square.z + Math.sin(b) * round, square.x + Math.cos(a) * round, square.z + Math.sin(a) * round]);
+  layGround(look.square(), { triangles, lines: [] }, LIFT + 0.04, look.squareTile);
+  if (look.rink) {
+    const { dx, dz, round: r } = look.rink;
+    const edge = surfaceOf(field(square.x + dx - r - 1, square.z + dz - r - 1, 0.5, (r + 1) * 4, (r + 1) * 4, (px, pz) => Math.hypot(px - square.x - dx, pz - square.z - dz) - r));
+    layGround(ice, edge, LIFT + 0.08, 9);
+    layEdge(bank, edge.lines.map((line) => even(line, 0.8)), RIM, 4);
+  }
   // Beyond the fine ground: meadows up to the horizon, with bands for the streets and the river.
-  const { x, z, wide, deep } = FINE;
   const far = 420;
   const rect = (x0: number, x1: number, z0: number, z1: number): number[] => [x0, z0, x0, z1, x1, z0, x1, z0, x0, z1, x1, z1];
-  layGround(looks.grass, { triangles: [...rect(-far, far, -far, z), ...rect(-far, far, z + deep, far), ...rect(-far, x, z, z + deep), ...rect(x + wide, far, z, z + deep)], lines: [] }, LIFT, GRASS_TILE);
-  HILLS.forEach(([hx, hz, round]) => hill(looks.grass, hx, hz, round));
-  band(looks.stones, OUTER, 0.4, LIFT + 0.03, 4.6);
-  band(looks.asphalt, OUTER, 0, LIFT + 0.06, 12);
-  band(looksOf.bank(), RIVER, 0.4, LIFT + 0.03, 4);
-  band(looks.water, RIVER, 0, LIFT + 0.06, 9);
+  layGround(land, { triangles: [...rect(-far, far, -far, z), ...rect(-far, far, z + deep, far), ...rect(-far, x, z, z + deep), ...rect(x + wide, far, z, z + deep)], lines: [] }, LIFT, look.landTile);
+  hills.forEach(([hx, hz, r]) => hill(land, hx, hz, r));
+  band(stones, outer, 0.4, LIFT + 0.03, 4.6);
+  band(asphalt, outer, 0, LIFT + 0.06, 12);
+  band(bank, river, 0.4, LIFT + 0.03, 4);
+  band(ice, river, 0, LIFT + 0.06, 9);
   strokes(dashes().map((dash) => ({ ...dash, long: 2, wide: 0.24 })), 0.012);
   // Striped ways over the streets that lead to the square.
-  const { x: sx, z: sz } = SQUARE;
-  const zebra = ([[sx - 21.5, sz, 0], [sx + 21.5, sz, 0], [sx + 0.7, sz - 21.5, 1]] as const).flatMap(([cx, cz, across]) => [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((k) => (across ? { x: cx + k * 1.15, z: cz, long: 0.66, wide: 2.6 } : { x: cx, z: cz + k * 1.15, long: 2.6, wide: 0.66 })));
-  strokes(zebra, 0.014);
+  strokes(zebras.flatMap(([cx, cz, across]) => [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((k) => (across ? { x: cx + k * 1.15, z: cz, long: 0.66, wide: 2.6 } : { x: cx, z: cz + k * 1.15, long: 2.6, wide: 0.66 }))), 0.014);
 }

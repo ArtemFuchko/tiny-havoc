@@ -1,5 +1,5 @@
 import { view } from '../core/renderer';
-import { THINGS } from '../town/things';
+import { thingOf } from '../town/things';
 import { headings, slideView, turnView } from '../town/view';
 import { beginLine, endLine, forgetLine, goOn, hasBrushInHand } from './townBrush';
 import { carNow, drawCard, drawTab, putAside, takeThing } from './townTab';
@@ -64,7 +64,7 @@ export const onPlot = {
 /** Cards can be pulled out of the shelf. */
 export const onShelf = {
   take(card: HTMLElement, x: number, y: number): void {
-    const thing = THINGS.find(({ id }) => id === card.dataset.thing);
+    const thing = thingOf(card.dataset.thing ?? '');
     if (thing) takeThing(thing, spotUnder(carNow(), x, y));
   },
   move(x: number, y: number): void {

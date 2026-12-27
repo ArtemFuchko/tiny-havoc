@@ -114,20 +114,26 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 - One larger task for a week, the same for everybody. Its prize is a thing for a garage that no star can buy: a tin robot, a hot-air balloon, a flying saucer, an arcade machine, a bath duck, a dinosaur. After six weeks they come around again.
 - A surprise box comes for all three tasks, for every third win and for a new league. Inside are 80 to 400 stars or a sticker the player does not have. Boxes cannot be bought.
 
-## The town
+## The towns
 
-The menu is a place: a toy town with streets, seen from above. Every car has its own plot there, along winding streets with alleys, a river with wooden bridges and a roundabout with a podium in the middle. The arrows ride from garage to garage, that is how a car is chosen. The map button shows the whole town, a tap on a garage goes there.
+The menu is a place: a toy town with streets, seen from above. **Every world has a town of its own**: the winter town lies under snow, with ice on the river, lit lamps, falling flakes and thick caps on the roofs of the garages; the town of the Yard is green. Every car has a plot in both, along winding streets with alleys, wooden bridges and a roundabout. The arrows ride from garage to garage, that is how a car is chosen. The TOWN tab shows the whole town, a tap on a garage goes there, arrows change the town. After a race the menu opens in the town of the world that was driven.
+
+- **Nothing goes from one town to the other**: garages, land, things and brushes are bought in each of them. Only stars are common.
+- **A plot in the winter town opens with the first medal** of its car in the winter world. In the town of the Yard all of them are open.
+- **The middle of the town grows with every medal of its world**: a tree with presents around it in winter, a tower of tyres in the Yard, eight storeys high at the end.
+- **Four shops** wait at every square. The player opens one for stars (300 to 1500), then some stars lie there every day (15 to 75).
+- Cars are on their way through the streets: a snow plough or a tow truck and a red delivery van.
 
 - **A plot starts empty**, only a parking place is painted on the grass. Walls (100), gate (150) and roof (250) build the garage, every car has its own: Tank lives behind rusty plates, Cute under pink icing.
 - **More land** comes after the roof, in seven pieces (400 to 1500): the yard grows from 18 by 16 to 44 by 40 metres, room for a small park. It joins the yard in front of the garage, nothing that stands there moves; trees and a house on the meadow make room.
-- **Drawing on the ground** with a finger: stone paths, gravel, a striped lawn, steel plates, a race track, water, rows of hedges, tyres and posts. A brush is bought once for all yards and then draws for nothing. Lines get straight and corners round by themselves, stones appear along every edge, reeds and lilies at the water, a hedge leaves a gap for the car and for arches. A rubber and a button to take strokes back.
+- **Drawing on the ground** with a finger: stone paths, gravel, a striped lawn, steel plates, a race track, water, rows of hedges, tyres and posts. The winter town has cobbles, trodden snow, planks, a chequered floor, ice, snowy hedges, low walls and posts of ice. A brush is bought once for a whole town and then draws for nothing. Lines get straight and corners round by themselves, stones appear along every edge, reeds and lilies at the water, a hedge leaves a gap for the car and for arches. A rubber and a button to take strokes back.
 - **150 things** can stand on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
 - **The fence** comes with the walls and gets better in two steps: first the own fence of the car (150), wavy sheets for Tank, candy canes for Cute, then something on every post and a gate over the way (350). Lamps, flags and the letter box may stand in the line of the fence, so they take nothing from the yard. Party lights hang under the edge of the roof.
 - **The weapon of the car, two metres large**, can be bought for the roof (600) after 50 hits with this car: a mace for Tank, a winged heart for Cute.
 - One finger or the mouse slides the plot, two fingers or the right button turn it, the wheel brings it closer.
-- **46 things belong to one car only**, six for most: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 21 more are for everybody, among them bridges, hills, a rose arch and a fountain of old parts, and seven come from every world, they open with its medals.
+- **62 things belong to one car only**, six for most in both towns and two more in winter: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute, a frozen ship, a neon rink, a pink igloo. The rest is for everybody, but every town has its own garden: bridges, hills, a rose arch and a fountain of old parts in the Yard; an igloo, a slide, an ice bear and a warm fire in winter. Seven things come from every world, they open with its medals and are sold only in its town.
 - **Five nuts** rate a garage: it is built, 8 things, 18 things, 30 things, all own things together with the great fence. More than four of one kind do not count.
-- The cup for all medals of a world and the cup for owning everything stand on the square.
+- The cup for all medals of a world and the cup for owning everything stand on the square of the Yard.
 - Nothing in the town changes a race.
 
 ## The first races
@@ -203,7 +209,7 @@ The game speaks the language of the device by itself, in Telegram the one of Tel
 
 ## Where it is now
 
-Done: two worlds with five tracks each, ways to choose from, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
+Done: two worlds with five tracks each, ways to choose from, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town for every world with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
 While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
 
@@ -211,7 +217,7 @@ Every time the game opens, the car and one of the open tracks are dealt at rando
 
 `?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs from top to bottom, left and right ride through the town, R turns a thing, M shows the whole town. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs from top to bottom, left and right ride through the town (and from town to town on its map), R turns a thing, M shows the whole town. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
 
 Next: a third world; music; records of friends; CrazyGames release.
 
@@ -237,7 +243,7 @@ src/
   career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
   hall/      the hall of triumph: its room, statues and how a new one is unveiled
   secret/    the golden penguin of the winter world
-  town/      the town of garages: its streets, plots, land, things and where they may stand, what is drawn on the ground, camera
+  town/      the towns of garages, one for every world: streets, shops, the middle that grows, plots, land, things and where they may stand, what is drawn on the ground, camera
   maps/      track data (`plans/`), road building, one folder of surroundings per world
   ai/        rival driving and tactics
   ui/        HUD, tags, minimap, styles (`css/`), buttons in the style of every car (`skins/`)

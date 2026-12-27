@@ -3,13 +3,16 @@ import { ground } from '../maps/ground';
 import { put, spot, type Place, type PropName, type Props } from '../maps/kit';
 import { seeded } from '../maps/textures';
 import { empty, within } from '../maps/world';
-import { rows, soils } from './brushes';
+import { finishOf, rows, soils } from './brushes';
 import { even, surfaceOf, type Line } from './contour';
 import { LIFT, lotOf } from './layout';
 import { layEdge, layGround, type Rib } from './pave';
+import type { TownId } from './plans';
 import { DRIVE, GARAGE, LARGEST, PARKING, rectOf, solid, type Placed } from './places';
 import { DEEP, WATER, WIDE, blank, drawSoil, fieldOf, soilAt, type Link } from './soil';
-import { BANK, GRASS_TILE, WATER_LEVEL, looksOf, plotGrass } from './streets';
+import { BANK, WATER_LEVEL } from './streets';
+import { theme } from './theme';
+import { townNow } from './which';
 import type { Box } from './zones';
 
 // The ground of every plot: its lawn, what the player has drawn on it, stones along the edges and what grows at the water. It is only made again when the drawing has changed.
@@ -30,23 +33,24 @@ function build(car: string, drawn: Uint8Array): void {
   const { x, z } = lotOf(car);
   const cells = withDrive(drawn);
   const lawn = surfaceOf(fieldOf(cells, WATER, true));
-  layGround(plotGrass(), cells.includes(WATER) ? lawn : { triangles: plain(), lines: [] }, LIFT, GRASS_TILE, x, z);
-  for (const { soil, picture, tile, edge } of soils()) {
+  const look = theme();
+  layGround(look.plot(), cells.includes(WATER) ? lawn : { triangles: plain(), lines: [] }, LIFT, look.landTile, x, z);
+  for (const one of soils()) {
+    const { soil, picture, tile, edge, bare } = one;
     if (!cells.includes(soil)) continue;
     const surface = surfaceOf(fieldOf(cells, soil));
     const lines: Line[] = surface.lines.map((line) => even(line, 0.5));
     if (soil === WATER) {
-      layGround(looksOf.water(), surface, WATER_LEVEL, 9, x, z);
-      layEdge(looksOf.bank(), lines, BANK, 4, x, z);
+      layGround(look.water(), surface, WATER_LEVEL, 9, x, z);
+      layEdge(look.bank(), lines, BANK, 4, x, z);
       continue;
     }
-    const plate = soil === 4;
-    layGround(ground(picture, { roughness: plate ? 0.5 : 0.9, metalness: plate ? 0.4 : 0, relief: 0.9 }), surface, FLAT + soil * 0.002, tile, x, z);
-    if (!edge) continue;
+    layGround(ground(picture, finishOf(one)), surface, FLAT + soil * 0.002, tile, x, z);
+    if (!edge || bare) continue;
     // Stones only where a surface ends at the lawn, not where the next one begins.
     layEdge(ground(edge, { roughness: 0.75, relief: 0.9 }), lines, EDGE, edge === 'g_kerb' ? 4.6 : 3, x, z, (p, out) => {
       const next = soilAt(cells, p.x + out.x * 0.7, p.z + out.z * 0.7);
-      return next === 0 || next > soil && next !== WATER || next === 3;
+      return next === 0 || (next > soil && next !== WATER) || soils().some((other) => other.soil === next && other.bare);
     });
   }
 }
@@ -57,7 +61,8 @@ const plain = (): number[] => {
 
 /** Makes the grounds that have changed. */
 export function layLawns(list: readonly { car: string; cells: Uint8Array; key: string }[]): void {
-  for (const { car, cells, key } of list) {
+  for (const { car, cells, key: drawing } of list) {
+    const key = `${townNow()} ${drawing}`;
     const old = lawns.get(car);
     if (old?.key === key) continue;
     const group = old?.group ?? new THREE.Group();
@@ -86,25 +91,28 @@ export function rowsOf(car: string, links: readonly Link[], things: readonly Pla
 }
 
 // ---------- at the water ----------
+const SHORE: Record<TownId, { stone: PropName; reed: PropName; lily?: PropName }> = { yard: { stone: 'k_stone', reed: 'k_reed', lily: 'k_lily' }, winter: { stone: 'n_stone', reed: 'n_reed' } };
 const shores = new Map<string, { key: string; list: Map<PropName, Place[]> }>();
 /** Stones, reeds and lilies, always the same for the same drawing. */
-export function shoreOf(car: string, cells: Uint8Array, key: string): ReadonlyMap<PropName, readonly Place[]> {
+export function shoreOf(car: string, cells: Uint8Array, drawing: string): ReadonlyMap<PropName, readonly Place[]> {
+  const key = `${townNow()} ${drawing}`;
   const known = shores.get(car);
   if (known?.key === key) return known.list;
   const list = new Map<PropName, Place[]>();
   if (cells.includes(WATER)) {
     const { x, z } = lotOf(car);
     const random = seeded(77 + car.length);
+    const { stone, reed, lily } = SHORE[townNow()];
     const note = (name: PropName, px: number, pz: number, y: number, size: number): void => void list.set(name, [...(list.get(name) ?? []), spot(x + px, y, z + pz, size, random() * 360)]);
     for (const line of surfaceOf(fieldOf(cells, WATER)).lines) for (const { x: px, z: pz } of even(line, 1.15).points) {
       const kind = random();
       const [a, b] = [(random() - 0.5) * 0.5, (random() - 0.5) * 0.5];
-      if (kind < 0.42) note('k_stone', px + a, pz + b, LIFT - 0.12, 0.7 + random() * 0.6);
-      else if (kind < 0.54) note('k_reed', px + a, pz + b, LIFT - 0.1, 0.8 + random() * 0.4);
+      if (kind < 0.42) note(stone, px + a, pz + b, LIFT - 0.12, 0.7 + random() * 0.6);
+      else if (kind < 0.54) note(reed, px + a, pz + b, LIFT - 0.1, 0.8 + random() * 0.4);
     }
-    for (let k = 5; k < DEEP; k += 5) for (let i = 5; i < WIDE; i += 5) {
+    if (lily) for (let k = 5; k < DEEP; k += 5) for (let i = 5; i < WIDE; i += 5) {
       const [px, pz] = [LARGEST.left + (i + random() * 3) / 2, LARGEST.back + (k + random() * 3) / 2];
-      if (random() < 0.4 && [-1, 0, 1].every((d) => soilAt(cells, px + d, pz) === WATER && soilAt(cells, px, pz + d) === WATER)) note('k_lily', px, pz, WATER_LEVEL + 0.01, 0.8 + random() * 0.5);
+      if (random() < 0.4 && [-1, 0, 1].every((d) => soilAt(cells, px + d, pz) === WATER && soilAt(cells, px, pz + d) === WATER)) note(lily, px, pz, WATER_LEVEL + 0.01, 0.8 + random() * 0.5);
     }
   }
   shores.set(car, { key, list });

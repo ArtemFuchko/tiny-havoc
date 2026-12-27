@@ -9,7 +9,7 @@ import type { TrackPlan } from '../maps/plan';
 import { ORDER, lots } from '../town/layout';
 import { LARGEST } from '../town/places';
 import { FLOOR, showTown, townReady, visit } from '../town/town';
-import { isLooking, lookAt, pointed, stopLooking, turnView } from '../town/view';
+import { dragView, isLooking, lookAt, pointed, stopLooking, turnView } from '../town/view';
 import { isParade, skipParade } from '../secret/parade';
 import { el } from '../ui/dom';
 import { bindGestures } from '../ui/gestures';
@@ -29,6 +29,8 @@ import { closeShowroom, showCar } from './showroom';
 import { hideSigns, showSigns } from './signs';
 import { bindShop, fillStickers, shopSpot, stopTrying, wearing } from './stickerShop';
 import { nudgeThing, onPlot, onShelf } from './townFingers';
+import { drawTownName, goWithRace, rideToTown } from './townSwitch';
+import { closeShopCard, shopsCall } from './townShops';
 import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townTab';
 
 type Tab = 'home' | 'cars' | 'style' | 'town' | 'hall'; // `town` shows all garages at once, `style` has paint and stickers
@@ -44,8 +46,9 @@ function pickCar(index: number): void {
   rememberCar(selected);
 }
 
-/** To the next garage along the street. Saved numbers of cars follow SPECS, so that list keeps its own order. */
+/** To the next garage along the street, or to the next town while a whole one is in sight. Saved numbers of cars follow SPECS, so that list keeps its own order. */
 function ride(step: number): void {
+  if (tab === 'town') return void (rideToTown(step) && refresh());
   const at = ORDER.indexOf(spec().name);
   pickNamed(ORDER[(at + step + ORDER.length) % ORDER.length] ?? spec().name);
 }
@@ -95,6 +98,7 @@ function refresh(): void {
     waitForFiles();
   }
   if (tab !== 'home') leaveTownTab();
+  closeShopCard();
   if (tab === 'hall') return refreshHall();
   leaveHallTab();
   showTown(true);
@@ -112,7 +116,10 @@ function refresh(): void {
     stopTrying();
     el('#info').innerHTML = tab === 'cars' ? carCard(spec(), nuts(spec().name), `${cupImage(league())}${cupsOf(spec().name)}`) : '';
   }
-  if (tab === 'town') showSigns(spec().name, pickNamed);
+  if (tab === 'town') {
+    showSigns(spec().name, pickNamed, refresh);
+    drawTownName();
+  }
   else hideSigns();
   drawFrame(lists[tab]());
   document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => b.classList.toggle('active', b.dataset.spot === shopSpot()));
@@ -139,6 +146,7 @@ function drawFrame(cards: HTMLElement[]): void {
   for (const one of ['cars', 'hall'] as const) el<HTMLImageElement>(`[data-tab=${one}] img`).src = tabToy(one, spec().name);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   el('[data-tab=home]').classList.toggle('waiting', townCalls(spec().name));
+  el('[data-tab=town]').classList.toggle('waiting', shopsCall());
   el('[data-tab=hall]').classList.toggle('waiting', anyUnveiling());
 }
 
@@ -165,7 +173,7 @@ export function buildMenu(onStart: () => void): void {
     move: (x, y, dx, dy) => {
       swiped += dx;
       if (home()) onPlot.move(x, y, dx, dy);
-      else if (!isHall()) turnView(dx, dy);
+      else if (!isHall()) dragView(dx, dy);
     },
     up: () => {
       if (isHall() && Math.abs(swiped) > SWIPE) ride(swiped < 0 ? 1 : -1);
@@ -216,6 +224,7 @@ export function openPlace(place: 'home' | 'hall' | 'town'): void {
 export const menuReady = (): Promise<unknown> => Promise.allSettled([loadCar(spec()), mapReady(), townReady()]);
 
 export function closeMenu(): void {
+  goWithRace(map);
   el('#overlay').classList.add('hidden');
   stopTrying();
   leaveTownTab();

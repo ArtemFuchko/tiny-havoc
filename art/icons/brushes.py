@@ -5,6 +5,7 @@ from forms import *
 from leafkit import foliage, petals
 from ironkit import tread_tyre
 from thingkit import boulder
+import winterrows
 import yardrows
 
 STONE = '#d9cfba'
@@ -137,5 +138,72 @@ def brush():
     lathe('hair', [(-1.75, .0001), (-1.5, .16), (-1.1, .36), (-.74, .30), (-.70, .0001)], tip, origin=V(0, 0, 0), axis=d, seg=20)
 
 
-BRUSHES = {'draw_slabs': slabs, 'draw_gravel': gravel, 'draw_mown': mown, 'draw_plate': plate, 'draw_track': track, 'draw_water': water, 'draw_bloom': lambda: row(yardrows.bloom, 3, .98),
-           'draw_halftyres': tyres, 'draw_posts': lambda: row(yardrows.post, 3, 1.0), 'draw_rubber': rubber, 'brush': brush}
+def snowy_rim(color='#a89c9c', gap=()):
+    """Stones with pillows of snow all around."""
+    from frost import snow
+    stone_ = candy('rim' + color, color, rough=.8, tone=.25)
+    count = [0]
+
+    def make(x, y, along, long):
+        count[0] += 1
+        if count[0] in gap:
+            return
+        box('curb', (long, .30, .30) if along else (.30, long, .30), (x, y, .04), stone_, bevel=.08)
+        box('pillow', (long * 1.02, .40, .22) if along else (.40, long * 1.02, .22), (x * 1.03, y * 1.03, .26), snow(), bevel=.10, seg=4)
+    rim(make)
+
+
+def cobbles():
+    piece('#6d6470', '#b8acb4', '#c4d2f0')
+    looks = [candy(f'flag{i}', c, rough=.8, edge_color='#f6ecdc', tone=.2) for i, c in enumerate(('#b8a89a', '#9c9290', '#c8b8a6'))]
+    for i, (x, y, w, d, turn) in enumerate(((-.85, -.82, .86, .74, 6), (.12, -.92, .84, .60, -5), (.98, -.78, .62, .84, 4), (-.92, .08, .70, .86, -4), (-.05, -.08, .86, .80, 9), (.88, .16, .74, .80, -7), (-.70, .96, .98, .66, 3), (.36, .92, .86, .74, -4), (1.10, .98, .46, .60, 5))):
+        m = place((x, y, .02), (0, 0, turn))
+        hull('flag', [m @ V(sx * w / 2 * q, sy * d / 2 * r, z) for z in (-.10, .07) for sx in (-1, 1) for sy in (-1, 1) for q, r in ((1, .62), (.62, 1))], looks[i % 3], bevel=.05)
+    snowy_rim()
+
+
+def packed():
+    piece('#c2d2f4', '#ffffff', '#a8bce8')
+    print_ = candy('print', '#93abe0', rough=.9, edge=.2, tone=.1)
+    for i in range(4):
+        m = place((-.95 + i * .62, -.30 + .52 * (i % 2), .0), (0, 0, 8))
+        ball('sole', m @ V(.06, 0, 0), .23, print_, (1.25, .72, .14), rot=(0, 0, 8), seg=(16, 8))
+        ball('heel', m @ V(-.30, 0, 0), .13, print_, (1, .95, .2), seg=(12, 7))
+    from frost import cap
+    for i, (x, y, r) in enumerate(((1.25, 1.2, .42), (-1.25, 1.25, .36), (1.3, -1.2, .34), (-1.3, -1.25, .40), (.1, 1.4, .30), (-.2, -1.42, .28))):
+        cap('lump', V(x, y, -.05), r, r * .62, 'body', seg=16, seed=i)
+
+
+def decking():
+    piece('#5a3a22', '#e8b47c', '#c4d2f0')
+    woods = [candy(f'plank{i}', c, rough=.7, edge_color='#ffdcaa', tone=.25) for i, c in enumerate(('#c07c3e', '#a8662e', '#cf8e4e'))]
+    for i in range(6):
+        box('plank', (.45, 3.0, .16), (-1.22 + i * .49, 0, .03), woods[i * 2 % 3], bevel=.04)
+    from frost import cap
+    for i, (x, y, r) in enumerate(((1.15, 1.15, .52), (-1.2, -1.2, .46), (1.2, -1.3, .30), (-1.25, 1.25, .34))):
+        cap('lump', V(x, y, .06), r, r * .45, 'body', seg=16, seed=i)
+
+
+def checker():
+    piece('#33303c')
+    looks = candy('tile_light', '#fff6ea', rough=.4), candy('tile_dark', '#3a3644', rough=.4, edge_color='#9a96b0')
+    for i in range(4):
+        for k in range(4):
+            box('tile', (.62, .62, .12), (-.96 + i * .64, -.96 + k * .64, .02), looks[(i + k) % 2], bevel=.03)
+    curbs('#e2382a', '#fff4e6')
+
+
+def rink():
+    piece('#57b8f8', '#e4f8ff', '#8a9cc8')
+    white = candy('scratch', '#f4fcff', rough=.4)
+    for a, b in (((-.9, -.6), (-.1, .2)), ((-.1, .2), (.9, .3)), ((-.1, .2), (-.3, 1.0)), ((.9, .3), (1.0, .9)), ((.35, -.95), (.75, -.2))):
+        beam('crack', V(*a, .0), V(*b, .0), .055, .03, white, bevel=.005)
+    snowy_rim('#9aa6c8')
+
+
+BRUSHES = {
+    'draw_slabs': slabs, 'draw_gravel': gravel, 'draw_mown': mown, 'draw_plate': plate, 'draw_track': track, 'draw_water': water, 'draw_rubber': rubber, 'brush': brush,
+    'draw_bloom': lambda: row(yardrows.bloom, 3, .98), 'draw_halftyres': tyres, 'draw_posts': lambda: row(yardrows.post, 3, 1.0),
+    'draw_cobble': cobbles, 'draw_packed': packed, 'draw_deck': decking, 'draw_checker': checker, 'draw_ice': rink,
+    'draw_snowhedge': lambda: row(winterrows.hedge, 3, .98), 'draw_lowwall': lambda: row(lambda: winterrows.wall('n_wall_a', 1), 3, 1.0), 'draw_icicles': lambda: row(winterrows.icepost, 3, .95),
+}

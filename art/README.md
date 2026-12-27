@@ -16,6 +16,12 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/garagekit.py`, `props/garage<car>.py` | The garages of the town: what all share, then walls, gate and roof of each |
 | `props/housekit.py`, `props/townhouses.py`, `props/townshops.py` | Words for houses (roof tiles one by one, stones at the corners, plaster over bricks, windows, doors, awnings, crates); cottage and villa; bakery, fruit shop, water tower, fountain |
 | `props/leafkit.py`, `props/towngreen.py` | Everything green: hundreds of leaves over a dark body, flowers with petals; trees, bushes, benches and lamps of the town, the podium and the cups |
+| `props/snowkit.py`, `props/winterrows.py`, `props/wintergarden.py` | Words for the winter town (caps and drifts of snow, ice with cracks, icicles, logs); hedge, wall and posts that are drawn; igloo, slide, bear, fire, arch and more |
+| `props/ice<car>.py` | Two things for every car that only the winter town sells, two cars in one script |
+| `props/snowroofs.py` | A cap of snow for the roof of every garage, cut from the shape of its roof |
+| `props/shopkit.py`, `props/shopsyard.py`, `props/shopswinter.py` | The shops at the squares: a hut with a counter and an awning, then the giant thing on its roof |
+| `props/towncentre.py` | The tower of tyres, storey by storey, and the tow truck |
+| `props/towncars.py` | What else drives through the streets: a delivery van, a snow plough |
 | `props/ironkit.py` | Words for props of the quality of a car: wavy sheets, riveted plates, tyres with lugs (`plain` ones for rows beside a road), `tyre_pile`, `again` (builds a thing once and copies it), drums, windows, rust with a rim |
 | `props/fences.py` | The fences of the eight garages: a piece, what stands on its post, the gate |
 | `props/rooftops.py` | The weapon of every car, large, for the roof of its garage |
@@ -23,7 +29,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/thingsshop.py` | The workshop shelf that fits every garage: bench, cone, carpet, bulbs |
 | `props/weekthings.py` | Prizes for the events of the week |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
-| `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/asphalt.py`, `ground/yard.py`, `ground/garden.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
+| `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/asphalt.py`, `ground/yard.py`, `ground/garden.py`, `ground/snowyard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
 | `worlds/scene.py`, `worlds/land.py`, `worlds/winter.py`, `worlds/yard.py` | The picture of a world for its screen, put together from the props: `python winter.py` in `worlds/`; `--piece` takes only a part of it anew |
 | `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/prizes.py`, `icons/medals.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |
 | `cover/key-art.jpg`, `cover/cut.py` | Key art, painted with ChatGPT from pictures of our cars, and the script that cuts the cover and the icon out of it |
