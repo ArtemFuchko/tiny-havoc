@@ -210,7 +210,7 @@ While the game is being made, every browser gets 10 000 stars once to try everyt
 
 Every time the game opens, the car and one of the open tracks are dealt at random, never the same ones as last time. The player can still choose others.
 
-`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?speed=1.4` lets everybody drive that much faster with a lower camera (a trial, 0.5 to 2.5), `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
+`?track=double` (the beginning of any name) opens a track directly, `?track=proving` opens a test track, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
 `?build` opens the workshop for tracks (MAPS → BUILD), hidden from players for now: the school desk from above. Pull books, pencils and other things onto it, draw a loop with one finger and race on it. The game rounds the bends, climbs over books, leaps down from them and over pencils, goes around tall things and builds a bridge where the road crosses itself. Up to five tracks, named by the game (School desk 1, 2...), saved in the browser. Under MAPS they lie under the card of the desk like a stack, two arrows turn it.
 

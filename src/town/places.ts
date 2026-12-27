@@ -13,6 +13,7 @@ const EXTRA = [0, 6, 10] as const; // metres that the land adds
 export const extraOf = (land: number): number => EXTRA[land] ?? 0;
 export const frontOf = (land: number): number => SIZE.z / 2 + extraOf(land);
 /** Walls and the car keep their places free, also before they are there: left, right, back, front. */
+const FENCE = 0.5; // metres inside the edge of the plot that belong to the fence and its posts
 const WALLS: readonly Box[] = [[-8.1, -7.2, -7.2, -0.8], [-8.1, -1.1, -7.2, -6.3], [-8.1, -1.1, -1.5, -0.7], [-1.9, -1.0, -7.2, -5.7], [-1.9, -1.0, -2.1, -0.7]];
 const CAR: Box = [PARKING.x - 2.5, PARKING.x + 2.6, PARKING.z - 1.5, PARKING.z + 1.5];
 /** Close to the garage, under the edge of its roof: along the yard and over the gate. */
@@ -54,7 +55,7 @@ export function fits(ground: Ground, placed: Placed, index = -1): boolean {
   if (placed.on === 'wall') return !!rule.wall && ground.stage > 0 && !others.some((other) => other.on === 'wall' && near(other, placed));
   if (placed.on === 'drive') return !!rule.drive && !others.some(({ on }) => on === 'drive') && free();
   if (placed.on === 'edge') return !!rule.post && free();
-  if (rect[0] < -SIZE.x / 2 || rect[1] > SIZE.x / 2 || rect[2] < -SIZE.z / 2 || rect[3] > frontOf(ground.land)) return false;
+  if (rect[0] < FENCE - SIZE.x / 2 || rect[1] > SIZE.x / 2 - FENCE || rect[2] < FENCE - SIZE.z / 2 || rect[3] > frontOf(ground.land) - FENCE) return false;
   return !WALLS.some((wall) => meet(rect, wall)) && (!!flat || (!meet(rect, CAR) && free()));
 }
 

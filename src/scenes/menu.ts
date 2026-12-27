@@ -147,7 +147,7 @@ function drawFrame(cards: HTMLElement[]): void {
   fillShelf(cards);
   el('#coins').textContent = String(coins());
   drawLeagueButton();
-  el<HTMLImageElement>('[data-tab=cars] img').src = tabToy('cars', spec().name);
+  for (const one of ['cars', 'hall'] as const) el<HTMLImageElement>(`[data-tab=${one}] img`).src = tabToy(one, spec().name);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   el('[data-tab=home]').classList.toggle('waiting', townCalls(spec().name));
   el('[data-tab=hall]').classList.toggle('waiting', anyUnveiling());

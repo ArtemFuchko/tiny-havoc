@@ -88,7 +88,7 @@ export function createRope(): Rope {
 
 const FRONT = new THREE.Vector3(1, 0, 0);
 const [way, middle, turn, size, matrix, piece] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Matrix4(), new THREE.Matrix4()];
-const THICK = { near: 1.3, more: 0.011 }; // it gets thicker with every metre, so its far end can still be seen
+const THICK = { near: 0.98, more: 0.008 }; // it gets thicker with every metre, so its far end can still be seen
 /** Lays it along a line of points. */
 export function layRope({ group, own }: Rope, points: readonly THREE.Vector3[]): void {
   let n = 0;

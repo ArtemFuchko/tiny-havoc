@@ -12,7 +12,7 @@ export interface Rule {
 const POST: Rule = { post: true };
 const RULES: Partial<Record<ThingId, Rule>> = {
   c_arch: { drive: true }, s_arch: { drive: true }, partylights: { drive: true, wall: true },
-  streetlamp: POST, n_lamp: POST, xlamp: POST, t_flag: POST, mailbox: POST, d_traffic: POST, cane: POST, c_lollies: POST, n_bolt: POST, hedge: POST,
+  streetlamp: POST, n_lamp: POST, xlamp: POST, t_flag: POST, mailbox: POST, d_traffic: POST, cane: POST, c_lollies: POST, n_bolt: POST,
 };
 export const ruleOf = (id: ThingId): Rule => RULES[id] ?? {};
 
