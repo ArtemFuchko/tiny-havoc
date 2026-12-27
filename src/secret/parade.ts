@@ -1,6 +1,7 @@
 import { sound } from '../audio/sounds';
 import { scene } from '../core/renderer';
-import { DEEP, LIFT, SQUARE, STREET, WIDE } from '../town/layout';
+import { LIFT, SQUARE } from '../town/layout';
+import { ISLAND } from '../town/roads';
 import { celebrate } from '../town/party';
 import { UP, isTown } from '../town/town';
 import { glanceAt } from '../town/view';
@@ -9,14 +10,13 @@ import { el } from '../ui/dom';
 import { noteParade, paradeWaits } from './finds';
 import { createFigure, fetchFigure, type Figure } from './figure';
 
-// All golden penguins of a world march through the town: down the street beside the square, around the corner and up to the podium, where they jump. Once by themselves, later whenever somebody asks for it.
+// All golden penguins of a world march through the town: down the street, around the corner and over the roundabout to the middle of the square, where they jump. Once by themselves, later whenever somebody asks for it.
 const SPEED = 4.6; // m/s
 const GAP = 2.5; // metres between two of them
 const SIZE = 0.8;
 const CHEERS = 4.5; // seconds in front of the podium
-const [EAST, SOUTH] = [WIDE / 2 + STREET / 2, SQUARE.z + DEEP / 2 + STREET / 2];
-/** Corners of the way; the camera sees these two streets from the front. */
-const WAY = [[EAST, SQUARE.z - DEEP / 2 + 2], [EAST, SOUTH], [SQUARE.x + 1, SOUTH], [SQUARE.x + 1, SQUARE.z + 5.5]] as const;
+/** Corners of the way. */
+const WAY = [[31.5, -31], [29, -12], [28, -1], [25.5, 1.5], [13, 1.5], [SQUARE.x + 5.5, SQUARE.z + 2.5]] as const;
 const LENGTHS = WAY.slice(1).map(([x, z], i) => Math.hypot(x - (WAY[i]?.[0] ?? 0), z - (WAY[i]?.[1] ?? 0)));
 const LONG = LENGTHS.reduce((sum, long) => sum + long, 0);
 
@@ -93,7 +93,7 @@ export function updateParade(dt: number, free: boolean, onEnd: () => void): void
     const end = placeOf(i);
     const [x, z] = [way.x + (end.x - way.x) * late, way.z + (end.z - way.z) * late];
     figure.root.visible = metres > 0;
-    figure.root.position.set(x, UP + (Math.abs(x - SQUARE.x) < WIDE / 2 && Math.abs(z - SQUARE.z) < DEEP / 2 ? LIFT : 0) + 0.02, z);
+    figure.root.position.set(x, UP + (Math.hypot(x - SQUARE.x, z - SQUARE.z) < ISLAND ? LIFT : 0) + 0.02, z);
     const turn = late < 1 ? way.turn : end.turn;
     figure.root.rotation.y += Math.atan2(Math.sin(turn - figure.root.rotation.y), Math.cos(turn - figure.root.rotation.y)) * Math.min(1, dt * 9);
     figure.act(cheered ? (Math.floor(time * 1.4 + i) % 2 ? 'hop' : 'wave') : late < 1 ? 'march' : 'stand');

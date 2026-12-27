@@ -7,8 +7,7 @@ import { t, type Text } from '../i18n';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { ORDER, lots } from '../town/layout';
-import { frontOf } from '../town/places';
-import { landOf } from '../town/plots';
+import { LARGEST } from '../town/places';
 import { FLOOR, showTown, townReady, visit } from '../town/town';
 import { isLooking, lookAt, pointed, stopLooking, turnView } from '../town/view';
 import { isParade, skipParade } from '../secret/parade';
@@ -175,7 +174,7 @@ export function buildMenu(onStart: () => void): void {
       refresh();
     },
     tap: (x, y) => (home() ? onPlot.tap() : isHall() ? endUnveiling() : isParade() ? skipParade() : tapTown(x, y)),
-    cancel: () => undefined,
+    cancel: () => home() && onPlot.cancel(),
     view: (dx, dy, closer) => !isHall() && turnView(dx, dy, closer),
   });
   // A mouse wheel moves the shelf sideways.
@@ -189,7 +188,7 @@ export function buildMenu(onStart: () => void): void {
 /** A tap on a garage goes there. */
 function tapTown(px: number, py: number): void {
   const { x, z } = pointed(px, py, 1.5);
-  const lot = lots().find((l) => Math.abs(l.x - x) < 11 && z > l.z - 10 && z < l.z + frontOf(landOf(l.car)) + 2);
+  const lot = lots().find((l) => x > l.x + LARGEST.left && x < l.x + LARGEST.right && z > l.z + LARGEST.back && z < l.z + LARGEST.front);
   if (lot && (tab === 'town' || lot.car !== spec().name)) pickNamed(lot.car);
 }
 

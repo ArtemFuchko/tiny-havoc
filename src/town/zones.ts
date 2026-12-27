@@ -8,10 +8,11 @@ export interface Rule {
   post?: boolean; // may stand in the line of the fence, between its boards
   drive?: boolean; // may stand over the way of the car
   wall?: boolean; // may stand close to the garage, under the edge of its roof
+  water?: boolean; // may stand in water and over it
 }
 const POST: Rule = { post: true };
 const RULES: Partial<Record<ThingId, Rule>> = {
-  c_arch: { drive: true }, s_arch: { drive: true }, partylights: { drive: true, wall: true },
+  c_arch: { drive: true }, s_arch: { drive: true }, partylights: { drive: true, wall: true }, y_rosearch: { drive: true }, y_bulbs: { drive: true, wall: true }, y_bridge: { water: true }, p_pier: { water: true }, y_gearlamp: POST,
   streetlamp: POST, n_lamp: POST, xlamp: POST, t_flag: POST, mailbox: POST, d_traffic: POST, cane: POST, c_lollies: POST, n_bolt: POST,
 };
 export const ruleOf = (id: ThingId): Rule => RULES[id] ?? {};

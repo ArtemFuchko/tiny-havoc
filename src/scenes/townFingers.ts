@@ -1,6 +1,7 @@
 import { view } from '../core/renderer';
 import { THINGS } from '../town/things';
 import { headings, slideView, turnView } from '../town/view';
+import { beginLine, endLine, forgetLine, goOn, hasBrushInHand } from './townBrush';
 import { carNow, drawCard, drawTab, putAside, takeThing } from './townTab';
 import { carryTo, costs, grab, heldThing, leaveHand, moveHeld, spotUnder, thingAt } from './townHand';
 
@@ -14,6 +15,7 @@ let last = { x: 0, z: 0 };
 /** Fingers on the picture. */
 export const onPlot = {
   down(x: number, y: number): void {
+    if (hasBrushInHand()) return beginLine(carNow(), spotUnder(carNow(), x, y));
     const at = thingAt(carNow(), x, y);
     pulling = at !== undefined;
     last = spotUnder(carNow(), x, y);
@@ -24,6 +26,10 @@ export const onPlot = {
     drawCard();
   },
   move(x: number, y: number, dx: number, dy: number): void {
+    if (hasBrushInHand()) {
+      finger = { x, y };
+      return goOn(spotUnder(carNow(), x, y));
+    }
     if (!pulling) return slideView(dx, dy);
     finger = { x, y };
     const now = spotUnder(carNow(), x, y);
@@ -33,10 +39,20 @@ export const onPlot = {
   },
   up(): void {
     finger = null;
+    if (hasBrushInHand()) endLine();
+  },
+  /** A second finger came: it moves the picture, nothing is drawn. */
+  cancel(): void {
+    finger = null;
+    forgetLine();
   },
   /** A tap on the bare ground: what is owned goes down, what is new comes there. */
   tap(): void {
     finger = null;
+    if (hasBrushInHand()) {
+      endLine();
+      return drawTab();
+    }
     if (pulling || !heldThing()) return;
     if (costs()) carryTo(last.x, last.z);
     else leaveHand();
@@ -64,12 +80,13 @@ export const onShelf = {
 
 /** The plot moves on while a thing is held at the edge of the picture. */
 export function carryOn(dt: number): void {
-  if (!finger || !heldThing()) return;
+  if (!finger || !(heldThing() || hasBrushInHand())) return;
   const push = (at: number, long: number): number => (at < long * BORDER ? 1 : at > long * (1 - BORDER) ? -1 : 0);
   const [px, py] = [push(finger.x, view.width), push(finger.y, view.height)];
   if (!px && !py) return;
   slideView(px * PUSH * dt, py * PUSH * dt);
   const now = spotUnder(carNow(), finger.x, finger.y);
+  if (hasBrushInHand()) return goOn(now);
   moveHeld(now.x - last.x, now.z - last.z);
   last = now;
 }

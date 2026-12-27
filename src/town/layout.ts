@@ -1,122 +1,154 @@
 import { spot, type Place, type PropName } from '../maps/kit';
 import { seeded } from '../maps/textures';
-import { landOf } from './plots';
+import { awayFrom, type Point } from './contour';
+import { frontOf, LARGEST, PARKING, rightOf } from './places';
+import { BRIDGES, FINE, ISLAND, LEFT, MIDDLE, OUTER, RIVER, ROADS, SQUARE, groundOfTown, hillAt, type Ground, type Rect, type Road } from './roads';
 
-// The plan of the town: nine blocks with streets between them. Eight blocks have the plot of a car and a house in front of it, the one in the middle is the square. The land of the house can be bought for the plot, so a plot never moves when it grows. Pure data.
-export interface Block { x: number; z: number } // its middle
-export interface Lot extends Block { car: string; house: Block } // `x`, `z` are the middle of the plot as it was in the beginning
-/** The cars in the order of their garages, once around the square. */
-const AROUND: readonly (readonly [car: string, column: number, row: number, house: PropName])[] = [
-  ['Drifter', -1, 1, 'cottage'], ['Tank', -1, 0, 'bakery'], ['Pirate', -1, -1, 'villa'], ['Nightrider', 0, -1, 'kiosk'],
-  ['Cute', 1, -1, 'cottage'], ['Speedster', 1, 0, 'villa'], ['Military', 1, 1, 'bakery'], ['Rebel', 0, 1, 'cottage'],
+// The plan of the town: eight plots around the square, winding streets and a river between them. Every plot has room for the largest yard from the beginning; what is not bought yet is a meadow with trees and a house. Pure data.
+export { SQUARE } from './roads';
+export interface Lot { car: string; x: number; z: number } // the middle of the plot as it was in the beginning, everything on it counts from there
+
+export const LIFT = 0.16; // the ground lies higher than the streets
+/** The cars in the order of their garages, once around the square, with the middle of their largest yard and the house on the meadow. */
+const AROUND: readonly (readonly [car: string, x: number, z: number, house: PropName, street: Road])[] = [
+  ['Drifter', -60, 60, 'cottage', LEFT], ['Tank', -65, 0, 'bakery', LEFT], ['Pirate', -59, -58, 'villa', LEFT], ['Nightrider', 3, -61, 'kiosk', MIDDLE],
+  ['Cute', 65, -56, 'cottage', OUTER], ['Speedster', 59, 4, 'villa', OUTER], ['Military', 64, 63, 'bakery', OUTER], ['Rebel', 2, 64, 'cottage', MIDDLE],
 ];
 export const ORDER = AROUND.map(([car]) => car);
-
-export const WIDE = 21.8; // of a block along x, with its pavement
-export const DEEP = 30.2;
-export const STREET = 8;
-export const KERB = 0.42;
-export const PAVEMENT = 1.9; // with the kerb
-export const LIFT = 0.16; // blocks lie higher than the street
-const [STEP_X, STEP_Z] = [WIDE + STREET, DEEP + STREET];
-const SHIFT = [7, 0, -7] as const; // columns do not lie side by side, so the cross streets are short
-const middleOf = (column: number, row: number): Block => ({ x: column * STEP_X, z: row * STEP_Z + (SHIFT[column + 1] ?? 0) });
-const HOUSE_DEEP = DEEP - 2 * PAVEMENT - 16; // what the plot leaves of a block
-
-const PLAN: readonly Lot[] = AROUND.map(([car, column, row]) => {
-  const { x, z } = middleOf(column, row);
-  return { car, x, z: z - HOUSE_DEEP / 2, house: { x, z: z + 8 } };
-});
-export const lotOf = (car: string): Lot => PLAN.find((one) => one.car === car) ?? (PLAN[0] as Lot);
+const PLAN: readonly Lot[] = AROUND.map(([car, x, z]) => ({ car, x: x - (LARGEST.right + LARGEST.left) / 2, z: z - (LARGEST.front + LARGEST.back) / 2 }));
 export const lots = (): readonly Lot[] => PLAN;
-export const SQUARE = middleOf(0, 0);
-export const BLOCKS: readonly Block[] = [-1, 0, 1].flatMap((column) => [-1, 0, 1].map((row) => middleOf(column, row)));
-/** The town ends with a street, behind it are meadows. */
-export const EDGE = { x: 1.5 * WIDE + 2 * STREET, z: 1.5 * DEEP + 2 * STREET + 7 } as const;
+export const lotOf = (car: string): Lot => PLAN.find((one) => one.car === car) ?? (PLAN[0] as Lot);
+const rectOf = ({ x, z }: Lot): Rect => ({ x: x + LARGEST.left, z: z + LARGEST.back, wide: LARGEST.right - LARGEST.left, deep: LARGEST.front - LARGEST.back });
 
-/** White marks on the streets: middle x, z and length, along z or along x. */
-export const DASHES: readonly (readonly [x: number, z: number, along: 'x' | 'z'])[] = [
-  ...[-1.5, -0.5, 0.5, 1.5].flatMap((c) => Array.from({ length: Math.floor((2 * EDGE.z) / 5) }, (_, i) => [c * STEP_X, -EDGE.z + 3 + i * 5, 'z'] as const)),
-  ...[-1, 0, 1].flatMap((column) => [-1.5, -0.5, 0.5, 1.5].flatMap((r) => [-2, -1, 0, 1, 2].map((i) => {
-    const { x, z } = middleOf(column, 0);
-    return [x + i * 4.4, z + r * STEP_Z, 'x'] as const;
-  }))),
-];
-/** Striped ways over the street at the corners of the square. */
-export const CROSSINGS: readonly (readonly [x: number, z: number, along: 'x' | 'z'])[] = [
-  [-WIDE / 2 - STREET / 2, SQUARE.z - 4, 'x'], [WIDE / 2 + STREET / 2, SQUARE.z + 4, 'x'], [SQUARE.x - 5, -DEEP / 2 - STREET / 2, 'z'], [SQUARE.x + 5, DEEP / 2 + STREET / 2, 'z'],
-].map(([x, z, along]) => [x as number, z as number, along as 'x' | 'z'] as const);
+/** From the gate of every plot to its street. */
+const SPURS: readonly Road[] = PLAN.map(({ x, z }, i) => {
+  const street = (AROUND[i]?.[4] as Road).points;
+  const gate: Point = { x: x + LARGEST.right - 2, z: z + PARKING.z };
+  const end = street.reduce((best, p) => (p.x > gate.x && Math.abs(p.z - gate.z) < Math.abs(best.z - gate.z) ? p : best), { x: 0, z: Infinity });
+  return { points: [gate, end], half: 2.3 };
+});
+let ground: Ground | null = null;
+/** Is worked out once, when the town is seen for the first time. */
+export const townGround = (): Ground => (ground ??= groundOfTown(SPURS, PLAN.map(rectOf)));
 
-const random = seeded(4711);
-const about = (much: number): number => (random() - 0.5) * 2 * much;
+/** White marks along the streets, away from the corners and the bridges. */
+export function dashes(): readonly { x: number; z: number; turn: number }[] {
+  const { free } = townGround();
+  return ROADS.flatMap((road) => {
+    const others = [...ROADS, ...SPURS].filter((one) => one !== road);
+    return road.points.slice(1).flatMap((b, i) => {
+      const a = road.points[i] as Point;
+      const [x, z] = [(a.x + b.x) / 2, (a.z + b.z) / 2];
+      if (i % 2 || road.half < 4 || free(x, z) > 0 || awayFrom(RIVER.points, x, z) < 6 || others.some((o) => awayFrom(o.points, x, z) < o.half + 1.6)) return [];
+      return [{ x, z, turn: Math.atan2(b.z - a.z, b.x - a.x) }];
+    });
+  });
+}
+
+// ---------- what stands there ----------
 type Things = Map<PropName, Place[]>;
-const things: Things = new Map();
-let list = things;
-const stand = (name: PropName, x: number, z: number, turn = 0, size = 1, y = LIFT): void => void list.set(name, [...(list.get(name) ?? []), spot(x, y, z, size, turn)]);
-const gardens = new Map<string, Things>(); // the house beside every plot and what is around it
+const HOUSE = { x: 24, z: 22, reach: 5.5 } as const; // on the meadow of every plot
+const STEM = 1.6; // metres that a tree keeps from a fence
 
-function furnishLot({ car, house }: Lot, name: PropName): void {
-  gardens.set(car, (list = new Map()));
-  const turn = random() < 0.5 ? 0 : -90; // looks at one of the two streets that the camera sees
-  stand(name, house.x - 1.5, house.z, turn);
-  stand('tree', house.x - 7, house.z - 0.6 + about(1), random() * 360, 0.9 + random() * 0.25);
-  stand('tree', house.x + 6.8, house.z + about(1.5), random() * 360, 0.75 + random() * 0.3);
-  stand('hedge', house.x + 4, house.z - 3.6, 90);
-  stand('sapling', house.x - 5, house.z + 3.4, random() * 360);
-  stand(random() < 0.5 ? 'planter' : 'parkbench', house.x + 3.6, house.z + 3.2, -90);
-  list = things;
-  // Lamps stand at the corners of the pavement.
-  for (const [cx, cz] of [[-1, -1], [1, 1]] as const) stand('streetlamp', house.x + cx * (WIDE / 2 - 1.1), house.z + 3.9 - (cz < 0 ? 0 : 24), 0, 0.95);
-}
-
-function furnishSquare(): void {
-  const { x, z } = SQUARE;
-  stand('podium', x, z);
-  stand('fountain', x, z - 9.4);
-  for (const [dx, dz, turn] of [[-6, -3.5, 0], [-6, 3.5, 0], [6, -3.5, 180], [6, 3.5, 180]] as const) stand('parkbench', x + dx, z + dz, turn);
-  for (const [dx, dz] of [[-7, -10], [7, -10.5], [-7.2, 10], [7, 9.4], [0, 11.4]] as const) stand('tree', x + dx, z + dz, random() * 360, 0.85 + random() * 0.3);
-  for (const [dx, dz, turn] of [[-3.6, 7.4, 90], [3.6, 7.4, 90], [-7.4, 0, 0], [7.4, 0, 0]] as const) stand('planter', x + dx, z + dz, turn);
-  for (const [dx, dz] of [[-9.2, -13.2], [9.2, 13.2], [9.2, -13.2], [-9.2, 13.2]] as const) stand('streetlamp', x + dx, z + dz);
-}
-
-/** Houses on the other side of the last street, and meadows with trees behind them. */
-function furnishEdge(): void {
+function furnish(): { town: Things; meadows: Map<string, { name: PropName; dx: number; dz: number; reach: number; place: Place }[]> } {
+  const random = seeded(4711);
+  const about = (much: number): number => (random() - 0.5) * 2 * much;
+  const { free } = townGround();
+  const town: Things = new Map();
+  const stand = (name: PropName, x: number, z: number, turn = 0, size = 1, y = LIFT): void => void town.set(name, [...(town.get(name) ?? []), spot(x, y, z, size, turn)]);
+  // The square: a wide round place, benches and flowers around whatever stands in its middle.
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + 0.5) / 8) * Math.PI * 2;
+    const [c, s, turn] = [Math.cos(a), Math.sin(a), 180 - (a * 180) / Math.PI];
+    if (i % 2) stand('parkbench', SQUARE.x + c * (ISLAND - 3.4), SQUARE.z + s * (ISLAND - 3.4), turn);
+    else stand('planter', SQUARE.x + c * (ISLAND - 2.6), SQUARE.z + s * (ISLAND - 2.6), turn);
+  }
+  for (const [dx, dz] of [[-6.4, -6.4], [6.4, -6.4], [6.4, 6.4], [-6.4, 6.4]] as const) stand('streetlamp', SQUARE.x + dx * 1.12, SQUARE.z + dz * 1.12);
+  stand('podium', SQUARE.x, SQUARE.z);
+  // Shops look at the roundabout from its four corners.
+  for (const [x, z, name, turn] of [[-23, -19.5, 'bakery', -45], [18.5, -20, 'kiosk', -135], [-22, 20.5, 'cottage', 45], [18.5, 20.5, 'villa', 135]] as const) stand(name, x, z, turn);
+  // Lamps along the streets, on both sides in turns.
+  for (const road of [LEFT, MIDDLE, OUTER]) for (let i = 5; i < road.points.length - 5; i += 9) {
+    const [a, b] = [road.points[i - 1], road.points[i]] as [Point, Point];
+    const long = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const side = i % 2 ? 5.2 : -5.2;
+    const [x, z] = [b.x - ((b.z - a.z) / long) * side, b.z + ((b.x - a.x) / long) * side];
+    if (free(x, z) > 0.7 && Math.abs(x) < 112 && Math.abs(z) < 104) stand('streetlamp', x, z, 0, 0.95);
+  }
+  // Houses on the other side of the last street look at it.
   const HOUSES: readonly PropName[] = ['cottage', 'villa', 'bakery', 'cottage', 'kiosk', 'villa'];
-  let n = 0;
-  const row = (from: number, to: number, place: (at: number, out: number) => readonly [number, number], turn: number): void => {
-    for (let at = from; at <= to; at += 12.5) {
-      const [hx, hz] = place(at + about(1), 6.5 + about(1));
-      stand(HOUSES[n++ % HOUSES.length] as PropName, hx, hz, turn, 1, LIFT);
-      const [tx, tz] = place(at + 6.2, 5 + random() * 7);
-      stand('tree', tx, tz, random() * 360, 0.85 + random() * 0.45);
-      if (random() < 0.6) stand('hedge', ...place(at + 6.2, 2.6), turn);
+  const homes: Point[] = [];
+  for (let i = 4; i < OUTER.points.length - 4; i += 5) {
+    const [a, b] = [OUTER.points[i - 1], OUTER.points[i]] as [Point, Point];
+    const long = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const [ox, oz] = [(b.z - a.z) / long, -(b.x - a.x) / long]; // away from the town, which lies on the right of the street
+    const out = 11.5 + about(1.2);
+    const [x, z] = [b.x + ox * out, b.z + oz * out];
+    if (Math.abs(b.x) > 104 || awayFrom(RIVER.points, x, z) < 9 || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 14)) continue;
+    homes.push({ x, z });
+    stand(HOUSES[homes.length % HOUSES.length] as PropName, x, z, (Math.atan2(oz, -ox) * 180) / Math.PI);
+  }
+  stand('watertower', -142, -112, 30, 2.1, LIFT + 16.6);
+  stand('watertower', 112, -12, 10, 1.15);
+  // Trees and bushes wherever there is room, a wood around everything.
+  const roomy = (x: number, z: number, much: number): boolean => {
+    const inside = x > FINE.x + 4 && x < FINE.x + FINE.wide - 4 && z > FINE.z + 4 && z < FINE.z + FINE.deep - 4;
+    return (inside ? free(x, z) > much : [OUTER, RIVER].every((r) => awayFrom(r.points, x, z) > r.half + much + 1)) && Math.hypot(x - SQUARE.x, z - SQUARE.z) > 20
+      && homes.every((h) => Math.hypot(h.x - x, h.z - z) > 6.5 + much / 2) && [[-23, -19.5], [18.5, -20], [-22, 20.5], [18.5, 20.5]].every(([hx = 0, hz = 0]) => Math.hypot(hx - x, hz - z) > 6.5);
+  };
+  const stems: Point[] = [];
+  // An alley along every street, on both sides.
+  for (const road of ROADS) for (let i = 2; i < road.points.length - 2; i += 3) for (const side of [-7.6, 7.6]) {
+    const [a, b] = [road.points[i - 1], road.points[i]] as [Point, Point];
+    const long = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const [x, z] = [b.x - ((b.z - a.z) / long) * side, b.z + ((b.x - a.x) / long) * side];
+    if (road.half < 4 || Math.abs(x) > 112 || !roomy(x, z, 1.7) || stems.some((s) => Math.hypot(s.x - x, s.z - z) < 7)) continue;
+    stems.push({ x, z });
+    stand('tree', x, z, random() * 360, 0.85 + random() * 0.2);
+  }
+  const grow = (name: PropName, count: number, reach: number, room: number, apart: number, size: number): void => {
+    for (let i = 0; i < count; i++) {
+      const [x, z] = [SQUARE.x + about(reach), SQUARE.z + about(reach * 0.94)];
+      if (!roomy(x, z, room) || stems.some((s) => Math.hypot(s.x - x, s.z - z) < apart)) continue;
+      stems.push({ x, z });
+      stand(name, x, z, random() * 360, size * (0.8 + random() * 0.45));
     }
   };
-  row(-EDGE.z + 6, EDGE.z - 6, (at, out) => [-EDGE.x - out, at], 0);
-  row(-EDGE.x + 6, EDGE.x - 6, (at, out) => [at, -EDGE.z - out], -90);
-  row(-EDGE.z + 6, EDGE.z - 6, (at, out) => [EDGE.x + out, at], 180);
-  row(-EDGE.x + 6, EDGE.x - 6, (at, out) => [at, EDGE.z + out], 90);
-  stand('watertower', -EDGE.x - 8, -EDGE.z - 8, 30, 1.25);
-  stand('watertower', EDGE.x + 7, -EDGE.z - 9, 10, 1.1);
-  for (let i = 0; i < 260; i++) {
-    const a = random() * Math.PI * 2;
-    const [tx, tz] = [Math.cos(a) * (EDGE.x + 16 + random() * 90), Math.sin(a) * (EDGE.z + 16 + random() * 90)];
-    if (Math.abs(tx) > EDGE.x + 13 || Math.abs(tz) > EDGE.z + 13) stand('tree', tx, tz, random() * 360, 0.9 + random() * 0.8);
+  grow('tree', 330, 104, 2.4, 7, 1);
+  grow('sapling', 220, 98, 1.3, 3, 1);
+  grow('hedge', 200, 98, 1.5, 2.8, 1);
+  for (let i = 0; i < 400; i++) {
+    const [a, out] = [random() * Math.PI * 2, 118 + random() ** 1.4 * 95];
+    const [x, z] = [Math.cos(a) * out * 1.05, Math.sin(a) * out];
+    if (roomy(x, z, 3)) stand('tree', x, z, random() * 360, 1 + random() * 0.8, LIFT + hillAt(x, z) - 0.1);
   }
+  // The meadows of the plots; what stands on bought land goes away.
+  const meadows = new Map(PLAN.map(({ car, x, z }, n) => {
+    const list: { name: PropName; dx: number; dz: number; reach: number; place: Place }[] = [];
+    const put = (name: PropName, dx: number, dz: number, reach: number, turn: number, size = 1): void => void list.push({ name, dx, dz, reach, place: spot(x + dx, LIFT, z + dz, size, turn) });
+    put(AROUND[n]?.[3] ?? 'cottage', HOUSE.x, HOUSE.z, HOUSE.reach, random() < 0.5 ? 0 : -90);
+    for (let i = 0; i < 90 && list.length < 24; i++) {
+      const [dx, dz] = [LARGEST.left + 1.5 + random() * 41, LARGEST.back + 1.5 + random() * 37];
+      if ((dx < 11 && dz < 10) || (dz < 1 && dz > -9) || list.some((o) => Math.hypot(o.dx - dx, o.dz - dz) < o.reach + 3)) continue;
+      const kind = random();
+      if (kind < 0.55) put('tree', dx, dz, STEM, random() * 360, 0.75 + random() * 0.4);
+      else put(kind < 0.8 ? 'hedge' : 'sapling', dx, dz, 1.2, random() * 360);
+    }
+    return [car, list] as const;
+  }));
+  return { town, meadows };
 }
-
-/** What stands on the land beside a plot: the house, some bushes when a part has been bought, or nothing. */
-export function besides({ car, house }: Lot): ReadonlyMap<PropName, readonly Place[]> {
-  const land = landOf(car);
-  if (!land) return gardens.get(car) ?? new Map<PropName, Place[]>();
-  if (land > 1) return new Map<PropName, Place[]>();
-  const z = house.z + 2.9;
-  const at = (dx: number, turn = 0, size = 1): Place => spot(house.x + dx, LIFT, z, size, turn);
-  return new Map<PropName, readonly Place[]>([['hedge', [at(-6.4, 90), at(1.2, 90), at(6.8, 90)]], ['planter', [at(-2.8, -90)]], ['sapling', [at(4.1, 40), at(-8.6, 200)]]]);
+let furniture: ReturnType<typeof furnish> | null = null;
+const all = (): ReturnType<typeof furnish> => (furniture ??= furnish());
+/** What never changes: lamps, the square, houses, the woods around the town. */
+export const furnitureOf = (): ReadonlyMap<PropName, readonly Place[]> => all().town;
+/** What still stands on the land of a plot that has not been bought. */
+export function besides(car: string, land: number): ReadonlyMap<PropName, readonly Place[]> {
+  const left: Things = new Map();
+  for (const { name, dx, dz, reach, place } of all().meadows.get(car) ?? []) {
+    if (dx < rightOf(land) + reach + 0.6 && dz < frontOf(land) + reach + 0.6) continue;
+    left.set(name, [...(left.get(name) ?? []), place]);
+  }
+  return left;
 }
-
-PLAN.forEach((lot, i) => furnishLot(lot, AROUND[i]?.[3] ?? 'cottage'));
-furnishSquare();
-furnishEdge();
-/** What never changes: lamps, the square, the edge of the town. */
-export const FURNITURE: ReadonlyMap<PropName, readonly Place[]> = things;
+export const bridges = BRIDGES;

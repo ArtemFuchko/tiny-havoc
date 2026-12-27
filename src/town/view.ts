@@ -3,17 +3,18 @@ import { gaze } from '../core/camera';
 import { clamp, damp } from '../core/math';
 import { aimSun, camera, view } from '../core/renderer';
 import { SQUARE, lotOf } from './layout';
-import { SIZE, extraOf, frontOf } from './places';
+import { LARGEST, SIZE, frontOf, rightOf } from './places';
 import { landOf } from './plots';
 
 // The camera over the town. It looks from above, always from the same side, and rides from garage to garage.
-export type Sight = 'plot' | 'work' | 'roof' | 'town';
+export type Sight = 'plot' | 'work' | 'draw' | 'roof' | 'town'; // draw: the whole yard from high above
 /** Distance, height above the ground as an angle, field of view, and how much the middle of the picture makes room for the cards. */
 const SIGHTS: Record<Sight, { far: number; pitch: number; fov: number; low: number }> = {
   plot: { far: 35, pitch: 0.66, fov: 34, low: 0.4 },
   work: { far: 35, pitch: 0.86, fov: 34, low: 0.4 },
+  draw: { far: 37, pitch: 1.02, fov: 34, low: 0 },
   roof: { far: 24, pitch: 0.6, fov: 34, low: 2.6 },
-  town: { far: 150, pitch: 0.92, fov: 40, low: 0 },
+  town: { far: 250, pitch: 0.88, fov: 40, low: 0 },
 };
 const SIDE = Math.PI / 4; // the camera stands in front of the gate and beside it
 const TURN = 1.1; // so far the player can turn it to both sides
@@ -40,7 +41,8 @@ export function lookAt(name: string, wanted: Sight, floor: number, jump = false)
   if (wanted !== sight) extra = { ...calm };
   else if (name !== car) Object.assign(extra, { x: 0, z: 0 });
   [sight, now.y, car] = [wanted, floor, name];
-  Object.assign(goal, wanted === 'town' ? { x: spot.x - 20, z: spot.z + 5 } : wanted === 'work' ? { x: spot.x + (cramped() ? 1.7 : 0.7), z: spot.z + (cramped() ? 1.9 : 0.9) + extraOf(landOf(name)) * 0.36 } : wanted === 'roof' ? { x: spot.x - 1.6, z: spot.z - 1.4 } : { x: spot.x - 0.2, z: spot.z - 0.6 + extraOf(landOf(name)) * 0.2 }); // the shelf covers the corner in front
+  const [wider, deeper] = [rightOf(landOf(name)) - rightOf(0), frontOf(landOf(name)) - frontOf(0)];
+  Object.assign(goal, wanted === 'town' ? { x: spot.x - (cramped() ? 38 : 26), z: spot.z - (cramped() ? 12 : 0) } : wanted === 'work' ? { x: spot.x + (cramped() ? 1.7 : 0.7) + wider * 0.3, z: spot.z + (cramped() ? 1.9 : 0.9) + deeper * 0.3 } : wanted === 'draw' ? { x: spot.x + wider / 2 + 1.5, z: spot.z + deeper / 2 + 1.5 } : wanted === 'roof' ? { x: spot.x - 1.6, z: spot.z - 1.4 } : { x: spot.x - 0.2 + wider * 0.12, z: spot.z - 0.6 + deeper * 0.16 }); // the shelf covers the corner in front
   if (jump || !on) Object.assign(now, goal, { far: SIGHTS[wanted].far * (on ? 1 : 1.5) });
   on = true;
 }
@@ -56,7 +58,7 @@ export function turnView(dx: number, dy: number, closer = 1): void {
   extra.turn = clamp(extra.turn + (dx / view.width) * 2.6, -TURN, TURN);
   extra.tilt += (dy / view.height) * 1.4;
   extra.tilt = clamp(SIGHTS[sight].pitch + extra.tilt, LOWEST, HIGHEST) - SIGHTS[sight].pitch;
-  extra.closer = clamp(extra.closer * closer, 0.8, 1.9);
+  extra.closer = clamp(extra.closer * closer, sight === 'town' ? 0.8 : 0.4, 1.9);
 }
 
 /** The player pulls the plot under the camera; the picture follows the finger. */
@@ -65,7 +67,7 @@ export function slideView(dx: number, dy: number): void {
   const [side, away] = [dx / metre, dy / metre / Math.sin(now.pitch)];
   const lot = lotOf(car);
   const { x, z } = goal;
-  extra.x = clamp(x + extra.x - Math.sin(now.turn) * side - Math.cos(now.turn) * away, lot.x - SIZE.x / 2 + 1.5, lot.x + SIZE.x / 2 - 1) - x;
+  extra.x = clamp(x + extra.x - Math.sin(now.turn) * side - Math.cos(now.turn) * away, lot.x + LARGEST.left + 1.5, lot.x + rightOf(landOf(car)) - 1) - x;
   extra.z = clamp(z + extra.z + Math.cos(now.turn) * side - Math.sin(now.turn) * away, lot.z - SIZE.z / 2 + 2, lot.z + frontOf(landOf(car)) - 1) - z;
 }
 /** Which way over the ground is right and which is up on the screen, for the arrow keys. */
@@ -75,7 +77,8 @@ export const headings = (): { right: readonly [x: number, z: number]; up: readon
 const moved = { x: 0, z: 0 }; // what is seen of `extra`
 export function updateView(dt: number): void {
   if (!on) return;
-  const { far, pitch, fov, low } = SIGHTS[sight];
+  const { pitch, fov, low } = SIGHTS[sight];
+  const far = SIGHTS[sight].far + (sight === 'draw' ? (rightOf(landOf(car)) - rightOf(0) + frontOf(landOf(car)) - frontOf(0)) * 0.62 : 0);
   const share = damp(4.2, dt);
   now.x += (goal.x - now.x) * share;
   now.z += (goal.z - now.z) * share;

@@ -116,16 +116,17 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 ## The town
 
-The menu is a place: a toy town with streets, seen from above. Every car has its own plot there, between cottages, a bakery and a kiosk, around a square with a podium. The arrows ride along the street from garage to garage, that is how a car is chosen. The map button shows the whole town, a tap on a garage goes there.
+The menu is a place: a toy town with streets, seen from above. Every car has its own plot there, along winding streets with alleys, a river with wooden bridges and a roundabout with a podium in the middle. The arrows ride from garage to garage, that is how a car is chosen. The map button shows the whole town, a tap on a garage goes there.
 
 - **A plot starts empty**, only a parking place is painted on the grass. Walls (100), gate (150) and roof (250) build the garage, every car has its own: Tank lives behind rusty plates, Cute under pink icing.
-- **More land** comes after the roof: the house next door moves away and the yard gets six metres deeper (400), then four more (800). It joins the yard in front of the garage, nothing that stands there moves.
-- **30 things** can stand on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
+- **More land** comes after the roof, in seven pieces (400 to 1500): the yard grows from 18 by 16 to 44 by 40 metres, room for a small park. It joins the yard in front of the garage, nothing that stands there moves; trees and a house on the meadow make room.
+- **Drawing on the ground** with a finger: stone paths, gravel, a striped lawn, steel plates, a race track, water, rows of hedges, tyres and posts. A brush is bought once for all yards and then draws for nothing. Lines get straight and corners round by themselves, stones appear along every edge, reeds and lilies at the water, a hedge leaves a gap for the car and for arches. A rubber and a button to take strokes back.
+- **150 things** can stand on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
 - **The fence** comes with the walls and gets better in two steps: first the own fence of the car (150), wavy sheets for Tank, candy canes for Cute, then something on every post and a gate over the way (350). Lamps, flags and the letter box may stand in the line of the fence, so they take nothing from the yard. Party lights hang under the edge of the roof.
 - **The weapon of the car, two metres large**, can be bought for the roof (600) after 50 hits with this car: a mace for Tank, a winged heart for Cute.
 - One finger or the mouse slides the plot, two fingers or the right button turn it, the wheel brings it closer.
-- **46 things belong to one car only**, six for most: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 12 more are for everybody, and seven come from every world, they open with its medals.
-- **Five nuts** rate a garage: it is built, 8 things, 18 things, all 30 places taken, all own things together with the great fence. More than four of one kind do not count.
+- **46 things belong to one car only**, six for most: a lighthouse for Pirate, a disco ball for Nightrider, a carousel for Cute. 21 more are for everybody, among them bridges, hills, a rose arch and a fountain of old parts, and seven come from every world, they open with its medals.
+- **Five nuts** rate a garage: it is built, 8 things, 18 things, 30 things, all own things together with the great fence. More than four of one kind do not count.
 - The cup for all medals of a world and the cup for owning everything stand on the square.
 - Nothing in the town changes a race.
 
@@ -236,7 +237,7 @@ src/
   career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
   hall/      the hall of triumph: its room, statues and how a new one is unveiled
   secret/    the golden penguin of the winter world
-  town/      the town of garages: its streets, plots, land, things and where they may stand, camera
+  town/      the town of garages: its streets, plots, land, things and where they may stand, what is drawn on the ground, camera
   maps/      track data (`plans/`), road building, one folder of surroundings per world
   ai/        rival driving and tactics
   ui/        HUD, tags, minimap, styles (`css/`), buttons in the style of every car (`skins/`)

@@ -1,30 +1,34 @@
 import { coins, payCoins } from '../garage/profile';
 import { t, type Text } from '../i18n';
 import { SPECS } from '../vehicles/specs';
-import { fits, stepForward, suggest, tidy, type Ground, type Placed } from './places';
+import type { Brush } from './brushes';
+import { MOST_LAND, fits, gainOf, stepForward, suggest, tidy, type Ground, type Placed } from './places';
+import { blank, pack, packLinks, unpack, unpackLinks, type Link } from './soil';
 import { THINGS, ownThings, thingOf, type Thing, type ThingId } from './things';
 
 // The eight plots of the town, one for every car: how far its garage and its land have come and what stands there. Pure data, nothing here changes a race.
-interface Plot { stage: number; things: Placed[]; land?: number; fence?: number; hits?: number; top?: boolean; bare?: boolean; levels?: boolean; rules?: number } // hits: of all races of this car; top: its weapon has been bought; bare: its weapon has been taken off the roof; levels: known since fences have levels; rules: of the places, when its things were last put right
-interface Town { plots: Record<string, Plot>; stock: Record<string, number>; had: string[]; owed?: number } // stock: owned, but not standing anywhere; owed: stars that come back for old pieces of fence
+interface Plot { stage: number; things: Placed[]; land?: number; fence?: number; hits?: number; top?: boolean; bare?: boolean; levels?: boolean; rules?: number; soil?: string; rows?: number[] } // hits: of all races of this car; top: its weapon has been bought; bare: its weapon has been taken off the roof; levels: known since fences have levels; rules: of the places, when its things were last put right; soil, rows: what has been drawn on its ground, see `soil`
+interface Town { plots: Record<string, Plot>; stock: Record<string, number>; had: string[]; owed?: number; brushes?: string[] } // stock: owned, but not standing anywhere; owed: stars that come back for old pieces of fence
 
 /** What is built for stars, one after another: the garage in three steps, then more land. */
-export interface Step { id: 'walls' | 'gate' | 'roof' | 'land1' | 'land2' | 'fence1' | 'fence2'; name: Text; text: Text; price: number }
+export interface Step { id: 'walls' | 'gate' | 'roof' | `land${number}` | 'fence1' | 'fence2'; name: Text; text: Text; price: number; metres?: number }
 export const STAGES: readonly Step[] = [
   { id: 'walls', name: 'Walls', text: 'A floor, three walls and a simple fence around everything.', price: 100 },
   { id: 'gate', name: 'Gate', text: 'Rolls up when you drive out.', price: 150 },
   { id: 'roof', name: 'Roof', text: 'Now everybody sees whose garage it is.', price: 250 },
 ];
-export const LANDS: readonly Step[] = [
-  { id: 'land1', name: 'More land', text: 'The house next door moves away. Your yard gets six metres deeper.', price: 400 },
-  { id: 'land2', name: 'All the land', text: 'The last four metres of this block.', price: 800 },
-];
+const LAND_PRICES = [400, 500, 700, 900, 1100, 1300, 1500] as const;
+export const LANDS: readonly Step[] = Array.from({ length: MOST_LAND }, (_, i) => {
+  const { metres, wider } = gainOf(i);
+  return { id: `land${i + 1}`, name: i + 1 < MOST_LAND ? 'More land' : 'All the land', text: wider ? 'Your yard gets {n} metres wider.' : 'Your yard gets {n} metres deeper.', price: LAND_PRICES[i] ?? 1500, metres };
+});
 /** The fence that comes with the walls gets better in two steps. */
 export const FENCES: readonly Step[] = [
   { id: 'fence1', name: 'Own fence', text: 'A fence that no other car has.', price: 150 },
   { id: 'fence2', name: 'Great fence', text: 'Something on every post, and a gate over the way.', price: 350 },
 ];
-export const MOST = 30; // things around one garage
+export const MOST = 150; // things around one garage
+const PLENTY = 30; // things for the fourth nut
 const SAME = 4; // so many of one kind count for a nut
 
 const KEY = 'tiny-havoc-town';
@@ -90,7 +94,7 @@ export function fenceStars(): number {
 }
 export const stageOf = (car: string): number => plotOf(car).stage;
 export const landOf = (car: string): number => plotOf(car).land ?? 0;
-export const groundOf = (car: string): Ground => ({ stage: stageOf(car), land: landOf(car), things: plotOf(car).things });
+export const groundOf = (car: string): Ground => ({ stage: stageOf(car), land: landOf(car), things: plotOf(car).things, cells: soilOf(car) });
 export const fenceLevel = (car: string): number => plotOf(car).fence ?? 0;
 export const nextStep = (car: string): Step | undefined => STAGES[stageOf(car)] ?? LANDS[landOf(car)];
 export const nextFence = (car: string): Step | undefined => (stageOf(car) ? FENCES[fenceLevel(car)] : undefined);
@@ -150,6 +154,32 @@ export function putAway(car: string, index: number): void {
   if (gone) giveThing(gone.id);
 }
 
+// ---------- what is drawn on the ground ----------
+const known = new Map<string, { text: string | undefined; cells: Uint8Array }>(); // unpacked
+export function soilOf(car: string): Uint8Array {
+  const text = plotOf(car).soil;
+  let one = known.get(car);
+  if (!one || one.text !== text) known.set(car, (one = { text, cells: text ? unpack(text) : blank() }));
+  return one.cells;
+}
+export const linksOf = (car: string): Link[] => unpackLinks(plotOf(car).rows);
+/** Everything that is drawn there, to compare and to bring back. */
+export const drawingOf = (car: string): { soil?: string; rows?: number[] } => ({ soil: plotOf(car).soil, rows: plotOf(car).rows });
+export function setDrawing(car: string, { soil, rows }: { soil?: string; rows?: number[] }): void {
+  Object.assign(plotOf(car), { soil, rows });
+  save();
+}
+export const keepSoil = (car: string, cells: Uint8Array): void => setDrawing(car, { ...drawingOf(car), soil: pack(cells) });
+export const keepLinks = (car: string, links: readonly Link[]): void => setDrawing(car, { ...drawingOf(car), rows: packLinks(links) });
+export const hasBrush = ({ id }: Brush): boolean => !!town.brushes?.includes(id);
+export function buyBrush(brush: Brush): boolean {
+  if (hasBrush(brush) || coins() < brush.price) return false;
+  payCoins(-brush.price);
+  town.brushes = [...(town.brushes ?? []), brush.id];
+  save();
+  return true;
+}
+
 // ---------- the weapon on the roof ----------
 export const HITS = 50; // that a car has to land before its weapon for the roof is sold
 export const TOP_PRICE = 600;
@@ -187,7 +217,7 @@ export function nutsOf(car: string): readonly { done: boolean; text: string }[] 
   const mine = own.filter(({ id }) => seen[id]).length;
   return [
     { done: stageOf(car) === STAGES.length, text: t('Walls, gate and roof') },
-    ...[8, 18, MOST].map((need) => ({ done: count >= need, text: t('{n} of {all} things', { n: count, all: need }) })),
+    ...[8, 18, PLENTY].map((need) => ({ done: count >= need, text: t('{n} of {all} things', { n: count, all: need }) })),
     { done: mine === own.length && fenceLevel(car) === FENCES.length, text: mine < own.length ? t('{n} of {all} things that only {car} has', { n: mine, all: own.length, car }) : t('Its great fence with a gate') },
   ];
 }

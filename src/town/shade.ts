@@ -4,7 +4,7 @@ import type { Box } from './zones';
 
 // Soft dark ground under everything that stands on a plot, all of it in one draw call. Without it things seem to float over the grass.
 const SPREAD = 0.42; // metres that the shade reaches beyond a thing
-const MOST = 128;
+const MOST = 320;
 const soft = canvasTexture(64, 64, (c, w, h) => {
   blurred(c, 5, (layer) => {
     layer.fillStyle = '#0e1410';

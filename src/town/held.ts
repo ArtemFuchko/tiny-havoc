@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { put, spot, type Props } from '../maps/kit';
 import { empty, within } from '../maps/world';
 import { LIFT, lotOf } from './layout';
-import { SIZE, fits, frontOf, liftOf, type Ground, type Placed } from './places';
+import { LARGEST, SIZE, fits, frontOf, liftOf, rightOf, type Ground, type Placed } from './places';
 import { groundOf } from './plots';
 import { thingOf } from './things';
 
@@ -29,15 +29,15 @@ function paintGlow(car: string, placed: Placed, index: number, ground: Ground): 
   if (key === drawnFor) return;
   drawnFor = key;
   const rule = thingOf(placed.id)?.rule;
-  const [wide, deep] = [SIZE.x + 2 * BORDER, SIZE.z / 2 + frontOf(ground.land) + 2 * BORDER];
+  const [right, front] = [rightOf(ground.land), frontOf(ground.land)];
+  const [wide, deep] = [right - LARGEST.left + 2 * BORDER, front - LARGEST.back + 2 * BORDER];
   const canvas = Object.assign(document.createElement('canvas'), { width: wide * FINE, height: deep * FINE });
   const c = canvas.getContext('2d') as CanvasRenderingContext2D;
-  const front = frontOf(ground.land);
   for (let i = 0; i < canvas.width; i++) for (let k = 0; k < canvas.height; k++) {
     const [x, z] = [(i + 0.5) / FINE - SIZE.x / 2 - BORDER, (k + 0.5) / FINE - SIZE.z / 2 - BORDER];
-    const out = Math.max(Math.abs(x) - SIZE.x / 2, z - front, -z - SIZE.z / 2); // metres outside of the fence
+    const out = Math.max(x - right, LARGEST.left - x, z - front, LARGEST.back - z); // metres outside of the fence
     const line = Math.abs(out) < 0.5;
-    const gap = line && x > 8 && z > -5.9 && z < -1.9;
+    const gap = line && x > right - 1 && z > -5.9 && z < -1.9;
     const good = gap ? rule?.drive : line && rule?.post ? true : out < 0 && fits(ground, { id: 'roadcone', x, z, turn: 0 }, index);
     if (!good) continue;
     c.fillStyle = line ? 'rgba(150,255,90,.8)' : 'rgba(150,255,90,.34)';
@@ -48,7 +48,7 @@ function paintGlow(car: string, placed: Placed, index: number, ground: Ground): 
   picture.needsUpdate = true;
   const { x, z } = lotOf(car);
   glow.scale.set(wide, 1, deep);
-  glow.position.set(x, LIFT + 0.05, z + (front - SIZE.z / 2) / 2);
+  glow.position.set(x + (right + LARGEST.left) / 2, LIFT + 0.16, z + (front + LARGEST.back) / 2);
 }
 
 /** Shows the thing in the hand with the ground it needs: green when it fits. */
