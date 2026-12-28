@@ -2,11 +2,12 @@ import { sound } from '../audio/sounds';
 import { sparkle } from '../core/fx';
 import { pace } from '../core/pace';
 import { flashSwap, slowDown } from '../core/screen';
-import { standings, state } from '../core/state';
+import { foremost, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { t } from '../i18n';
 import { above } from '../maps/stunts';
 import { RACE } from '../maps/track';
+import { HUNT_SUPER } from '../modes/modes';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, hit, spin } from './damage';
 import { spillOil } from './hazards';
@@ -74,6 +75,7 @@ function swapPlaces(target: Racer, owner: Racer): void {
   if (owner.finished || owner.stun > 0 || target.stun > 0 || target.ram > 0 || gap(owner, target) <= 0 || blocks(target)) return;
   const place = ({ x, y, z, heading, vx, vy, vz, speed, sample, route, road, slope, air, offset, progress, line, detour }: Racer): Partial<Racer> =>
     ({ x, y, z, heading, vx, vy, vz, speed, sample, route, road, slope, air, offset, progress, line, detour });
+  owner.hits++;
   const mine = place(owner);
   Object.assign(owner, place(target), { immune: Math.max(owner.immune, 0.6) });
   Object.assign(target, mine);
@@ -136,7 +138,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     return true;
   },
   airstrike(car) {
-    const target = standings().find((r) => r !== car && !r.finished);
+    const target = foremost(car);
     if (!target) return false;
     callStrike(car, target);
     sound('raid');
@@ -203,7 +205,8 @@ export function updateAbilities(car: Racer, place: number, dt: number): void {
   for (const timer of TIMERS) car[timer] = Math.max(0, car[timer] - dt);
   if (isComet(car)) burn(car);
   const before = car.superMeter;
-  car.superMeter = Math.min(1, before + (dt / SUPER_TIME) * (1 + (LAST_PLACE_BONUS * place) / Math.max(1, state.racers.length - 1)));
+  const faster = state.mode === 'hunt' ? HUNT_SUPER[car.spec.super] : 1;
+  car.superMeter = Math.min(1, before + ((dt * faster) / SUPER_TIME) * (1 + (LAST_PLACE_BONUS * place) / Math.max(1, state.racers.length - 1)));
   if (car.isPlayer && before < 1 && car.superMeter === 1) sound('ready');
   if (car.spec.action !== 'tyre' || car.charges >= MAX_CHARGES) return;
   if (Math.abs(car.steer) > 0.35 && car.speed > 28 && car.stun <= 0) car.corner += dt / CORNER_TIME;

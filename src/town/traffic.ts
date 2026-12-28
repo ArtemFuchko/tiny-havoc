@@ -4,6 +4,7 @@ import { empty, within } from '../maps/world';
 import type { Point } from './contour';
 import { LIFT, bridges, plan } from './layout';
 import type { TownId } from './plans';
+import { mountWheels } from './wheels';
 import { townNow } from './which';
 
 // Something is always on its way: two cars drive around the town all the time, they come from the horizon and leave to it.
@@ -16,7 +17,8 @@ const WHO: Record<TownId, readonly { name: PropName; size: number; back: boolean
   winter: [{ name: 'snowplough', size: 0.95, back: false, start: 0.24 }, { name: 'van', size: 0.95, back: true, start: 0.42 }],
 };
 export const traffic = new THREE.Group();
-let cars: { group: THREE.Group; metres: number; back: boolean }[] = [];
+const STEERS = 2; // how much further the front wheels turn than the car still has to
+let cars: { group: THREE.Group; metres: number; back: boolean; size: number; driven: number; steer: number; roll: (metres: number, steer: number) => void }[] = [];
 let way: { points: readonly Point[]; at: number[]; long: number } = { points: [], at: [], long: 1 };
 let shown: TownId | null = null;
 export const trafficModels = (): PropName[] => WHO[townNow()].map(({ name }) => name);
@@ -30,14 +32,16 @@ export function startTraffic(props: Props, floor: number): void {
   const at = [0];
   points.slice(1).forEach((p, i) => at.push((at[i] as number) + Math.hypot(p.x - (points[i] as Point).x, p.z - (points[i] as Point).z)));
   way = { points, at, long: at[at.length - 1] as number };
-  letItSnow(shown === 'winter', floor);
   cars = WHO[shown].map(({ name, size, back, start }) => {
     const group = new THREE.Group();
     traffic.add(group);
-    within(group, () => put(props, name, [spot(0, 0, 0, size)]));
-    return { group, metres: start * way.long, back };
+    group.scale.setScalar(size);
+    letItSnow(shown === 'winter', floor);
+    within(group, () => put(props, name, [spot(0, 0, 0, 1)]));
+    letItSnow(false); // none stays on wheels that turn
+    const roll = within(group, () => mountWheels(props, name));
+    return { group, metres: start * way.long, back, size, driven: 0, steer: 0, roll };
   });
-  letItSnow(false);
 }
 
 const rise = (x: number, z: number): number => Math.max(0, ...bridges().map((b) => {
@@ -62,5 +66,8 @@ export function updateTraffic(dt: number): void {
     const turn = Math.atan2(-dz, dx);
     const off = Math.atan2(Math.sin(turn - car.group.rotation.y), Math.cos(turn - car.group.rotation.y));
     car.group.rotation.y += Math.abs(off) > 1 ? off : off * Math.min(1, dt * 5);
+    car.steer += ((Math.abs(off) > 1 ? 0 : Math.max(-0.4, Math.min(0.4, off * STEERS))) - car.steer) * Math.min(1, dt * 6);
+    car.driven += (dt * SPEED) / car.size;
+    car.roll(car.driven, car.steer);
   }
 }

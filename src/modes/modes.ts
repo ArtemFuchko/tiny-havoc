@@ -1,6 +1,6 @@
 import type { ModeId } from '../core/types';
 import type { Text } from '../i18n';
-import type { ActionId } from '../vehicles/specs';
+import type { ActionId, SuperId } from '../vehicles/specs';
 
 // Four ways to drive the same track. How they decide who has won is in `referee`.
 export interface Mode { id: ModeId; name: Text; text: Text }
@@ -13,9 +13,9 @@ export const MODES: readonly Mode[] = [
 export const modeOf = (id: ModeId): Mode => MODES.find((m) => m.id === id) as Mode;
 
 export const HUNT_TIME = 75; // seconds
-/** Seconds for a new charge in a hunt. Weapons that find their target by themselves load slowly, so every car can win. */
-export const HUNT_LOAD: Record<ActionId, number> = { turbo: 1.7, plasma: 1.7, spikes: 2.8, tyre: 11, ball: 1.8, mine: 1.9, heart: 19, rocket: 25 };
-/** The same on fast tracks, where weapons reach further and cars are further apart. */
-export const HUNT_LOAD_FAST: Record<ActionId, number> = { turbo: 6.9, plasma: 1, spikes: 1.7, tyre: 4.5, ball: 1.7, mine: 2.1, heart: 44, rocket: 27.5 };
+/** Seconds for a new charge in a hunt: long enough to feel that a weapon is empty. Weapons that find their target by themselves load slowly. */
+export const HUNT_LOAD: Record<ActionId, number> = { turbo: 13, plasma: 3, spikes: 3, tyre: 6.6, ball: 3, mine: 5, heart: 75, rocket: 29 };
+/** How much faster a super fills in a hunt, so that every car can win. */
+export const HUNT_SUPER: Record<SuperId, number> = { oil: 1, swap: 1.7, harpoon: 1.45, carousel: 1, hearts: 1, broadside: 1.7, airstrike: 1, ram: 2 };
 export const FIRST_FUSE = 14; // seconds until the first car blows up
 export const FUSE = 10; // and every next one

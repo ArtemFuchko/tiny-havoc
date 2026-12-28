@@ -1,5 +1,6 @@
 """What drives through the streets of the towns: a delivery van and a snow plough. The tow truck is in `towncentre`."""
 from icetank import plough
+from ironkit import turning_wheel
 from thingkit import *
 from towncentre import truck
 
@@ -14,7 +15,7 @@ def star(at, d, r, mat, n):
 def van():
     """A red delivery van with a round cream box, a star on each side and parcels on its roof."""
     n, red = 'van', enamel('van_red', '#e0382c', '#ffc4b4')
-    o, k, dark_, iron_ = truck(n, red, '#ffe3a0')
+    o, k, dark_, iron_ = truck(n, red)
     cream, gold_ = enamel('van_cream', '#fff0d2', '#ffffff'), enamel('van_gold', '#ffc21c', '#fff4b0', wear=0)
     body = [(-1.0, .86), (-1.04, 1.7), (-1.02, 2.45), (-.80, 2.78), (0, 2.88), (.80, 2.78), (1.02, 2.45), (1.04, 1.7), (1.0, .86)]
     loft('box', [[o + V(x, y * q, .86 + (z - .86) * q) for y, z in body] for x, q in ((-2.72, .94), (-2.62, 1), (-.10, 1), (0, .94))], cream, closed=True, sharp=50, **k)
@@ -38,3 +39,6 @@ def van():
 def build():
     van()
     plough('snowplough', parked=False)
+    turning_wheel('van_wheel', .56, .40, '#ffe3a0')
+    turning_wheel('plough_back', .82, .52, '#d9962c')
+    turning_wheel('plough_front', .56, .40, '#d9962c')
