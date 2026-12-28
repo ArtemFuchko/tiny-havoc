@@ -77,7 +77,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | --- | --- |
 | Race | The first at the finish |
 | Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves, every 3 seconds at the fastest, a mine every 5; cars that miss more get their super sooner. The air strike goes to whoever drives in front, not to whoever has most hits |
-| Ghost | Nobody else is there, so it is no win: beat the times. A see-through car drives one of them through the inside of the bends; it is faster at the start and has to be caught. From the first drive that is worth a medal it is the own best one |
+| Ghost | Nobody else is there, so it is no win: beat the times. A see-through car drives one of them through the inside of the bends, over the jumps and through the stunts beside the road; it is faster at the start and has to be caught. From the first drive that is worth a medal it is the own best one |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins. The place counts only cars that are left, and gets red for the last one |
 
 **Rivals come after you.** Two rivals of every race are hunters, nobody knows which. They keep out of fights, take the free road and the inside of the bends and save their weapons for whoever leads. Right behind another car the air pulls along, for everybody: that is how one comes closer again.
@@ -200,7 +200,7 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 | The player shoots | Time slows down little by little, almost stands still and comes back the same way, one second in all (one and a half for a super), the camera leans in and sounds get dull. The clock of the race slows down too, so it changes nothing in the race |
 | A swap | Violet flash and ripples |
 | A fall under a jump | In winter a sheet of water runs off, shards of ice grow from the edges, melt and drip; in the Yard oil runs down the glass |
-| SUPER is ready | A frame in the style of the car bursts in and lives in its own rhythm until the super is used |
+| SUPER is ready | Real models stand around the picture, every car has its own: fire climbs from chrome exhausts (Speedster), rusty armour with spikes slams shut (Tank), neon tubes flicker on and lightning jumps (Nightrider), tyres spin in smoke (Drifter), rails of a ship with gold (Pirate), hearts and bows beat (Cute), striped barriers with warning lamps (Rebel), leaves with bombs and a sight (Military). They come in a wave from the button of the super, a lamp runs around them, and they fly apart when it is used |
 
 None of them changes the race. Slow devices keep the blur for turbo only, the slowest ones lose the blur, the ripples and the faded colours. People who ask their system for less motion see no blur, lines, ripples or flashes.
 

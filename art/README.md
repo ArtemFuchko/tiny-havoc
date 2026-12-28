@@ -34,6 +34,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `worlds/scene.py`, `worlds/land.py`, `worlds/winter.py`, `worlds/yard.py` | The picture of a world for its screen, put together from the props: `python winter.py` in `worlds/`; `--piece` takes only a part of it anew |
 | `icons/tabs.py`, `icons/skills.py`, `icons/supers.py`, `icons/prizes.py`, `icons/medals.py`, `icons/forms.py`, `icons/shoot.py` | Toys for the tabs, the buttons and the signs, the shapes they share, and their photographs with an ink line: `python shoot.py rocket shield` in `icons/` |
 | `cover/key-art.jpg`, `cover/cut.py` | Key art, painted with ChatGPT from pictures of our cars, and the script that cuts the cover and the icon out of it |
+| `props/super<car>.py`, words in `props/superkit.py` | The frames around the screen while a super is ready. The player looks from +x, the origin lies on the edge of the screen, a metre is a tenth of its height. `ui/charge/layouts` says where the parts stand |
 | `ship.mjs` | Adds the light version for far cars and packs the shape |
 
 ## Change a car

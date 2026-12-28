@@ -101,16 +101,29 @@ function pickRoute(car: Racer, dt: number): void {
   }
 }
 
-/** Steers to a point ahead on the rival's own line, using the same physics as the player. */
-export function steerRival(car: Racer, dt: number): DriveInput {
-  pickLine(car, dt);
-  pickRoute(car, dt);
+/** Steers to a point ahead on the car's own line. */
+function aim(car: Racer): DriveInput {
   const at = car.progress + 9 + car.speed * 0.3;
   const p = pointAt(at, car.detour);
   const narrow = car.detour > 0 && onRoute(at, car.detour);
   const line = narrow ? clamp(car.line, -1, 1) : car.line;
   const target = Math.atan2(-(p.z + p.tx * line - car.z), p.x - p.tz * line - car.x);
-  const steer = clamp(-angleDelta(car.heading, target) * 4, -1, 1);
+  return { steer: clamp(-angleDelta(car.heading, target) * 4, -1, 1), throttle: 1 };
+}
+
+/** Alone on the road, along `line`; at a fork it takes one of the two roads as it likes. */
+export function steerAlone(car: Racer, line: number, dt: number): DriveInput {
+  const [low, high] = edgesAt(car.progress + 9 + car.speed * 0.3);
+  car.line += (clamp(line, low + 2.4, high - 2.4) - car.line) * damp(2, dt);
+  pickRoute(car, dt);
+  return aim(car);
+}
+
+/** Uses the same physics as the player. */
+export function steerRival(car: Racer, dt: number): DriveInput {
+  pickLine(car, dt);
+  pickRoute(car, dt);
+  const { steer, throttle } = aim(car);
   // Swapped controls: after about a second the rival gets used to them.
-  return { steer: car.confused > 0 && car.confused < 1 ? -steer : steer, throttle: 1 };
+  return { steer: car.confused > 0 && car.confused < 1 ? -steer : steer, throttle };
 }
