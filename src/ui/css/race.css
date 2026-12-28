@@ -89,29 +89,12 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 /* What the page lays over the picture for a moment. Snow, mud, oil and ice are drawn by core/pane */
 #damage { position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 110px #ff2a1c; transition: opacity .1s; }
 #damage.show { opacity: 1; }
-#charge, #flash { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-#charge, #flash { opacity: 0; }
+#flash { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#flash { opacity: 0; }
 #flash { background: radial-gradient(#f0d4ff70, #7b2cffb8); }
 #flash.show { animation: flash .45s ease-out; }
 @keyframes flash { 0%, 12% { opacity: 1; } 100% { opacity: 0; } }
 
-/* The super is ready: the frame of the car bursts in and then lives in its own rhythm. While the player is charmed the hearts have its place */
-#charge { background: center / 100% 100% no-repeat; transform: scale(1.12); transition: opacity .25s, transform .25s; }
-.racing.super-ready:not(.confused) #charge { opacity: 1; transform: none; animation: burst .55s ease-out, var(--life, throb) var(--rhythm, 1.1s) .55s ease-in-out infinite alternate; }
-#charge[data-car=Speedster] { --life: flicker; --rhythm: .32s; }
-#charge[data-car=Tank] { --life: rattle; --rhythm: .5s; }
-#charge[data-car=Nightrider] { --life: buzz; --rhythm: 1.6s; }
-#charge[data-car=Drifter] { --life: drift; --rhythm: 1.8s; }
-#charge[data-car=Cute] { --life: heartbeat; --rhythm: 1s; }
-#charge[data-car=Rebel] { --life: rattle; --rhythm: .34s; }
-#charge[data-car=Military] { --life: buzz; --rhythm: 1.1s; }
-@keyframes burst { from { opacity: 0; transform: scale(1.25); } 45% { opacity: 1; transform: scale(.965); } to { opacity: 1; transform: none; } }
-@keyframes throb { from { opacity: .72; } to { opacity: 1; } }
-@keyframes flicker { from { opacity: .8; transform: scale(1.025); } to { opacity: 1; transform: none; } }
-@keyframes rattle { from { transform: scale(1.012) translate(-2px, 1px); } to { transform: scale(1.012) translate(2px, -1px); } }
-@keyframes buzz { 0%, 58% { opacity: 1; } 62% { opacity: .45; } 68% { opacity: 1; } 74% { opacity: .6; } 100% { opacity: 1; } }
-@keyframes drift { from { transform: scale(1.03) translateX(-.9%); } to { transform: scale(1.03) translateX(.9%); } }
-@keyframes heartbeat { 0%, 30% { transform: scale(1.035); } 55% { transform: none; } 75% { transform: scale(1.02); } 100% { transform: none; } }
 /* Charmed: hearts around the picture, the arrows look the other way like the wheels do */
 #charm { position: fixed; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .18s, visibility 0s .18s; background: radial-gradient(ellipse 62% 74% at 50% 46%, #ff4f9e00 58%, #ff4f9e70 82%, #ff2f8ee0 118%); }
 .confused #charm { opacity: 1; visibility: visible; transition-delay: 0s; }
@@ -122,5 +105,5 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 @keyframes beatwave { from { transform: scale(.86) rotate(-9deg); } to { transform: scale(1.1) rotate(9deg); } }
 .paused .hud, .paused #lesson, .paused #tags, .paused #warning, .paused #controls, .paused #pause-button { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
-  #flash.show, .racing.super-ready:not(.confused) #charge, .super-ready #super-button .full, #countdown b, #charm i { animation: none; }
+  #flash.show, .super-ready #super-button .full, #countdown b, #charm i { animation: none; }
 }

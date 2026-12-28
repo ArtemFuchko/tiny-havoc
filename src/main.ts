@@ -15,6 +15,7 @@ import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
+import { drawCharge } from './ui/charge';
 import { isBeginner } from './career/gifts';
 import type { Step } from './career/onward';
 import { career } from './career/store';
@@ -126,6 +127,7 @@ startLoop((dt, real) => {
     render(); // the picture stays, also when the window changes its size
     drawLens();
     drawPane(0);
+    drawCharge(0);
     return;
   }
   if (isWorldShown()) return;
@@ -143,6 +145,7 @@ startLoop((dt, real) => {
   drawLens();
   drawPane(dt);
   drawStreaks(dt);
+  drawCharge(dt);
 });
 
 // Read-only snapshot for the Playwright tests.
