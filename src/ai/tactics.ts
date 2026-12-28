@@ -1,4 +1,4 @@
-import { standings, state } from '../core/state';
+import { foremost, standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { headingAt } from '../maps/track';
 import { angleDelta } from '../core/math';
@@ -37,7 +37,7 @@ const SUPER_MOMENT: Record<SuperId, (car: Racer) => boolean> = {
   carousel: (car) => others(car, (gap) => Math.abs(gap) < 22) > 1,
   hearts: (car) => others(car, (gap) => Math.abs(gap) < far(60)) > 1,
   broadside: (car) => others(car, (gap, side) => gap > -3 && gap < far(35) && side < 8) > 0,
-  airstrike: (car) => standings()[0] !== car || others(car, (gap) => gap > -60) > 0,
+  airstrike: (car) => foremost() !== car || others(car, (gap) => gap > -60) > 0,
   ram: (car) => others(car, (gap) => gap > -4 && gap < far(40)) > 0,
 };
 

@@ -9,7 +9,7 @@ def plough(n='i_plough', parked=True):
     """An old tractor with a blade in front (+x). `parked`: it stands in the snow, otherwise it drives through the town."""
     o, k = spot(n), dict(node=n)
     body, dark_, grey = iron('plough_rust', '#a85a26', .45, 11, edge_color='#ffc890'), iron('plough_dark', '#5b5766', .30, 53), iron('plough_blade', '#7d6f70', .62, 23)
-    for x, y, r, h in ((-1.05, 1.05, .82, .52), (.75, .95, .56, .40)):
+    for x, y, r, h in ((-1.05, 1.05, .82, .52), (.75, .95, .56, .40)) if parked else ():  # on the road they are models of their own, they turn
         for s in (-1, 1):
             tread_tyre(o + V(x, s * (y - .1), r), n, r, h, axis=(0, s, 0), n=13, rim='#d9962c')
     box('chassis', (3.0, .95, .36), o + V(-.1, 0, .86), dark_, bevel=.05, **k)

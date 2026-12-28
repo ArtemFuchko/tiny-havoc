@@ -18,6 +18,10 @@ export const state = {
   rivals: USUAL as Skill,
 };
 
+/** Who drives in front of all others on the road, `but` one. In a hunt that is not the first place, there hits count. */
+export const foremost = (but?: Racer): Racer | undefined =>
+  state.racers.filter((r) => r !== but && !r.finished).reduce<Racer | undefined>((first, r) => (first && first.progress >= r.progress ? first : r), undefined);
+
 /** Everybody by place: finished cars first, then by distance. In a hunt hits count, in a knockout whoever has blown up comes last. */
 export function standings(): Racer[] {
   const ahead = state.racers.filter((r) => !r.finished).sort((a, b) => (state.mode === 'hunt' ? b.hits - a.hits : 0) || b.progress - a.progress);

@@ -17,11 +17,12 @@ from wheels import tread_paint
 from windows import *
 
 
-def spot(name, height=0.0):
-    """Origin of a new prop; it is exported as its own node around this point."""
+def spot(name, height=0.0, turns=False):
+    """Origin of a new prop; it is exported as its own node around this point. What `turns` in the game keeps every face, also those below."""
     o = V(14.0 * len(PIVOTS), 0, height)
     pivot(name, o)
-    kit.STATIC.add(name)
+    if not turns:
+        kit.STATIC.add(name)
     return o
 
 

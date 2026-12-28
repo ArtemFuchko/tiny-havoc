@@ -7,11 +7,12 @@ export const world = new THREE.Group();
 scene.add(world);
 let home: THREE.Object3D = world;
 /** Everything `work` adds goes into this group, so it can be taken away again on its own. */
-export function within(group: THREE.Object3D, work: () => void): void {
+export function within<T>(group: THREE.Object3D, work: () => T): T {
   const before = home;
   home = group;
-  work();
+  const made = work();
   home = before;
+  return made;
 }
 let age = 0;
 

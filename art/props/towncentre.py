@@ -1,5 +1,5 @@
 """The tower of tyres in the middle of the summer town, storey by storey, and the yellow truck that drives through its streets."""
-from ironkit import hazard, tread_tyre
+from ironkit import hazard, tread_tyre, turning_wheel
 from thingkit import *
 from yardrows import pale
 
@@ -70,13 +70,10 @@ def top():
     loft('flag', [[o + V(.14 * math.sin(u * 2.4), .10 + u * 1.9, z - (0 if s else 1) * (1.35 - .30 * u) + .10 * math.sin(u * 3)) + V(e, 0, 0) for s in (1, 0) for e in ((-.03, .03) if s else (.03, -.03))] for u, z in ((0, 4.85), (.33, 4.80), (.66, 4.72), (1.0, 4.62))], red, closed=True, sharp=50, **k)
 
 
-def truck(n, yellow, wheel='#d8dce8'):
-    """Wheels, bonnet and cab of a truck that drives along +x; what it carries comes behind the cab."""
+def truck(n, yellow):
+    """Bonnet and cab of a truck that drives along +x; what it carries comes behind the cab, its wheels are models of their own."""
     o, k = spot(n), dict(node=n)
     dark_, iron_ = dark('tow_dark', '#3a3844', edge=.95, edge_color='#b9b6ce', wheel=True), grey()
-    for x in (1.75, -1.35):
-        for s in (-1, 1):
-            tread_tyre(o + V(x, s * .78, .56), n, .56, .40, axis=(0, s, 0), n=13, rim=wheel)
     box('frame', (5.0, 1.3, .30), o + V(.0, 0, .66), dark_, bevel=.05, **k)
     box('hood', (1.35, 1.70, .78), o + V(2.05, 0, 1.14), yellow, bevel=.14, seg=3, taper=(.94, .92), **k)
     box('grill', (.10, 1.10, .46), o + V(2.72, 0, 1.06), dark_, bevel=.03, **k)
@@ -117,3 +114,4 @@ def tow():
 def build():
     for make in (base, storey, drumring, top, tow):
         make()
+    turning_wheel('tow_wheel', .56, .40, '#d8dce8')

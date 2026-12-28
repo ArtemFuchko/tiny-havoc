@@ -76,7 +76,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Mode | Who wins |
 | --- | --- |
 | Race | The first at the finish |
-| Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves |
+| Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves, every 3 seconds at the fastest, a mine every 5; cars that miss more get their super sooner. The air strike goes to whoever drives in front, not to whoever has most hits |
 | Ghost | Nobody else is there, so it is no win: beat the times. A see-through car drives one of them through the inside of the bends; it is faster at the start and has to be caught. From the first drive that is worth a medal it is the own best one |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins. The place counts only cars that are left, and gets red for the last one |
 

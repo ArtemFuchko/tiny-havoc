@@ -2,13 +2,12 @@ import { sound } from '../audio/sounds';
 import { shakeCamera } from '../core/camera';
 import { explode } from '../core/fx';
 import { clamp } from '../core/math';
-import { pace } from '../core/pace';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { above } from '../maps/stunts';
 import { RACE } from '../maps/track';
 import { MAX_CHARGES } from '../weapons/abilities';
-import { FIRST_FUSE, FUSE, HUNT_LOAD, HUNT_LOAD_FAST, HUNT_TIME } from './modes';
+import { FIRST_FUSE, FUSE, HUNT_LOAD, HUNT_TIME } from './modes';
 
 // Decides who has arrived, in every mode by its own rules.
 const LAP_OF_HONOUR = 3; // the player's car stays in the middle of the road, there the camera has room to go around it
@@ -35,9 +34,8 @@ function blowUp(car: Racer): void {
 }
 
 function hunt(dt: number): void {
-  const loads = pace.now > 1.4 ? HUNT_LOAD_FAST : HUNT_LOAD;
   for (const car of state.racers) {
-    car.load += dt / loads[car.spec.action];
+    car.load += dt / HUNT_LOAD[car.spec.action];
     if (car.load < 1) continue;
     car.load = 0;
     car.charges = Math.min(MAX_CHARGES, car.charges + 1);

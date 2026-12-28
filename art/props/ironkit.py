@@ -102,10 +102,15 @@ def tread_tyre(at, node, r=.60, h=.42, turn=0.0, rim=None, axis=(0, 0, 1), n=13,
     gold_, hole = surface('rim' + rim, rim, rough=.45, metal=.45, edge=.9, edge_color='#ffd890', wear=.28, tone=.25, rust=.2, wheel=True, ink=.05), black()
     q = r * .57
     lathe('lip', [(s * .5, q * .98), (s * .98, q * 1.05), (s * 1.02, q * .98), (s * .86, q * .84), (s * .45, q * .80)], gold_, origin=o, axis=axis, seg=24, sharp=40, detail=1.6 * detail, **k)
-    lathe('dish', [(s * .40, q * .86), (s * .36, .0001)], hole, origin=o, axis=axis, seg=20, detail=.5, **k)
+    lathe('dish', [(s * .30, .0001), (s * .34, q * .86), (s * .40, q * .86), (s * .36, .0001)], hole, origin=o, axis=axis, seg=20, detail=.5, **k)
     spoke = [base @ V(x, y, z) for x, y, wide in ((s * .62, .05, .075), (s * .72, q * .90, .055), (s * .30, .05, .085), (s * .40, q * .90, .065)) for z in (-wide, wide)]
     hull('spoke', spoke, gold_, bevel=.012, seg=1, copies=spun(5), detail=1.8 * detail, **k)
     lathe('hub', [(s * .5, q * .30), (s * .84, q * .27), (s * .98, q * .16), (s * 1.0, .0001)], gold_, origin=o, axis=axis, seg=14, sharp=40, detail=1.8 * detail, **k)
+
+
+def turning_wheel(name, r, h, rim):
+    """A wheel of its own that the game turns, see `town/wheels`. It lies with its rim up while it is painted, so its light is the same all around."""
+    tread_tyre(spot(name, 1.0, turns=True), name, r, h, n=13, rim=rim)
 
 
 def plate_rim(o, base, s, q, color, node, detail):
