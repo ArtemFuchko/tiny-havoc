@@ -7,7 +7,7 @@ import { PIN, pins, type Pin } from '../maps/pins';
 import { TRACK_LENGTH, pointAt } from '../maps/track';
 
 // Snowman bowling. Every snowman costs a little speed and fills the super a little: whoever is in a hurry drives past, whoever wants to strike soon goes right through the middle.
-const COSTS = 0.965; // share of the speed that is left
+const COSTS = 0.95; // share of the speed that is left
 const FILLS = 0.05; // of the super meter
 const STRIKE = { fills: 0.1, row: 0.07 }; // one in every row: all ten fall, row after row
 const CAR = 1.15; // half as wide as a car

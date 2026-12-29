@@ -94,11 +94,11 @@ function buildPins(props: Props): void {
       if (hit && !place.flown) for (let k = 0; k < 7; k++) tyreSmoke(place.x + (Math.random() - 0.5) * 2, place.y + Math.random() * 2, place.z + (Math.random() - 0.5) * 2);
       place.flown = hit;
       for (const [part, first] of [[0, 0], [1, bodies.length]] as const) {
-        // The bucket has a flight of its own, higher and to the other side.
+        // The bucket has a flight of its own, higher and to the other side; it never comes back into the camera.
         const t = hit ? pin.since : 0;
         const gone = t > FLIGHT.time * (part ? 1.25 : 1);
-        const along = Math.max(20, pin.fast * (part ? 0.78 : 0.92)) * t;
-        const aside = pin.side * FLIGHT.aside * (part ? -0.7 : 1) * (1 + (i % 3) * 0.4) * t;
+        const along = Math.max(20, pin.fast * (part ? 0.97 : 0.92)) * t;
+        const aside = pin.side * FLIGHT.aside * (part ? -1.7 : 1) * (1 + (i % 3) * 0.4) * t;
         const up = Math.max(-0.4, FLIGHT.up * (part ? 1.5 : 1) * t - (FLIGHT.fall * t * t) / 2);
         const tall = hit ? 1 : Math.max(0.001, swing(Math.min(1, place.stood)));
         const sway = hit ? 0 : Math.sin(time * 2.4 + i * 1.9) * 0.05;

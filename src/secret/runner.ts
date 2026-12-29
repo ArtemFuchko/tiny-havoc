@@ -10,7 +10,7 @@ import { speedOf } from '../vehicles/specs';
 // Somebody golden drives the whole race ahead of the player, by the same rules as a car: as fast as the best rival, the same in every league. Nobody can hit or slow him, and he never waits.
 const LEAPS = 0.7; // share of the top speed he has at once when the race starts
 /** Share of the usual top speed, measured on the place of every car: a strong driver catches him in about every third race. */
-const SPEED: Readonly<Record<string, number>> = { Speedster: 1.05, Tank: 0.988, Nightrider: 0.988, Drifter: 1.02, Pirate: 1, Cute: 1.02, Rebel: 0.977, Military: 1.013 };
+const SPEED: Readonly<Record<string, number>> = { Speedster: 1.05, Tank: 1.003, Nightrider: 0.988, Drifter: 1.02, Pirate: 1, Cute: 1.026, Rebel: 0.977, Military: 1.013 };
 const DRIFTS = 5.5; // metres a bend carries him outwards
 const AWAY = 3; // seconds after the start until he can be caught, before that he only stands next to the car
 const REACH = { along: 3.7, aside: 2.7, up: 2.6 };
