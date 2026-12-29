@@ -35,6 +35,13 @@
 .ability-row b { font-size: 1.16em; font-style: italic; }
 .ability-row i { margin-left: 7px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: max(10px, .72em); font-weight: 800; }
 .ability-row span { display: block; }
+/* A low screen: `fitCard` takes away air first, then the size of the letters. */
+#info:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) :is(.numbers, .ability-row) { gap: 1px 7px; margin-bottom: 2px; padding-top: 3px; padding-bottom: 1px; }
+#info:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) .ability-row img { width: clamp(30px, 9.6vh, 46px); }
+#info:is([data-tight="2"], [data-tight="3"]) .card-title { font-size: clamp(15px, 4.8vh, 24px); }
+#info:is([data-tight="2"], [data-tight="3"]) :is(.numbers, .numbers b, .ability-row b) { font-size: 1em; }
+#info[data-tight="3"] { font-size: 11px; line-height: 1.12; }
+#info[data-tight="3"] .numbers > :first-child { flex: 1 0 100%; }
 
 .shelf { position: absolute; left: calc(var(--safe-x) + var(--side) + 10px); right: calc(var(--safe-x) + var(--right) + 14px); bottom: var(--safe-bottom); display: flex; flex-direction: column; gap: 6px; }
 #options { position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 8px 4px 8px; scrollbar-width: none; touch-action: pan-x; -webkit-mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 22px), #0000); mask: linear-gradient(90deg, #0000, #000 10px calc(100% - 22px), #0000); }

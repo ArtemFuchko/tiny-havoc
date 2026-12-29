@@ -1,4 +1,4 @@
-import type { DeadLoop, Jump, Press, Shortcut, TrackPlan, Wall } from '../plan';
+import type { Bowl, DeadLoop, Jump, Press, Shortcut, TrackPlan, Wall } from '../plan';
 import type { Slide } from '../slide';
 
 // Draws the middle of a road like a turtle: straight on, a bend to the left or right, up or down. Loops, walls and jumps are parts of the way.
@@ -13,7 +13,7 @@ const DEGREE = Math.PI / 180;
 
 /** A way beside the main road: it leaves and comes back this far from the middle, positive on the right. */
 export interface Way extends Omit<Shortcut, 'layout'> { leaves: number; returns: number; draw?: (pen: Pen) => unknown } // without `draw` it takes the straight line
-export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts' | 'slide' | 'presses'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
+export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts' | 'slide' | 'presses' | 'bowls'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
 
 interface Pose { x: number; z: number; tx: number; tz: number }
 /** A way with a shape of its own. It hardly ever ends exactly where it should, so the rest is spread over all of it. */
@@ -43,15 +43,18 @@ export class Pen {
   private readonly walls: Wall[] = [];
   private readonly ways: Shortcut[] = [];
   private readonly presses: Press[] = [];
+  private readonly bowls: Bowl[] = [];
   private slides?: Slide;
   private metres = 0;
+  private mirror = 1;
 
   /** Starts at `x`, `z`, looking along `heading` degrees: 0 is +x, positive turns left. */
   constructor(private x = 0, private z = 0, private heading = 0, private y = 0) {
     this.points.push([x, z, y]);
   }
 
-  private move(length: number, turn: number, rise: number): this {
+  private move(length: number, bends: number, rise: number): this {
+    const turn = bends * this.mirror;
     const count = Math.max(1, Math.round(length / STEP));
     const [low, step, bend] = [this.y, length / count, (turn * DEGREE) / count];
     for (let i = 1; i <= count; i++) {
@@ -86,6 +89,24 @@ export class Pen {
     this.go(60);
     this.jumps.push({ at: this.metres, gap, ...more });
     return this.go(gap + 60);
+  }
+
+  /** Everything `draw` adds bends the other way round. */
+  flip(draw: (pen: this) => unknown): this {
+    this.mirror *= -1;
+    draw(this);
+    this.mirror *= -1;
+    return this;
+  }
+
+  /** Two groups of snowmen to knock over, the first one on this side, the second one on the other: 230 m of straight road. */
+  skittles(side: 'left' | 'right'): this {
+    const first = side === 'right' ? 1 : -1;
+    this.go(26);
+    this.bowls.push({ at: this.metres, side: first });
+    this.go(106);
+    this.bowls.push({ at: this.metres, side: first === 1 ? -1 : 1 });
+    return this.go(98);
   }
 
   /** Two plates of a scrap press hang over the road here. */
@@ -156,8 +177,8 @@ export class Pen {
     const at = (t: number): Point => [...curve({ x: ax, z: az, tx: hx, tz: hz }, { x: sx, z: sz, tx: ex, tz: ez }, 1, t), ay + (sy - ay) * t * t * (3 - 2 * t)];
     const count = Math.max(2, Math.round((Math.hypot(sx - ax, sz - az) * 1.25) / STEP));
     for (let i = 1; i < count; i++) this.points.push(at(i / count));
-    const { points, jumps, loops, walls, ways, presses } = this;
+    const { points, jumps, loops, walls, ways, presses, bowls } = this;
     const length = points.reduce((sum, [x, z], i) => { const [u, w] = points[(i + 1) % points.length] as Point; return sum + Math.hypot(u - x, w - z); }, 0);
-    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest, presses, ...(this.slides ? { slide: this.slides } : {}) };
+    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest, presses, bowls, ...(this.slides ? { slide: this.slides } : {}) };
   }
 }

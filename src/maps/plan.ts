@@ -16,6 +16,7 @@ export interface TrackPlan {
   walls?: readonly Wall[];
   slide?: Slide; // an avalanche comes down between two laps, or a truck tips its load
   presses?: readonly Press[];
+  bowls?: readonly Bowl[]; // snowmen to knock over
   half: number; // how far from the middle a car can get
   pace?: number; // how fast everybody is here, 1 where nothing is said
   crates?: readonly [race: number, hunt: number, knockout: number]; // how many a good driver collects, for the medals
@@ -43,6 +44,9 @@ export interface Jump {
 
 /** Two steel plates over the road that come down in turns, one on each side of the middle. */
 export interface Press { at: number }
+
+/** Ten small snowmen stand like skittles on one half of the road: 1 on the right, -1 on the left. The first one waits at `at`. */
+export interface Bowl { at: number; side: 1 | -1 }
 
 /** Another way between two places of the loop. */
 export interface Shortcut {

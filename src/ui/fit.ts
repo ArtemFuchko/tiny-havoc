@@ -29,3 +29,20 @@ export function fitWords(): void {
     }
   }).observe(document.body, { childList: true, subtree: true });
 }
+
+const TIGHT = 3; // steps from an airy card to the tightest one, in `menu.css`
+/** The card on the right ends above the large button below it, also on a low screen with the bars of a browser. */
+export function fitCard(): void {
+  const [card, button] = [document.querySelector<HTMLElement>('#info'), document.querySelector<HTMLElement>('#start')];
+  if (!card || !button) return;
+  const squeeze = (): void => {
+    const floor = button.offsetParent ? button.offsetTop : window.innerHeight;
+    for (let step = 0; step <= TIGHT; step++) {
+      card.dataset.tight = String(step);
+      if (card.offsetTop + card.offsetHeight + 6 <= floor) return; // 6 is its shadow
+    }
+  };
+  new MutationObserver(squeeze).observe(card, { childList: true });
+  window.addEventListener('resize', squeeze);
+  void document.fonts.ready.then(squeeze);
+}

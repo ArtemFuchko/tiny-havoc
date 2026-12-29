@@ -28,7 +28,11 @@ let chosen: 'step' | 'fence' | 'top' | null = null;
 let word = ''; // what went wrong just now
 let draw: () => void = () => undefined; // the whole menu again
 
-export const nuts = (name: string): string => `<span class="nuts">${nutsOf(name).map(({ done }) => iconImage(done ? 'nut' : 'nut_none')).join('')}</span>`;
+/** A rating like stars: golden from the left, no matter which of the five came first. */
+export const nuts = (name: string): string => {
+  const won = nutsOf(name).filter(({ done }) => done).length;
+  return `<span class="nuts">${nutsOf(name).map((_, i) => iconImage(i < won ? 'nut' : 'nut_none')).join('')}</span>`;
+};
 /** Something can be built or put down right now. */
 export const townCalls = (name: string): boolean => plotOpen(name) && (waiting(name).length > 0 || Math.min(nextStep(name)?.price ?? Infinity, nextFence(name)?.price ?? Infinity, topForSale(name) ? TOP_PRICE : Infinity) <= coins());
 

@@ -87,7 +87,7 @@ const clear = (metres: number, offset: number, route: number): boolean =>
   [-6, -3, 0, 3, 6].every((d) => pointAt(metres + d, route).solid) && (offset > LOOP_ROOM || [-14, 0, 14].every((d) => !squeezeAt(metres + d, route)));
 
 /** Trees all over the country. */
-export function buildWoods(props: Props, names: readonly (readonly [PropName, number])[], count: number, from = 60, to = 300, seed = 3): void {
+export function buildWoods(props: Props, names: readonly (readonly [PropName, number])[], count: number, taken: (x: number, z: number) => boolean = () => false, from = 60, to = 300, seed = 3): void {
   const random = seeded(seed * 104729);
   for (let i = 0; i < 5; i++) random();
   const lists: Lists = new Map();
@@ -98,7 +98,7 @@ export function buildWoods(props: Props, names: readonly (readonly [PropName, nu
     const offset = from + (to - from) * random() ** 1.6;
     const [x, z] = [p.x - p.tz * side * offset, p.z + p.tx * side * offset];
     const ground = landAt(x, z);
-    if (ground.far < from || lakeAt(x, z).deep || hillAt(x, z) > 0.5) continue;
+    if (ground.far < from || lakeAt(x, z).deep || hillAt(x, z) > 0.5 || taken(x, z)) continue;
     const [name, size] = names[Math.floor(random() * names.length)] as readonly [PropName, number];
     hand(lists, name, ground.metres, { x, y: ground.y - 0.3, z, size: size * (0.75 + random() * 0.5), turn: random() * 360 });
     done++;
