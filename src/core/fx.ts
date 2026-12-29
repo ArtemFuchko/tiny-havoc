@@ -3,7 +3,7 @@ import { ParticlePool, type Particle } from './particles';
 import { camera, renderer } from './renderer';
 
 const glow = new ParticlePool(700, true);
-const smoke = new ParticlePool(260, false);
+const smoke = new ParticlePool(420, false);
 const palette = new Map<string, THREE.Color>();
 const color = (hex: string): THREE.Color => {
   const known = palette.get(hex) ?? new THREE.Color(hex);
@@ -33,6 +33,19 @@ export function explode(at: { x: number; y: number; z: number }, hex: string, po
 export function sparkle(at: { x: number; y: number; z: number }, hex = '#ffc63b'): void {
   for (let i = 0; i < 22; i++) {
     glow.emit({ ...base, x: at.x, y: at.y, z: at.z, vx: spread(9), vy: spread(8) + 4, vz: spread(9), gravity: 9, life: 0.5, size: 0.9, color: color(hex) });
+  }
+}
+
+/** A ball of coloured stars high in the air. `size` 1 is 30 m wide. */
+export function firework(at: { x: number; y: number; z: number }, hex: string, size = 1): void {
+  glow.emit({ ...base, ...at, life: 0.2, size: 12 * size, grow: 30 * size, color: color('#fff6d8') });
+  for (let i = 0; i < 44; i++) {
+    // Evenly over a ball, with a second, slower one inside in white.
+    const [up, turn, fast] = [1 - (2 * (i + 0.5)) / 44, i * 2.4, (i % 4 ? 21 : 11) * size];
+    const flat = Math.sqrt(1 - up * up);
+    const star = { ...base, ...at, vx: Math.cos(turn) * flat * fast, vy: up * fast + 3, vz: Math.sin(turn) * flat * fast, gravity: 9, life: 0.85 + (i % 5) * 0.09, color: color(i % 4 ? hex : '#ffffff') };
+    smoke.emit({ ...star, size: 4.4 * size, grow: -2.2 * size }); // full colour also before a bright sky
+    glow.emit({ ...star, size: 1.7 * size, grow: -0.9 * size });
   }
 }
 

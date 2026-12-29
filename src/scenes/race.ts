@@ -28,10 +28,12 @@ import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { clearSecret, startSecret, updateSecret } from '../secret/scene';
 import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
+import { cheer, clearCheers } from './cheers';
 import { countGains } from './gains';
 import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { createRacer, setGrid, stepRace } from './rules';
+import { wearBucket } from './buckets';
 import { dirtyGlass, smokeTyres, springBack, touchDown } from './traces';
 
 const models = new Map<Racer, CarModel>();
@@ -48,6 +50,7 @@ function animate(dt: number): void {
   models.forEach((model, racer) => {
     animateModel(racer, model, dt);
     springBack(racer);
+    wearBucket(racer, model, dt);
     smokeTyres(racer, model, dt);
     if (racer.bump > 0) touchDown(racer);
   });
@@ -62,6 +65,7 @@ export function clearRace(): void {
   models.clear();
   clearGhost();
   clearSecret();
+  clearCheers();
   state.racers = [];
   state.player = null;
   clearFx();
@@ -190,7 +194,9 @@ export function updateRace(dt: number, real: number): void {
   followSun(player);
   engineSound(player, time);
   passLine(player);
-  if (!isLesson()) updateTips(player, real);
+  cheer(player, time);
+  if (isLesson()) state.news = '';
+  else updateTips(player, real);
   updateLessons(player, time);
   updateHud(player);
   updateTags(player);

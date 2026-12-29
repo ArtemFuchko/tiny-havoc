@@ -3,6 +3,11 @@ import type { Pen, Way } from './pen';
 // The ways the tracks of all worlds are made of. Both roads take the same time: a way is for getting away from the crowd, or for the crates that wait on a loop, a spiral or over a pond.
 // Every way comes with the road that goes around it: `pen.way(LOOP, aroundLoop)`.
 type Draw = (pen: Pen) => unknown;
+/** A way and the road around it, the other way round: `pen.way(...onTheLeft(LAKE, besideLake))`. Tracks whose forks all lead to the right soon feel the same. */
+export const onTheLeft = ({ draw, side, leaves, returns, ...way }: Way, around: Draw): [Way, Draw] => [
+  { ...way, leaves: -leaves, returns: -returns, ...(side ? { side: side === 1 ? -1 : 1 } : {}), ...(draw ? { draw: (p) => p.flip(draw) } : {}) },
+  (p) => p.flip(around),
+];
 
 export const LOOP: Way = { kind: 'loop', half: 8, lure: 0.4, side: 1, leaves: 9.5, returns: 9.5 };
 export const aroundLoop: Draw = (p) => p.left(90, 75).right(180, 75).left(90, 75);

@@ -6,7 +6,9 @@ import { pace } from '../core/pace';
 import type { DriveInput, Racer } from '../core/types';
 import { resetAvalanche, updateAvalanche } from '../modes/avalanche';
 import { updatePresses } from '../modes/presses';
+import { updateSkittles } from '../modes/skittles';
 import { judge, startJudging } from '../modes/referee';
+import { setPins } from '../maps/pins';
 import { headingAt, indexAt, pointAt, routeInfo } from '../maps/track';
 import { runAhead } from '../secret/runner';
 import { collide, drive } from '../vehicles/physics';
@@ -36,7 +38,7 @@ export function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Rac
     route: 0, road: p.y, slope: p.slope, air: false, bump: 0, detour: 0, hunter: false,
     lane: (lane * 1.15 + (slot > 3 ? 1.8 : -0.6)) * Math.max(1, routeInfo(0).half / NARROW), line: lane,
     armor: spec.armor, charges: 0, superMeter: 0, load: 0, corner: 0, cooldown: 0,
-    turbo: 0, ram: 0, pulled: 0, stun: 0, jolt: 0, immune: 0, shield: 0, confused: 0, flat: 0,
+    turbo: 0, ram: 0, pulled: 0, stun: 0, jolt: 0, immune: 0, shield: 0, confused: 0, flat: 0, bucket: 0,
   };
 }
 
@@ -52,6 +54,7 @@ export function setGrid(playerCar: CarSpec | null): void {
   state.player = state.racers.find((r) => r.isPlayer) ?? null;
   chooseHunters();
   resetAvalanche();
+  setPins();
   Object.assign(state, { elapsed: 0, finishOrder: [], damageFlash: 0, deeds: { spins: 0, supers: 0, crates: 0, jumps: 0, shortcuts: 0 } });
   startJudging();
 }
@@ -75,5 +78,6 @@ export function stepRace(dt: number, readPlayer: () => DriveInput): void {
   if (state.mode !== 'ghost') updatePickups(dt);
   updateAvalanche(dt);
   updatePresses();
+  updateSkittles(dt);
   judge(dt);
 }

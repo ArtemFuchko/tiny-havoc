@@ -12,6 +12,7 @@ const SETS = {
   xmas: ['xtree', 'gift_red', 'gift_blue', 'gift_green', 'gift_violet', 'cane', 'xlamp', 'xfence'],
   cabins: ['cabin', 'chalet', 'beacon', 'xarch'],
   bigpresent: ['bigbox', 'bigskin'],
+  bowling: ['host', 'host_arm', 'host_hat', 'pin', 'pin_bucket'],
   hallroom: ['hall_room', 'hall_plinth', 'hall_cloth', 'hall_drum'],
   shots: ['shot_spike', 'shot_tyre', 'shot_heart', 'shot_ball', 'shot_rocket', 'shot_mine', 'shot_harpoon', 'shot_rope', 'shot_bomb', 'shot_plasma', 'shot_swap'],
   penguin: ['penguin', 'penguin_wing', 'penguin_print'],
@@ -76,11 +77,13 @@ export const spot = (x: number, y: number, z: number, size: number, turn = 0, le
 
 interface Prop { node: THREE.Object3D; paint: THREE.Material; set: SetName }
 export type Props = ReadonlyMap<string, Prop>;
+/** Props of a set that is here already, without waiting for it. */
+export const arrivedProps = (set: SetName): Props | null => (looks.has(set) ? arrived : null);
 const arrived = new Map<string, Prop>();
 const loading = new Map<SetName, Promise<void>>();
 const looks = new Map<SetName, { paint: THREE.MeshStandardMaterial; small: THREE.Texture; snow?: THREE.MeshStandardMaterial }>();
 /** These have snow of their own, modelled and painted. */
-const WHITE: ReadonlySet<SetName> = new Set(['winter', 'xmas', 'cabins', 'bigpresent', 'penguin', 'wintergarden', 'winterrows', 'shopswinter', 'snowroofs', 'icetank', 'icenight', 'icedrift', 'icerebel']);
+const WHITE: ReadonlySet<SetName> = new Set(['winter', 'xmas', 'cabins', 'bigpresent', 'bowling', 'penguin', 'wintergarden', 'winterrows', 'shopswinter', 'snowroofs', 'icetank', 'icenight', 'icedrift', 'icerebel']);
 let snows = false;
 let floor = 0;
 /** From now on snow lies on everything that `put` places, until it is switched off. `y`: the height of the ground there. */
@@ -103,7 +106,7 @@ async function loadSet(set: SetName): Promise<void> {
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice)|^(yardrows|winterrows|wintergarden|towncentre|towncars|yardwash|yardpress|yardtruck|yardoil|shopsyard|shopswinter|snowroofs|bigpresent|hallroom|penguin|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
+const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice)|^(yardrows|winterrows|wintergarden|towncentre|towncars|yardwash|yardpress|yardtruck|yardoil|shopsyard|shopswinter|snowroofs|bigpresent|bowling|hallroom|penguin|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {

@@ -3,7 +3,7 @@ import type { Layer, Recipe } from './synth';
 // Every effect of the game. Big sounds have three parts: a crack at the beginning, a body and a tail.
 export type SoundName =
   | 'plasma' | 'spikes' | 'tyre' | 'ball' | 'heart' | 'rocket' | 'harpoon' | 'mine' | 'mineset' | 'oil' | 'volley' | 'whirl' | 'charm' | 'ram' | 'raid' | 'whistle'
-  | 'hit' | 'explosion' | 'bang' | 'spin' | 'block' | 'shield' | 'crate' | 'turbo' | 'swap' | 'super' | 'ready' | 'bounce' | 'land' | 'bump' | 'splash' | 'rip' | 'rumble' | 'press' | 'squash' | 'boing' | 'bubbles'
+  | 'hit' | 'explosion' | 'bang' | 'spin' | 'block' | 'shield' | 'crate' | 'turbo' | 'swap' | 'super' | 'ready' | 'bounce' | 'land' | 'bump' | 'splash' | 'rip' | 'rumble' | 'press' | 'squash' | 'boing' | 'bubbles' | 'snowman' | 'firework'
   | 'beep' | 'go' | 'alarm' | 'win' | 'finish' | 'arrive' | 'tap' | 'choose' | 'buy' | 'no' | 'put' | 'lap' | 'squeak' | 'caught';
 
 const noise = (from: number, to: number, time: number, volume: number, more: Partial<Layer> = {}): Layer => ({ wave: 'noise', from, to, time, volume, ...more });
@@ -63,6 +63,8 @@ export const RECIPES: Record<SoundName, Recipe> = {
   squash: { volume: 0.7, layers: [sine(700, 120, 0.22, 0.8, { bend: 2, fm: [1.7, 1.4] }), noise(3600, 600, 0.14, 0.9, { width: 2 }), ...[0.05, 0.1, 0.14].map((at) => noise(4800, 3000, 0.05, 0.35, { at, width: 0.8 })), tone('square', 300, 90, 0.25, 0.3, { at: 0.05, low: 1400, bend: 1.6 })] },
   boing: { volume: 0.55, layers: [sine(160, 620, 0.5, 0.9, { bend: 0.5, wobble: [13, 0.12], fade: 2 }), tone('square', 160, 620, 0.45, 0.14, { bend: 0.5, wobble: [13, 0.12], low: 2400, fade: 2 })] },
   bubbles: { volume: 0.4, layers: [0, 0.07, 0.13, 0.22, 0.29, 0.38, 0.5, 0.58].map((at, i) => sine(520 + ((i * 197) % 460), 980 + ((i * 263) % 700), 0.07, 0.55, { at, bend: 0.6, attack: 0.01 })).concat(noise(3200, 5200, 0.8, 0.35, { attack: 0.15, width: 1.2, fade: 1.6 })) },
+  snowman: { volume: 0.7, layers: [noise(2400, 420, 0.2, 1, { width: 2.2, fade: 2.6 }), sine(260, 80, 0.16, 0.9, { bend: 2 }), noise(5600, 3200, 0.12, 0.35, { at: 0.03, width: 1.2 }), ...[0.16, 0.27].map((at) => sine(1350, 1240, 0.1, 0.3, { at, fm: [2.3, 1], fade: 6 }))] },
+  firework: { volume: 0.6, echo: 0.14, layers: [sine(900, 2300, 0.26, 0.28, { attack: 0.03, fade: 0.8, bend: 0.8 }), ...boom(0.27, 0.6), ...[0.4, 0.46, 0.53, 0.6, 0.68, 0.77].map((at, i) => noise(5200 + (i % 3) * 900, 3800, 0.045, 0.32, { at, width: 0.9 })), ...[C6, E6, G6].flatMap((hz, i) => bell(hz, 0.3 + i * 0.05, 0.5, 0.22))] },
   bounce: { volume: 0.45, layers: [sine(300, 110, 0.14, 1, { bend: 1.6 }), noise(900, 400, 0.05, 0.4), sine(420, 210, 0.1, 0.3, { at: 0.02, fm: [1.5, 0.5] })] },
   land: { volume: 0.7, layers: [sine(150, 38, 0.26, 1.1, { bend: 2.2, drive: 0.3 }), noise(700, 160, 0.16, 0.8, { width: 2 }), ...[0.05, 0.12].map((at) => noise(2300, 1500, 0.05, 0.25, { at, width: 0.7 })), sine(260, 220, 0.18, 0.2, { at: 0.03, fm: [1.9, 0.8] })] },
   bump: { volume: 0.4, layers: [sine(190, 80, 0.1, 1, { bend: 2 }), noise(1700, 600, 0.06, 0.7, { width: 2 })] },

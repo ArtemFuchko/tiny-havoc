@@ -59,6 +59,7 @@ export interface Racer {
   shield: number;
   confused: number; // left and right are swapped
   flat: number; // pressed flat like a pancake
+  bucket: number; // wears the hat of a snowman
 }
 
 export const isBoosting = (car: Racer): boolean => car.turbo > 0 || car.ram > 0 || car.pulled > 0;

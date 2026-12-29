@@ -19,7 +19,9 @@ export function bonusSpots(): Bonus[] {
   const spots: Bonus[] = [];
   for (const { route, from, to } of shapes()) if (route) {
     const at = (share: number): number => from + (to - from) * share;
-    spots.push({ kind: 'charge', metres: at(0.45), offset: 0, route, high: 0 }, { kind: 'shield', metres: at(0.62), offset: 0, route, high: 0 });
+    // Two loops side by side: the pink one is for attackers, the mint one for those who want to be safe.
+    const { look } = plan.shortcuts[route - 1] ?? {};
+    spots.push({ kind: look === 'mint' ? 'shield' : 'charge', metres: at(0.45), offset: 0, route, high: 0 }, { kind: look === 'pink' ? 'charge' : 'shield', metres: at(0.62), offset: 0, route, high: 0 });
   }
   for (const { from, to, side, cut } of plan.walls ?? []) if (cut === undefined) {
     const [middle, offset] = [(from + to) / 2, side * (routeInfo(0).half + WALL_WAY.reach * 0.5)];
