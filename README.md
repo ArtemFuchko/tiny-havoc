@@ -29,7 +29,7 @@ TINY HAVOC is an arcade combat race of toy cars. Eight tiny machines fight over 
 | **Military** | 218 | 3 | Homing rocket | Air strike: three bombs hunt the leader | Nobody is safe in first place |
 | **Drifter** | 224.6 | 2 | Fire tyre that bounces off rails | Tyres in all directions | Gets free charges for clean corners |
 | **Nightrider** | 222.9 | 2 | Fast plasma shot | Trades places with the car one position ahead | Slow, but jumps up the order |
-| **Tank** | 213.3 | 4 | Spiked ball behind, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
+| **Tank** | 213.3 | 4 | Spiked ball thrown ahead, works as a mine | Ram: faster, unstoppable, throws everyone to the left and right of the plough | Almost never stops |
 
 **How they look**
 
@@ -52,10 +52,10 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 | Track | Metres | Sky | What it has |
 | --- | --- | --- | --- |
-| First Snow | 4700 | Night | Every kind of way once: a loop, a spiral, a lake, a bridge |
+| First Snow | 4700 | Night | **Snowman bowling** under the eyes of a giant snowman, and every kind of way once: a loop, a spiral, a lake, a bridge |
 | Frozen River | 4340 | Green northern lights | A river beside the road, **a tunnel under the ice**, a bridge |
-| Gift Run | 4380 | Amber evening, slow snow | Five holes to jump over, the last one **inside a giant present** |
-| Double Loop | 4650 | Violet, a huge moon | **Two loops side by side**, a bridge, a lake, a pond |
+| Gift Run | 4380 | Amber evening, slow snow | Five holes to jump over, the last one **inside a giant present** with something else in it every time: confetti, balloons, stars or rubber balls |
+| Double Loop | 4680 | Violet, a huge moon | **Two loops side by side** (two charges wait in the pink one, two shields in the mint one), a bridge, a lake, two ponds |
 | Blizzard Cup | 2 x 3070 | A blizzard, then the morning | A loop, a bridge, a spiral; at the end of the first lap **an avalanche** comes down and leaves a ramp |
 
 **Yard** opens with 15 medals: the yards of car repair shops in summer, patched asphalt, boards and plates, walls of tin, heaps of old tyres with lugs. As wide and as fast as Winter, and again every track has a sky and a stunt of its own.
@@ -69,6 +69,8 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Wrench Cup | 2 x 3240 | Morning, then evening | At the end of the first lap **a giant truck tips its load** and leaves a ramp; a leap, a loop, a press, a lake |
 
 - **Walls**: beside some bends the road goes up into a bank of ice, 45 degrees at its top. The higher a car drives, the faster it gets, so the longer way around the outside costs no time, and a charge and a shield always wait up there. Slow cars slide down.
+- **Snowman bowling**: ten snowmen stand like skittles on one half of the road, ten more on the other half a second later. Every one costs a little speed and fills the super a little; one from every row is a strike, all ten fly and the super gets a lot more. Whoever is in a hurry drives past. They pop up again right behind the car, so everybody can have a strike.
+- **Fireworks** go up beside the road after every trick: a loop, a spiral, a leap over a torn bridge, the giant present, a strike.
 - **Dead loops**: cars go through a ring upside down and keep their speed.
 
 **Modes.** Every track can be driven in four ways:

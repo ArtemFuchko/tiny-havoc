@@ -285,6 +285,19 @@ test('a computer needs no mouse', async ({ page }) => {
   expect((await snap(page)).running).toBe(true);
 });
 
+test('the card of a car ends above PLAY on a low screen', async ({ page }) => {
+  await page.setViewportSize({ width: 776, height: 328 }); // a phone with the bars of a browser
+  for (const [car, lang] of [['speedster', 'uk'], ['cute', 'uk'], ['tank', 'de']] as const) {
+    await page.goto(`/?track=first&car=${car}&lang=${lang}`);
+    await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+    const low = await page.evaluate(() => {
+      const [card, button] = ['#info', '#start'].map((id) => document.querySelector<HTMLElement>(id));
+      return card && button ? card.offsetTop + card.offsetHeight - button.offsetTop : 999;
+    });
+    expect(low, `${car} in ${lang}`).toBeLessThanOrEqual(0);
+  }
+});
+
 test('style and the hall of triumph', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {

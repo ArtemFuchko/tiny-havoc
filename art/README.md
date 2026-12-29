@@ -28,6 +28,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/thingkit.py`, `props/things<car>.py` | Things that only one car can put around its garage, and the paint and words they share (rope, crates, boulders, bolt heads) |
 | `props/thingsshop.py` | The workshop shelf that fits every garage: bench, cone, carpet, bulbs |
 | `props/weekthings.py` | Prizes for the events of the week |
+| `props/bowling.py` | The snowman bowling of First Snow: the giant host with his arm and his hat apart, a small one that flies, its bucket |
 | `props/yardbig.py`, `props/yardjunk.py` | The yard of the repair shop: workshop, look-out, pipe, truck, tyres, boxes |
 | `props/yardwash.py`, `props/yardpress.py`, `props/yardtruck.py`, `props/yardoil.py` | The stunts of the Yard: the car wash with its brushes, the scrap press and cars pressed into cubes, the giant truck (body, bed and load apart, the bed turns), pumps, tanks and the torn ends of a bridge |
 | `ground/tile.py`, `ground/shoot.py`, `ground/frozen.py`, `ground/asphalt.py`, `ground/yard.py`, `ground/garden.py`, `ground/snowyard.py` | Roads, walls and ground: a piece is modelled like a toy, photographed from above and repeats without a seam. `python shoot.py w_ice` in `ground/`, `--draft` for a small one in `/tmp/surfaces` |
