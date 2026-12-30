@@ -9,8 +9,8 @@ const MANY = 20; // so many notes do not wait for the next pulse
 
 /** A number for one play. It lives in the memory only and is gone with the page. */
 const chance = (): string => Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join('');
-const device = (): string => (!matchMedia('(pointer: coarse)').matches ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet');
-const inTelegram = (): boolean => 'TelegramWebviewProxy' in window || location.hash.includes('tgWebApp');
+const device = !counting || !matchMedia('(pointer: coarse)').matches ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
+const telegram = counting && ('TelegramWebviewProxy' in window || location.hash.includes('tgWebApp'));
 
 let play = { id: '', days: { met: '', day: -1, first: false } };
 let notes: [keyof Events, Events[keyof Events]][] = [];
@@ -31,7 +31,7 @@ export function note<K extends keyof Events>(what: K, about: Events[K]): void {
 export function send(): void {
   if (!counting || !notes.length) return;
   if (!play.id) newPlay();
-  const body = JSON.stringify({ play: play.id, ...play.days, lang: document.documentElement.lang, device: device(), telegram: inTelegram(), notes });
+  const body = JSON.stringify({ play: play.id, ...play.days, lang: document.documentElement.lang, device, telegram, notes });
   notes = [];
   try {
     if (navigator.sendBeacon(`${SERVER}/in`, body)) return;
