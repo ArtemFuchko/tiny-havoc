@@ -225,7 +225,7 @@ test('old pieces of fence come back as stars, a fence has levels, a path is draw
   const tank = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town') ?? '{}') as { plots: Record<string, { land: number; fence: number; things: { id: string; x: number; z: number }[] }> }).plots.Tank);
   expect(tank?.things.find(({ id }) => id === 'sapling')?.z).toBeGreaterThan(-0.7); // nothing stays inside a garage
   expect([tank?.land, tank?.fence]).toEqual([1, 1]);
-  expect(tank?.things.map(({ id }) => id)).toEqual(['tree']);
+  expect(tank?.things.map(({ id }) => id)).toEqual(['tree', 'sapling']);
   await expect(page.locator('.town-thing.top')).toContainText('0/50');
   // A brush is bought once, then the ground is drawn with it and one stroke can be taken back.
   await page.locator('[data-shelf=draw]').click();
