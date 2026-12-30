@@ -1,6 +1,7 @@
 import { VIDEO_COINS, coins, rewardVideo, videoWait, type VideoPrize } from '../garage/profile';
 import { t } from '../i18n';
 import { platform } from '../platform';
+import { note } from '../platform/stats';
 
 // Buttons of the card on the right: paying with stars or with a video.
 type Size = 'mid' | 'short';
@@ -23,8 +24,10 @@ export function watchButton(reward: string, size: Size, prize: VideoPrize, refre
   const button = payButton(`<i class="play"></i>${wait ? t('{n} MIN', { n: Math.ceil(wait / 60) }) : reward}`, size, !wait, () => {
     busy = true;
     refresh();
+    note('video', { step: 'asked', prize: prize === 'coins' ? prize : prize.sticker });
     void platform.rewardedAd().then((watched) => {
       busy = false;
+      note('video', { step: watched ? 'watched' : 'broken off', prize: prize === 'coins' ? prize : prize.sticker });
       if (watched) rewardVideo(prize);
       (watched ? onWatched : refresh)();
     });

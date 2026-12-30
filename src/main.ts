@@ -31,6 +31,7 @@ import { bindLeague } from './scenes/league';
 import { bindNewDay, greet } from './scenes/newDay';
 import { bindPause, isPaused } from './scenes/pause';
 import { watchNotch } from './platform/notch';
+import './platform/statsWatch';
 import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';

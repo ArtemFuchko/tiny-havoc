@@ -1,3 +1,4 @@
+import { note } from '../platform/stats';
 import type { StickerId } from './stickers';
 
 /** How the player dressed one car. No paint means the factory colour, `null` means no sticker. */
@@ -79,6 +80,7 @@ export function buySticker(id: StickerId, price: number): boolean {
   profile.coins -= price;
   profile.owned.push(id);
   save();
+  note('buy', { what: 'sticker', id, price });
   return true;
 }
 

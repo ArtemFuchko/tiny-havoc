@@ -1,4 +1,5 @@
 import { coins, payCoins } from '../garage/profile';
+import { note } from '../platform/stats';
 import { book, save } from './book';
 import type { Brush } from './brushes';
 import { blank, pack, packLinks, unpack, unpackLinks, type Link } from './soil';
@@ -31,5 +32,6 @@ export function buyBrush(brush: Brush): boolean {
   payCoins(-brush.price);
   book().brushes = [...(book().brushes ?? []), brush.id];
   save();
+  note('buy', { what: 'brush', id: brush.id, price: brush.price });
   return true;
 }
