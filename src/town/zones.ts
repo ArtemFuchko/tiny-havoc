@@ -12,7 +12,7 @@ export interface Rule {
 }
 const POST: Rule = { post: true };
 const RULES: Partial<Record<ThingId, Rule>> = {
-  c_arch: { drive: true }, s_arch: { drive: true }, partylights: { drive: true, wall: true }, y_rosearch: { drive: true }, y_bulbs: { drive: true, wall: true }, y_bridge: { water: true }, p_pier: { water: true }, y_gearlamp: POST, w_candle: POST, w_lights: { drive: true, wall: true }, w_arch: { drive: true }, w_bridge: { water: true }, j_lights: { drive: true, wall: true }, j_arch: { drive: true }, j_bridge: { water: true }, a_raft: { water: true }, j_torch: POST, canelamp: POST,
+  c_arch: { drive: true }, s_arch: { drive: true }, partylights: { drive: true, wall: true }, y_rosearch: { drive: true }, y_bulbs: { drive: true, wall: true }, y_bridge: { water: true }, p_pier: { water: true }, y_gearlamp: POST, w_candle: POST, w_lights: { drive: true, wall: true }, w_arch: { drive: true }, w_bridge: { water: true }, j_lights: { drive: true, wall: true }, j_arch: { drive: true }, j_bridge: { water: true }, a_raft: { water: true }, j_torch: POST,
   streetlamp: POST, n_lamp: POST, xlamp: POST, t_flag: POST, mailbox: POST, d_traffic: POST, cane: POST, c_lollies: POST, n_bolt: POST,
 };
 export const ruleOf = (id: ThingId): Rule => RULES[id] ?? {};

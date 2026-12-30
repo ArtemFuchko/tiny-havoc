@@ -36,7 +36,7 @@ const THEMES: Record<TownId, Theme> = {
   },
   jungle: {
     air: { haze: '#c4ecd8', near: 230, far: 600, sky: '#f0fbea', ground: '#7fae5a', ambient: 1.7, sun: '#ffe9b8', power: 3 },
-    land: () => ground('j_leafy', { roughness: 0.95, relief: 0.8, color: '#cfe0b8' }), plot: () => ground('j_leafy', { roughness: 0.95, relief: 0.8, color: '#f6ffc4' }), landTile: 20,
+    land: () => ground('j_leafy', { roughness: 0.95, relief: 0.8, color: '#cfe0b8' }), plot: () => ground('j_leafy', { roughness: 0.95, relief: 0.8, color: '#f6ffc4' }), landTile: 11,
     water: () => ground('j_pond', { roughness: 0.14, relief: 0.5, shine: 0.9 }), bank: () => ground('j_rim', { roughness: 0.9, relief: 0.9 }),
     asphalt: () => ground('j_road', { roughness: 0.6, relief: 1 }), kerb: () => ground('j_rim', { roughness: 0.9, relief: 0.9 }),
     square: () => ground('j_mosaic', { roughness: 0.5, relief: 0.8 }), squareTile: 5, shade: ['#0c1a10', 0.62],

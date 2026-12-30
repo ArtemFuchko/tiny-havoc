@@ -11,7 +11,7 @@ const ASSETS = new URL('../src/assets/', import.meta.url).pathname;
 const PROPS = new Set(readdirSync(new URL('./props/', import.meta.url)).map((f) => f.replace('.py', '')));
 const FAR_SHARE = 0.2; // triangles left in the far version
 const THIN = {
-  jungletree: 0.12, palm: 0.13, bananas: 0.16, hibiscusbush: 0.19, bamboos: 0.045, giantfern: 0.14, canelamp: 0.18, fencepost: 0.28, idol: 0.16, treehouse: 0.1, flower_arch: 0.12, nutgate: 0.13, shroom_stem: 0.12, nut: 0.16, elephant_body: 0.16, monkey: 0.16, toll_tree: 0.13,
+  bloom_pot: 0.5, bloom_head: 0.45, bloom_stem: 0.45, ladybird: 0.4, jungletree: 0.12, palm: 0.13, bananas: 0.16, hibiscusbush: 0.19, bamboos: 0.045, giantfern: 0.14, canelamp: 0.18, fencepost: 0.28, idol: 0.16, treehouse: 0.1, flower_arch: 0.12, nutgate: 0.13, shroom_stem: 0.12, nut: 0.16, elephant_body: 0.16, monkey: 0.16, toll_tree: 0.13,
   tree: 0.17, fir: 0.14, xtree: 0.13, hedge: 0.14, sapling: 0.14, k_bloom: 0.3, n_hedge: 0.34, cottage: 0.15, villa: 0.13, bakery: 0.14, kiosk: 0.13, chalet: 0.13, tyreheap: 0.22, yardblock: 0.4, rimtyre: 0.45, rimtyre_red: 0.45, rimtyre_white: 0.45, lookout: 0.4, yarch: 0.4, bigpipe: 0.26, workshop: 0.21, toolboxes: 0.24, oldtruck: 0.25 }; // three hundred trees stand around the town; tyres need their lugs, phones never see more of them
 const NEAR = { tyreheap: 0.7, d_tower: 0.5, d_pad: 0.5, d_rack: 0.7, drifter_walls: 0.6, h_drifter: 0.6, g_drifter: 0.6 }; // rows of tyres with lugs, also from close by
 const FAR_ERROR = 0.02;

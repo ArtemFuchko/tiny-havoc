@@ -14,7 +14,7 @@ const LEAPS = 0.7; // share of the top speed he has at once when the race starts
 const SPEED: Readonly<Record<WorldId, Readonly<Record<string, number>>>> = {
   winter: { Speedster: 1.05, Tank: 1.003, Nightrider: 0.988, Drifter: 1.02, Pirate: 1, Cute: 1.026, Rebel: 0.977, Military: 1.013 },
   yard: { Speedster: 1.03, Tank: 1.018, Nightrider: 0.99, Drifter: 0.983, Pirate: 0.965, Cute: 1, Rebel: 0.998, Military: 1.004 },
-  jungle: { Speedster: 1, Tank: 1, Nightrider: 1, Drifter: 1, Pirate: 1, Cute: 1, Rebel: 1, Military: 1 },
+  jungle: { Speedster: 1.006, Tank: 1.011, Nightrider: 0.988, Drifter: 0.986, Pirate: 0.996, Cute: 0.991, Rebel: 0.996, Military: 0.999 },
 };
 const DRIFTS = 5.5; // metres a bend carries him outwards
 const AWAY = 3; // seconds after the start until he can be caught, before that he only stands next to the car

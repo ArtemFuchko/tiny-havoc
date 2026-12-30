@@ -30,8 +30,8 @@ def steps():
 def chips():
     piece('#7a4422', '#d8985c', '#5a3018')
     looks = [candy(f'chip{i}', c, rough=.85, tone=.25, edge_color=e) for i, (c, e) in enumerate((('#b8703a', '#f0b880'), ('#8a4c22', '#d8985c'), ('#d08c4c', '#ffd8a8')))]
-    for i in range(34):
-        x, y = ((i * .618) % 1 - .5) * 2.7, ((i * .381 + .2) % 1 - .5) * 2.7
+    for i in range(46):
+        x, y = ((i * .7549) % 1 - .5) * 2.7, ((i * .5698 + .2) % 1 - .5) * 2.7
         box('chip', (.52, .20, .09), (x, y, .02 + .015 * (i % 5)), looks[i % 3], rot=(8 * math.sin(i), 6 * math.cos(i * 2), i * 77), bevel=.03)
     rosette(V(1.15, 1.15, 0), .62, 'body', 7, seed=3)
 

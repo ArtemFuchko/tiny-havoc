@@ -22,7 +22,7 @@ const CHEERS = 4.5; // seconds in front of the podium
 const ROUTES: Readonly<Record<WorldId, { square: { x: number; z: number }; way: readonly (readonly [number, number])[] }>> = {
   winter: { square: { x: -1, z: 1 }, way: [[31, -31], [31, -14], [31, -1], [28.5, 1.8], [15, 1.8], [6, 5]] },
   yard: { square: { x: -2, z: 1 }, way: [[31, -30], [29.4, -14], [28.2, -1], [25.6, 1.7], [12.5, 1.2], [4, 4.6]] },
-  jungle: { square: { x: -1, z: 0 }, way: [[33.6, 33], [32, 16], [30.4, 4], [27.6, 1.8], [14, 1.4], [6, 5]] },
+  jungle: { square: { x: -1, z: 0 }, way: [[33.6, 33], [32, 16], [30.4, 4], [27.6, 1.8], [14, 0.8], [7.4, 0.4], [4, 3]] },
 };
 let where: WorldId = 'winter';
 let long: number[] = []; // metres of every piece of the way
