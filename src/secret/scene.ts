@@ -8,7 +8,7 @@ import type { Racer } from '../core/types';
 import { worldOf } from '../career/worlds';
 import { goldenSticker } from '../garage/packs/golden';
 import { giveSticker } from '../garage/profile';
-import { t } from '../i18n';
+import { t, type Text } from '../i18n';
 import { empty } from '../maps/world';
 import { above, lift } from '../maps/stunts';
 import { plan } from '../maps/track';
@@ -22,10 +22,12 @@ import { forgetPrints, layPrints, updatePrints } from './prints';
 import { RIDER, seatOf } from './seats';
 import { lineUp, touches } from './runner';
 
-// What a race shows of the golden penguin: prints at the start, himself next to the car and then ahead of it, and on the roof once he is caught.
+// What a race shows of the golden animal of its world: prints at the start, himself next to the car and then ahead of it, and on the roof once he is caught.
 const SIZE = 0.72; // on the road
 const LEAP = 0.75; // seconds from the road to the roof
 const BYE = 1.5; // seconds he waves at the finish
+
+const NEWS: Readonly<Record<Animal, Text>> = { penguin: 'You have caught the golden penguin!', raccoon: 'You have caught the golden raccoon!', sloth: 'You have caught the golden sloth!' };
 
 let animal: Animal = 'penguin';
 let figure: Figure | null = null;
@@ -131,7 +133,7 @@ function catchHim(player: Racer, model: CarModel, shown: Figure): void {
   noteCaught(caught, world);
   giveSticker(goldenSticker(caught, animal));
   state.runner = null;
-  state.news = isLesson() ? '' : t(animal === 'raccoon' ? 'You have caught the golden raccoon!' : 'You have caught the golden penguin!');
+  state.news = isLesson() ? '' : t(NEWS[animal]);
   sound('caught');
   const at = above(player, 1.6);
   for (let i = 0; i < 4; i++) sparkle(at, i % 2 ? '#ffffff' : '#ffc63b');

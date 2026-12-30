@@ -12,6 +12,7 @@ export const PAINTS = ['#dc1c17', '#ff7a10', '#ffc107', '#7cc51e', '#13884a', '#
 /** Polished metal instead of paint, for whoever has caught all golden animals of a world. */
 export const GOLD_PAINT = '#ffc21f';
 export const CHROME_PAINT = '#e4ebf7';
+export const EMERALD_PAINT = '#12b860';
 
 const KEY = 'tiny-havoc';
 const PRIZES = [120, 90, 70, 55, 45, 35, 30, 25] as const;

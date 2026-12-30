@@ -25,9 +25,22 @@ function runningOn(radius: number, pose: Pose, t: number, turn: number): Shape {
   return shape({ y: radius * 2 + Math.abs(wave(t, 15, 0.1)), lean: 0.42 + wave(t, 3.1, 0.06), roll: turn * 0.35 + wave(t, 4.3, 0.07), left: 0.75 - turn * 0.5 + wave(t, 5, 0.15), right: 0.75 + turn * 0.5 + wave(t, 5.4, 0.15), nod: 0.3, look: -turn * 0.5, stride: wave(t, 15, 1), step: wave(t, 15, 0.7), flag: -0.3, flutter: 0.34 });
 }
 
-/** `t` seconds in this pose; `push` and `turn` are -1..1, how the car under him speeds up and steers. `tyre`: the radius of what he races on, if not his belly. */
-export function shapeOf(pose: Pose, t: number, push: number, turn: number, tyre?: number): Shape {
-  if (tyre && (pose === 'flop' || pose === 'slide')) return runningOn(tyre, pose, t, turn);
+/** Lies on a leaf that glides over the road, arms ahead; from time to time he looks up and laughs, otherwise he nearly sleeps. */
+function lyingOn(high: number, pose: Pose, t: number, turn: number): Shape {
+  const up = pose === 'flop' ? Math.max(0, Math.sin(Math.min(1, t * 1.9) * Math.PI)) : 0;
+  const falls = pose === 'flop' ? Math.min(1, t * 2.2) : 1;
+  return shape({
+    x: -1.15 * falls, y: (high + BELLY) * falls + up * 1.2 + Math.abs(wave(t, 5, 0.05)), lean: (LIES - 0.22) * falls, roll: turn * 0.3 + wave(t, 2.3, 0.07),
+    left: 0.5, right: 0.5, back: 2.2 * falls, nod: 0.95 * falls + wave(t, 1.6, 0.06), look: -turn * 0.4 + wave(t, 0.8, 0.2), paddle: 1.35 * falls, flag: 0.1, flutter: 0.3, joy: up > 0 || t % 5 < 1.6 ? 1 : 0,
+  });
+}
+
+/** `t` seconds in this pose; `push` and `turn` are -1..1, how the car under him speeds up and steers. `on`: what he races on, if not his belly: the radius of a tyre or the height of a leaf. */
+export function shapeOf(pose: Pose, t: number, push: number, turn: number, on: { tyre?: number; leaf?: number } = {}): Shape {
+  if (pose === 'flop' || pose === 'slide') {
+    if (on.tyre) return runningOn(on.tyre, pose, t, turn);
+    if (on.leaf) return lyingOn(on.leaf, pose, t, turn);
+  }
   const hop = Math.abs(Math.sin(t * 7));
   const cheer = Math.max(0, wave(t, 0.9, 1)) ** 6; // from time to time
   switch (pose) {

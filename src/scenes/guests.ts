@@ -6,7 +6,6 @@ import { above } from '../maps/stunts';
 import { empty, within } from '../maps/world';
 import { sitsOn } from '../secret/rider';
 import { seatOf } from '../secret/seats';
-import { townNow } from '../town/which';
 import type { CarModel } from '../vehicles/model';
 
 // What the jungle does to a car for a while: a small monkey dances on the roof of whoever has been robbed, and whoever has run into a coconut rolls along between its halves, only the wheels look out.
@@ -44,7 +43,7 @@ function away(car: Racer, kind: 'monkey' | 'nut', { group, parts }: Guest): void
 
 function dance(car: Racer, { group, since }: Guest): void {
   const [x, y, z] = seatOf(car.spec.name);
-  const top = y - 0.1 + (car.isPlayer && sitsOn(car.spec.name, townNow()) ? HEAD : 0);
+  const top = y - 0.1 + (car.isPlayer && sitsOn(car.spec.name, 'jungle') ? HEAD : 0);
   const comes = Math.max(0, 1 - since / JUMPS);
   const gone = Math.max(0, 1 - car.monkey / LEAVES);
   const hop = Math.abs(Math.sin(since * 8.5));

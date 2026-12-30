@@ -19,7 +19,7 @@ import { costs, heldFits, heldIndex, heldThing, isNew, leaveHand, putDown, takeA
 
 // The tab where the player builds the garage of the chosen car and puts things around it: its card and its shelf. What fingers do is in `townFingers`.
 const SHELVES: readonly { id: Shelf | 'draw'; name: Text | null; color: string; town?: TownId }[] = [
-  { id: 'own', name: null, color: '#ffd23a' }, { id: 'draw', name: 'DRAW', color: '#ff7ab8' }, { id: 'garden', name: 'GARDEN', color: '#6fd13a' }, { id: 'garage', name: 'WORKSHOP', color: '#ff9a3a' }, { id: 'winter', name: 'WINTER', color: '#6fb8ff', town: 'winter' }, { id: 'yard', name: 'YARD', color: '#e0632a', town: 'yard' },
+  { id: 'own', name: null, color: '#ffd23a' }, { id: 'draw', name: 'DRAW', color: '#ff7ab8' }, { id: 'garden', name: 'GARDEN', color: '#6fd13a' }, { id: 'garage', name: 'WORKSHOP', color: '#ff9a3a' }, { id: 'winter', name: 'WINTER', color: '#6fb8ff', town: 'winter' }, { id: 'yard', name: 'YARD', color: '#e0632a', town: 'yard' }, { id: 'jungle', name: 'JUNGLE', color: '#2fa84a', town: 'jungle' },
 ];
 let car = '';
 let town = townNow(); // where the card was drawn last

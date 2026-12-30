@@ -102,7 +102,7 @@ export async function buildJungle(): Promise<void> {
   if (later) onTick((dt) => void later(dt));
   const rows = rowsOf(hour);
   // Only the files this track needs.
-  const needs: PropName[] = ['flower_arch', ...WOODS.map(([name]) => name), ...rows.flatMap(({ things }) => things.map(([name]) => name))];
+  const needs: PropName[] = ['flower_arch', 'sloth', ...WOODS.map(([name]) => name), ...rows.flatMap(({ things }) => things.map(([name]) => name))];
   if (plan.hops?.length || plan.coconuts?.length) needs.push('nut');
   if (plan.tolls?.length) needs.push('monkey');
   if (plan.sneezes?.length || plan.tails?.length) needs.push('snake_tail');

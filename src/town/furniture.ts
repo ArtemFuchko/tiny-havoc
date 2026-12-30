@@ -14,10 +14,16 @@ interface OnMeadow { name: PropName; dx: number; dz: number; reach: number; plac
 interface Furniture { town: Things; meadows: ReadonlyMap<string, readonly OnMeadow[]> }
 
 /** What a town is planted and built with. */
-interface Style { houses: readonly PropName[]; deep: number; /* metres that they stand in the snow */ lamp: PropName; tree: PropName; young: PropName; bush: PropName; sizes: { tree: number; young: number; bush: number; lamp: number }; tower: readonly (readonly [x: number, z: number, turn: number, size: number])[] }
+interface Style {
+  houses: readonly PropName[]; deep: number; // metres that they stand in the snow
+  lamp: PropName; tree: PropName; young: PropName; bush: PropName; sizes: { tree: number; young: number; bush: number; lamp: number };
+  seats: readonly [PropName, PropName]; // in turns around the square
+  mark: PropName; marks: readonly (readonly [x: number, z: number, turn: number, size: number])[]; // stands on hills
+}
 const STYLES: Record<TownId, Style> = {
-  yard: { houses: ['cottage', 'villa', 'bakery', 'cottage', 'kiosk', 'villa'], deep: 0, lamp: 'streetlamp', tree: 'tree', young: 'sapling', bush: 'hedge', sizes: { tree: 1, young: 1, bush: 1, lamp: 0.95 }, tower: [[-142, -112, 30, 2.1], [112, -12, 10, 1.15]] },
-  winter: { houses: ['cabin', 'chalet', 'cabin', 'chalet'], deep: 0.22, lamp: 'xlamp', tree: 'fir', young: 'sapling', bush: 'hedge', sizes: { tree: 1.15, young: 1.1, bush: 1, lamp: 1 }, tower: [[-52, -118, 30, 1.7]] },
+  yard: { houses: ['cottage', 'villa', 'bakery', 'cottage', 'kiosk', 'villa'], deep: 0, lamp: 'streetlamp', tree: 'tree', young: 'sapling', bush: 'hedge', sizes: { tree: 1, young: 1, bush: 1, lamp: 0.95 }, seats: ['planter', 'parkbench'], mark: 'watertower', marks: [[-142, -112, 30, 2.1], [112, -12, 10, 1.15]] },
+  winter: { houses: ['cabin', 'chalet', 'cabin', 'chalet'], deep: 0.22, lamp: 'xlamp', tree: 'fir', young: 'sapling', bush: 'hedge', sizes: { tree: 1.15, young: 1.1, bush: 1, lamp: 1 }, seats: ['parkbench', 'parkbench'], mark: 'watertower', marks: [[-52, -118, 30, 1.7]] },
+  jungle: { houses: ['hut', 'stilthouse', 'hut', 'treehouse', 'stilthouse'], deep: 0.05, lamp: 'canelamp', tree: 'jungletree', young: 'bananas', bush: 'hibiscusbush', sizes: { tree: 0.9, young: 0.9, bush: 0.85, lamp: 1.35 }, seats: ['idol', 'parkbench'], mark: 'idol', marks: [[-152, -138, 40, 7], [118, -118, 20, 5.5], [-120, 126, -30, 5]] },
 };
 const HOUSE = { x: 24, z: 22, reach: 5.5 } as const; // on the meadow of every plot
 const STEM = 1.6; // metres that a tree keeps from a fence
@@ -35,10 +41,10 @@ function furnishSquare({ square }: TownPlan, island: number, style: Style, stand
       make(square.x + Math.cos(a) * round, square.z + Math.sin(a) * round, 180 - (a * 180) / Math.PI, i);
     }
   };
-  const summer = townNow() === 'yard';
-  around(8, 0.5, island - 3, (x, z, turn, i) => (summer || i > 1) && stand(i % 2 || !summer ? 'parkbench' : 'planter', x, z, turn));
-  around(4, 0.5, island - 0.9, (x, z, turn) => stand(style.lamp, x, z, turn, summer ? 1 : 0.9));
-  if (!summer) {
+  const winter = townNow() === 'winter';
+  around(8, 0.5, island - 3, (x, z, turn, i) => (!winter || i > 1) && stand(style.seats[i % 2] as PropName, x, z, turn));
+  around(4, 0.5, island - 0.9, (x, z, turn) => stand(style.lamp, x, z, turn, style.sizes.lamp * (winter ? 0.9 : 1.05)));
+  if (winter) {
     // A rink with a snowman and a sledge beside it.
     stand('snowman', square.x + 0.2, square.z + 7.2, -45, 0.8);
     stand('sled', square.x + 10.4, square.z - 1.4, 60, 0.8);
@@ -71,7 +77,7 @@ function furnish(): Furniture {
     homes.push({ x, z });
     stand(style.houses[homes.length % style.houses.length] as PropName, x, z, (Math.atan2(z - from.z, -(x - from.x)) * 180) / Math.PI, 1, LIFT - style.deep);
   }
-  for (const [x, z, turn, size] of style.tower) stand('watertower', x, z, turn, size, LIFT + hillAt(now, x, z) - 0.4);
+  for (const [x, z, turn, size] of style.marks) stand(style.mark, x, z, turn, size, LIFT + hillAt(now, x, z) - 0.4);
   // Trees and bushes wherever there is room, a wood around everything.
   const roomy = (x: number, z: number, much: number): boolean =>
     (seen(x, z) ? free(x, z) > much : [outer, river].every((r) => awayFrom(r.points, x, z) > r.half + much + 1)) && Math.hypot(x - square.x, z - square.z) > square.ring + 5

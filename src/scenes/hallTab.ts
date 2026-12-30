@@ -83,7 +83,7 @@ export function openHallTab(car: string, onPick: (car: string) => void, refresh:
   const open = WORLDS.filter(worldOpen);
   const drum = allCaught(room.id) ? [paradeCard()] : [];
   return [...(open.length < 2 ? [] : open).map((world) => {
-    const button = option(world.name, world === room, world.id === 'winter' ? '#4a7de0' : '#e0a14a', () => {
+    const button = option(world.name, world === room, { winter: '#4a7de0', yard: '#e0a14a', jungle: '#3fae4a' }[world.id], () => {
       if (world !== room) sound('choose');
       room = world;
       shown = 0;

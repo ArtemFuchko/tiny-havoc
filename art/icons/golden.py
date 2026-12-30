@@ -1,10 +1,12 @@
-"""The secrets of the worlds as toys: the golden animals and one footprint of each. The models are those of the game, `art/props/penguin` and `art/props/raccoon`."""
+"""The secrets of the worlds as toys: the golden animals and one footprint of each. The models are those of the game, `art/props/penguin`, `art/props/raccoon` and `art/props/sloth`."""
 from forms import *
 
 import kit
 import penguin
 import paws
 import raccoon
+import sloth
+import slothprint
 from racergear import TOGETHER
 from mathutils import Matrix
 
@@ -61,6 +63,14 @@ def golden_raccoon():
             part.mesh.transform(at @ up @ at.inverted())
 
 
+def golden_sloth():
+    """He laughs and waves with his long claws."""
+    m = sloth
+    assembled(m.body, m.head, m.laugh, m.arms, m.leg, m.ends)
+    twin(m, 'sloth_arm', turn(14, 'X'), turn(140, 'X'))
+    twin(m, 'sloth_leg', turn(14, 'Z'), turn(14, 'Z'))
+
+
 def from_above(gold, rim, first, second):
     """Both halves of a print over each other; the toes point up."""
     first()
@@ -71,5 +81,5 @@ def from_above(gold, rim, first, second):
             part.mesh.transform(by)
 
 
-GOLDEN = {'golden_penguin': golden_penguin, 'golden_raccoon': golden_raccoon,
+GOLDEN = {'golden_penguin': golden_penguin, 'golden_raccoon': golden_raccoon, 'golden_sloth': golden_sloth, 'golden_claw': lambda: from_above('sloth_print', 'sloth_moss', slothprint.claw_print, slothprint.moss_rim),
           'golden_print': lambda: from_above('penguin_print', 'penguin_snow', penguin.footprint, penguin.snowrim), 'golden_paw': lambda: from_above('raccoon_paw', 'raccoon_oil', paws.paw, paws.oil)}

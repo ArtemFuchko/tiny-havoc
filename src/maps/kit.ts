@@ -17,6 +17,7 @@ const SETS = {
   shots: ['shot_spike', 'shot_tyre', 'shot_heart', 'shot_ball', 'shot_rocket', 'shot_mine', 'shot_harpoon', 'shot_rope', 'shot_bomb', 'shot_plasma', 'shot_swap'],
   penguin: ['penguin', 'penguin_head', 'penguin_eyes', 'penguin_laugh', 'penguin_wing', 'penguin_foot', 'penguin_scarf', 'penguin_print', 'penguin_snow'],
   raccoon: ['raccoon', 'raccoon_head', 'raccoon_eyes', 'raccoon_laugh', 'raccoon_arm', 'raccoon_leg', 'raccoon_tail', 'raccoon_ends', 'raccoon_wrench', 'raccoon_tyre', 'raccoon_paw', 'raccoon_oil'],
+  sloth: ['sloth', 'sloth_head', 'sloth_eyes', 'sloth_laugh', 'sloth_arm', 'sloth_leg', 'sloth_ends', 'sloth_leaf', 'sloth_print', 'sloth_moss'],
   yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
   yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard', 'rimtyre', 'rimtyre_red', 'rimtyre_white'],
   junglestunts: ['shroom_cap', 'shroom_stem', 'nut', 'nut_half'],
@@ -24,6 +25,16 @@ const SETS = {
   junglebeasts: ['elephant_body', 'elephant_head', 'elephant_trunk', 'snake_head', 'snake_lids', 'snake_eyes', 'snake_tail'],
   junglebig: ['treehouse', 'flower_arch', 'wateringcan', 'nutgate', 'cup_jungle'],
   junglegreen: ['palm', 'jungletree', 'bananas', 'hibiscusbush', 'bamboos', 'giantfern', 'canelamp', 'fencepost', 'idol'],
+  junglegarden: ['j_torch', 'j_lights', 'j_bridge', 'j_table', 'j_arch', 'j_drums'],
+  junglepark: ['j_swing', 'j_slide', 'j_fountain', 'j_hill'],
+  junglerows: ['j_hedge', 'j_fence', 'j_shroom', 'j_stone', 'j_reed', 'j_lily'],
+  junglecentre: ['bloom_pot', 'bloom_stem', 'bloom_bud', 'bloom_head', 'ladybird'],
+  junglehouses: ['hut', 'stilthouse'],
+  shopsjungle: ['shop_juice', 'shop_hats', 'shop_flowers', 'shop_drums'],
+  wildtank: ['a_catapult', 'a_totem', 'a_raft', 'a_skull'],
+  wildnight: ['a_glowshroom', 'a_djbar', 'a_flamingo', 'a_petalbed'],
+  wilddrift: ['a_tyreswing', 'a_cobra', 'a_jetcanoe', 'a_volcano'],
+  wildrebel: ['a_treecamp', 'a_croc', 'a_hideout', 'a_copter'],
   weekthings: ['e_balloon', 'e_ufo', 'e_dino', 'e_duck', 'e_robot', 'e_arcade'],
   garagetank: ['tank_walls', 'tank_gate', 'tank_roof'],
   garagepirate: ['pirate_walls', 'pirate_gate', 'pirate_roof'],
@@ -89,7 +100,7 @@ const arrived = new Map<string, Prop>();
 const loading = new Map<SetName, Promise<void>>();
 const looks = new Map<SetName, { paint: THREE.MeshStandardMaterial; small: THREE.Texture; snow?: THREE.MeshStandardMaterial }>();
 /** These have snow of their own, modelled and painted. */
-const WHITE: ReadonlySet<SetName> = new Set(['winter', 'xmas', 'cabins', 'bigpresent', 'bowling', 'penguin', 'raccoon', 'wintergarden', 'winterrows', 'shopswinter', 'snowroofs', 'icetank', 'icenight', 'icedrift', 'icerebel']);
+const WHITE: ReadonlySet<SetName> = new Set(['winter', 'xmas', 'cabins', 'bigpresent', 'bowling', 'penguin', 'raccoon', 'sloth', 'wintergarden', 'winterrows', 'shopswinter', 'snowroofs', 'icetank', 'icenight', 'icedrift', 'icerebel']);
 let snows = false;
 let floor = 0;
 /** From now on snow lies on everything that `put` places, until it is switched off. `y`: the height of the ground there. */
@@ -112,7 +123,7 @@ async function loadSet(set: SetName): Promise<void> {
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice|jungle)|^(yardrows|winterrows|wintergarden|towncentre|towncars|yardwash|yardpress|yardtruck|yardoil|shopsyard|shopswinter|snowroofs|bigpresent|bowling|hallroom|penguin|raccoon|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
+const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice|jungle|wild)|^(yardrows|winterrows|wintergarden|towncentre|towncars|yardwash|yardpress|yardtruck|yardoil|shopsyard|shopswinter|shopsjungle|snowroofs|bigpresent|bowling|hallroom|penguin|raccoon|sloth|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {
