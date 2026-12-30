@@ -93,9 +93,9 @@ export function orbit(x: number, y: number, z: number, angle: number, high: numb
   camera.lookAt(x, y + 0.7, z);
 }
 
-/** Stands in one place and looks at a point; both glide, so the caller moves them. */
-export function gaze(eye: Vector3, at: Vector3, fov: number): void {
-  makeRoom(1, -0.11, -0.1);
+/** Stands in one place and looks at a point; both glide, so the caller moves them. `right` and `down` move the middle of the picture by shares of the screen. */
+export function gaze(eye: Vector3, at: Vector3, fov: number, right = -0.11, down = -0.1): void {
+  makeRoom(1, right, down);
   setFov(camera, fov);
   camera.position.copy(eye);
   camera.lookAt(at);

@@ -22,6 +22,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `props/ice<car>.py` | Two things for every car that only the winter town sells, two cars in one script |
 | `props/snowroofs.py` | A cap of snow for the roof of every garage, cut from the shape of its roof |
 | `props/shopkit.py`, `props/shopsyard.py`, `props/shopswinter.py` | The shops at the squares: a hut with a counter and an awning, then the giant thing on its roof |
+| `props/hallkit.py`, `props/halls.py`, `props/hallprops.py` | The halls of triumph: measures that all plinths share; plinths and blocks of every world and the coils of the snake; cloth, stars, bands, carpets and flags that are white and take the colour of the car in the game, the golden drum |
 | `props/towncentre.py` | The tower of tyres, storey by storey, and the tow truck |
 | `props/towncars.py` | What else drives through the streets: a delivery van, a snow plough |
 | `props/ironkit.py` | Words for props of the quality of a car: wavy sheets, riveted plates, tyres with lugs (`plain` ones for rows beside a road), `tyre_pile`, `again` (builds a thing once and copies it), drums, windows, rust with a rim |

@@ -1,6 +1,6 @@
 // Words are longer in some languages than in others. Letters that do not fit on their button get smaller until they do, and large again when the word changes.
 /** What is fitted: the button, the words on it, and how much of its width belongs to them. Plates have round ends, a label under a picture may be wider than it, a sign for a video needs room. */
-const PLACES: readonly (readonly [button: string, words: string, share: number])[] = [['.plate', '', 0.72], ['[data-tab]', 'span', 1.2], ['.mode', 'b', 1.28], ['.option:has(.video)', 'b', 0.72], ['.option', 'b', 0.94]];
+const PLACES: readonly (readonly [button: string, words: string, share: number])[] = [['.plate', '', 0.72], ['[data-tab]', 'span', 1.2], ['.mode', 'b', 1.28], ['.option:has(.video)', 'b', 0.72], ['.option', 'b', 0.94], ['[data-open=hall] #track', 'b', 0.55]];
 const BUTTONS = PLACES.map(([button]) => button).join();
 
 function fit(button: HTMLElement): void {

@@ -1,6 +1,6 @@
 import { firstToday, isOfDay, trackOfDay } from '../career/daily';
 import { allMedals, goalsOf, medalsOf } from '../career/medals';
-import { WORLDS, fullCar, fullWorld, medalsOfCar, medalsOfWorld, modeOpen, nextTrack, trackOpen, worldDone, worldOf, worldOpen, type World } from '../career/worlds';
+import { WORLDS, fullCar, fullWorld, medalsOfCar, medalsOfWorld, modeOpen, nextTrack, trackOpen, wanted, worldDone, worldOf, worldOpen, type World } from '../career/worlds';
 import { state } from '../core/state';
 import type { ModeId } from '../core/types';
 import { coins, rememberMap } from '../garage/profile';
@@ -120,12 +120,26 @@ function turn(step: number): void {
   else tell(t('{world} opens with {all} medals, you have {n}', { world: t(next.name), all: next.needs, n: allMedals() }));
 }
 
+let lent: { track: TrackPlan; mode: ModeId } | null = null; // what the player had chosen before the hall has chosen for him
+/** While the hall is open PLAY leads to the first medal that this car can win in its world. */
+export function aimAtMedal(name: string, there: World): void {
+  lent ??= { track, mode };
+  const { track: next, mode: way } = wanted(name, there) ?? { track: there.tracks[0] ?? lent.track, mode: 'race' };
+  [world, track, mode] = [worldOf(next) ?? world, next, way];
+}
+export function giveTrackBack(): void {
+  if (!lent) return;
+  [world, track, mode, lent] = [worldOf(lent.track) ?? world, lent.track, lent.mode, null];
+}
+const keep = (): void => void (lent = null); // it is his choice now
+
 /** What a visit starts with. */
 export function dealTrack(plan: TrackPlan): void {
   [world, track] = [worldOf(plan) ?? world, plan];
 }
 /** `named` is a track from the address; otherwise the last one, or the first that still has medals to win. */
 export function openWorld(spec: string, named?: TrackPlan): void {
+  keep();
   const other = spec !== car;
   car = spec;
   if (named) choose(named, state.mode);
@@ -134,6 +148,7 @@ export function openWorld(spec: string, named?: TrackPlan): void {
 }
 /** Straight into the race that is chosen, without the picture of the world. */
 export function raceNow(spec: string): void {
+  keep();
   car = spec;
   state.mode = mode;
   onRace();

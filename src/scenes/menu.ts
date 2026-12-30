@@ -2,7 +2,6 @@ import { cupsOf, league } from '../career/cups';
 import { anyUnveiling } from '../career/hall';
 import { coins, rememberCar } from '../garage/profile';
 import { isHall } from '../hall/room';
-import { endUnveiling } from '../hall/unveil';
 import { t, type Text } from '../i18n';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
@@ -22,7 +21,7 @@ import { SPECS, type CarSpec } from '../vehicles/specs';
 import { loadShots } from '../weapons/looks';
 import { buildPickups } from '../weapons/pickups';
 import { dealtCar, dealtMap } from './deal';
-import { leaveHallTab, openHallTab } from './hallTab';
+import { leaveHallTab, openHallTab, stepBack, swipeHall, tapHall } from './hallTab';
 import { cupImage, drawLeagueButton } from './league';
 import { paintOptions } from './paintShelf';
 import { closeShowroom, showCar } from './showroom';
@@ -161,6 +160,7 @@ export function buildMenu(onStart: () => void): void {
     const name = b.dataset.tab as Tab;
     b.append(picture(tabToy(name, spec().name)), Object.assign(document.createElement('span'), { textContent: t((b.dataset.name ?? name.toUpperCase()) as Text) }));
     b.onclick = () => {
+      if (name === 'hall' && tab === name && stepBack()) return;
       tab = name;
       refresh();
     };
@@ -182,12 +182,13 @@ export function buildMenu(onStart: () => void): void {
       else if (!isHall()) dragView(dx, dy);
     },
     up: () => {
-      if (isHall() && Math.abs(swiped) > SWIPE) ride(swiped < 0 ? 1 : -1);
+      const step = isHall() && Math.abs(swiped) > SWIPE ? swipeHall(swiped) : 0;
+      if (step) ride(step);
       if (!home()) return;
       onPlot.up();
       refresh();
     },
-    tap: (x, y) => (home() ? onPlot.tap() : isHall() ? endUnveiling() : isParade() ? skipParade() : tapTown(x, y)),
+    tap: (x, y) => (home() ? onPlot.tap() : isHall() ? tapHall(x, y) : isParade() ? skipParade() : tapTown(x, y)),
     cancel: () => home() && onPlot.cancel(),
     view: (dx, dy, closer) => !isHall() && turnView(dx, dy, closer),
   });
