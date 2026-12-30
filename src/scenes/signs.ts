@@ -6,7 +6,7 @@ import { sightNow } from '../town/view';
 import { el } from '../ui/dom';
 import { picture, tabToy } from '../ui/thumbs';
 import { shopSigns } from './townShops';
-import { nuts } from './townTab';
+import { nuts, townCalls } from './townTab';
 
 // Signs over all garages while the whole town is in sight: whose it is and how many nuts it has. Shops of the square have smaller ones.
 const HIGH = 7; // metres over the plot
@@ -18,7 +18,7 @@ export function showSigns(chosen: string, onPick: (car: string) => void, redraw:
   signs.clear();
   for (const car of ORDER) {
     const sign = document.createElement('button');
-    sign.className = `sign${car === chosen ? ' active' : ''}`;
+    sign.className = `sign${car === chosen ? ' active' : ''}${car === chosen && townCalls(car) ? ' waiting' : ''}`;
     sign.setAttribute('aria-label', car);
     sign.innerHTML = `<b>${car}</b>${nuts(car)}`;
     sign.prepend(picture(tabToy('cars', car)));

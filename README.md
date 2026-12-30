@@ -222,7 +222,7 @@ Every time the game opens, the car and one of the open tracks are dealt at rando
 
 `?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what hangs below the open one, M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what belongs to the open one (style, garage), M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
 
 Next: a third world; music; records of friends; CrazyGames release.
 

@@ -9,7 +9,7 @@ const snap = (page: Page): Promise<Snap> => page.evaluate(() => (window as unkno
 async function openYard(page: Page): Promise<void> {
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   await page.locator('[data-tab=town]').click();
-  await page.locator('[data-tab=home]').click();
+  await page.locator('.sign.active').dispatchEvent('click'); // it never stands still
 }
 
 // Without a graphics card HIGH would take minutes, so the tests play with AUTO.
@@ -262,7 +262,7 @@ test('every world has its own town, shops bring stars', async ({ page }) => {
   await page.locator('#next').click();
   await expect(page.locator('#town-name b')).toHaveText('WINTER TOWN');
   // Nothing has come along, and without a medal the plot is not there yet.
-  await page.locator('[data-tab=home]').click();
+  await page.locator('.sign.active').dispatchEvent('click'); // it never stands still
   await expect(page.locator('#info')).toContainText('Win a medal with Tank');
   await expect(page.locator('.town-thing')).toHaveCount(0);
 });
