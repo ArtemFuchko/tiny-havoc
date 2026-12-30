@@ -23,7 +23,8 @@ import { learnLanguage, t } from './i18n';
 import { WINTER } from './maps/plans/winter';
 import { updateWorld } from './maps/world';
 import { buildMenu, closeMenu, fetchTrack, menuReady, nudgeMenu, openMenu, openPlace, selectedCar, selectedMap, selectedName } from './scenes/menu';
-import { bindWorld, chosenTrack, closeWorld, isWorldShown, openWorld } from './scenes/world';
+import { bindTrack, drawTrack } from './scenes/trackButton';
+import { bindWorld, chosenTrack, closeWorld, dealTrack, isWorldShown, openWorld, raceNow } from './scenes/world';
 import { bindGains } from './scenes/gains';
 import { bindGifts, openGifts } from './scenes/gift';
 import { bindLeague } from './scenes/league';
@@ -71,9 +72,13 @@ resize();
 new ResizeObserver(resize).observe(el('#game')); // also when a browser bar slides in or out
 const toWorld = (): void => {
   unlockAudio();
-  const beginner = isBeginner();
-  openWorld(selectedName(), beginner ? WINTER[0] : selectedMap());
-  if (beginner) el('#go').click(); // the first race explains itself, there is nothing to choose yet
+  openWorld(selectedName());
+};
+/** One tap and the race begins. */
+const toRace = (): void => {
+  unlockAudio();
+  if (isBeginner()) dealTrack(WINTER[0] ?? selectedMap()); // the first race explains itself, there is nothing to choose yet
+  raceNow(selectedName());
 };
 /** From the world into the race. The first drive on a track has to fetch its things. */
 const race = async (): Promise<void> => {
@@ -85,8 +90,12 @@ const race = async (): Promise<void> => {
   closeWorld();
   play(selectedCar());
 };
-bindWorld(() => void race(), closeWorld);
-buildMenu(toWorld);
+bindWorld(() => void race(), () => {
+  closeWorld();
+  drawTrack(selectedName());
+});
+bindTrack(toWorld);
+buildMenu(toRace);
 const again = (): void => play(selectedCar());
 const toMenu = (): void => {
   stopRace();

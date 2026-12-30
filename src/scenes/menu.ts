@@ -31,11 +31,15 @@ import { bindShop, fillStickers, shopSpot, stopTrying, wearing } from './sticker
 import { nudgeThing, onPlot, onShelf } from './townFingers';
 import { drawTownName, goWithRace, rideToTown } from './townSwitch';
 import { closeShopCard, shopsCall } from './townShops';
+import { dealTrack } from './world';
+import { drawTrack } from './trackButton';
 import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townTab';
 
 type Tab = 'home' | 'cars' | 'style' | 'town' | 'hall'; // `town` shows all garages at once, `style` has paint and stickers
+const INSIDE: Partial<Record<Tab, Tab>> = { style: 'cars', home: 'town' }; // tabs that show only while the one above them is open
 let tab: Tab = 'cars';
 let [selected, map] = [dealtCar(), dealtMap()];
+dealTrack(map);
 const SWIPE = 46; // pixels a finger slides in the hall for the next car
 let swiped = 0;
 
@@ -53,7 +57,7 @@ function ride(step: number): void {
   pickNamed(ORDER[(at + step + ORDER.length) % ORDER.length] ?? spec().name);
 }
 function pickNamed(name: string): void {
-  if (tab === 'town') tab = 'cars';
+  if (tab === 'town') tab = 'home'; // into its yard
   pickCar(SPECS.findIndex((s) => s.name === name));
   refresh();
 }
@@ -144,9 +148,11 @@ function drawFrame(cards: HTMLElement[]): void {
   el('#coins').textContent = String(coins());
   drawLeagueButton();
   for (const one of ['cars', 'hall'] as const) el<HTMLImageElement>(`[data-tab=${one}] img`).src = tabToy(one, spec().name);
-  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-  el('[data-tab=home]').classList.toggle('waiting', townCalls(spec().name));
-  el('[data-tab=town]').classList.toggle('waiting', shopsCall());
+  document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab || b.dataset.tab === INSIDE[tab]));
+  const calls = townCalls(spec().name);
+  el('[data-tab=home]').classList.toggle('waiting', calls);
+  el('[data-tab=town]').classList.toggle('waiting', shopsCall() || (calls && tab !== 'town' && tab !== 'home')); // the garage is behind the town
+  drawTrack(spec().name);
   el('[data-tab=hall]').classList.toggle('waiting', anyUnveiling());
 }
 
@@ -197,7 +203,9 @@ export function buildMenu(onStart: () => void): void {
 function tapTown(px: number, py: number): void {
   const { x, z } = pointed(px, py, 1.5);
   const lot = lots().find((l) => x > l.x + LARGEST.left && x < l.x + LARGEST.right && z > l.z + LARGEST.back && z < l.z + LARGEST.front);
-  if (lot && (tab === 'town' || lot.car !== spec().name)) pickNamed(lot.car);
+  if (!lot) return;
+  if (tab === 'cars' && lot.car === spec().name) tab = 'home'; // its own yard
+  pickNamed(lot.car);
 }
 
 /** The arrow keys move a thing on the plot or ride from garage to garage. */

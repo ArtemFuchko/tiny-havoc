@@ -15,7 +15,7 @@ import { picture, tabToy, worldPicture } from '../ui/thumbs';
 
 // The world from above: five places along a road, three medals under each, four modes and the way into the race.
 /** Where the places stand on the picture of the world, in percent of its width and height. */
-const PLACES = [[20, 28], [46, 24], [23, 53], [49.5, 53], [79, 40]] as const;
+export const PLACES = [[20, 28], [46, 24], [23, 53], [49.5, 53], [79, 40]] as const;
 
 const KEY_TIME = 1300; // milliseconds to read why the race starts
 
@@ -26,6 +26,7 @@ let car = '';
 let onRace: () => void = () => undefined;
 
 export const chosenTrack = (): TrackPlan => track;
+export const chosenMode = (): ModeId => mode;
 
 function choose(next: TrackPlan, nextMode = mode): void {
   world = worldOf(next) ?? world;
@@ -115,6 +116,10 @@ function turn(step: number): void {
   else tell(t('{world} opens with {all} medals, you have {n}', { world: t(next.name), all: next.needs, n: allMedals() }));
 }
 
+/** What a visit starts with. */
+export function dealTrack(plan: TrackPlan): void {
+  [world, track] = [worldOf(plan) ?? world, plan];
+}
 /** `named` is a track from the address; otherwise the last one, or the first that still has medals to win. */
 export function openWorld(spec: string, named?: TrackPlan): void {
   const other = spec !== car;
@@ -122,6 +127,12 @@ export function openWorld(spec: string, named?: TrackPlan): void {
   if (named) choose(named, state.mode);
   else choose(other && medalsOf(car, track.name, mode).every(Boolean) ? nextTrack(car) : track, mode);
   el('#world').classList.remove('hidden');
+}
+/** Straight into the race that is chosen, without the picture of the world. */
+export function raceNow(spec: string): void {
+  car = spec;
+  state.mode = mode;
+  onRace();
 }
 /** It covers everything, so nothing behind it has to be drawn. */
 export const isWorldShown = (): boolean => !el('#world').classList.contains('hidden');
@@ -132,13 +143,10 @@ export function closeWorld(): void {
 
 export function bindWorld(race: typeof onRace, back: () => void): void {
   onRace = race;
-  el('#world').dataset.loading = t('LOADING...');
+  for (const id of ['#world', '#overlay']) el(id).dataset.loading = t('LOADING...');
   el('#world-back').append(picture(tabToy('home', '')));
   el('#world-back').onclick = back;
-  el('#go').onclick = () => {
-    state.mode = mode;
-    onRace();
-  };
+  el('#go').onclick = () => raceNow(car);
   el('#world .turn.left').onclick = () => turn(-1);
   el('#world .turn.right').onclick = () => turn(1);
 }
