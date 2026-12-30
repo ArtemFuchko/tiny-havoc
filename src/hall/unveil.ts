@@ -8,7 +8,7 @@ const LIFTS = 0.18; // seconds until it leaves the car
 const GONE = 0.85;
 const LONG = 1.9;
 
-/** `cloth` and `statue` stand in the same group; `aside` is where the cloth goes, -1 left to 1 right; `at` is the plinth in the world. */
+/** `cloth` and `statue` stand in the same group; `aside` is where the cloth goes, -1 left to 1 right; `at` is the top of the plinth in the hall. */
 export interface Scene { cloth: THREE.Object3D; statue: THREE.Object3D; aside: number; turn: number; at: THREE.Vector3 }
 let scene: Scene | null = null;
 let time = 0;

@@ -52,17 +52,19 @@ function buildWood(look: Look, props: Props): void {
   for (const [what, x, z, size, turn] of look.things) put(props, what, [spot(x, 0, z, size, turn)], touchMode);
 }
 
+interface Motes { points: THREE.Points; move: (time: number) => void }
+const known = new Map<WorldId, Motes>(); // they stay in memory, there are only a few
 /** Snow that falls, sparks that rise, fireflies that roam. */
-function buildMotes({ motes: { kind, color, size } }: Look): (time: number) => void {
+function motesOf({ motes: { kind, color, size } }: Look): Motes {
   const [many, wide, high] = [touchMode ? 90 : 160, 34, 11];
   const random = seeded(67);
   const home = Array.from({ length: many }, () => [random(), random(), random(), random()] as const);
   const places = new THREE.BufferAttribute(new Float32Array(many * 3), 3);
   const paint = new THREE.PointsMaterial({ map: glowTexture(), color, size, transparent: true, depthWrite: false, fog: false, blending: kind === 'fall' ? THREE.NormalBlending : THREE.AdditiveBlending });
-  const points = add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', places), paint));
+  const points = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', places), paint);
   points.frustumCulled = false;
   const speed = { fall: -0.09, rise: 0.12, roam: 0.012 }[kind];
-  return (time) => {
+  const move = (time: number): void => {
     home.forEach(([a, b, c, d], i) => {
       const y = (((b + time * speed * (0.6 + d * 0.8)) % 1) + 1) % 1;
       const drift = kind === 'roam' ? 1.6 : 0.5;
@@ -71,6 +73,7 @@ function buildMotes({ motes: { kind, color, size } }: Look): (time: number) => v
     places.needsUpdate = true;
     if (kind === 'roam') paint.opacity = 0.75 + 0.25 * Math.sin(time * 1.7);
   };
+  return { points, move };
 }
 
 /** Builds everything into the current group; what comes back moves it. */
@@ -79,5 +82,8 @@ export function buildScenery(id: WorldId, props: Props): (time: number) => void 
   buildGround(look);
   buildWood(look, props);
   buildDome({ colors: look.sky, stars: look.stars, ranges: [] });
-  return buildMotes(look);
+  const motes = known.get(id) ?? motesOf(look);
+  known.set(id, motes);
+  add(motes.points);
+  return motes.move;
 }

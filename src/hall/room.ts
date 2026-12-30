@@ -3,7 +3,6 @@ import { STEPS, lampsBefore, seenStep, stepOf, wayOn } from '../career/hall';
 import type { World } from '../career/worlds';
 import { sound } from '../audio/sounds';
 import { touchMode } from '../core/input';
-import { leaveOrbit } from '../core/camera';
 import { lightStage, scene, setMood, view } from '../core/renderer';
 import { loadProps, put, sharpen, spot, type Props } from '../maps/kit';
 import { empty, within, world as map } from '../maps/world';
@@ -155,7 +154,6 @@ export function closeHall(): void {
   clear();
   sharpen([]);
   lightStage();
-  leaveOrbit();
   room = null;
 }
 
@@ -164,7 +162,7 @@ export function uncover(aside: number, onDone: () => void): boolean {
   const stand = stands.get(chosen);
   if (!stand?.cloth || !stand.cast || isUnveiling()) return false;
   const { cloth, statue, group } = stand;
-  const at = group.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, PLINTH, 0));
+  const at = group.position.clone().setY(group.position.y + PLINTH);
   unveil({ cloth, statue, aside, turn: group.rotation.y, at }, () => {
     empty(cloth);
     cloth.removeFromParent();
@@ -200,6 +198,12 @@ export function updateHall(dt: number): void {
   }
   for (const [car, stand] of stands) {
     if (stand.token) updateToken(stand.token, dt, isUnveiling() && car === chosen);
+    // Whatever stands under a cloth wants to get out.
+    if (stand.cloth && !isUnveiling()) {
+      const stir = Math.max(0, Math.sin(time * 2.1 + stand.group.position.z)) ** 6;
+      stand.cloth.rotation.set(Math.sin(time * 23) * 0.035 * stir, 0, Math.sin(time * 17) * 0.02 * stir);
+      stand.cloth.scale.setY(1 + stir * 0.07);
+    }
     if (!stand.squat) continue;
     stand.squat = Math.max(0, stand.squat - dt * 2.4);
     const press = Math.sin(stand.squat * Math.PI * 3) * stand.squat * 0.12;

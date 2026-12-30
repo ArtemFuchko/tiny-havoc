@@ -8,12 +8,12 @@ export type Cast = Metal | 'snow' | 'cement' | 'moss';
 /** `top`: what lies on everything that looks up. */
 interface Look { color: string; deep: string; rough: number; metal: number; shine: number; grain?: number; clumps?: number; top?: string; tint?: readonly [number, number, number] }
 const LOOKS: Record<Cast, Look> = {
-  snow: { color: '#d3e2fb', deep: '#5a80cc', rough: 0.95, metal: 0, shine: 0.25, clumps: 0.1, top: '#ffffff', tint: [0.7, 0.84, 1.1] },
+  snow: { color: '#cfe0ff', deep: '#5a80cc', rough: 0.95, metal: 0, shine: 0.25, clumps: 0.1, top: '#e6f0ff', tint: [0.7, 0.84, 1.1] },
   cement: { color: '#a2a8bc', deep: '#4c5068', rough: 0.95, metal: 0, shine: 0.2, clumps: 0.14, top: '#d3d8e6' },
   moss: { color: '#6f7a54', deep: '#2f3a28', rough: 1, metal: 0, shine: 0.1, clumps: 0.22, top: '#86c23a' },
   wood: { color: '#dfa765', deep: '#6e3f1c', rough: 0.65, metal: 0, shine: 0.45, grain: 1.2 },
   bronze: { color: '#d0783e', deep: '#5a240e', rough: 0.34, metal: 1, shine: 1, tint: [1, 0.78, 0.72] },
-  silver: { color: '#f2f6ff', deep: '#8c98b4', rough: 0.25, metal: 1, shine: 1.35, tint: [0.8, 0.9, 1.1] },
+  silver: { color: '#dfe6f6', deep: '#6f7c9c', rough: 0.23, metal: 1, shine: 1.25, tint: [0.8, 0.9, 1.1] },
   gold: { color: '#ffd34a', deep: '#a05a06', rough: 0.18, metal: 1, shine: 1.1, tint: [1, 0.7, 0.3] },
 };
 const LUMA = 'vec3(0.2126, 0.7152, 0.0722)';

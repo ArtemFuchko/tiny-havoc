@@ -157,7 +157,7 @@ A new player goes straight into a race on First Snow. One line at a time tells w
 
 ## The hall of triumph
 
-The third button of the menu. Every world has a room there, every car a statue in it: under a cloth at first, wooden from 5 medals of this car in this world, bronze from 20, silver from 40, golden with all 60. When a statue is ready the button gets a red dot and the results a way to it: the car drives in and pulls off the cloth. Only what is won stands in the room, and there are no numbers.
+The third button of the menu. Every world has a hall of its own under the open sky: on the ice in a winter evening, on steel plates at sunset, between old trees. All eight cars stand there, each in its place that never changes, on a carpet in its colour. A car starts as a figure of snow, cement or moss, becomes a wooden statue with 5 medals of this car in this world, bronze with 20, silver with 40 and golden with all 60. Five stars on the plinth fill up on the way to the next one, whoever has a statue also has a flag. A new statue waits under a cloth that stirs, and a finger pulls it off. A tap brings a car close, PLAY then leads to the first medal it can still win in this world. Beside the statues stands somebody large from a track: the snowman, the dump truck or the snake.
 
 ## Style: paint and stickers
 
@@ -257,7 +257,7 @@ src/
   weapons/   abilities, projectiles, hazards, damage, crates, threats
   garage/    coins, saved looks, stickers
   career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
-  hall/      the hall of triumph: its room, statues and how a new one is unveiled
+  hall/      the halls of triumph: places, statues, light and how a new one is unveiled
   secret/    the golden animals of the worlds
   town/      the towns of garages, one for every world: streets, shops, the middle that grows, plots, land, things and where they may stand, what is drawn on the ground, camera
   maps/      track data (`plans/`), road building, one folder of surroundings per world

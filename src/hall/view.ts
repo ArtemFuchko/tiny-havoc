@@ -51,7 +51,7 @@ function fit(eye: Vector3, at: Vector3, points: readonly Vector3[], area: Area):
 function shotOf(car: string | null, area: Area): Shot {
   if (!car) return fit(ALL.eye, ALL.at, WHOLE, area);
   const { x, y, z } = spotOf(car);
-  return fit(new Vector3(x + 7.6, y + 4.8, z * 0.86), new Vector3(x, y + 1.7, z), boxOf(car, 2.2), area); // over the row in front
+  return fit(new Vector3(x + 12, y + (y ? 8.2 : 5), z * 0.8), new Vector3(x, y + 1.6, z), boxOf(car, 2.2), area); // over the heads of the row in front
 }
 
 let from: Shot | null = null;

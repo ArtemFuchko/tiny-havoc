@@ -1,4 +1,4 @@
-import { STEPS, anyUnveiling, markSeen, stepOf, unveilings, wayOn } from '../career/hall';
+import { STEPS, anyUnveiling, markSeen, seenStep, stepOf, unveilings, wayOn } from '../career/hall';
 import { WORLDS, medalsOfCar, worldOpen, type World } from '../career/worlds';
 import { sound } from '../audio/sounds';
 import { view } from '../core/renderer';
@@ -26,9 +26,9 @@ let alone = true; // the first cloth of a visit does not need a finger
 let next = 0;
 let pick: (car: string) => void = () => undefined;
 
-/** Four plaques; what is won shines, the next one fills up from below. */
+/** Four plaques; what the player has seen shines, the next one fills up from below. */
 function plaques(car: string): string {
-  const step = stepOf(car, room);
+  const step = seenStep(car, room);
   return `<div class="plaques">${STEPS.map(({ metal, name }, i) => `<i class="${metal}${i < step ? ' won' : ''}" style="--share:${i === step ? Math.round(wayOn(car, room) * 100) : 0}%" title="${t(name)}"></i>`).join('')}</div>`;
 }
 /** The first statue needs few medals, so every one of them is seen. */
@@ -36,7 +36,7 @@ const sockets = (car: string): string => `<div class="sockets">${Array.from({ le
 
 function drawPlate(): void {
   const step = stepOf(chosen, room);
-  const covered = isCovered(chosen) || (step > 0 && unveilings(room).includes(chosen));
+  const covered = unveilings(room).includes(chosen);
   const words = covered ? t('A statue waits under the cloth') : step ? t(STEPS[step - 1]?.name ?? 'Wooden statue') : t('Medals in {world} make it grow', { world: t(room.name) });
   el('#info').innerHTML = near ? `<h2 class="card-title">${chosen}</h2><p class="statue">${words}</p>${step ? plaques(chosen) : sockets(chosen)}${step === STEPS.length && !covered ? `<p class="hint">${t('Every medal of this world!')}</p>` : ''}` : '';
   el('#overlay').classList.toggle('near', near);
