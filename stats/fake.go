@@ -90,8 +90,9 @@ type visit struct {
 	at    time.Time
 	id    string
 	notes []any
-	since float64 // seconds that are not told yet
-	done  float64 // all seconds of play
+	since float64  // seconds that are not told yet
+	done  float64  // all seconds of play
+	seen  []string // places of the menu
 	sent  []Batch
 }
 
@@ -136,6 +137,7 @@ func (v *visit) play() []Batch {
 	v.at = v.at.Add(time.Duration(slow) * time.Millisecond)
 	v.note("ready", about{"ms": slow, "mb": size, "size": size})
 	v.note("open", about{"place": "cars"})
+	v.seen = []string{"cars"}
 	v.send()
 	patience := 330 * math.Exp(r.NormFloat64()*1.1) // seconds this player will stay
 	if v.day > 0 {
@@ -174,6 +176,9 @@ func (v *visit) race(patience float64) {
 	v.wait(whole)
 	v.who.races++
 	place := 1 + int(math.Abs(r.NormFloat64())*2.2)%8
+	if n%4 == 3 {
+		place = 0 // the ghost drives alone
+	}
 	v.note("finish", drive(about{"place": place, "hits": r.IntN(7), "s": math.Round(whole)}))
 	for range r.IntN(3) {
 		v.note("medal", drive(about{"goal": "cup"}))
@@ -195,16 +200,20 @@ func (v *visit) race(patience float64) {
 	v.wait(5 + 10*r.Float64())
 	v.note("tap", about{"button": pick(r, []string{"next", "next", "next", "again", "menu"})})
 	if r.Float64() < 0.35 {
-		v.note("open", about{"place": pick(r, screens)})
+		if place := pick(r, screens); !slices.Contains(v.seen, place) {
+			v.seen = append(v.seen, place)
+			v.note("open", about{"place": place})
+		}
 		if r.Float64() < 0.4 {
 			ware := pick(r, wares)
 			v.note("buy", about{"what": ware.What, "id": ware.ID, "price": ware.Price})
 		}
 		if r.Float64() < 0.2 {
-			v.note("video", about{"step": "asked", "prize": pick(r, []string{"coins", "flames"})})
+			prize := pick(r, []string{"coins", "flames"})
+			v.note("video", about{"step": "asked", "prize": prize})
 			v.wait(20)
 			if r.Float64() < 0.8 {
-				v.note("video", about{"step": "watched", "prize": "coins"})
+				v.note("video", about{"step": "watched", "prize": prize})
 			}
 		}
 		v.wait(25 * r.Float64())
