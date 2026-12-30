@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Riesci a battere il mio fantasma in TINY HAVOC? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Ho battuto il tuo fantasma in TINY HAVOC! {track}, {time}. Tocca a te!",
  "PHOTO": "FOTO",
- "SAVE": "SALVA"
+ "SAVE": "SALVA",
+ "Nobody in front? Your shot flies back!": "Nessuno davanti? Il tuo colpo parte all’indietro!"
 }

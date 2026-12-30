@@ -4,7 +4,7 @@ import { headingAt } from '../maps/track';
 import { angleDelta } from '../core/math';
 import { pace } from '../core/pace';
 import type { ActionId, SuperId } from '../vehicles/specs';
-import { harpoonRange, nearestAhead, useAction, useSuper } from '../weapons/abilities';
+import { harpoonRange, nearestAhead, shootsBack, useAction, useSuper } from '../weapons/abilities';
 import { runaway } from './chase';
 
 const HOLDS = 0.35; // how often they still shoot at each other while somebody gets away
@@ -14,16 +14,19 @@ const far = (metres: number): number => metres * pace.now;
 const others = (car: Racer, test: (gap: number, side: number) => boolean): number =>
   state.racers.filter((r) => r !== car && !r.finished && r.stun <= 0 && test(r.progress - car.progress, Math.abs(r.offset - car.offset))).length;
 const inSights = (car: Racer): boolean => others(car, (gap, side) => gap > 5 && gap < far(48) && side < 2 + gap * 0.06) > 0;
+const MIRROR = 0.35; // how often they look into it
+/** Nobody in front, but somebody right behind the car. */
+const behindMe = (car: Racer): boolean => Math.random() < MIRROR && shootsBack(car) && others(car, (gap, side) => gap < -5 && gap > -far(34) && side < 2.5) > 0;
 const straightRoad = (car: Racer): boolean => Math.abs(angleDelta(headingAt(car.progress), headingAt(car.progress + far(70)))) < 0.5;
 
 const ACTION_MOMENT: Record<ActionId, (car: Racer) => boolean> = {
   turbo: (car) => others(car, (gap, side) => gap > 3 && gap < far(24) && side < 5) > 0 || (state.mode !== 'hunt' && straightRoad(car)),
-  plasma: inSights,
-  spikes: inSights,
-  ball: inSights,
-  tyre: (car) => others(car, (gap, side) => gap > 4 && gap < far(40) && side < 7) > 0,
-  heart: (car) => nearestAhead(car, far(75)) !== undefined,
-  rocket: (car) => nearestAhead(car, far(75)) !== undefined,
+  plasma: (car) => inSights(car) || behindMe(car),
+  spikes: (car) => inSights(car) || behindMe(car),
+  ball: (car) => inSights(car) || behindMe(car),
+  tyre: (car) => others(car, (gap, side) => gap > 4 && gap < far(40) && side < 7) > 0 || behindMe(car),
+  heart: (car) => nearestAhead(car, far(75)) !== undefined || behindMe(car),
+  rocket: (car) => nearestAhead(car, far(75)) !== undefined || behindMe(car),
   mine: (car) => others(car, (gap, side) => (gap < -3 && gap > -far(32) && side < 4) || (gap > 5 && gap < 11 && side < 2)) > 0,
 };
 

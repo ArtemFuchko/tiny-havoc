@@ -90,6 +90,7 @@ function updateBehind(player: Racer): void {
   const metres = `${Math.round((player.progress - nearest.progress) / 5) * 5} M`;
   const words = box.querySelector('b') as HTMLElement;
   if (words.textContent !== metres) words.textContent = metres;
+  box.classList.toggle('hit', nearest.stun > 0);
   box.classList.toggle('close', player.progress - nearest.progress < 45);
   box.style.setProperty('--aside', String(Math.max(-1, Math.min(1, (nearest.offset - player.offset) / 16))));
 }

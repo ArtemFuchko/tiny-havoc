@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Porazíš mého ducha v TINY HAVOC? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Tvůj duch v TINY HAVOC je poražen! {track}, {time}. Jsi na řadě!",
  "PHOTO": "FOTKA",
- "SAVE": "ULOŽIT"
+ "SAVE": "ULOŽIT",
+ "Nobody in front? Your shot flies back!": "Nikdo před tebou? Střela letí dozadu!"
 }

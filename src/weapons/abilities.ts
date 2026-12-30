@@ -11,7 +11,7 @@ import { HUNT_SUPER } from '../modes/modes';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, hit, spin } from './damage';
 import { spillOil } from './hazards';
-import { homingRange, throwMine, shootHoming, shootStraight } from './projectiles';
+import { homingRange, shootHoming, shootStraight, throwMine } from './projectiles';
 import { callStrike } from './strike';
 
 export const MAX_CHARGES = 3;
@@ -37,8 +37,14 @@ export function nearestAhead(car: Racer, range: number): Racer | undefined {
   return state.racers.filter((r) => r !== car && !r.finished && gap(car, r) > 0 && gap(car, r) < range).sort((a, b) => gap(car, a) - gap(car, b))[0];
 }
 
+const FOLLOWS = 62; // metres at the usual pace: so near somebody behind is worth a shot
+/** With nobody in front the shot flies back at whoever follows, so a leader has something to do as well. */
+export const shootsBack = (car: Racer): boolean => !nearestAhead(car, homingRange()) && state.racers.some((r) => r !== car && !r.finished && gap(car, r) < -4 && gap(car, r) > -FOLLOWS * pace.now);
+/** The next press sends one back: the button and a tip say so. A turbo and a mine are no shots. */
+export const aimsBack = (car: Racer): boolean => car.charges > 0 && car.spec.action !== 'turbo' && car.spec.action !== 'mine' && state.mode !== 'ghost' && shootsBack(car);
+
 function straight(car: Racer, kind: 'plasma' | 'spikes' | 'tyre' | 'ball'): boolean {
-  shootStraight(car, kind);
+  shootStraight(car, kind, 0, shootsBack(car));
   sound(kind, car);
   return true;
 }
@@ -46,7 +52,7 @@ function straight(car: Racer, kind: 'plasma' | 'spikes' | 'tyre' | 'ball'): bool
 function homing(car: Racer, kind: 'heart' | 'rocket'): boolean {
   const target = nearestAhead(car, homingRange());
   if (target) shootHoming(car, kind, target);
-  else shootStraight(car, kind);
+  else shootStraight(car, kind, 0, shootsBack(car));
   sound(kind, car);
   return true;
 }

@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "TINY HAVOCでぼくのゴーストに勝てる? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "TINY HAVOCできみのゴーストに勝ったよ! {track}, {time}. つぎはきみの番!",
  "PHOTO": "写真",
- "SAVE": "ほぞん"
+ "SAVE": "ほぞん",
+ "Nobody in front? Your shot flies back!": "前にだれもいない? うしろに飛んでいくよ!"
 }

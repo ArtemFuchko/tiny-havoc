@@ -86,13 +86,13 @@ function aim(owner: Racer, angle: number): number {
   return result;
 }
 
-/** Straight shot; `turn` is the angle from the nose, positive to the left. */
-export function shootStraight(owner: Racer, kind: ShotKind, turn = 0): void {
-  const angle = turn === 0 ? aim(owner, owner.heading) : owner.heading + turn;
-  const fx = Math.cos(angle);
-  const fz = -Math.sin(angle);
-  const v = STATS[kind].speed * pace.now;
-  launch(kind, owner, { x: owner.x + fx * 3.2, z: owner.z + fz * 3.2, vx: fx * v + owner.vx, vz: fz * v + owner.vz });
+const BACK = 0.5; // of its usual speed over the ground: whoever follows drives towards it anyway
+/** Straight shot; `turn` is the angle from the nose, positive to the left. `back`: out of the back of the car, at whoever follows. */
+export function shootStraight(owner: Racer, kind: ShotKind, turn = 0, back = false): void {
+  const angle = turn === 0 ? aim(owner, owner.heading + (back ? Math.PI : 0)) : owner.heading + turn;
+  const [fx, fz] = [Math.cos(angle), -Math.sin(angle)];
+  const [v, along] = [STATS[kind].speed * pace.now * (back ? BACK : 1), back ? 0 : 1];
+  launch(kind, owner, { x: owner.x + fx * 3.2, z: owner.z + fz * 3.2, vx: fx * v + owner.vx * along, vz: fz * v + owner.vz * along });
 }
 
 export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArrive: Shot['onArrive'] = null, speed = STATS[kind].speed * pace.now + Math.max(20, owner.speed)): void {
