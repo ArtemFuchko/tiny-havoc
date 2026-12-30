@@ -4,7 +4,7 @@ import { JUNGLES, POND, SPIRAL, WASH, besideWash, onTheLeft, underSpiral } from 
 
 /** A violet storm: a way behind a waterfall, and an elephant whose sneeze throws cars over everybody else. */
 export const ELEPHANT: TrackPlan = {
-  ...JUNGLES, name: 'Elephant Sneeze', color: '#7a5ac0', air: 'storm', par: 54, ace: 52.2, crates: [11, 2, 12],
+  ...JUNGLES, name: 'Elephant Sneeze', color: '#7a5ac0', air: 'storm', par: 54, ace: 52.2, shields: 0.5, crates: [11, 2, 12],
   ...new Pen()
     .go(210).way(...onTheLeft(WASH, besideWash))
     .go(60).right(90, 112, 5).go(50)

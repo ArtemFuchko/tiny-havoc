@@ -26,6 +26,7 @@ export interface TrackPlan {
   wakes?: number; // metres: when the leader is here in the first lap, the giant snake wakes up
   half: number; // how far from the middle a car can get
   pace?: number; // how fast everybody is here, 1 where nothing is said
+  shields?: number; // blue crates per kilometre, if not as many as usual: many of them help cars with little armor
   crates?: readonly [race: number, hunt: number, knockout: number]; // how many a good driver collects, for the medals
   par?: number; // seconds a clean drive along the middle takes for the race alone, for the medals of the ghost mode
   ace?: number; // the same for the best line through all bends that was found

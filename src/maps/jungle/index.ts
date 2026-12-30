@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { touchMode } from '../../core/input';
 import { airOf } from '../airs';
 import { ground } from '../ground';
 import { loadProps, put, setOf, type PropName } from '../kit';
@@ -115,7 +116,7 @@ export async function buildJungle(): Promise<void> {
   buildSerpent(props);
   buildFalls(props, cliff, ground('j_leafy', { roughness: 0.95, relief: 0.8, color: LAND, ...both }));
   buildRows(props, rows, 11);
-  buildWoods(props, WOODS, 640, undefined, 40);
+  buildWoods(props, WOODS, touchMode ? 420 : 640, undefined, 40);
   if (!finishAt()) return;
   const { x, y, z, tx, tz } = pointAt(finishAt());
   put(props, 'flower_arch', [{ x, y: y - 0.2, z, size: 6, turn: (Math.atan2(-tz, tx) * 180) / Math.PI }]);

@@ -139,7 +139,7 @@ export function buildPickups(): void {
   const [gold, blue] = [make('charge'), make('shield')];
   const many = (per: number): number => Math.max(1, Math.round((TRACK_LENGTH / 1000) * per));
   const loot = (plan.tolls ?? []).map(() => Object.assign(gold(), { loot: { x: 0, y: 0, z: 0, time: 1, left: 0 } }));
-  pickups = [...loot, ...bonusSpots().map((spot) => (spot.kind === 'charge' ? gold : blue)(spot)), ...Array.from({ length: many(CHARGES) }, () => gold()), ...Array.from({ length: many(SHIELDS) }, () => blue())];
+  pickups = [...loot, ...bonusSpots().map((spot) => (spot.kind === 'charge' ? gold : blue)(spot)), ...Array.from({ length: many(CHARGES) }, () => gold()), ...Array.from({ length: many(plan.shields ?? SHIELDS) }, () => blue())];
   resetPickups();
 }
 

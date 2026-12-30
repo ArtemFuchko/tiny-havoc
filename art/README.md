@@ -61,6 +61,7 @@ How a prop gets as good as a car. Keep adding to this list.
 - **Uneven on purpose**: every tile a little turned, stones of different length, boards that stand out in turns by 1 or 2 cm, a patch in the sail.
 - **Bolts, clamps, caps, feet**: a plain box looks cheap, a box with a foot, a cap and four bolt heads looks like a toy.
 - **Tyres** always come from `tread_tyre`, never a plain ring. In heaps and stacks `tyre_pile` paints one and copies it, so all of them are sharp. A phone only sees the light version: `THIN` in `ship.mjs` keeps enough triangles for the lugs.
+- **Crowns** under hundreds of leaves go into `LEAVES` of `ship.mjs`: from far away a leaf is two triangles and only a share of them is left. Simplified like other shapes they lose their leaves first and turn into dark balls.
 - **Green things** are never balls: `foliage` puts leaves like tiles over an uneven body, dark below, light on top.
 - **Glowing parts** (`glow_rod`, `lamp`, `kit._glow`) sit in a dark frame, otherwise they look pasted on.
 - **Nothing in the same plane**: two faces at the same height give black patches. Let one stand out by at least 4 mm.
