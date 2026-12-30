@@ -24,7 +24,7 @@ interface Style {
 const STYLES: Record<TownId, Style> = {
   yard: { houses: ['cottage', 'villa', 'bakery', 'cottage', 'kiosk', 'villa'], deep: 0, lamp: 'streetlamp', tree: 'tree', young: 'sapling', bush: 'hedge', sizes: { tree: 1, young: 1, bush: 1, lamp: 0.95 }, seats: ['planter', 'parkbench'], mark: 'watertower', marks: [[-142, -112, 30, 2.1], [112, -12, 10, 1.15]] },
   winter: { houses: ['cabin', 'chalet', 'cabin', 'chalet'], deep: 0.22, lamp: 'xlamp', tree: 'fir', young: 'sapling', bush: 'hedge', sizes: { tree: 1.15, young: 1.1, bush: 1, lamp: 1 }, seats: ['parkbench', 'parkbench'], mark: 'watertower', marks: [[-52, -118, 30, 1.7]] },
-  jungle: { houses: ['hut', 'stilthouse', 'hut', 'treehouse', 'stilthouse'], deep: 0.05, lamp: 'canelamp', tree: 'jungletree', young: 'bananas', bush: 'hibiscusbush', sizes: { tree: 0.9, young: 0.9, bush: 0.85, lamp: 1.35 }, seats: ['idol', 'parkbench'], mark: 'idol', marks: [[-152, -138, 40, 7], [132, -136, 20, 6], [-120, 126, -30, 5]], lush: 1.7 },
+  jungle: { houses: ['hut', 'stilthouse', 'hut', 'treehouse', 'stilthouse'], deep: 0.05, lamp: 'canelamp', tree: 'jungletree', young: 'bananas', bush: 'hibiscusbush', sizes: { tree: 0.9, young: 0.9, bush: 0.85, lamp: 1.35 }, seats: ['idol', 'parkbench'], mark: 'idol', marks: [[-152, -138, 40, 7], [132, -136, 20, 6], [-120, 126, -30, 5]], lush: 1.4 },
 };
 const HOUSE = { x: 24, z: 22, reach: 5.5 } as const; // on the meadow of every plot
 const STEM = 1.6; // metres that a tree keeps from a fence

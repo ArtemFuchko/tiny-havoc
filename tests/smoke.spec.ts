@@ -260,9 +260,12 @@ test('every world has its own town, shops bring stars', async ({ page }) => {
   await page.locator('[data-shop=shop_tyres]').dispatchEvent('click'); // the first stars wait at once, their sign never stands still
   await expect(page.locator('#coins')).toHaveText('715');
   await expect(page.locator('[data-shop=shop_tyres]')).toHaveCount(0);
-  await page.locator('#next').click(); // the jungle is still closed and says what it needs
-  await expect(page.locator('#town-name')).toContainText('40 medals');
-  await page.locator('#prev').click();
+  // The jungle is still closed and says for a moment what it needs.
+  expect(await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#next')?.click();
+    return document.querySelector('#town-name')?.textContent;
+  })).toContain('40 medals');
+  await page.locator('#previous').click();
   await expect(page.locator('#town-name b')).toHaveText('WINTER TOWN');
   // Nothing has come along, and without a medal the plot is not there yet.
   await page.locator('.sign.active').dispatchEvent('click'); // it never stands still
@@ -292,7 +295,7 @@ test('the town of the jungle grows a flower and sells its own things', async ({ 
   const standing = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town-jungle') ?? '{}') as { plots: Record<string, { things: { id: string }[] }> }).plots.Tank?.things.map(({ id }) => id));
   expect(standing).toEqual(['a_totem']);
   await page.locator('[data-shelf=draw]').click();
-  await expect(page.locator('#cars .town-thing')).toHaveCount(9); // eight brushes and the rubber
+  await expect(page.locator('[data-brush]')).toHaveCount(9); // eight brushes and the rubber
 });
 
 test('a computer needs no mouse', async ({ page }) => {

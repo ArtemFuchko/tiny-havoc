@@ -119,6 +119,6 @@ export function shoreOf(car: string, cells: Uint8Array, drawing: string): Readon
   return list;
 }
 /** Puts them there as soon as their models have arrived. */
-export function putAll(props: Props, list: ReadonlyMap<PropName, readonly Place[]>, light = false, shadows = true): void {
+export function putAll(props: Props, list: ReadonlyMap<PropName, readonly Place[]>, light: boolean | 'low' = false, shadows = true): void {
   for (const [name, places] of list) if (props.has(name)) put(props, name, places, light).forEach((mesh) => (mesh.castShadow &&= shadows));
 }

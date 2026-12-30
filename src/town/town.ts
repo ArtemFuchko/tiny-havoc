@@ -35,6 +35,7 @@ import type { Box } from './zones';
 export const UP = 600;
 export const FLOOR = UP + LIFT + 0.02; // of the plots
 const CLOSE = touchMode ? 20 : 30; // metres around the plot in sight where everything is drawn with all its details
+const LOW = touchMode ? 48 : 70; // ... and from here on with as few as possible
 const REMOTE = touchMode ? 85 : 190; // metres from which nothing throws a shadow any more
 const PARTS = 8; // slices of the land far away, those behind the camera are not drawn
 
@@ -71,7 +72,7 @@ function draw(): void {
   if (missing.length) void fetchThings(missing).then(() => town.visible && draw());
   [stuff, fresh, garage].forEach(empty);
   endParty();
-  const [near, far]: [List, List] = [new Map(), new Map()];
+  const [near, far, low]: [List, List, List] = [new Map(), new Map(), new Map()];
   const middle = lotOf(here);
   const remote: List[] = Array.from({ length: PARTS }, () => new Map());
   // When the camera comes close to the car no tree may stand between both.
@@ -80,7 +81,7 @@ function draw(): void {
     if (inTheWay(place)) return;
     const [dx, dz] = [place.x - middle.x - 6, place.z - middle.z - 6]; // the picture shows what lies in front of the garage
     const away = Math.hypot(dx, dz);
-    note(away < CLOSE ? near : away < REMOTE ? far : (remote[Math.floor((Math.atan2(dz, dx) / (2 * Math.PI) + 0.5) * PARTS) % PARTS] as List), name, place);
+    note(away < CLOSE ? near : away < LOW ? far : away < REMOTE ? low : (remote[Math.floor((Math.atan2(dz, dx) / (2 * Math.PI) + 0.5) * PARTS) % PARTS] as List), name, place);
   }));
   furnish(furnitureOf());
   bridges().forEach(({ x, z, turn }) => note(near, 'k_span', spot(x, 0.07, z, 1, turn)));
@@ -98,14 +99,15 @@ function draw(): void {
   }
   furnish(centreOf());
   const snowy = townNow() === 'winter';
-  if (snowy) layGlows([near, far, ...remote], middle.x, middle.z);
+  if (snowy) layGlows([near, far, low, ...remote], middle.x, middle.z);
   else noGlows();
   letItSnow(snowy, UP + LIFT);
   within(stuff, () => {
     for (const { car, x, z } of lots()) if (!stageOf(car)) markPlace(x + GARAGE.x, z + GARAGE.z, 6.6, 5.8, LIFT + 0.04);
     putAll(all, near);
     putAll(all, far, true);
-    remote.forEach((list) => putAll(all, list, true, false));
+    putAll(all, low, 'low');
+    remote.forEach((list) => putAll(all, list, 'low', false));
   });
   drawGarage(all);
   letItSnow(false);

@@ -162,9 +162,9 @@ const DEGREE = Math.PI / 180;
 const placing = ({ x, y, z, size, turn = 0, lean = 0, roll = 0, long = 1 }: Place): THREE.Matrix4 =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(roll * DEGREE, turn * DEGREE, lean * DEGREE, 'YXZ')), new THREE.Vector3(size * long, size, size));
 
-/** Puts copies of a prop on the map, on a place of the ground or by a matrix; `light` takes the version with fewer triangles. Returns its meshes; those that glow have `userData.glows`. */
-export function put(props: Props, name: PropName, spots: readonly (Place | THREE.Matrix4)[], light = false): THREE.InstancedMesh[] {
-  const prop = props.get(light ? `${name}_far` : name);
+/** Puts copies of a prop on the map, on a place of the ground or by a matrix; `light` takes the version with fewer triangles, 'low' the one with the fewest where a prop has one. Returns its meshes; those that glow have `userData.glows`. */
+export function put(props: Props, name: PropName, spots: readonly (Place | THREE.Matrix4)[], light: boolean | 'low' = false): THREE.InstancedMesh[] {
+  const prop = (light === 'low' ? props.get(`${name}_low`) : undefined) ?? props.get(light ? `${name}_far` : name);
   const full = props.get(name);
   if (!prop || !full) throw new Error(`No such prop: ${name}`);
   const painted: THREE.InstancedMesh[] = [];
