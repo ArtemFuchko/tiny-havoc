@@ -76,5 +76,6 @@
 /* Beside the medals of a race: send this drive to a friend. */
 #challenge { position: absolute; right: max(var(--safe-x), 3vw); top: max(10px, 2.4vh); --h: clamp(48px, 15.5vh, 82px); --text: .3; grid-auto-flow: column; justify-content: center; align-items: center; gap: .2em; animation: appear .4s ease-out 1.6s both; }
 #challenge.hidden { display: none; }
-#challenge img { width: 2.3em; margin: -.5em 0; }
+#challenge img { width: 2.5em; margin: -.5em 0; }
+#challenge span { max-width: 8.4em; white-space: normal; text-align: center; text-wrap: balance; line-height: .96; }
 .host-buttons #challenge { top: 54px; }

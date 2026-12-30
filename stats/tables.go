@@ -157,7 +157,7 @@ type Fluent struct {
 }
 
 func (s *Sums) addThings(plays []*Play) {
-	places, buys, videos, worlds, mistakes := counter{}, counter{}, counter{}, counter{}, counter{}
+	places, buys, videos, worlds, friends, mistakes := counter{}, counter{}, counter{}, counter{}, counter{}, counter{}
 	pictures := map[string][]Picture{}
 	for i, p := range plays {
 		for _, place := range p.Places {
@@ -183,12 +183,15 @@ func (s *Sums) addThings(plays []*Play) {
 		if p.Gifts > 0 {
 			worlds.add(i, "gift", "gift", p.Gifts)
 		}
+		for _, step := range p.Friends {
+			friends.add(i, step, "", 0)
+		}
 		for _, m := range p.Mistakes {
 			mistakes.add(i, m.Text, m.At, 0)
 		}
 		pictures[p.Device] = append(pictures[p.Device], p.Pictures...)
 	}
-	s.Places, s.Buys, s.Videos, s.Worlds, s.Mistakes = places.rows(), buys.rows(), videos.rows(), worlds.rows(), mistakes.rows()
+	s.Places, s.Buys, s.Videos, s.Worlds, s.Friends, s.Mistakes = places.rows(), buys.rows(), videos.rows(), worlds.rows(), friends.rows(), mistakes.rows()
 	s.Pictures = []Fluent{}
 	for device, all := range pictures {
 		if len(all) > 0 {

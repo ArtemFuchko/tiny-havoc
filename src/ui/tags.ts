@@ -58,7 +58,7 @@ function updateRivals(player: Racer): void {
   });
 }
 
-const BESIDE = 6; // metres: next to the player the car of a friend fades, and his name with it
+const BESIDE = 4; // metres: next to the player the car of a friend fades, and his name with it
 /** The name of a friend over his car. */
 function updateFriend(player: Racer): void {
   const [duel, friend] = [duelNow(), ghostCar()];

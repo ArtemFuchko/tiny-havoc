@@ -15,6 +15,7 @@ import { duelNow } from './duel';
 import { fadeGhost, friendEdge, ghostEdge, ghostSkin } from './ghostLook';
 
 // The glowing car of the ghost mode: the player's own best drive, or as long as there is none somebody who drives in the time of a medal. In a duel it is the car of a friend as he has painted it.
+const [BESIDE, JOINS] = [5.6, 3]; // metres, and seconds until a friend is on the line that he has really driven
 const FLIES = 0.35; // metres over the road, from there on it is in the air
 
 const keyOf = (car: string, { name, road }: TrackPlan): string => `tiny-havoc-ghost-${car}-${name}${road ? `-${road}` : ''}`;
@@ -28,6 +29,7 @@ function bestDrive(car: string, track: TrackPlan): Drive | null {
 let body: CarModel | null = null;
 let car: Racer | null = null;
 let drive: Drive | null = null;
+let aside = 0; // metres a friend stands beside the player at the start, both have driven off from the same place
 let steady = 0;
 let level = 0;
 let before = 0; // how old the race was in the last frame
@@ -68,6 +70,7 @@ export function startGhost(player: Racer): void {
   const goals = goalsOf(plan, 'ghost', player.spec.name);
   // The best drive counts from the first try: once it is worth a medal, it is the ghost. Before that somebody else shows the way, on a new track as well as the player is used to.
   drive = duel?.drive ?? (best && best.time <= (goals[0]?.need ?? 0) ? best : null);
+  aside = duel ? player.offset + (player.offset > 0 ? -BESIDE : BESIDE) - (duel.drive.path[1] ?? 0) / 10 : 0;
   level = ghostLevel();
   steady = goals[level]?.need ?? 60;
   car = createRacer(player.spec, 0, false);
@@ -96,7 +99,8 @@ function replay(ghost: Racer, { path, ways, ups }: Drive, at: number): void {
   const route = ways[i] ?? 0;
   const metres = between(path[i * 2], path[next * 2]);
   // Where it changes from one road to another its place in between means nothing.
-  const offset = ways[next] === route ? between(path[i * 2 + 1], path[next * 2 + 1]) : (path[i * 2 + 1] ?? 0) / 10;
+  const line = ways[next] === route ? between(path[i * 2 + 1], path[next * 2 + 1]) : (path[i * 2 + 1] ?? 0) / 10;
+  const offset = line + aside * Math.max(0, 1 - (at * EVERY) / JOINS);
   const up = between(ups[i], ups[next]);
   const p = pointAt(metres, route);
   const speed = ((path[next * 2] ?? 0) - (path[i * 2] ?? 0)) / 10 / EVERY;

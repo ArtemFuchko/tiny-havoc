@@ -7,6 +7,7 @@ const WORDS: Record<string, string> = {
   cars: 'Машинки', style: 'Стиль', town: 'Місто', home: 'Двір', hall: 'Зала', cup: 'Кубок',
   sticker: 'Наліпка', garage: 'Гараж і земля', thing: 'Річ на двір', roof: 'Зброя на дах', shop: 'Крамниця', brush: 'Пензель', coins: 'Зірки',
   winter: 'Зима', yard: 'Подвірʼя', jungle: 'Джунглі', gift: 'Подарунок', world: 'Світ',
+  'duel sent': 'Кинули виклик другові', 'duel opened': 'Прийшли за посиланням', 'duel won': 'Побили друга', 'duel lost': 'Програли другові', 'photo taken': 'Сфотографували машинку', 'photo sent': 'Надіслали або зберегли фото',
 };
 export const say = (word: string): string => WORDS[word] ?? word;
 export function sayLang(code: string): string {

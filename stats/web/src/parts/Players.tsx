@@ -1,7 +1,7 @@
 import { Card } from 'antd';
 import { percent, whole } from '../format';
 import { say, sayLang } from '../texts';
-import type { Fluent, Sums } from '../types';
+import type { Fluent, Sums, Thing } from '../types';
 import { DataTable, MainTable, numbers, words } from './tables';
 import { Hint } from './Tiles';
 
@@ -18,6 +18,9 @@ export function Players({ sums }: { sums: Sums }): React.JSX.Element {
           numbers<Fluent>('Гонок нижче 30 кадрів', (r) => r.bad, percent),
           numbers<Fluent>('Якість АВТО', (r) => r.auto, percent),
         ]} />
+      </Card>
+      <Card title={<>Друзі <Hint>Виклики з привидом і фото машинок. «Прийшли за посиланням» поділити на «Кинули виклик»: скільки гравців приводить один виклик.</Hint></>}>
+        <DataTable<Thing> rows={sums.friends} keyOf={(r) => r.name} columns={[words<Thing>('Що', (r) => r.name, say), numbers<Thing>('Разів', (r) => r.count, whole, 'descend'), numbers<Thing>('Ігор', (r) => r.plays, whole)]} />
       </Card>
       <Card title="Мови"><MainTable rows={sums.langs} title="Мова" say={sayLang} /></Card>
       <Card title={<>Де грали <Hint>Проби на localhost сюди не потрапляють, їх можна вибрати вгорі окремо.</Hint></>}><MainTable rows={sums.sites} title="Сайт" say={say} /></Card>

@@ -159,6 +159,10 @@ A new player goes straight into a race on First Snow with a car that was dealt a
 
 **Nobody drives alone.** In the first races two rivals stay near the player, a little in front of him, so there is somebody to shoot at and to overtake; in the lowest two leagues everybody who is far ahead waits a little. No car is ever faster than usual for it, so a good driver does not feel any of it. A small mirror below the car shows who comes from behind, how far away and on which side.
 
+**Duels with friends.** After a race or a drive against the ghost a button sends this drive to a friend as a link: over the window of the phone, through Telegram or by copying it. The friend sees a picture of the car as its owner has painted it, takes the same car and drives beside it, with the name over it. Whoever wins can strike back with his own drive. There is no server behind it: car, paint, stickers, track and all moves stand in the link itself, about 700 letters. A link of a road that has been drawn anew since then opens nothing. The name is typed by the player and goes only into his own links, on CrazyGames it is the one of his account.
+
+**A photo of the car**, with paint, stickers and whoever rides on its roof: the toy camera in the STYLE tab. A phone sends it straight to friends, a computer saves it.
+
 **A new day** begins with a card: a present for the first race, the track of the day with double stars and three tasks. It comes once a day and never to a new player.
 
 ## The hall of triumph
@@ -241,7 +245,7 @@ When the game opens, the car that was driven last waits and PLAY goes on where t
 
 On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what belongs to the open one (style, garage), M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next track, SPACE races again; the menu is for the mouse.
 
-Next: ghosts of friends by a link; a photo of the car; music; CrazyGames release.
+Next: music; CrazyGames release.
 
 ## Run locally
 

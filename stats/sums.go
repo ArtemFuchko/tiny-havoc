@@ -40,6 +40,7 @@ type Sums struct {
 	Buys     []Thing   `json:"buys"`
 	Videos   []Thing   `json:"videos"`
 	Worlds   []Thing   `json:"worlds"`
+	Friends  []Thing   `json:"friends"`
 	Pictures []Fluent  `json:"pictures"`
 	Mistakes []Thing   `json:"mistakes"`
 }

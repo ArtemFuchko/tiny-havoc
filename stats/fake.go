@@ -191,6 +191,10 @@ func (v *visit) race(patience float64) {
 	if n == 1 {
 		v.note("gift", about{"n": 1})
 	}
+	if r.Float64() < 0.03 {
+		v.note("duel", about{"step": pick(r, []string{"sent", "sent", "opened", "won", "lost"})})
+		v.note("photo", about{"step": pick(r, []string{"taken", "taken", "sent"})})
+	}
 	if n == 9 {
 		v.note("world", about{"id": "yard"})
 	}

@@ -20,6 +20,6 @@ export interface Sums {
   minutes: { name: string; count: number }[];
   langs: Row[]; devices: Row[]; sites: Row[];
   numbers: RaceRow[]; tracks: RaceRow[]; modes: RaceRow[]; cars: RaceRow[]; pairs: RaceRow[];
-  places: Thing[]; buys: Thing[]; videos: Thing[]; worlds: Thing[]; pictures: Fluent[]; mistakes: Thing[];
+  places: Thing[]; buys: Thing[]; videos: Thing[]; worlds: Thing[]; friends: Thing[]; pictures: Fluent[]; mistakes: Thing[];
 }
 export interface Ask { from: string; to: string; device: string; site: string; lang: string; who: string }

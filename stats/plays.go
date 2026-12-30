@@ -16,6 +16,7 @@ type Play struct {
 	Seconds      int
 	Races        []Race
 	Worlds       []string
+	Friends      []string // duels and photos: what and how far it went
 	Gifts        int
 	Places       []string
 	Buys         []Buy
@@ -98,6 +99,10 @@ func (p *Play) add(batch Batch, word func(string) string) {
 			p.Buys = append(p.Buys, Buy{str("what"), str("id"), n.int("price")})
 		case "video":
 			p.Videos = append(p.Videos, Video{str("step"), str("prize")})
+		case "duel", "photo":
+			if len(p.Friends) < 200 {
+				p.Friends = append(p.Friends, n.What+" "+str("step"))
+			}
 		case "picture":
 			p.Pictures = append(p.Pictures, Picture{str("quality"), float32(n.num("fps")), float32(n.num("slow"))})
 		case "error":
