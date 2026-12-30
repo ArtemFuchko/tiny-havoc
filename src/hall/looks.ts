@@ -10,8 +10,7 @@ import type { Cast } from '../vehicles/metals';
 export interface Look {
   air: Mood;
   mirror: string; // the strip on the right that metal sees
-  sky: Heaven['colors'];
-  stars?: number;
+  sky: Omit<Heaven, 'ranges'>;
   plaza: () => Material;
   tile: number;
   land: () => Material;
@@ -30,7 +29,7 @@ export interface Look {
 export const LOOKS: Record<WorldId, Look> = {
   winter: {
     air: { haze: '#1b2f6e', near: 34, far: 92, sky: '#cfe2ff', ground: '#6a5a8c', ambient: 1.1, sun: '#ffe2b0', power: 2.6 },
-    mirror: '#bfe0ff', sky: [[0, '#0a1440'], [0.7, '#16295c'], [1, '#1b2f6e']], stars: 500,
+    mirror: '#bfe0ff', sky: { colors: [[0, '#0a1440'], [0.7, '#16295c'], [1, '#1b2f6e']], stars: 900, moon: { turn: 0.53, height: 0.41, color: '#f4f8ff', size: 26 } },
     plaza: () => ground('n_ice', { roughness: 0.3, relief: 0.5, shine: 0.5, color: '#4f6cc4' }), tile: 9,
     land: () => ground('w_snow', { roughness: 0.95, relief: 0.9, color: '#8c9fe0' }), landTile: 14,
     rim: () => ground('n_bank', { roughness: 0.9, relief: 0.9, color: '#b4c2f4' }),
@@ -41,10 +40,10 @@ export const LOOKS: Record<WorldId, Look> = {
       ['gift_red', -11.2, -7.4, 0.8, 20], ['gift_blue', -11.4, 7.6, 0.85, -30], ['gift_violet', -10.9, 3.4, 0.7, 60]],
   },
   yard: {
-    air: { haze: '#96583f', near: 40, far: 120, sky: '#ffe0c0', ground: '#5a4a48', ambient: 1.1, sun: '#ffd08a', power: 2.8 },
-    mirror: '#ff9a4a', sky: [[0, '#1c2a40'], [0.7, '#4a3c54'], [0.93, '#b8683f'], [1, '#96583f']],
-    plaza: () => ground('y_plate', { roughness: 0.6, metalness: 0.2, relief: 1, color: '#8a86a0' }), tile: 5,
-    land: () => ground('y_earth', { roughness: 0.95, relief: 0.9, color: '#a08a88' }), landTile: 9,
+    air: { haze: '#4c4462', near: 36, far: 110, sky: '#e6dcff', ground: '#5a4a58', ambient: 1.15, sun: '#ffdca4', power: 2.8 },
+    mirror: '#ff9a4a', sky: { colors: [[0, '#1a2650'], [0.6, '#34386a'], [0.82, '#7c4a6c'], [0.94, '#d8705a'], [1, '#ffb066']], clouds: 30, cloud: ['#6c4470', '#e8866a'] },
+    plaza: () => ground('y_plate', { roughness: 0.6, metalness: 0.2, relief: 1, color: '#8f90b4' }), tile: 5,
+    land: () => ground('y_earth', { roughness: 0.95, relief: 0.9, color: '#8c86a4' }), landTile: 9,
     rim: () => ground('y_curb', { roughness: 0.8, relief: 0.9, color: '#d0c8d0' }),
     plinth: 'hy_plinth', riser: 'hy_riser', raw: 'cement', motes: { kind: 'rise', color: '#ffb04a', size: 0.13 },
     sets: ['yardbig', 'yardjunk', 'yardtruck'],
@@ -53,7 +52,7 @@ export const LOOKS: Record<WorldId, Look> = {
   },
   jungle: {
     air: { haze: '#123f38', near: 32, far: 84, sky: '#e6ffd0', ground: '#4a6a3c', ambient: 1.1, sun: '#fff0b0', power: 2.7 },
-    mirror: '#9dffc0', sky: [[0, '#0b2a28'], [0.8, '#1f5a48'], [0.94, '#1a5044'], [1, '#123f38']],
+    mirror: '#9dffc0', sky: { colors: [[0, '#0b2a28'], [0.8, '#1f5a48'], [0.94, '#1a5044'], [1, '#123f38']] },
     plaza: () => ground('j_mosaic', { roughness: 0.5, relief: 0.8, color: '#5c7f86' }), tile: 7,
     land: () => ground('j_leafy', { roughness: 0.95, relief: 0.8, color: '#8aa878' }), landTile: 11,
     rim: () => ground('j_rim', { roughness: 0.9, relief: 0.9, color: '#b0c0a8' }),

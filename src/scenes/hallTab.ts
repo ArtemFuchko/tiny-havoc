@@ -24,6 +24,7 @@ let chosen = '';
 let near = false;
 let alone = true; // the first cloth of a visit does not need a finger
 let next = 0;
+let pulling = false; // all buttons step aside meanwhile
 let pick: (car: string) => void = () => undefined;
 
 /** Four plaques; what the player has seen shines, the next one fills up from below. */
@@ -46,14 +47,14 @@ function drawPlate(): void {
 function free(): Area {
   const box = (sel: string): DOMRect => el(sel).getBoundingClientRect();
   const [tabs, head, start] = [box('.tabs'), box('#overlay header'), box('#start')];
-  if (el('#overlay').classList.contains('ceremony')) return { left: view.width * 0.2, top: view.height * 0.12, right: view.width * 0.8, bottom: view.height * 0.94 };
+  if (pulling) return { left: view.width * 0.2, top: view.height * 0.12, right: view.width * 0.8, bottom: view.height * 0.94 };
   const edge = view.width - start.right;
   return near
     ? { left: tabs.right + view.width * 0.07, top: head.bottom + 4, right: box('#info').left - view.width * 0.07, bottom: view.height * 0.83 }
     : { left: tabs.right + 6, top: head.bottom - view.height * 0.02, right: view.width - Math.max(8, edge * 0.5), bottom: view.height * 0.84 };
 }
 
-const curtain = (up: boolean): boolean => el('#overlay').classList.toggle('ceremony', up);
+const curtain = (up: boolean): boolean => el('#overlay').classList.toggle('ceremony', (pulling = up));
 
 /** Pulls the cloth off the car that is close; `aside` is where the finger went, -1 to 1. */
 function pull(aside: number): void {

@@ -81,7 +81,7 @@ export function buildScenery(id: WorldId, props: Props): (time: number) => void 
   const look = LOOKS[id];
   buildGround(look);
   buildWood(look, props);
-  buildDome({ colors: look.sky, stars: look.stars, ranges: [] });
+  buildDome({ ...look.sky, ranges: [] }).rotation.y = Math.PI; // the seam of its picture lies behind the player
   const motes = known.get(id) ?? motesOf(look);
   known.set(id, motes);
   add(motes.points);

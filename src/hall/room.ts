@@ -3,7 +3,7 @@ import { STEPS, lampsBefore, seenStep, stepOf, wayOn } from '../career/hall';
 import type { World } from '../career/worlds';
 import { sound } from '../audio/sounds';
 import { touchMode } from '../core/input';
-import { lightStage, scene, setMood, view } from '../core/renderer';
+import { lightStage, renderer, scene, setMood, view } from '../core/renderer';
 import { loadProps, put, sharpen, spot, type Props } from '../maps/kit';
 import { empty, within, world as map } from '../maps/world';
 import { animalOf } from '../secret/builds';
@@ -45,7 +45,8 @@ let chosen = '';
 let close = false;
 let area: () => Area = () => ({ left: 0, top: 0, right: view.width, bottom: view.height });
 let [stage, giant, float, glow, stars]: [Stands | null, Giant | null, ((time: number) => void) | null, Glow | null, Stars | null] = [null, null, null, null, null];
-let [time, tapped, seenWide, seenHigh] = [0, -9, 0, 0];
+let [time, tapped, seenWide, seenHigh, frame] = [0, -9, 0, 0, 0];
+const SHADOWS = 3; // a phone draws them in every third picture, almost nothing moves here
 
 export const isHall = (): boolean => hall.visible;
 export const isCovered = (car: string): boolean => !!room && seenStep(car, room) < stepOf(car, room);
@@ -154,6 +155,7 @@ export function closeHall(): void {
   clear();
   sharpen([]);
   lightStage();
+  renderer.shadowMap.autoUpdate = true;
   room = null;
 }
 
@@ -219,4 +221,6 @@ export function updateHall(dt: number): void {
   glow?.update(dt, chosen, castOf);
   stars?.update(dt, [...stands.values()].filter(({ cast, statue }) => cast === 'gold' && statue.visible).map(({ group }) => group.position.clone().setY(group.position.y + PLINTH + 0.4)));
   moveView(dt, UP);
+  renderer.shadowMap.autoUpdate = !touchMode || isUnveiling();
+  if (frame++ % SHADOWS === 0) renderer.shadowMap.needsUpdate = true;
 }
