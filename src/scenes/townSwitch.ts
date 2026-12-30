@@ -1,15 +1,16 @@
 import { sound } from '../audio/sounds';
 import { allMedals } from '../career/medals';
-import { WORLDS, medalsIn, worldOf, type World, type WorldId } from '../career/worlds';
+import { WORLDS, medalsIn, worldOf, type World } from '../career/worlds';
 import { t, type Text } from '../i18n';
 import type { TrackPlan } from '../maps/plan';
+import type { TownId } from '../town/plans';
 import { townOpen } from '../town/plots';
 import { TOWNS, moveTo, townNow } from '../town/which';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 
 // From town to town: the name over the picture and the arrows beside it. A town that is still closed tells what it needs.
-const NAMES: Record<WorldId, Text> = { winter: 'WINTER TOWN', yard: 'YARD TOWN' };
+const NAMES: Record<TownId, Text> = { winter: 'WINTER TOWN', yard: 'YARD TOWN' };
 const LONG = 2600; // milliseconds that a closed town is explained
 let alarm: ReturnType<typeof setTimeout>;
 
@@ -35,5 +36,6 @@ export function rideToTown(step: number): boolean {
 /** A race takes the player to the town of its world: presents and hits count there, and the menu shows it afterwards. */
 export function goWithRace(track: TrackPlan): void {
   const world = worldOf(track);
-  if (world && townOpen(world.id)) moveTo(world.id);
+  const town = TOWNS.find((id) => id === world?.id);
+  if (town && townOpen(town)) moveTo(town);
 }

@@ -11,7 +11,7 @@ import { bridgePart, otherRoad } from './roads';
 
 // The ways that leave the main road: ice of their own colour, bumpers, bright arrows where they begin, poles under a spiral.
 export interface LaneLook {
-  floor: Partial<Record<'loop' | 'spiral' | 'lake' | 'river' | 'bridge' | 'tunnel' | 'pipe' | 'wash' | 'pink' | 'mint', THREE.Material>>; // by its look or by its kind
+  floor: Partial<Record<'loop' | 'spiral' | 'lake' | 'river' | 'bridge' | 'tunnel' | 'pipe' | 'wash' | 'snake' | 'pink' | 'mint', THREE.Material>>; // by its look or by its kind
   arrows: string;
   pole: THREE.Material;
 }
@@ -44,7 +44,7 @@ function buildLane(route: number, from: number, to: number, floor: THREE.Materia
 }
 
 /** Bright arrows on the ground, pointing along the road. */
-function layArrows(places: readonly { metres: number; offset: number }[], color: string, route = 0): void {
+export function layArrows(places: readonly { metres: number; offset: number }[], color: string, route = 0): void {
   const paint = new THREE.MeshBasicMaterial({ color, polygonOffset: true, polygonOffsetFactor: -6, side: THREE.DoubleSide });
   const { scale } = routeInfo(route);
   const position: number[] = [];
@@ -79,6 +79,7 @@ function buildDeck(route: number, { shell, shellTile }: Under): void {
 function buildPoles(material: THREE.Material): void {
   const poles: THREE.BufferGeometry[] = [];
   for (let route = 1; route < routeCount(); route++) {
+    if (plan.shortcuts[route - 1]?.kind === 'snake') continue;
     const part = shapes().find((shape) => shape.route === route && shape.kind === 'spiral') ?? bridgePart(route);
     if (!part) continue;
     const { from, to } = part;
@@ -103,8 +104,10 @@ export function buildLanes(rims: Rims & Under, { floor, arrows, pole }: LaneLook
     const { kind, look } = plan.shortcuts[route - 1] as Shortcut;
     const ice = look ?? (kind as keyof LaneLook['floor']);
     const spiral = shapes().find((shape) => shape.route === route && shape.kind === 'spiral');
-    buildLane(route, spiral ? spiral.from : from, to, floor[ice] ?? pole, rims);
-    buildDeck(route, rims);
+    if (kind !== 'snake') { // it is its own road
+      buildLane(route, spiral ? spiral.from : from, to, floor[ice] ?? pole, rims);
+      buildDeck(route, rims);
+    }
     layArrows(atFork(route, from), arrows, route);
   }
   for (const wall of plan.walls ?? []) if (wall.cut === undefined) layArrows(upWall(wall), arrows);

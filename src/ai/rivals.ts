@@ -9,6 +9,7 @@ import { activeHazards, gapTo } from '../weapons/hazards';
 import { isComet, nearestAhead } from '../weapons/abilities';
 import { flying } from '../weapons/projectiles';
 import { freeRoad, inside } from './chase';
+import { besideTricks, ontoTrick } from './jungle';
 
 const lapOf = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
 const CLIMBERS = 0.42; // share of them, roughly
@@ -65,7 +66,7 @@ function pickLine(car: Racer, dt: number): void {
     car.line += (prey.offset - car.line) * damp(9, dt);
     return;
   }
-  const escape = besidePlates(car) ?? dodgeDanger(car);
+  const escape = besidePlates(car) ?? besideTricks(car, notices) ?? dodgeDanger(car);
   let push = 0;
   for (const other of state.racers) {
     if (other === car) continue;
@@ -76,7 +77,7 @@ function pickLine(car: Racer, dt: number): void {
   }
   const bend = car.hunter ? inside(car) : { line: 0, strong: 0 };
   const own = car.lane + (bend.line - car.lane) * bend.strong;
-  const wanted = escape ?? (push === 0 ? upTheWall(car) ?? own : car.offset + push * 2);
+  const wanted = escape ?? (push === 0 ? ontoTrick(car) ?? upTheWall(car) ?? own : car.offset + push * 2);
   const [low, high] = [0, 14 + car.speed * 0.5].map((ahead) => edgesAt(car.progress + ahead)).reduce(([a, b], [c, d]) => [Math.max(a, c), Math.min(b, d)] as const);
   car.line += (clamp(wanted, low + 3, high - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : car.hunter ? 1.5 : 0.7, dt);
 }

@@ -360,7 +360,8 @@ test('style and the hall of triumph', async ({ page }) => {
 });
 
 for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gift', 'the giant present works'], ['blizzard', 'the cup with its avalanche works'],
-  ['scrap', 'the scrap press works'], ['rusty', 'the pipe one can drive on the ceiling of works'], ['oil', 'the bridge without its middle works'], ['wrench', 'the giant truck works']] as const) {
+  ['scrap', 'the scrap press works'], ['rusty', 'the pipe one can drive on the ceiling of works'], ['oil', 'the bridge without its middle works'], ['wrench', 'the giant truck works'],
+  ['mushroom', 'the mushrooms work'], ['monkey', 'the monkeys work'], ['coconut', 'the coconuts work'], ['elephant', 'the elephant and the waterfall work'], ['serpent', 'the giant snake works']] as const) {
   test(title, async ({ page }, info) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

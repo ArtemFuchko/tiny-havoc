@@ -50,8 +50,13 @@ export const besidePipe: Draw = (p) => p.left(34, 220).right(68, 220).left(34, 2
 export const WASH: Way = { kind: 'wash', half: 9, lure: 0.45, grip: 0.75, leaves: 9.5, returns: 9.5, draw: (p) => p.right(22, 170).left(22, 170).go(170).left(22, 170).right(22, 170) };
 export const besideWash: Draw = (p) => p.left(22, 170).right(22, 170).go(170).right(22, 170).left(22, 170);
 
+/** On the back of a giant snake: high over the ground, in tight bends. */
+export const SNAKE: Way = { kind: 'snake', half: 8, lure: 0.45, rise: 5.5, leaves: 9.5, returns: 9.5, draw: (p) => p.right(38, 105).left(76, 105).right(76, 105).left(76, 105).right(38, 105) };
+export const besideSnake: Draw = (p) => p.left(38, 211).right(76, 211).left(38, 211);
+
 /** A pond in the middle of the road; whoever does not want to jump drives past it. */
 export const POND = { half: 9.5, ramp: 26, lift: 1.7 } as const;
 /** What all tracks of a world have in common. */
 export const FAST = { laps: 1, theme: 'winter', dirt: 'snow', half: 19, pace: 1.9 } as const;
 export const YARDS = { ...FAST, theme: 'yard', dirt: 'mud' } as const;
+export const JUNGLES = { ...FAST, theme: 'jungle', dirt: 'mud' } as const;

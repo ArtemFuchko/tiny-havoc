@@ -1,5 +1,6 @@
 import { WALL_WAY, shapes } from '../maps/curls';
 import { LEAP } from '../maps/forks';
+import { ASIDE, CAPS, LANDS, TRUNK, onArc } from '../maps/jungle/tricks';
 import { plan, routeInfo } from '../maps/track';
 import { pace } from '../core/pace';
 
@@ -38,8 +39,18 @@ export function bonusSpots(): Bonus[] {
     const put = (which: Bonus['kind'], far: number, offset = 0, high = 0): void => void spots.push({ kind: which, metres: middle + far * scale, offset, route: i + 1, high });
     if (gap) for (const [which, far] of [['charge', gap * 0.45], ['shield', gap + 8]] as const) put(which, far - gap / 2, 0, flight(far, LEAP.lift, LEAP.ramp));
     if (kind === 'pipe') [put('charge', -24, -19), put('shield', 24, 19)];
+    if (kind === 'snake') [put('charge', -52), put('shield', 52)];
     if (kind === 'wash') [put('charge', -14), put('shield', 16)];
   });
+  // In the air between the mushrooms and behind the elephant, on the back of the snake.
+  const inFlight = (which: Bonus['kind'], at: number, side: number, from: number, to: number, far: number, speed: number, share: number): void =>
+    void spots.push({ kind: which, metres: at + far * share, offset: side * ASIDE, route: 0, high: onArc(from, to, far, speed, share) });
+  const [, second, third] = CAPS;
+  for (const { at, side } of plan.hops ?? []) {
+    inFlight('charge', at + second.far, side, second.high, third.high, third.far - second.far, USUAL * pace.now, 0.5);
+    inFlight('shield', at + third.far, side, third.high, 0, LANDS - third.far, USUAL * pace.now, 0.45);
+  }
+  for (const { at, side } of plan.sneezes ?? []) for (const [kind, share] of [['charge', 0.4], ['shield', 0.62]] as const) inFlight(kind, at, side, TRUNK.high, 0, TRUNK.throws, USUAL * pace.now * 1.12, share);
   const { slide } = plan;
   if (slide) for (const [kind, far] of [['charge', 16], ['shield', 40]] as const) spots.push({ kind, metres: slide.at + far, offset: 0, route: 0, high: flight(far, slide.lift, slide.ramp), late: true });
   return spots;

@@ -15,7 +15,7 @@ import type { YARD_AIRS } from './airs';
 import { buildLoad } from './load';
 import { buildPresses } from './presses';
 import { buildLeaps, buildPumps } from './pumps';
-import { buildRain } from './rain';
+import { buildRain } from '../open/rain';
 import { buildWash } from './wash';
 
 type Things = Row['things'];

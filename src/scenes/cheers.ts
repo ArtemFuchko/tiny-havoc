@@ -4,9 +4,10 @@ import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { edgesAt } from '../maps/curls';
 import { plan, pointAt } from '../maps/track';
+import { thrown } from '../modes/hops';
 import { strikes } from '../modes/skittles';
 
-// Three fireworks beside the road ahead when the player has done a trick: a loop, a spiral, a leap over a torn bridge, the giant present, a strike.
+// Three fireworks beside the road ahead when the player has done a trick: a loop, a spiral, a leap over a torn bridge, the giant present, a strike, three mushrooms, a sneeze.
 const COLORS = ['#ffcf3a', '#ff5a8a', '#5ad0ff', '#7dff8a', '#ff8a3a'];
 const ROCKETS = [{ late: 0, ahead: 165, side: -1, high: 25 }, { late: 0.2, ahead: 205, side: 1, high: 32 }, { late: 0.42, ahead: 250, side: -1, high: 29 }];
 const RISES = 0.28; // seconds from the ground to the top
@@ -16,18 +17,19 @@ interface Rocket { x: number; y: number; z: number; from: number; age: number; c
 let rockets: Rocket[] = [];
 let route = 0;
 let before = 0;
-let seen = strikes;
+const feats = (): number => strikes + thrown.feats;
+let seen = feats();
 let quiet = 0;
 
 export function clearCheers(): void {
-  [rockets, route, before, seen, quiet] = [[], 0, 0, strikes, 0];
+  [rockets, route, before, seen, quiet] = [[], 0, 0, feats(), 0];
 }
 
 /** Has the player just come out of a trick? */
 function trick(player: Racer): boolean {
   const [was, last] = [route, before];
   [route, before] = [player.route, player.progress];
-  if (strikes !== seen) return ((seen = strikes), true);
+  if (feats() !== seen) return ((seen = feats()), true);
   if (player.stun > 0) return false;
   const way = was && !player.route ? plan.shortcuts[was - 1] : undefined;
   if (way) return way.kind === 'loop' || way.kind === 'spiral' || !!way.gap;

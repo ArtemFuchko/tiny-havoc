@@ -4,7 +4,7 @@ import { shakeCamera } from '../core/camera';
 import { dust, tyreSmoke } from '../core/fx';
 import { view } from '../core/renderer';
 import { updateScreen } from '../core/screen';
-import { freeze, splash, updateWet } from '../core/wet';
+import { freeze, soak, splash, updateWet } from '../core/wet';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { above } from '../maps/stunts';
@@ -61,6 +61,7 @@ function fallIn(): void {
   soaked = true;
   sound('splash');
   if (plan.dirt === 'snow') freeze();
+  else if (plan.theme === 'jungle') soak();
   else splash('oil', 5, 1.1);
 }
 
