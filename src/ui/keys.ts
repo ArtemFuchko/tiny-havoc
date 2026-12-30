@@ -11,6 +11,7 @@ const SIDES: Record<string, Side> = {
 interface Screen { id: string; main: string; first?: string; back?: string; keys?: Record<string, string> }
 const SCREENS: readonly Screen[] = [
   { id: '#gift', main: '#gift-go' },
+  { id: '#new-day', main: '#day-go', back: '#day-later' },
   { id: '#league', main: '#league-done', first: '#open-box', back: '#league-done' },
   { id: '#help', main: '#help-done', back: '#help-done' },
   { id: '#languages', main: '#languages-done', first: '[data-lang].active', back: '#languages-done' },

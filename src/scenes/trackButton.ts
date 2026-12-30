@@ -2,7 +2,9 @@ import { isOfDay } from '../career/daily';
 import { isBeginner } from '../career/gifts';
 import { goalsOf, medalsOf } from '../career/medals';
 import { worldOf } from '../career/worlds';
+import type { ModeId } from '../core/types';
 import { t, type Text } from '../i18n';
+import type { TrackPlan } from '../maps/plan';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 import { worldPicture } from '../ui/thumbs';
@@ -19,14 +21,17 @@ function windowOn(x: number, y: number): string {
   return `${at(x / 100, CLOSER)}% ${at(y / 100 - ABOVE, CLOSER / WIDE)}%`;
 }
 
-export function drawTrack(car: string): void {
-  const [track, mode, button] = [chosenTrack(), chosenMode(), el('#track')];
+/** A track with its place in the world, the mode and the medals of this car. */
+export function trackCard(track: TrackPlan, mode: ModeId, car: string): string {
   const world = worldOf(track);
-  button.classList.toggle('hidden', isBeginner());
-  if (!world) return;
-  const [x, y] = PLACES[world.tracks.indexOf(track)] ?? PLACES[0];
+  const [x, y] = PLACES[world?.tracks.indexOf(track) ?? 0] ?? PLACES[0];
   const medals = medalsOf(car, track.name, mode).map((won, i) => iconImage(won ? `medal_${goalsOf(track, mode, car)[i]?.icon ?? 'cup'}` : 'medal_none')).join('');
-  button.innerHTML = `<i style="background:url(${worldPicture(world.id)}) ${windowOn(x, y)} / ${CLOSER * 100}% auto"></i><b>${t(track.name as Text)}</b><span>${iconImage(`mode_${mode}`)}${medals}</span>${isOfDay(track, mode) ? '<em>x2</em>' : ''}<u></u>`;
+  return `<i style="background:url(${worldPicture(world?.id ?? 'winter')}) ${windowOn(x, y)} / ${CLOSER * 100}% auto"></i><b>${t(track.name as Text)}</b><span>${iconImage(`mode_${mode}`)}${medals}</span>${isOfDay(track, mode) ? '<em>x2</em>' : ''}<u></u>`;
+}
+
+export function drawTrack(car: string): void {
+  el('#track').classList.toggle('hidden', isBeginner());
+  el('#track').innerHTML = trackCard(chosenTrack(), chosenMode(), car);
 }
 
 export function bindTrack(onOpen: () => void): void {

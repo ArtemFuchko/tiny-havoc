@@ -11,6 +11,8 @@ export interface Career {
   done: Record<string, number>; // progress of a task
   cars: string[]; // driven today
   races: number; // finished in all
+  raced: string[]; // tracks where one was finished
+  greeted: string; // the last day that has been welcomed
   lastGift: number; // the race that brought the last present
   giftDay: string;
   gifts: { id: ThingId; car: string; town?: TownId }[]; // not opened yet, and the town they belong to
@@ -20,7 +22,7 @@ export interface Career {
 }
 
 const KEY = 'tiny-havoc-career';
-const fresh = (): Career => ({ cups: {}, best: 0, wins: 0, boxes: 0, day: '', done: {}, cars: [], races: 0, lastGift: 0, giftDay: '', gifts: [], week: 0, weekDone: 0, weekCars: [] });
+const fresh = (): Career => ({ cups: {}, best: 0, wins: 0, boxes: 0, day: '', done: {}, cars: [], races: 0, raced: [], greeted: '', lastGift: 0, giftDay: '', gifts: [], week: 0, weekDone: 0, weekCars: [] });
 
 function load(): Career {
   try {

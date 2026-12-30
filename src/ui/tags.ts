@@ -7,6 +7,7 @@ import type { Racer } from '../core/types';
 import { above } from '../maps/stunts';
 import { threatTo } from '../weapons/threats';
 import { el } from './dom';
+import { carThumb } from './thumbs';
 
 // Things that hang over the cars: place and armor of rivals, the red warning over the player.
 const VISIBLE = 95; // metres
@@ -54,6 +55,27 @@ function updateRivals(player: Racer): void {
   });
 }
 
+const NEAR = 15; // metres behind the player: from there the camera shows a car itself
+const HEARD = 170; // and further back nobody counts
+let follows = '';
+/** Who comes from behind, how far away and on which side of the road: whoever leads is never alone. */
+function updateBehind(player: Racer): void {
+  const box = el('#behind');
+  const all = state.countdown > 0 || state.mode === 'ghost' ? [] : state.racers.filter((car) => car !== player && !car.out && !car.finished && car.progress < player.progress - NEAR && car.progress > player.progress - HEARD);
+  const nearest = all.sort((a, b) => b.progress - a.progress)[0];
+  box.hidden = !nearest;
+  if (!nearest) return;
+  if (follows !== nearest.spec.name) {
+    follows = nearest.spec.name;
+    (box.querySelector('img') as HTMLImageElement).src = carThumb(follows);
+  }
+  const metres = `${Math.round((player.progress - nearest.progress) / 5) * 5} M`;
+  const words = box.querySelector('b') as HTMLElement;
+  if (words.textContent !== metres) words.textContent = metres;
+  box.classList.toggle('close', player.progress - nearest.progress < 45);
+  box.style.setProperty('--aside', String(Math.max(-1, Math.min(1, (nearest.offset - player.offset) / 16))));
+}
+
 /** The closer the danger, the faster it blinks and beeps. The arrow points to where it comes from. */
 function updateWarning(player: Racer): void {
   const box = el('#warning');
@@ -78,11 +100,12 @@ function updateWarning(player: Racer): void {
 
 export function updateTags(player: Racer): void {
   updateRivals(player);
+  updateBehind(player);
   updateWarning(player);
 }
 
 export function clearTags(): void {
   tags.forEach((tag) => tag.remove());
   tags.clear();
-  el('#warning').hidden = true;
+  el('#warning').hidden = el('#behind').hidden = true;
 }

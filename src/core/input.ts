@@ -6,15 +6,13 @@ const held = new Set<string>();
 const down = (...codes: string[]): number => (codes.some((c) => held.has(c)) ? 1 : 0);
 const GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
 
-/** Phones have no gas button: the car accelerates by itself until the brake is held. */
 export const touchMode = matchMedia('(pointer: coarse)').matches;
 
+/** Nobody has to hold the gas: the car accelerates by itself until the brake is held. */
 export function readDriver(): DriveInput {
-  const brake = down('ArrowDown', 'KeyS', 'brake');
-  const gas = down('ArrowUp', 'KeyW') || (touchMode && !brake ? 1 : 0);
   return {
     steer: down('ArrowRight', 'KeyD', 'right') - down('ArrowLeft', 'KeyA', 'left'),
-    throttle: gas - brake,
+    throttle: down('ArrowDown', 'KeyS', 'brake') ? -1 : 1,
   };
 }
 

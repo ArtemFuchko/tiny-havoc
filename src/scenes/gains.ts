@@ -51,7 +51,7 @@ export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
   const news = countRace(deeds);
   const fresh = medals.filter(Boolean).length;
   const event = countWeek(deeds, fresh);
-  const present = countGift(deeds.car);
+  const present = countGift(deeds.car, deeds.map);
   const top = countHits(deeds.car, deeds.hits) ? t(topOf(deeds.car).name) : '';
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
   const world = worldOf(plan);

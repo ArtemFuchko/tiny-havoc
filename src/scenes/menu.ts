@@ -20,7 +20,7 @@ import { loadAllCars, loadCar } from '../vehicles/library';
 import { SPECS, type CarSpec } from '../vehicles/specs';
 import { loadShots } from '../weapons/looks';
 import { buildPickups } from '../weapons/pickups';
-import { dealtCar, dealtMap } from './deal';
+import { dealtCar, dealtTrack } from './deal';
 import { leaveHallTab, openHallTab, stepBack, swipeHall, tapHall } from './hallTab';
 import { cupImage, drawLeagueButton } from './league';
 import { paintOptions } from './paintShelf';
@@ -30,15 +30,14 @@ import { bindShop, fillWardrobe, shopKind, shopSpot, stickerOptions, stopTrying,
 import { nudgeThing, onPlot, onShelf } from './townFingers';
 import { drawTownName, goWithRace, rideToTown } from './townSwitch';
 import { closeShopCard, shopsCall } from './townShops';
-import { dealTrack } from './world';
 import { drawTrack } from './trackButton';
 import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townTab';
 
 type Tab = 'home' | 'cars' | 'style' | 'town' | 'hall'; // `town` shows all garages at once, `home` is the yard of one, `style` has paint and stickers
 const INSIDE: Partial<Record<Tab, Tab>> = { style: 'cars', home: 'town' }; // `style` has a tab that shows only while CARS is open, a yard is opened by the sign over its garage
 let tab: Tab = 'cars';
-let [selected, map] = [dealtCar(), dealtMap()];
-dealTrack(map);
+let selected = dealtCar();
+let map = dealtTrack(selected);
 const SWIPE = 46; // pixels a finger slides in the hall for the next car
 let swiped = 0;
 

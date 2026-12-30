@@ -1,21 +1,36 @@
 import type { ModeId } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
-import { MODES } from '../modes/modes';
-import { isOfDay, trackOfDay } from './daily';
-import { WORLDS, modeOpen, trackOpen, worldOf, worldOpen } from './worlds';
+import { medalsOf } from './medals';
+import { MODES, WORLDS, modeOpen, raced, trackOpen, usualMode, worldOf, worldOpen, type World } from './worlds';
 
-// What comes after a race: the next mode on the same track, after the last one the next track, after the last track the next world.
-export interface Step { track: TrackPlan; mode: ModeId; open: boolean }
+// What comes after a race, and what waits for a player who comes back. First the big tour: every race of it is a new track, and new modes come along the way,
+// so nobody drives the same road twice in the first ten minutes. After it the way leads to the nearest medal that the car still misses, always on another track.
+export interface Step { track: TrackPlan; mode: ModeId }
 
-export function stepAfter(track: TrackPlan, mode: ModeId): Step | undefined {
-  const world = worldOf(track);
-  if (!world) return undefined; // a track of the player or a hidden one
-  const next = MODES[MODES.findIndex(({ id }) => id === mode) + 1];
-  if (next) return { track, mode: next.id, open: modeOpen(track, next.id) || isOfDay(track, next.id) };
-  const at = world.tracks.indexOf(track) + 1;
-  const near = world.tracks[at];
-  if (near) return { track: near, mode: 'race', open: trackOpen(world, at) || trackOfDay().track === near };
-  const beyond = WORLDS[WORLDS.indexOf(world) + 1];
-  const first = beyond?.tracks[0];
-  return beyond && first ? { track: first, mode: 'race', open: worldOpen(beyond) } : undefined;
+/** The next new track of the worlds that are open. */
+function tour(): Step | null {
+  for (const world of WORLDS) {
+    if (!worldOpen(world)) continue;
+    const track = world.tracks.find((one) => !raced(one));
+    if (track) return { track, mode: usualMode(track) };
+  }
+  return null;
 }
+
+/** The tracks of a world, beginning behind this one, which comes last. */
+function from(track: TrackPlan, { tracks }: World): readonly TrackPlan[] {
+  const at = tracks.indexOf(track) + 1;
+  return [...tracks.slice(at), ...tracks.slice(0, at)];
+}
+function missing(car: string, track: TrackPlan): Step | null {
+  const here = worldOf(track);
+  for (const world of [...WORLDS].sort((a, b) => Number(b === here) - Number(a === here))) for (const next of from(track, world)) {
+    if (!trackOpen(world, world.tracks.indexOf(next))) continue;
+    const mode = MODES.find((one) => modeOpen(next, one) && !medalsOf(car, next.name, one).every(Boolean));
+    if (mode) return { track: next, mode };
+  }
+  return null;
+}
+
+/** Where NEXT leads after a race on this track, and PLAY on the next visit. */
+export const stepAfter = (track: TrackPlan, car: string): Step => tour() ?? missing(car, track) ?? { track: from(track, worldOf(track) ?? (WORLDS[0] as World))[0] ?? track, mode: 'race' };

@@ -1,6 +1,7 @@
 import { firstToday, isOfDay, trackOfDay } from '../career/daily';
 import { allMedals, goalsOf, medalsOf } from '../career/medals';
-import { WORLDS, fullCar, fullWorld, medalsOfCar, medalsOfWorld, modeOpen, nextTrack, trackOpen, wanted, worldDone, worldOf, worldOpen, type World } from '../career/worlds';
+import { stepAfter, type Step } from '../career/onward';
+import { WORLDS, fullCar, fullWorld, medalsOfCar, medalsOfWorld, modeOpen, trackOpen, wanted, worldDone, worldOf, worldOpen, type World } from '../career/worlds';
 import { state } from '../core/state';
 import type { ModeId } from '../core/types';
 import { coins, rememberMap } from '../garage/profile';
@@ -62,7 +63,7 @@ let going = 0;
 function openLock(at: number, id: ModeId, what: string): void {
   const { plan, id: first } = keyTo(at, id);
   choose(plan, first);
-  tell(t('Win a medal here to open {what}!', { what }));
+  tell(t(id === 'race' ? 'Race here to open {what}!' : 'Win a medal here to open {what}!', { what }));
   going = window.setTimeout(() => el('#go').click(), KEY_TIME);
 }
 
@@ -133,17 +134,20 @@ export function giveTrackBack(): void {
 }
 const keep = (): void => void (lent = null); // it is his choice now
 
-/** What a visit starts with. */
-export function dealTrack(plan: TrackPlan): void {
-  [world, track] = [worldOf(plan) ?? world, plan];
+/** What a visit starts with, and what waits after a race. */
+export function dealTrack(next: Step): void {
+  [world, track, mode] = [worldOf(next.track) ?? world, next.track, next.mode];
 }
-/** `named` is a track from the address; otherwise the last one, or the first that still has medals to win. */
+/** `named` is the track that comes next; otherwise the chosen one, or for another car the nearest where it still misses a medal. */
 export function openWorld(spec: string, named?: TrackPlan): void {
   keep();
   const other = spec !== car;
   car = spec;
   if (named) choose(named, state.mode);
-  else choose(other && medalsOf(car, track.name, mode).every(Boolean) ? nextTrack(car) : track, mode);
+  else {
+    if (other && medalsOf(car, track.name, mode).every(Boolean)) dealTrack(stepAfter(track, car));
+    choose(track, mode);
+  }
   el('#world').classList.remove('hidden');
 }
 /** Straight into the race that is chosen, without the picture of the world. */

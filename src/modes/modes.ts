@@ -18,4 +18,5 @@ export const HUNT_LOAD: Record<ActionId, number> = { turbo: 7.7, plasma: 3, spik
 /** How much faster a super fills in a hunt, so that every car can win. */
 export const HUNT_SUPER: Record<SuperId, number> = { oil: 1, swap: 1.4, harpoon: 1.6, carousel: 1, hearts: 1, broadside: 1.8, airstrike: 1, ram: 1.75 };
 export const FIRST_FUSE = 14; // seconds until the first car blows up
+export const SLOW_FUSE = 24; // and in the lowest leagues, where nobody should be out before he has raced
 export const FUSE = 10; // and every next one
