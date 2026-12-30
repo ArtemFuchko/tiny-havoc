@@ -10,7 +10,7 @@ import { TRACK_LENGTH, headingAt, plan } from '../maps/track';
 const DIPS = 2.3; // metres under the top where a car still gets onto a cap, below that it drives under it
 const STEM = 2.9; // metres around the stem of a mushroom, a car bounces off there
 const SLOWEST = 0.8; // share of the top speed a throw gives at least
-const BLAST = 1.12; // ... and a sneeze
+const BLAST = 1.04; // ... and a sneeze
 const NARROW = 0.05; // radians a car may still look aside after the last throw
 
 /** When something last threw a car, by its place in the plan: `caps[row][mushroom]`, `sneezes[elephant]`. The files that draw them look here. */

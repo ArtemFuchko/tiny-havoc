@@ -7,7 +7,7 @@ import { knock } from '../weapons/damage';
 
 // The giant snake as soon as it is awake: its tail sweeps over a part of the road and pushes cars to the other side, and the humps that run over its back throw everybody who drives there.
 const CAR = 1.7;
-const KEEPS = 0.5; // share of the speed
+const KEEPS = 0.7; // share of the speed
 const PUSH = 17; // m/s to the side
 const THROW = 8.5; // m/s upwards
 
