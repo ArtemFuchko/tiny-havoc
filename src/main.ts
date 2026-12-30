@@ -17,7 +17,7 @@ import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
 import { drawCharge } from './ui/charge';
 import { isBeginner } from './career/gifts';
-import type { Step } from './career/onward';
+import { stepAfter, type Step } from './career/onward';
 import { career } from './career/store';
 import { learnLanguage, t } from './i18n';
 import { WINTER } from './maps/plans/winter';
@@ -28,6 +28,7 @@ import { bindWorld, chosenTrack, closeWorld, dealTrack, isWorldShown, openWorld,
 import { bindGains } from './scenes/gains';
 import { bindGifts, openGifts } from './scenes/gift';
 import { bindLeague } from './scenes/league';
+import { bindNewDay, greet } from './scenes/newDay';
 import { bindPause, isPaused } from './scenes/pause';
 import { watchNotch } from './platform/notch';
 import { joinTelegram } from './platform/telegram';
@@ -77,7 +78,7 @@ const toWorld = (): void => {
 /** One tap and the race begins. */
 const toRace = (): void => {
   unlockAudio();
-  if (isBeginner()) dealTrack(WINTER[0] ?? selectedMap()); // the first race explains itself, there is nothing to choose yet
+  if (isBeginner()) dealTrack({ track: WINTER[0] ?? selectedMap(), mode: 'race' }); // the first race explains itself, there is nothing to choose yet
   raceNow(selectedName());
 };
 /** From the world into the race. The first drive on a track has to fetch its things. */
@@ -112,7 +113,7 @@ const toHall = (): void => {
   toMenu();
   openPlace('hall');
 };
-/** On to the next mode, or over the map of the world to the next track. */
+/** On to the next race, most often on another track. */
 const onward = ({ track, mode }: Step): void => {
   state.mode = mode;
   if (track === selectedMap()) {
@@ -125,13 +126,18 @@ const onward = ({ track, mode }: Step): void => {
   openWorld(selectedName(), track);
   void race();
 };
-bindResults((step) => openGifts(() => onward(step)), () => openGifts(again), () => openGifts(toMap));
+bindResults((step) => openGifts(() => onward(step)), () => openGifts(again), () => openGifts(() => {
+  dealTrack(stepAfter(selectedMap(), selectedName())); // the map shows what comes next
+  toMap();
+}));
 bindGains(() => openGifts(toHall));
 bindPause(again, toMap);
 bindGifts();
+bindNewDay(toRace);
 bindLeague(() => openGifts(openMenu));
 bindKeys(nudgeMenu);
 openMenu();
+greet(selectedName());
 liftSplash(menuReady());
 startLoop((dt, real) => {
   if (needsRotation()) return;

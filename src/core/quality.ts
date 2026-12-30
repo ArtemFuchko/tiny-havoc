@@ -1,7 +1,7 @@
 import { setLens } from './lens';
 import { renderer, setShadows } from './renderer';
 
-// HIGH always draws the best picture, everybody starts with it. AUTO makes it simpler while the game is slow and brings it back later.
+// Everybody starts with AUTO: the best picture, simpler while the game is slow, and back again later. HIGH always draws the best one.
 export type Quality = 'high' | 'auto';
 const STEPS: readonly { pixels: number; shadows: boolean }[] = [
   { pixels: 2, shadows: true },
@@ -16,11 +16,11 @@ const WINDOW = 1.5; // seconds of measuring before a decision
 const PATIENCE = 8; // seconds of a smooth game before a better picture is tried
 const KEY = 'tiny-havoc-quality';
 
-let mode: Quality = 'high';
+let mode: Quality = 'auto';
 try {
-  if (localStorage.getItem(KEY) === 'auto') mode = 'auto';
+  if (localStorage.getItem(KEY) === 'high') mode = 'high';
 } catch {
-  // Storage is blocked, start with HIGH.
+  // Storage is blocked, start with AUTO.
 }
 
 let step = 0;

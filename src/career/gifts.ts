@@ -23,8 +23,9 @@ function choose(car: string): { id: Thing['id']; car: string } {
 }
 
 /** Counts a finished race and tells whether a present waits now. */
-export function countGift(car: string): boolean {
+export function countGift(car: string, map: string): boolean {
   career.races++;
+  if (!career.raced.includes(map)) career.raced.push(map);
   const due = career.races <= EVERY_RACE || career.races - career.lastGift >= THEN || career.giftDay !== today();
   if (due) {
     career.gifts.push({ ...choose(car), town: townNow() });

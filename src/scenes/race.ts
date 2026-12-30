@@ -156,7 +156,7 @@ function finishRace(player: Racer): void {
   const alone = state.mode === 'ghost';
   const prize = payPrize(alone ? (record ? 3 : 5) : place, player.hits, starsTimes(player.spec.name, plan, state.mode));
   countGains({ car: player.spec.name, map: plan.name, mode: state.mode, place: alone ? 8 : place, hits: player.hits, ...state.deeds }, medals);
-  showResults(place, prize, record, stepAfter(plan, state.mode));
+  showResults(place, prize, record, stepAfter(plan, player.spec.name));
 }
 
 /** The race goes on without the player: the others arrive one by one and the table fills up. */
@@ -178,6 +178,7 @@ export function updateRace(dt: number, real: number): void {
     engineSound(player, real);
     animate(dt);
     updateTags(player);
+    updateLessons(player, 0);
     return;
   }
   if (player.finished) {

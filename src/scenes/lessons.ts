@@ -7,52 +7,51 @@ import type { Racer } from '../core/types';
 import { t, type Text } from '../i18n';
 import { el } from '../ui/dom';
 
-// The first race of a new player: one short line at a time, the next one comes when the player has done it.
-interface Lesson { text: readonly [touch: Text, keys: Text]; button?: string; done: (car: Racer) => boolean; when?: (car: Racer) => boolean }
+// The first race of a new player: one short line at a time. Each is told as soon as it is of use, whatever has been told before.
+interface Lesson { text: readonly [touch: Text, keys?: Text]; button?: string; done: (car: Racer) => boolean; when?: (car: Racer) => boolean }
 let steered = 0;
 let shots = 0; // charges that were there in the last frame
 let shot = false;
 
 const LESSONS: readonly Lesson[] = [
-  { text: ['The gas is automatic. Steer with the arrows', 'Hold UP to drive, steer with LEFT and RIGHT'], button: 'arrow', done: () => steered > 1.2 },
-  { text: ['Drive through a crate', 'Drive through a crate'], when: () => state.deeds.crates === 0, done: () => state.deeds.crates > 0 },
-  { text: ['Tap the button on the right to attack', 'Press SPACE to attack'], button: 'action', when: (car) => car.charges > 0, done: () => shot },
+  { text: ['The gas is automatic. Steer with the arrows'], button: 'arrow', done: () => steered > 1.2 || state.elapsed > 8 },
   { text: ['Your super is ready. Tap the button on the left!', 'Your super is ready. Press Q!'], button: 'super', when: (car) => car.superMeter >= 1, done: () => state.deeds.supers > 0 },
+  { text: ['Tap the button on the right to attack', 'Press SPACE to attack'], button: 'action', when: (car) => car.charges > 0, done: () => shot },
+  { text: ['Drive through a crate'], when: (car) => car.charges === 0, done: () => state.deeds.crates > 0 },
 ];
-let at = -1;
+let open: Lesson[] | null = null; // what has not been learned yet, nothing in a usual race
 
 /** Rivals of the race that teaches. */
-const GENTLE: Skill = { speed: 0.9, notices: 0.35, reaction: 0.8, chase: 0.9, cuts: 0 };
+const GENTLE: Skill = { speed: 0.88, notices: 0.35, reaction: 0.8, chase: 0.95, cuts: 0, company: true, waits: 0.72 };
 /** How good the rivals of the next race are. */
 export const rivalsNow = (): Skill => (isBeginner() ? GENTLE : SKILLS[league()] ?? USUAL);
 /** Whether this race teaches. The super is nearly full then. */
-export const isLesson = (): boolean => at >= 0;
+export const isLesson = (): boolean => open !== null;
 
 export function startLessons(car: Racer): void {
-  at = isBeginner() ? 0 : -1;
+  open = isBeginner() ? [...LESSONS] : null;
   [steered, shots, shot] = [0, car.charges, false];
-  if (at < 0) return;
-  car.superMeter = 0.75;
+  if (open) car.superMeter = 0.75;
 }
 
 function say(lesson: Lesson | undefined): void {
   const line = el('#lesson');
   line.classList.toggle('hidden', !lesson);
-  if (lesson) line.textContent = t(lesson.text[touchMode ? 0 : 1]);
+  if (lesson) line.textContent = t((touchMode ? undefined : lesson.text[1]) ?? lesson.text[0]);
   document.body.dataset.lesson = lesson?.button ?? '';
 }
 
 export function updateLessons(car: Racer, dt: number): void {
-  if (at < 0) return;
+  if (!open) return;
   steered += Math.abs(car.steer) > 0.25 ? dt : 0;
   shot ||= car.charges < shots;
   shots = car.charges;
-  if (LESSONS[at]?.done(car)) at++;
-  const lesson = LESSONS[at];
-  say(state.countdown <= 0 && lesson && (lesson.when?.(car) ?? true) ? lesson : undefined);
+  open = open.filter((lesson) => !lesson.done(car));
+  // The first one is there while the numbers count down, everything else waits until it has been understood.
+  say(open[0] === LESSONS[0] ? LESSONS[0] : state.countdown <= 0 ? open.find((lesson) => lesson.when?.(car)) : undefined);
 }
 export function endLessons(): void {
-  if (at >= 0) lessonOver();
-  at = -1;
+  if (open) lessonOver();
+  open = null;
   say(undefined);
 }

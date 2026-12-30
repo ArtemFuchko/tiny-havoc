@@ -82,6 +82,13 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 .tag i { width: 12px; height: 9px; border-radius: 3px; border: 2px solid var(--ink); background: #5b5666; }
 .tag i.on { background: #ff4433; }
 .tag.shielded i { background: #3fa9ff; }
+/* Who comes from behind: a small mirror below the car */
+#behind { position: fixed; left: calc(50% + var(--aside, 0) * 13vw); top: 66.5vh; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 3px; border: 3px solid var(--ink); border-radius: 9px; background: #2b2438c9; transform: translateX(-50%); pointer-events: none; font-size: clamp(12px, 3.6vh, 19px); --stroke: .22em; }
+#behind[hidden] { display: none; }
+#behind img { width: clamp(28px, 8.6vh, 48px); aspect-ratio: 1; object-fit: contain; margin: -9px 0 -5px; }
+#behind i { width: 0; height: 0; border: .34em solid #0000; border-top: .5em solid #fff; border-bottom: 0; }
+#behind.close { border-color: #ff2a1c; }
+#behind.close i { border-top-color: #ff4a2e; }
 #warning { position: fixed; left: 0; top: 0; display: flex; gap: 6px; align-items: center; pointer-events: none; }
 #warning svg { width: clamp(30px, 10vh, 54px); fill: #ff2a1c; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #000); }
 #warning-arrow { width: clamp(24px, 8vh, 42px) !important; }

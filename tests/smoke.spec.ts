@@ -16,13 +16,13 @@ async function openYard(page: Page): Promise<void> {
 // Whoever has raced before chooses a track, a new player would go straight into the race that teaches.
 test.beforeEach(({ page }) => page.addInitScript(() => {
   localStorage.setItem('tiny-havoc-quality', 'auto');
-  if (!localStorage.getItem('tiny-havoc-career')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7 }));
+  if (!localStorage.getItem('tiny-havoc-career')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7, greeted: new Date().toLocaleDateString('sv') })); // this day has been welcomed
 }));
 
-test('a new player gets the best picture', async ({ context }) => {
+test('the picture of a new player fits his device', async ({ context }) => {
   const page = await context.newPage();
   await page.goto('/?track=tyre&car=military');
-  await expect(page.locator('[data-quality=high]')).toHaveAttribute('aria-pressed', 'true', { timeout: SLOW });
+  await expect(page.locator('[data-quality=auto]')).toHaveAttribute('aria-pressed', 'true', { timeout: SLOW });
 });
 
 test('the first race teaches and brings a present', async ({ context }) => {
@@ -58,8 +58,7 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   const before = await snap(page);
   await expect(page.locator('#countdown')).toBeHidden({ timeout: SLOW }); // wait for the actual race start
 
-  // Phones accelerate by themselves, desktop holds W.
-  if (info.project.name === 'desktop') await page.keyboard.down('KeyW');
+  // The car accelerates by itself.
   await expect.poll(async () => (await snap(page)).progress - before.progress, { timeout: SLOW }).toBeGreaterThan(3);
 
   // The race stands still on the pause screen.
@@ -96,21 +95,37 @@ test('leaving during the countdown takes the numbers away', async ({ page }) => 
   await expect(page.locator('#countdown')).toBeHidden();
 });
 
-test('every visit brings another car and another map', async ({ page }) => {
-  const seen: string[][] = [];
-  for (let visit = 0; visit < 3; visit++) {
-    await page.goto('/?all');
-    const car = await page.locator('#overlay').getAttribute('data-car');
-    await page.locator('#track').click();
-    const map = await page.locator('.pad.active').getAttribute('aria-label');
-    seen.push([car ?? '', map ?? '']);
-  }
-  for (const [i, [car, map]] of seen.entries()) {
-    expect(car).toBeTruthy();
-    expect(map).toBeTruthy();
-    expect(car).not.toBe(seen[i - 1]?.[0]);
-    expect(map).not.toBe(seen[i - 1]?.[1]);
-  }
+test('the last car waits, and NEXT is always a new track', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('tiny-havoc')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 2, raced: ['First Snow', 'Frozen River'], greeted: new Date().toLocaleDateString('sv') }));
+  });
+  await page.goto('/');
+  const car = await page.locator('#overlay').getAttribute('data-car');
+  expect(car).toBeTruthy(); // drawn by chance
+  await expect(page.locator('#track b')).toHaveText('Gift Run');
+  await expect(page.locator('#track img').first()).toHaveAttribute('src', /mode_hunt/); // a new mode on the way
+  await page.reload();
+  await expect(page.locator('#overlay')).toHaveAttribute('data-car', car ?? '');
+  await page.locator('#next').click();
+  const other = await page.locator('#overlay').getAttribute('data-car');
+  expect(other).not.toBe(car);
+  await page.reload();
+  await expect(page.locator('#overlay')).toHaveAttribute('data-car', other ?? '');
+});
+
+test('a new day shows what waits', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('came')) return;
+    sessionStorage.setItem('came', 'yes');
+    localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7, giftDay: '2026-01-01' })); // the last race was on another day
+  });
+  await page.goto('/');
+  await expect(page.locator('#new-day')).toBeVisible({ timeout: SLOW });
+  await expect(page.locator('#day-tasks li')).toHaveCount(3);
+  await page.locator('#day-later').click();
+  await page.reload();
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await expect(page.locator('#new-day')).toBeHidden(); // once a day
 });
 
 test('the game speaks the language of the device', async ({ browser }) => {
@@ -142,7 +157,7 @@ test('a world has five tracks and four modes', async ({ page }, info) => {
   await page.locator('#track').click();
   await expect(page.locator('.pad')).toHaveCount(5);
   await expect(page.locator('#world-all b')).toHaveText('2/480');
-  // A medal opens the next track and the next mode, with any car. The track of the day is always open.
+  // A race opens the next track, a medal the next mode, with any car. The track of the day is always open.
   await expect(page.locator('.pad:not(.locked)').nth(1)).toHaveAttribute('aria-label', 'Frozen River');
   await page.locator('.mode.hunt').click();
   await expect(page.locator('#world-goals li')).toHaveCount(3);
@@ -159,7 +174,7 @@ test('a world has five tracks and four modes', async ({ page }, info) => {
 
 test('cups, tasks of the day and a surprise box', async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('tiny-havoc-career')?.includes('cups')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ cups: { Tank: 50, Cute: 15 }, best: 1, boxes: 1, races: 7 }));
+    if (!localStorage.getItem('tiny-havoc-career')?.includes('cups')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ cups: { Tank: 50, Cute: 15 }, best: 1, boxes: 1, races: 7, greeted: new Date().toLocaleDateString('sv') }));
   });
   await page.goto('/?track=first&car=tank');
   await expect(page.locator('#league-button b')).toHaveText('65', { timeout: SLOW });
@@ -264,7 +279,7 @@ test('every world has its own town, shops bring stars', async ({ page }) => {
   expect(await page.evaluate(() => {
     document.querySelector<HTMLElement>('#next')?.click();
     return document.querySelector('#town-name')?.textContent;
-  })).toContain('40 medals');
+  })).toContain('30 medals');
   await page.locator('#previous').click();
   await expect(page.locator('#town-name b')).toHaveText('WINTER TOWN');
   // Nothing has come along, and without a medal the plot is not there yet.
@@ -362,7 +377,7 @@ test('style and the hall of triumph', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-medals')) return;
-    localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3 }));
+    localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3, greeted: new Date().toLocaleDateString('sv') }));
     localStorage.setItem('tiny-havoc-golden', JSON.stringify({ winter: { caught: ['Tank'] }, yard: { caught: ['Tank'] }, jungle: { caught: ['Tank'] } }));
     localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Tank: { 'First Snow': { race: 7, hunt: 3 } } }));
   });

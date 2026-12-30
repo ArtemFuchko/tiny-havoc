@@ -58,7 +58,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Double Loop | 4680 | Violet, a huge moon | **Two loops side by side** (two charges wait in the pink one, two shields in the mint one), a bridge, a lake, two ponds |
 | Blizzard Cup | 2 x 3070 | A blizzard, then the morning | A loop, a bridge, a spiral; at the end of the first lap **an avalanche** comes down and leaves a ramp |
 
-**Yard** opens with 15 medals: the yards of car repair shops in summer, patched asphalt, boards and plates, walls of tin, heaps of old tyres with lugs. As wide and as fast as Winter, and again every track has a sky and a stunt of its own.
+**Yard** opens with 8 medals: the yards of car repair shops in summer, patched asphalt, boards and plates, walls of tin, heaps of old tyres with lugs. As wide and as fast as Winter, and again every track has a sky and a stunt of its own.
 
 | Track | Metres | Sky | What it has |
 | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Oil Pit | 4430 | Sunset | **A bridge without its middle** that throws cars over everybody else; nodding pumps, a lake of oil, a loop, three jumps |
 | Wrench Cup | 2 x 3240 | Morning, then evening | At the end of the first lap **a giant truck tips its load** and leaves a ramp; a leap, a loop, a press, a lake |
 
-**Jungle** opens with 40 medals: somebody watered the flowers, forgot his toys, and the flower bed has become a jungle. Warm slabs with moss between them, bamboo tied with rope for an edge, hibiscus as large as cars. No dead loops here, instead somebody or something lives on every track.
+**Jungle** opens with 30 medals: somebody watered the flowers, forgot his toys, and the flower bed has become a jungle. Warm slabs with moss between them, bamboo tied with rope for an edge, hibiscus as large as cars. No dead loops here, instead somebody or something lives on every track.
 
 | Track | Metres | Sky | What it has |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 **Ways to choose from.** The road becomes two again and again, and nobody has to do a stunt: a loop, a spiral that takes cars from high up a wall upside down over the road, a lake of ice or oil where tyres hardly grip, a bridge that crosses the main road (or has lost its middle: too slow means a fall onto the main road below), a tunnel under it, a pipe, a car wash. Both roads take the same time. The second one is for getting away from the crowd, and on loops, spirals and jumps a charge and a shield wait for whoever comes first. Bots choose too.
 
-**Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car; a tap on a lock leads straight into the race where its key can be won. `?all` in the address opens everything, for testing.
+**Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A race opens the next track, whatever the place was; a medal opens the next mode. No matter with which car. The mode in which a track is met for the first time is always open. A tap on a lock leads straight into the race that opens it. `?all` in the address opens everything, for testing.
 
 **A secret.** Somebody golden lives in the winter world, and somebody else in the Yard. Whoever sees footprints at the start is close, the rest is for the players to find. What they leave behind (a passenger for the roof, a sticker, golden or chrome paint) is saved in the browser.
 
@@ -153,7 +153,13 @@ The menu is a place: a toy town with streets, seen from above. **Every world has
 
 ## The first races
 
-A new player goes straight into a race on First Snow. One line at a time tells what to do, rivals are slower and the super is nearly full. After it a present waits, whatever the place was, and stands on the plot at once. The first five races bring one each, later every third race and the first one of every day.
+A new player goes straight into a race on First Snow with a car that was dealt at random; from then on the car that was driven last waits. One line at a time tells what to do, the first one while the lights still count, rivals are slower and the super is nearly full. After it a present waits, whatever the place was, and stands on the plot at once. The first five races bring one each, later every third race and the first one of every day.
+
+**The big tour.** NEXT always leads to a track that has not been raced yet, through all open worlds, and its button says which one. Hunts and knockouts come along the way, each at first on a track that suits it. When every open track has been raced NEXT leads to the nearest medal that this car can still win. SPACE races the same one again.
+
+**Nobody drives alone.** In the first races two rivals stay near the player, a little in front of him, so there is somebody to shoot at and to overtake; in the lowest two leagues everybody who is far ahead waits a little. No car is ever faster than usual for it, so a good driver does not feel any of it. A small mirror below the car shows who comes from behind, how far away and on which side.
+
+**A new day** begins with a card: a present for the first race, the track of the day with double stars and three tasks. It comes once a day and never to a new player.
 
 ## The hall of triumph
 
@@ -180,7 +186,7 @@ A race pays 25 to 120 stars and 5 for every hit. When stars are missing for a st
 | Action | Desktop | Phone |
 | --- | --- | --- |
 | Steer | A / D or left / right arrows | Left button under the left thumb, right button under the right |
-| Gas | W or up arrow | Automatic |
+| Gas | Automatic | Automatic |
 | Brake, reverse | S or down arrow | Small button with a stop sign |
 | Action | Space | Round button on the right |
 | Super | Q | Round button on the left, fills with colour while it charges |
@@ -198,7 +204,7 @@ The race also pauses by itself when the player leaves the tab. The pause screen 
 
 **The interface wears the chosen car**: rusty iron with spikes for the Tank, neon for the Nightrider, planks for the Pirate, candy with a bow for the Cute and so on. The buttons stay in the same places.
 
-**Graphics** in the settings: HIGH (the default) always draws the best picture, AUTO makes it simpler while the game is slow and brings it back when it runs smoothly again.
+**Graphics** in the settings: AUTO (the default) draws the best picture, makes it simpler while the game is slow and brings it back when it runs smoothly again; HIGH always draws the best one.
 
 ## Effects on the screen
 
@@ -229,13 +235,13 @@ Done: three worlds with five tracks each, ways to choose from, dead loops, walls
 
 While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
 
-Every time the game opens, the car and one of the open tracks are dealt at random, never the same ones as last time. The player can still choose others.
+When the game opens, the car that was driven last waits and PLAY goes on where the tour has stopped. The player can still choose others.
 
 `?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what belongs to the open one (style, garage), M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what belongs to the open one (style, garage), M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next track, SPACE races again; the menu is for the mouse.
 
-Next: a third world; music; records of friends; CrazyGames release.
+Next: ghosts of friends by a link; a photo of the car; music; CrazyGames release.
 
 ## Run locally
 

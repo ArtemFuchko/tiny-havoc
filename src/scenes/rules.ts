@@ -1,4 +1,4 @@
-import { chooseHunters } from '../ai/chase';
+import { chooseHunters, keepCompany } from '../ai/chase';
 import { steerRival } from '../ai/rivals';
 import { useButtons } from '../ai/tactics';
 import { standings, state } from '../core/state';
@@ -66,6 +66,7 @@ export function stepRace(dt: number, readPlayer: () => DriveInput): void {
   state.elapsed += dt;
   state.damageFlash = Math.max(0, state.damageFlash - dt);
   standings().forEach((car, place) => updateAbilities(car, place, dt));
+  keepCompany();
   for (const car of state.racers) {
     if (car.out) continue;
     updateDraft(car, car.isPlayer && state.runner ? [...state.racers, state.runner] : state.racers, dt);

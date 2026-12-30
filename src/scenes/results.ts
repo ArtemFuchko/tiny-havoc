@@ -3,7 +3,7 @@ import type { Step } from '../career/onward';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf } from '../garage/profile';
-import { language, t } from '../i18n';
+import { language, t, type Text } from '../i18n';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 import { carThumb, picture } from '../ui/thumbs';
@@ -14,25 +14,16 @@ let shown = '';
 let arrived = new Set<Racer>();
 
 let step: Step | undefined;
-let quiet = 0;
 
-/** NEXT carries the toy of the mode it leads to, or a padlock as long as no medal has opened it. */
+/** NEXT carries the toy of the mode and the name of the track it leads to. */
 function drawNext(): void {
   const button = el('#onward');
-  clearTimeout(quiet);
   button.classList.toggle('hidden', !step);
-  button.classList.toggle('locked', !step?.open);
-  button.innerHTML = step ? `${step.open ? iconImage(`mode_${step.mode}`) : '<i class="lock"></i>'}<span>${t('NEXT')}</span>` : '';
+  button.innerHTML = step ? `${iconImage(`mode_${step.mode}`)}<span>${t('NEXT')}<small>${t(step.track.name as Text)}</small></span>` : '';
 }
 
-/** `onNext` is only called for a step that is open. */
 export function bindResults(onNext: (step: Step) => void, onAgain: () => void, onMenu: () => void): void {
-  el('#onward').onclick = () => {
-    if (step?.open) return onNext(step);
-    el('#onward').textContent = t('WIN A MEDAL');
-    clearTimeout(quiet);
-    quiet = window.setTimeout(drawNext, 1600);
-  };
+  el('#onward').onclick = () => step && onNext(step);
   el('#again').onclick = onAgain;
   el('#menu').onclick = onMenu;
 }

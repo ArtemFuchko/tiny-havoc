@@ -7,7 +7,7 @@ import type { Racer } from '../core/types';
 import { above } from '../maps/stunts';
 import { RACE } from '../maps/track';
 import { MAX_CHARGES } from '../weapons/abilities';
-import { FIRST_FUSE, FUSE, HUNT_LOAD, HUNT_TIME } from './modes';
+import { FIRST_FUSE, FUSE, HUNT_LOAD, HUNT_TIME, SLOW_FUSE } from './modes';
 
 // Decides who has arrived, in every mode by its own rules.
 const LAP_OF_HONOUR = 3; // the player's car stays in the middle of the road, there the camera has room to go around it
@@ -58,7 +58,7 @@ function knockout(dt: number): void {
 }
 
 export function startJudging(): void {
-  state.fuse = FIRST_FUSE;
+  state.fuse = (state.rivals.waits ?? 1) < 1 ? SLOW_FUSE : FIRST_FUSE;
 }
 
 export function judge(dt: number): void {

@@ -33,6 +33,7 @@
   </div>
 </div>
 <div id="tags"></div>
+<div id="behind" hidden><i></i><img alt=""><b></b></div>
 <div id="warning" hidden>
   <svg viewBox="0 0 48 48"><path d="M24 3 47 44H1zM21 18v13h6V18zm0 16v6h6v-6z" fill-rule="evenodd"/></svg>
   <svg id="warning-arrow" viewBox="0 0 48 48"><path d="M24 4 42 26H31v18H17V26H6z"/></svg>
@@ -89,7 +90,7 @@
     <div id="shelves"></div>
     <div id="options"></div>
   </div>
-  <button id="track" class="card" aria-label="Choose a track"></button>
+  <button id="track" class="card track-card" aria-label="Choose a track"></button>
   <button id="start" class="plate long" data-hint="SPACE" data-t>PLAY</button>
 </section>
 
@@ -173,10 +174,10 @@
     <div class="halves">
       <dl class="keys-only">
         <dt><kbd>&#9664;</kbd><kbd>&#9654;</kbd></dt><dd data-t>Steer, or A and D</dd>
-        <dt><kbd>&#9650;</kbd><kbd>&#9660;</kbd></dt><dd data-t>Gas and brake, or W and S</dd>
+        <dt><kbd>&#9660;</kbd></dt><dd data-t>Brake, hold it to drive back.</dd>
         <dt><kbd>SPACE</kbd></dt><dd data-t>Attack</dd>
         <dt><kbd>Q</kbd></dt><dd data-t>Super</dd>
-        <dt><kbd>ESC</kbd></dt><dd data-t>Pause</dd>
+        <dt><kbd>ESC</kbd><kbd>P</kbd></dt><dd data-t>Pause</dd>
       </dl>
       <ul class="touch-only">
         <li><i class="knob arrow"></i><i class="knob arrow right"></i><span data-t>Steer. The gas is automatic.</span></li>
@@ -200,7 +201,7 @@
       </div>
       <div>
         <div class="today-title" data-t>TODAY <small id="today-left"></small></div>
-        <ul id="today"></ul>
+        <ul id="today" class="tasks"></ul>
         <div class="today-title" data-t>THIS WEEK <small id="week-left"></small></div>
         <div id="week"></div>
       </div>
@@ -209,6 +210,24 @@
   <div class="row">
     <button id="open-box" class="plate mid" data-t>OPEN BOX</button>
     <button id="league-done" class="plate mid" data-hint="SPACE" data-t>DONE</button>
+  </div>
+</section>
+
+<section id="new-day" class="hidden">
+  <h1 data-t>A NEW DAY!</h1>
+  <div class="card halves">
+    <div>
+      <p><span id="day-gift"></span><b data-t>Your first race today brings a present</b></p>
+      <button id="day-track" class="card track-card" aria-label="Track of the day"></button>
+    </div>
+    <div>
+      <div class="today-title" data-t>TODAY</div>
+      <ul id="day-tasks" class="tasks"></ul>
+    </div>
+  </div>
+  <div class="row">
+    <button id="day-later" class="plate short" data-t>MENU</button>
+    <button id="day-go" class="plate long" data-hint="SPACE" data-t>PLAY</button>
   </div>
 </section>
 
