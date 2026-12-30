@@ -26,6 +26,12 @@ jobs:
       - name: Telegram bot
         working-directory: bot
         run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
+      - name: Statistics
+        working-directory: stats
+        run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
+      - name: Panel of the statistics
+        working-directory: stats/web
+        run: npm ci && npm run build
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck

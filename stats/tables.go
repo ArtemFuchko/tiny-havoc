@@ -89,7 +89,7 @@ const firstRaces = 12 // of a player are worth a look one by one
 func (s *Sums) addRaces(plays []*Play) {
 	numbers, tracks, modes, cars, pairs := table{}, table{}, table{}, table{}, table{}
 	for _, p := range plays {
-		best := map[int]*Race{} // whoever starts a race again has begun it only once
+		best := map[int32]*Race{} // whoever starts a race again has begun it only once
 		for i := range p.Races {
 			race := &p.Races[i]
 			tracks.add(race.Track, "", race)
@@ -202,7 +202,7 @@ func fluent(device string, all []Picture) Fluent {
 	var fps, slow []float64
 	var bad, auto float64
 	for _, one := range all {
-		fps, slow = append(fps, one.FPS), append(slow, one.Slow)
+		fps, slow = append(fps, float64(one.FPS)), append(slow, float64(one.Slow))
 		if one.FPS < 30 {
 			bad++
 		}

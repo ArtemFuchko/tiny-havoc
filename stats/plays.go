@@ -31,14 +31,12 @@ const (
 	left
 )
 
-type Race struct {
-	N                  int
-	Track, Mode, Car   string
-	Since              int
-	End                int
-	Place, Hits, S     int
-	Metre, Way, Medals int
-	Tap                string
+type Race struct { // there are very many of them in the memory, so the numbers are small ones
+	Track, Mode, Car, Tap string
+	N, Since, Metre       int32
+	S, Hits               int16
+	End, Place, Way       int8
+	Medals                int8
 }
 type Buy struct {
 	What, ID string
@@ -46,8 +44,8 @@ type Buy struct {
 }
 type Video struct{ Step, Prize string }
 type Picture struct {
-	FPS, Slow float64
 	Quality   string
+	FPS, Slow float32
 }
 type Mistake struct{ Text, At string }
 
@@ -68,20 +66,20 @@ func (p *Play) add(batch Batch, word func(string) string) {
 		case "pulse":
 			p.Seconds += n.int("s")
 			if race := p.last(); race != nil && race.End == open {
-				race.Metre = max(race.Metre, n.int("metre"))
+				race.Metre = max(race.Metre, int32(n.int("metre")))
 			}
 		case "race":
-			p.Races = append(p.Races, Race{N: n.int("n"), Track: str("track"), Mode: str("mode"), Car: str("car"), Since: n.int("since")})
+			p.Races = append(p.Races, Race{N: int32(n.int("n")), Track: str("track"), Mode: str("mode"), Car: str("car"), Since: int32(n.int("since"))})
 		case "finish":
 			if race := p.last(); race != nil && race.End == open {
-				race.End, race.Place, race.Hits, race.S, race.Way = finished, n.int("place"), n.int("hits"), n.int("s"), 100
+				race.End, race.Place, race.Hits, race.S, race.Way = finished, int8(n.int("place")), int16(n.int("hits")), int16(n.int("s")), 100
 			}
 		case "leave":
 			if race := p.last(); race != nil && race.End == open {
-				race.End, race.Metre, race.Way, race.S = left, n.int("metre"), n.int("way"), n.int("s")
+				race.End, race.Metre, race.Way, race.S = left, int32(n.int("metre")), int8(n.int("way")), int16(n.int("s"))
 			}
 		case "medal":
-			if race := p.last(); race != nil {
+			if race := p.last(); race != nil && race.Medals < 3 {
 				race.Medals++
 			}
 		case "tap":
@@ -101,7 +99,7 @@ func (p *Play) add(batch Batch, word func(string) string) {
 		case "video":
 			p.Videos = append(p.Videos, Video{str("step"), str("prize")})
 		case "picture":
-			p.Pictures = append(p.Pictures, Picture{n.num("fps"), n.num("slow"), str("quality")})
+			p.Pictures = append(p.Pictures, Picture{str("quality"), float32(n.num("fps")), float32(n.num("slow"))})
 		case "error":
 			p.Mistakes = append(p.Mistakes, Mistake{str("text"), str("at")})
 		}

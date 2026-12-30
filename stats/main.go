@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"syscall"
@@ -40,6 +41,7 @@ func main() {
 	if len(password) < 10 {
 		log.Fatal("STATS_PASSWORD is empty or shorter than 10 characters, see stats/README.md")
 	}
+	debug.SetGCPercent(40) // slower, but a small server has more time than memory
 	store, err := OpenStore(env("STATS_DATA", "data"), number("STATS_DAYS", 90), int64(number("STATS_DAY_MB", 500))<<20, time.Now)
 	if err != nil {
 		log.Fatal(err)
