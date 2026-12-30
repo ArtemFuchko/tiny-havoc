@@ -17,6 +17,10 @@ export const SHOPS: Record<TownId, readonly Shop[]> = {
     { id: 'shop_cocoa', name: 'Hot cocoa', price: 300, daily: 15, x: -25, z: -22.5, turn: -45 }, { id: 'shop_skates', name: 'Skates', price: 600, daily: 30, x: 19.6, z: -21.4, turn: -90 },
     { id: 'shop_ginger', name: 'Gingerbread', price: 1000, daily: 50, x: -23.8, z: 22.8, turn: 0 }, { id: 'shop_gifts', name: 'Presents', price: 1500, daily: 75, x: 19.2, z: 23.2, turn: -45 },
   ],
+  jungle: [
+    { id: 'shop_juice', name: 'Juice bar', price: 300, daily: 15, x: -23, z: -20, turn: -45 }, { id: 'shop_hats', name: 'Explorer hats', price: 600, daily: 30, x: 18.6, z: -19.8, turn: -90 },
+    { id: 'shop_flowers', name: 'Flower shop', price: 1000, daily: 50, x: -21.6, z: 21, turn: 0 }, { id: 'shop_drums', name: 'Drum shop', price: 1500, daily: 75, x: 18.4, z: 21.6, turn: -45 },
+  ],
 };
 export const shopsHere = (): readonly Shop[] => SHOPS[townNow()];
 const today = (): string => new Date().toDateString();

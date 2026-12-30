@@ -10,7 +10,7 @@ import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 
 // From town to town: the name over the picture and the arrows beside it. A town that is still closed tells what it needs.
-const NAMES: Record<TownId, Text> = { winter: 'WINTER TOWN', yard: 'YARD TOWN' };
+const NAMES: Record<TownId, Text> = { winter: 'WINTER TOWN', yard: 'YARD TOWN', jungle: 'JUNGLE TOWN' };
 const LONG = 2600; // milliseconds that a closed town is explained
 let alarm: ReturnType<typeof setTimeout>;
 

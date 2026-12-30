@@ -51,8 +51,8 @@ def leaf_mat(color, light='#d4f77a', rib='#c8ee6e'):
     return surface('jungle_leaf' + color, color, rough=.42, edge=.55, edge_color=light, wear=0, scratch=0, dirt=0, tone=.2, shade=.5, shadow='#0f4420', gradient=.12, wheel=True, ink=.03)
 
 
-def big_leaf(p, way, long, wide, node, color=GREENERY[0], droop=.5, up=(0, 0, 1), copies=(), thick=.035, n=7):
-    """A banana leaf: grows from `p` along `way`, bends down by `droop` of its length; its middle rib stands out, both halves hang a little."""
+def big_leaf(p, way, long, wide, node, color=GREENERY[0], droop=.5, up=(0, 0, 1), copies=(), thick=.035, n=7, mats=None):
+    """A banana leaf: grows from `p` along `way`, bends down by `droop` of its length; its middle rib stands out, both halves hang a little. `mats`: paint of the leaf and of its rib, for feathers."""
     way = V(way).normalized()
     side = way.cross(V(up)).normalized()
     top = side.cross(way).normalized()
@@ -65,8 +65,9 @@ def big_leaf(p, way, long, wide, node, color=GREENERY[0], droop=.5, up=(0, 0, 1)
         rows.append(row)
         back.append([q - top * thick * (1 if abs(s) < 1 else .4) for q, s in zip(row, (-1, -.55, 0, .55, 1))])
     loops = [r + list(reversed(b)) for r, b in zip(rows, back)]
-    loft('bigleaf', loops, leaf_mat(color), bevel=0, sharp=34, node=node, copies=copies, detail=1.2)
-    tube('rib', [r[2] + top * thick * .3 for r in rows[:-1]], thick * .8, leaf_mat('#a8dc52', '#f4ffb0'), radii=[thick * (1.0 - .75 * i / n) for i in range(n)], corner=0, sides=6, node=node, copies=copies, detail=1.2)
+    skin, rib = mats or (leaf_mat(color), leaf_mat('#a8dc52', '#f4ffb0'))
+    loft('bigleaf', loops, skin, bevel=0, sharp=34, node=node, copies=copies, detail=1.2)
+    tube('rib', [r[2] + top * thick * .3 for r in rows[:-1]], thick * .8, rib, radii=[thick * (1.0 - .75 * i / n) for i in range(n)], corner=0, sides=6, node=node, copies=copies, detail=1.2)
 
 
 def rosette(o, r, node, n=8, color=GREENERY[1], rise=.85, wide=.42, seed=1, turn=0.0):

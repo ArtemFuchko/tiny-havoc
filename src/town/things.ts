@@ -89,6 +89,24 @@ const OWN_ICY: Record<string, readonly Row[]> = {
   Rebel: [['i_sleigh', 'Forest sleigh', 300, -1, 1.4, -2.5, 2.6, 2.5], ['i_sauna', 'Sauna', 440, -2.6, 2.5, -2.9, 2.7, 3.9]],
   Military: [['i_station', 'Radio hut', 380, -2.2, 2.1, -2.4, 2.5, 4.3], ['i_hangar', 'Little hangar', 420, -2.8, 2.6, -2.8, 2.8, 3.6]],
 };
+/** The garden of the jungle town. */
+const JUNGLY: readonly Row[] = [
+  ['hibiscusbush', 'Hibiscus', 40, -1.2, 1.2, -1.3, 1.4, 1.9], ['palm', 'Palm', 70, -0.9, 1.3, -0.9, 0.9, 5.2],
+  ['j_torch', 'Bamboo torch', 70, -0.5, 0.6, -0.6, 0.45, 2.8], ['j_lights', 'Flower lights', 110, -0.45, 0.45, -2.45, 2.45, 3.3], ['j_drums', 'Jungle drums', 140, -1.2, 1, -1.3, 1.4, 1.8],
+  ['j_bridge', 'Rope bridge', 160, -2.7, 2.8, -1.4, 1.4, 1.7], ['j_table', 'Coconut bar', 170, -1.7, 1.7, -1.7, 1.7, 3.7], ['j_arch', 'Hibiscus arch', 190, -0.75, 0.8, -2.85, 2.85, 4.3],
+  ['j_hill', 'Hill with a palm', 220, -2.5, 2.6, -2.3, 2.4, 4.6], ['j_swing', 'Leaf swing', 240, -1.1, 1.3, -2.4, 2.4, 3.4], ['j_slide', 'Elephant slide', 300, -3.1, 3.1, -2, 2.1, 3.4], ['j_fountain', 'Frog fountain', 340, -2.6, 2.6, -2.6, 2.6, 3],
+];
+/** Two for every car that only the jungle has. */
+const OWN_JUNGLY: Record<string, readonly Row[]> = {
+  Tank: [['a_catapult', 'Coconut catapult', 380, -2.9, 2.8, -2.4, 2.3, 3.2], ['a_totem', 'Iron totem', 440, -1.9, 1.9, -2, 2, 5.5]],
+  Pirate: [['a_raft', 'Raft', 360, -2.6, 2.6, -2, 2, 4.5], ['a_skull', 'Skull rock', 460, -2.7, 2.3, -2.3, 2.5, 4]],
+  Nightrider: [['a_glowshroom', 'Glowing mushrooms', 280, -1.9, 1.9, -2, 2, 3.5], ['a_djbar', 'Music bar', 420, -2.4, 2.4, -3.2, 3.2, 4.2]],
+  Cute: [['a_flamingo', 'Flamingo', 340, -2, 2, -2, 2, 4.1], ['a_petalbed', 'Bed of petals', 400, -2.1, 2.2, -2.2, 2.2, 3.9]],
+  Drifter: [['a_tyreswing', 'Tyre swing', 340, -2.5, 2.4, -1.8, 2, 5.1], ['a_cobra', 'Cobra ramp', 420, -2.6, 2.5, -2.3, 2.3, 3.8]],
+  Speedster: [['a_jetcanoe', 'Jet canoe', 340, -2.8, 2.8, -1.7, 1.7, 2.1], ['a_volcano', 'Volcano', 440, -2.7, 2.7, -2.7, 2.7, 4.1]],
+  Rebel: [['a_croc', 'Crocodile bench', 300, -2.8, 2.6, -1.3, 1.5, 1.6], ['a_treecamp', 'Tree camp', 460, -2.2, 2.3, -1.9, 1.9, 6]],
+  Military: [['a_hideout', 'Hide-out', 380, -2.6, 2.6, -2.8, 2.6, 3.6], ['a_copter', 'Old helicopter', 440, -3, 2.6, -2.4, 1.6, 2.8]],
+};
 const GARAGE: readonly Row[] = [
   ['roadcone', 'Road cone', 15, -0.4, 0.4, -0.4, 0.4, 1.1], ['starmat', 'Star mat', 50, -1, 1, -1.5, 1.5, 0.1], ['partylights', 'Party lights', 75, -0.1, 0.3, -2.2, 2.2, 2.6], ['workbench', 'Workbench', 130, -0.6, 0.5, -1.4, 1.4, 2.4],
 ];
@@ -108,17 +126,24 @@ const FROM: Record<TownId, readonly (readonly [medals: number, size: number, ...
     [14, 0.6, 'tyreheap', 'Heap of tyres', 90, -1.2, 1.2, -2.2, 1.2, 1.6], [20, 0.7, 'toolboxes', 'Tool boxes', 120, -0.9, 0.9, -1.6, 1.5, 1.9], [28, 0.55, 'bigpipe', 'Rusty pipe', 160, -1.1, 1.7, -1.9, 1.9, 2],
     [38, 0.6, 'lookout', 'Look-out', 220, -1.4, 1.4, -1.4, 1.4, 5.1], [50, 0.62, 'oldtruck', 'Old truck', 300, -2.8, 2, -1.3, 1.3, 2.1],
   ],
+  jungle: [
+    [2, 0.8, 'giantfern', 'Fern', 40, -1, 1, -1, 1, 1], [9, 1.2, 'canelamp', 'Cane lamp', 80, -0.5, 1.1, -0.5, 0.6, 3.9],
+    [14, 1.5, 'monkey_dance', 'Dancing monkey', 110, -0.8, 0.6, -0.9, 0.9, 2.1], [20, 0.95, 'idol', 'Stone head', 140, -0.9, 1.2, -1.3, 1.5, 2.6], [28, 1.05, 'bananas', 'Banana bush', 120, -1.6, 1.6, -1.5, 1.7, 2.3],
+    [38, 0.85, 'jungletree', 'Jungle tree', 220, -1.6, 1.6, -1.6, 1.6, 5.8], [50, 0.85, 'treehouse', 'Tree house', 300, -2, 2.3, -1.9, 2, 5.1],
+  ],
 };
 
-const BOTH: readonly TownId[] = ['winter', 'yard'];
+const ALL: readonly TownId[] = ['winter', 'yard', 'jungle'];
 const thing = (shelf: Shelf, [id, name, price, left, right, back, front, high]: Row, more: Partial<Thing> = {}): Thing =>
-  ({ id, name, price, shelf, towns: BOTH, box: [left, right, back, front], foot: footOf(id, [left, right, back, front]), rule: ruleOf(id), high, size: 1, ...(id === 'starmat' ? { flat: true } : {}), ...more });
+  ({ id, name, price, shelf, towns: ALL, box: [left, right, back, front], foot: footOf(id, [left, right, back, front]), rule: ruleOf(id), high, size: 1, ...(id === 'starmat' ? { flat: true } : {}), ...more });
 
 export const THINGS: readonly Thing[] = [
   ...Object.entries(OWN).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car }))),
   ...Object.entries(OWN_ICY).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car, towns: ['winter'] }))),
   ...[...KIT, ...GARDEN].map((row) => thing('garden', row, { towns: ['yard'] })),
+  ...Object.entries(OWN_JUNGLY).flatMap(([car, rows]) => rows.map((row) => thing('own', row, { car, towns: ['jungle'] }))),
   ...ICY.map((row) => thing('garden', row, { towns: ['winter'] })),
+  ...JUNGLY.map((row) => thing('garden', row, { towns: ['jungle'] })),
   ...ANYWHERE.map((row) => thing('garden', row)),
   ...GARAGE.map((row) => thing('garage', row)),
   ...EVENTS.map((row) => thing('event', row)),

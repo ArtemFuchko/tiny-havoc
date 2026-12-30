@@ -2,8 +2,8 @@ import type { WorldId } from '../career/worlds';
 import type { PropName } from '../maps/kit';
 import { curve, type Point } from './contour';
 
-// The two towns on paper: where streets, river and hills run, which car lives where. Pure data; `roads` measures it, `layout` puts houses and trees around it.
-export type TownId = Exclude<WorldId, 'jungle'>; // every world has a town of its own, that of the jungle is still being built
+// The towns on paper: where streets, river and hills run, which car lives where. Pure data; `roads` measures it, `layout` puts houses and trees around it.
+export type TownId = WorldId; // every world has a town of its own
 export interface Road { points: Point[]; half: number }
 export interface Home { car: string; x: number; z: number; house: PropName; street: Road } // the middle of the largest yard, the house on its meadow, the street of its gate
 export interface TownPlan {
@@ -61,9 +61,28 @@ function winter(): TownPlan {
     zebras: [[-28.8, 0.6, false], [26.4, 1.5, false], [-0.6, -26.2, true]],
   };
 }
+/** The jungle town: a wide river winds behind it, all streets are bent, a flower grows in the middle. */
+function jungle(): TownPlan {
+  const left = road(HALF, [-29, -94], [-35, -78], [-32, -57], [-36, -32], [-34, 0], [-30, 30], [-36, 58], [-33, 80], [-37, 97]);
+  const middle = road(HALF, [30, -95], [33, -78], [28, -57], [32, -31], [30, 2], [34, 34], [29, 60], [33, 80], [27, 97]);
+  const outer = road(HALF, [-195, -92], [-135, -78], [-88, -94], [-29, -94], [30, -95], [66, -90], [94, -94], [101, -76], [97, -50], [100, -28], [95, 4], [101, 34], [97, 62], [100, 84], [82, 98], [27, 97], [-37, 97], [-80, 93], [-130, 76], [-195, 88]);
+  const below = road(HALF, [-30, 32], [-12, 35], [10, 31], [34, 34], [64, 30], [100, 33]);
+  return {
+    square: { x: -1, z: 0, ring: 17.4 }, roads: [left, middle, outer, below, circle(-1, 0, 17.4), road(3.6, [-34, 0], [-18.6, 0]), road(3.6, [16.6, 0], [30, 2]), road(3.6, [-1, 17], [0, 33])], outer, bridged: [left, middle, outer],
+    river: road(4.2, [-205, -8], [-160, -30], [-122, -38], [-88, -30], [-60, -33], [-34, -30], [0, -33], [31, -30], [62, -33], [98, -29], [132, -40], [168, -24], [210, -36]),
+    homes: [
+      { car: 'Drifter', x: -66, z: 63, house: 'hut', street: left }, { car: 'Tank', x: -65, z: 1, house: 'stilthouse', street: left }, { car: 'Pirate', x: -62, z: -64, house: 'hut', street: left }, { car: 'Nightrider', x: 0, z: -64, house: 'stilthouse', street: middle },
+      { car: 'Cute', x: 67, z: -64, house: 'hut', street: outer }, { car: 'Speedster', x: 64, z: 1, house: 'stilthouse', street: outer }, { car: 'Military', x: 66, z: 64, house: 'hut', street: outer }, { car: 'Rebel', x: -1, z: 65, house: 'stilthouse', street: middle },
+    ],
+    hills: [[-152, -138, 52, 24], [-60, -166, 54, 22], [44, -172, 58, 28], [134, -138, 48, 20], [176, 42, 46, 16], [150, 134, 48, 14], [58, 162, 46, 12], [-44, 164, 46, 15], [-134, 142, 48, 18], [-176, 34, 30, 9]],
+    fine: { x: -124, z: -116, wide: 244, deep: 232 },
+    zebras: [[-26.4, 0, false], [23.4, 1.1, false], [-0.7, 25.8, true]],
+  };
+}
+const PLANS: Record<TownId, () => TownPlan> = { yard, winter, jungle };
 const drawn = new Map<TownId, TownPlan>();
 export function planOf(id: TownId): TownPlan {
-  const known = drawn.get(id) ?? (id === 'winter' ? winter() : yard());
+  const known = drawn.get(id) ?? PLANS[id]();
   drawn.set(id, known);
   return known;
 }

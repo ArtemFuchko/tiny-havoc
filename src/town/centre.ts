@@ -34,10 +34,29 @@ function tree(stand: (name: PropName, x: number, y: number, z: number, size: num
   GIFTS.slice(0, Math.floor(medalsIn('winter') / 6)).forEach(([dx, dz, name, size]) => stand(name, x + dx, 0, z + dz, size, dx * 40));
 }
 
+/** A flower in a pot: a piece of its stem for a few medals each, then its bud, which opens when half of them are won. Ladybirds come one after the other. */
+const PIECES = [1, 8, 20, 40, 70, 110, 160] as const;
+const LADYBIRDS = [[3.1, 0.4, 0.22, 160], [2.4, 2.1, 0.22, 215], [-0.6, 3.3, 0.22, 290], [5.6, 3.2, 0, 30], [2.2, 6.4, 0, 100], [7.4, -2, 0, 330], [-3.4, 6.2, 0, 250], [6.2, 6.6, 0, 60]] as const;
+function flower(stand: (name: PropName, x: number, y: number, z: number, size: number, turn: number, lean?: number) => void): void {
+  const [x, z] = [square().x - 2, square().z - 2];
+  const medals = medalsIn('jungle');
+  stand('bloom_pot', x, 0, z, 1.15, 0);
+  let [y, size] = [2.3, 1.1];
+  const pieces = PIECES.filter((need) => medals >= need).length;
+  for (let i = 0; i < pieces; i++) {
+    stand('bloom_stem', x, y, z, size, i * 104);
+    y += 1.5 * size;
+    size *= 0.97;
+  }
+  if (pieces) stand(medals >= FULL / 2 ? 'bloom_head' : 'bloom_bud', x, y, z, medals >= FULL / 2 ? 1.25 : 0.55 + 0.1 * pieces, -45, medals >= FULL / 2 ? -24 : -6);
+  LADYBIRDS.slice(0, Math.floor(medals / 25)).forEach(([dx, dz, up, turn]) => stand('ladybird', x + dx, up, z + dz, 0.9, turn));
+}
+
 export function centreOf(): ReadonlyMap<PropName, readonly Place[]> {
   const list: Things = new Map();
-  const stand = (name: PropName, x: number, y: number, z: number, size = 1, turn = 0): void => void list.set(name, [...(list.get(name) ?? []), spot(x, LIFT + y, z, size, turn)]);
+  const stand = (name: PropName, x: number, y: number, z: number, size = 1, turn = 0, lean = 0): void => void list.set(name, [...(list.get(name) ?? []), spot(x, LIFT + y, z, size, turn, lean)]);
   if (townNow() === 'winter') tree(stand);
+  else if (townNow() === 'jungle') flower(stand);
   else {
     tower(stand);
     // The cups that have been won share a podium in front of it.

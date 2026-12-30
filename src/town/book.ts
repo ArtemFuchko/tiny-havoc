@@ -9,7 +9,7 @@ export interface Plot { stage: number; things: Placed[]; land?: number; fence?: 
 /** stock: owned, but not standing anywhere; had: every kind of thing that has ever been owned; owed: stars that come back for old pieces of fence; shops: those that are open, with the day their stars were taken. */
 export interface Book { plots: Record<string, Plot>; stock: Record<string, number>; had: string[]; owed?: number; brushes?: string[]; shops?: Record<string, string> }
 
-const KEYS: Record<TownId, string> = { yard: 'tiny-havoc-town', winter: 'tiny-havoc-town-winter' };
+const KEYS: Record<TownId, string> = { yard: 'tiny-havoc-town', winter: 'tiny-havoc-town-winter', jungle: 'tiny-havoc-town-jungle' };
 const OLD = 'tiny-havoc-home'; // the garage before the town
 const PAID: Record<string, number> = { junk: 60, roof: 90, floor: 120, walls: 160, lamps: 200, bench: 250, gate: 300, sofa: 360, stage: 420, shelf: 500, sign: 600, tank: 800 };
 
@@ -26,7 +26,7 @@ function load(id: TownId): Book {
     return fresh;
   }
 }
-const books: Record<TownId, Book> = { yard: load('yard'), winter: load('winter') };
+const books: Record<TownId, Book> = { yard: load('yard'), winter: load('winter'), jungle: load('jungle') };
 export const book = (id: TownId = townNow()): Book => books[id];
 
 let edition = 0;

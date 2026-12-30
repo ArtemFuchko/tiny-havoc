@@ -12,7 +12,7 @@ export interface Rule {
 }
 const POST: Rule = { post: true };
 const RULES: Partial<Record<ThingId, Rule>> = {
-  c_arch: { drive: true }, s_arch: { drive: true }, partylights: { drive: true, wall: true }, y_rosearch: { drive: true }, y_bulbs: { drive: true, wall: true }, y_bridge: { water: true }, p_pier: { water: true }, y_gearlamp: POST, w_candle: POST, w_lights: { drive: true, wall: true }, w_arch: { drive: true }, w_bridge: { water: true },
+  c_arch: { drive: true }, s_arch: { drive: true }, partylights: { drive: true, wall: true }, y_rosearch: { drive: true }, y_bulbs: { drive: true, wall: true }, y_bridge: { water: true }, p_pier: { water: true }, y_gearlamp: POST, w_candle: POST, w_lights: { drive: true, wall: true }, w_arch: { drive: true }, w_bridge: { water: true }, j_lights: { drive: true, wall: true }, j_arch: { drive: true }, j_bridge: { water: true }, a_raft: { water: true }, j_torch: POST, canelamp: POST,
   streetlamp: POST, n_lamp: POST, xlamp: POST, t_flag: POST, mailbox: POST, d_traffic: POST, cane: POST, c_lollies: POST, n_bolt: POST,
 };
 export const ruleOf = (id: ThingId): Rule => RULES[id] ?? {};
@@ -21,5 +21,6 @@ export const ruleOf = (id: ThingId): Rule => RULES[id] ?? {};
 const FEET: Partial<Record<ThingId, Box>> = {
   t_crane: [-1.3, 1.3, -1.3, 1.3], t_flag: [-0.6, 0.6, -0.6, 0.6], p_sail: [-0.2, 0.5, -0.6, 0.6], c_parasol: [-0.5, 0.8, -1.7, 1.7], d_lift: [-0.7, 0.7, -2.1, 2.1], r_tower: [-1.4, 1.8, -1.4, 1.4],
   m_drop: [-0.7, 0.8, -0.9, 0.9], tree: [-0.6, 0.9, -0.8, 0.8], sapling: [-0.4, 0.7, -0.4, 0.4], e_ufo: [-1.7, 1.7, -1.2, 1.9], e_robot: [-0.4, 0.6, -0.8, 1.3], lookout: [-0.9, 1.1, -1.1, 0.9],
+  palm: [-0.7, 0.8, -0.8, 0.8], jungletree: [-1.1, 1.1, -1.1, 1.1], a_treecamp: [-1.4, 2.3, -1.2, 1.2],
 };
 export const footOf = (id: ThingId, box: Box): Box => FEET[id] ?? box;

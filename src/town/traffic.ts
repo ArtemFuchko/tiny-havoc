@@ -15,6 +15,7 @@ const REACH = 5.5; // metres to each side of the middle of a bridge
 const WHO: Record<TownId, readonly { name: PropName; size: number; back: boolean; start: number }[]> = {
   yard: [{ name: 'towtruck', size: 1, back: false, start: 0.24 }, { name: 'van', size: 0.95, back: true, start: 0.42 }],
   winter: [{ name: 'snowplough', size: 0.95, back: false, start: 0.24 }, { name: 'van', size: 0.95, back: true, start: 0.42 }],
+  jungle: [{ name: 'towtruck', size: 1, back: false, start: 0.3 }, { name: 'van', size: 0.95, back: true, start: 0.42 }],
 };
 export const traffic = new THREE.Group();
 const STEERS = 2; // how much further the front wheels turn than the car still has to
