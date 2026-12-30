@@ -1,12 +1,15 @@
-"""The secret of the winter world as toys: the golden penguin and one of his footprints. The models are those of the game, `art/props/penguin`."""
+"""The secrets of the worlds as toys: the golden animals and one footprint of each. The models are those of the game, `art/props/penguin` and `art/props/raccoon`."""
 from forms import *
 
 import kit
-import penguin as model
+import penguin
+import paws
+import raccoon
+from racergear import TOGETHER
 from mathutils import Matrix
 
 
-def turned(node, by):
+def turned(model, node, by):
     """The parts of a piece turn around the place where it sits on the body."""
     at = Matrix.Translation(V(model.PLACES[node]))
     for part in kit.PARTS:
@@ -14,10 +17,10 @@ def turned(node, by):
             part.mesh.transform(at @ by @ at.inverted())
 
 
-def twin(node, hang, wave):
-    """A piece for the right side (+y) as `wave` says, and mirrored for the left one as `hang` says."""
+def twin(model, node, hang, wave):
+    """A piece for one side (+y) as `wave` says, and mirrored for the other one as `hang` says."""
     at = Matrix.Translation(V(model.PLACES[node]))
-    turned(node, wave)
+    turned(model, node, wave)
     mirror = Matrix.Diagonal((1, -1, 1, 1))
     for part in kit.PARTS:
         if part.node == node:
@@ -28,25 +31,45 @@ def turn(degrees, axis):
     return Matrix.Rotation(math.radians(degrees), 4, axis)
 
 
-def penguin():
-    """He laughs and waves with one wing."""
-    model.TOGETHER[0] = True
-    for piece in (model.body, model.head, model.laugh, model.wing, model.foot, model.scarf):
+def assembled(*pieces):
+    TOGETHER[0] = True
+    for piece in pieces:
         piece()
-    model.TOGETHER[0] = False
-    twin('penguin_wing', turn(26, 'X'), turn(150, 'X'))
-    twin('penguin_foot', turn(14, 'Z'), turn(14, 'Z'))
-    turned('penguin_scarf', turn(24, 'Y'))
+    TOGETHER[0] = False
 
 
-def footprint():
-    """Seen from above, the toes point up."""
-    model.footprint()
-    model.snowrim()
-    by = Matrix.Translation(kit.PIVOTS['penguin_print'] - kit.PIVOTS['penguin_snow'])
+def golden_penguin():
+    """He laughs and waves with one wing."""
+    m = penguin
+    assembled(m.body, m.head, m.laugh, m.wing, m.foot, m.scarf)
+    twin(m, 'penguin_wing', turn(26, 'X'), turn(150, 'X'))
+    twin(m, 'penguin_foot', turn(14, 'Z'), turn(14, 'Z'))
+    turned(m, 'penguin_scarf', turn(24, 'Y'))
+
+
+def golden_raccoon():
+    """He laughs and holds his spanner up."""
+    m = raccoon
+    assembled(m.body, m.head, m.laugh, m.arm, m.leg, m.tail, m.ends, m.wrench)
+    up = turn(146, 'X')
+    twin(m, 'raccoon_arm', turn(20, 'X'), up)
+    twin(m, 'raccoon_leg', turn(12, 'Z'), turn(12, 'Z'))
+    turned(m, 'raccoon_tail', turn(-34, 'Z'))
+    at = Matrix.Translation(V(m.PLACES['raccoon_arm']))  # it hangs on the arm
     for part in kit.PARTS:
-        if part.node == 'penguin_snow':
+        if part.node == 'raccoon_wrench':
+            part.mesh.transform(at @ up @ at.inverted())
+
+
+def from_above(gold, rim, first, second):
+    """Both halves of a print over each other; the toes point up."""
+    first()
+    second()
+    by = Matrix.Translation(kit.PIVOTS[gold] - kit.PIVOTS[rim])
+    for part in kit.PARTS:
+        if part.node == rim:
             part.mesh.transform(by)
 
 
-GOLDEN = {'golden_penguin': penguin, 'golden_print': footprint}
+GOLDEN = {'golden_penguin': golden_penguin, 'golden_raccoon': golden_raccoon,
+          'golden_print': lambda: from_above('penguin_print', 'penguin_snow', penguin.footprint, penguin.snowrim), 'golden_paw': lambda: from_above('raccoon_paw', 'raccoon_oil', paws.paw, paws.oil)}

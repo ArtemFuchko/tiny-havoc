@@ -28,7 +28,7 @@ export function wearBucket(car: Racer, model: CarModel, dt: number): void {
   has.since += dt;
   const { bucket, since } = has;
   const [x, y, z] = seatOf(car.spec.name);
-  const top = y - 0.12 + (car.isPlayer && sitsOn(car.spec.name) ? HEAD : 0);
+  const top = y - 0.12 + (car.isPlayer && sitsOn(car.spec.name, 'winter') ? HEAD : 0);
   const drop = Math.max(0, 1 - since / POPS);
   const gone = Math.max(0, 1 - car.bucket / FLIES);
   bucket.position.set(x - gone * gone * 7, top + drop * 2.4 + gone * 3.2 - gone * gone * 1.4, z + gone * 1.6);

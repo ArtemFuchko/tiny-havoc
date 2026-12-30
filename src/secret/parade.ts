@@ -2,7 +2,9 @@ import { sound } from '../audio/sounds';
 import { scene } from '../core/renderer';
 import { LIFT, plan } from '../town/layout';
 import { islandOf } from '../town/roads';
-import { moveTo } from '../town/which';
+import { TOWNS, moveTo, townNow } from '../town/which';
+import type { WorldId } from '../career/worlds';
+import { BUILDS, animalOf } from './builds';
 import { celebrate } from '../town/party';
 import { UP, isTown } from '../town/town';
 import { glanceAt } from '../town/view';
@@ -11,47 +13,57 @@ import { el } from '../ui/dom';
 import { noteParade, paradeWaits } from './finds';
 import { createFigure, fetchFigure, type Figure } from './figure';
 
-// All golden penguins of a world march through the town: down the street, around the corner and over the roundabout to the middle of the square, where they jump. Once by themselves, later whenever somebody asks for it.
+// All golden animals of a world march through its town: down the street, around the corner and over the roundabout to the middle of the square, where they jump. Once by themselves, later whenever somebody asks for it.
 const SPEED = 4.6; // m/s
 const GAP = 2.5; // metres between two of them
 const SIZE = 0.8;
 const CHEERS = 4.5; // seconds in front of the podium
-/** Corners of the way. */
-const SQUARE = { x: -1, z: 1 } as const; // of the winter town
-const WAY = [[31, -31], [31, -14], [31, -1], [28.5, 1.8], [15, 1.8], [SQUARE.x + 7, SQUARE.z + 4]] as const;
-const LENGTHS = WAY.slice(1).map(([x, z], i) => Math.hypot(x - (WAY[i]?.[0] ?? 0), z - (WAY[i]?.[1] ?? 0)));
-const LONG = LENGTHS.reduce((sum, long) => sum + long, 0);
+/** The middle of the square and the corners of the way there, in every town. */
+const ROUTES: Readonly<Record<WorldId, { square: { x: number; z: number }; way: readonly (readonly [number, number])[] }>> = {
+  winter: { square: { x: -1, z: 1 }, way: [[31, -31], [31, -14], [31, -1], [28.5, 1.8], [15, 1.8], [6, 5]] },
+  yard: { square: { x: -2, z: 1 }, way: [[31, -30], [29.4, -14], [28.2, -1], [25.6, 1.7], [12.5, 1.2], [4, 4.6]] },
+};
+let where: WorldId = 'winter';
+let long: number[] = []; // metres of every piece of the way
+const whole = (): number => long.reduce((sum, one) => sum + one, 0);
 
 let marchers: Figure[] = [];
 let time = 0;
-let asked = false;
+let asked: WorldId | null = null;
 let fetching = false;
 let cheered = false;
 export const isParade = (): boolean => marchers.length > 0;
-export const askForParade = (): void => void (asked = true);
+export const askForParade = (world: WorldId): void => void (asked = world);
 
 function whereAt(metres: number): { x: number; z: number; turn: number } {
   let left = Math.max(0, metres);
-  for (const [i, long] of LENGTHS.entries()) {
-    const [[ax, az], [bx, bz]] = [WAY[i], WAY[i + 1]] as [readonly [number, number], readonly [number, number]];
-    if (left <= long || i === LENGTHS.length - 1) {
-      const t = Math.min(1, left / long);
+  const { way } = ROUTES[where];
+  for (const [i, piece] of long.entries()) {
+    const [[ax, az], [bx, bz]] = [way[i], way[i + 1]] as [readonly [number, number], readonly [number, number]];
+    if (left <= piece || i === long.length - 1) {
+      const t = Math.min(1, left / piece);
       return { x: ax + (bx - ax) * t, z: az + (bz - az) * t, turn: Math.atan2(-(bz - az), bx - ax) };
     }
-    left -= long;
+    left -= piece;
   }
   return { x: 0, z: 0, turn: 0 };
 }
 /** In the end they stand in a half circle and look at the camera. */
 function placeOf(i: number): { x: number; z: number; turn: number } {
   const side = i - (SPECS.length - 1) / 2;
+  const { square: SQUARE } = ROUTES[where];
   return { x: SQUARE.x + 4.4 + side * 1.35 - Math.abs(side) * 0.15, z: SQUARE.z + 4.4 - side * 1.35 - Math.abs(side) * 0.15, turn: -Math.PI / 4 };
 }
 
-function start(): void {
-  moveTo('winter'); // where they come from
+function start(redraw: () => void): void {
+  if (townNow() !== where) {
+    moveTo(where); // where they come from
+    redraw();
+  }
+  const { way } = ROUTES[where];
+  long = way.slice(1).map(([x, z], i) => Math.hypot(x - (way[i]?.[0] ?? 0), z - (way[i]?.[1] ?? 0)));
   marchers = SPECS.map(() => {
-    const figure = createFigure(SIZE, true); // eight of them
+    const figure = createFigure(animalOf(where), SIZE, true); // eight of them
     figure.act('march');
     scene.add(figure.root);
     return figure;
@@ -67,16 +79,17 @@ function endParade(): void {
   el('#overlay').classList.remove('ceremony');
 }
 
-/** `free`: the town is seen and nothing lies over it. `onEnd` brings the camera back. */
+/** `free`: the town is seen and nothing lies over it. `onEnd` draws the town and brings the camera back. */
 export function updateParade(dt: number, free: boolean, onEnd: () => void): void {
   if (!marchers.length) {
-    if (!free || !isTown() || fetching || (!asked && !paradeWaits('winter'))) return;
-    fetching = true;
-    void fetchFigure().then((ready) => {
-      fetching = asked = false;
+    const next = asked ?? TOWNS.find(paradeWaits);
+    if (!free || !isTown() || fetching || !next) return;
+    [where, fetching] = [next, true];
+    void fetchFigure(animalOf(where)).then((ready) => {
+      [fetching, asked] = [false, null];
       if (!ready) return;
-      noteParade('winter');
-      if (isTown()) start();
+      noteParade(where);
+      if (isTown()) start(onEnd);
     });
     return;
   }
@@ -87,6 +100,8 @@ export function updateParade(dt: number, free: boolean, onEnd: () => void): void
   }
   const beat = Math.floor(time * 2.6);
   time += dt;
+  const LONG = whole();
+  const { square: SQUARE } = ROUTES[where];
   const arrives = LONG / SPEED;
   if (Math.floor(time * 2.6) !== beat && time < arrives) sound(beat % 4 === 3 ? 'squeak' : 'bounce');
   marchers.forEach((figure, i) => {
@@ -99,7 +114,7 @@ export function updateParade(dt: number, free: boolean, onEnd: () => void): void
     figure.root.position.set(x, UP + (Math.hypot(x - SQUARE.x, z - SQUARE.z) < islandOf(plan()) ? LIFT : 0) + 0.02, z);
     const turn = late < 1 ? way.turn : end.turn;
     figure.root.rotation.y += Math.atan2(Math.sin(turn - figure.root.rotation.y), Math.cos(turn - figure.root.rotation.y)) * Math.min(1, dt * 9);
-    figure.act(cheered ? (Math.floor(time * 1.4 + i) % 2 ? 'hop' : 'wave') : late < 1 ? 'march' : 'stand');
+    figure.act(cheered ? (Math.floor(time * 1.4 + i) % 2 ? 'hop' : 'wave') : late < 1 ? (BUILDS[animalOf(where)].tyre ? 'slide' : 'march') : 'stand');
     figure.update(dt);
   });
   const lead = whereAt(Math.min(LONG, time * SPEED - GAP * 2.5));

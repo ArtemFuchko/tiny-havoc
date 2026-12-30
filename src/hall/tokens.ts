@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { World } from '../career/worlds';
 import { damp } from '../core/math';
+import { animalOf } from '../secret/builds';
 import { createFigure, figureReady, type Figure } from '../secret/figure';
 import { isCaught } from '../secret/finds';
 import { goldenPrints } from '../secret/prints';
@@ -18,14 +19,15 @@ export interface Token { root: THREE.Object3D; figure: Figure | null; key: strin
 
 /** `turn` of the stand in degrees: the print lies where the player sees it. */
 export function tokenOf(car: string, world: World, place: Place, turn: number, before: Token | null): Token | null {
-  if (!figureReady()) return null;
+  const animal = animalOf(world.id);
+  if (!figureReady(animal)) return null;
   const caught = isCaught(car, world.id);
-  const key = `${caught}|${caught ? place : turn}`;
+  const key = `${animal}|${caught}|${caught ? place : turn}`;
   if (before?.key === key) return before;
   const goal = new THREE.Vector3();
   if (!caught) {
     if (before) dropToken(before);
-    const root = goldenPrints(1);
+    const root = goldenPrints(animal, 1);
     const a = (turn * Math.PI) / 180;
     // The front of the room is +x of the room, the print has to be turned back into the stand.
     root.position.set(Math.cos(a) * PRINT.away, 0.55, Math.sin(a) * PRINT.away);
@@ -36,10 +38,12 @@ export function tokenOf(car: string, world: World, place: Place, turn: number, b
   const [x, y, z] = seatOf(car);
   if (place === 'statue') goal.set(x, PLINTH + y, z);
   else goal.set(0, PLINTH + (place === 'cloth' ? CLOTHED : 0) - (place === 'low' ? PLINTH * (1 - LOW) : 0), 0);
-  const figure = before?.figure ?? createFigure(RIDER);
+  const same = before?.key.startsWith(animal) ? before : null;
+  if (before && !same) dropToken(before);
+  const figure = same?.figure ?? createFigure(animal, RIDER);
   figure.root.scale.setScalar(place === 'low' ? ALONE : RIDER);
   figure.act('sit');
-  if (!before) figure.root.position.copy(goal);
+  if (!same) figure.root.position.copy(goal);
   return { root: figure.root, figure, key, goal };
 }
 

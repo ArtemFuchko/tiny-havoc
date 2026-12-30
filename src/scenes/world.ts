@@ -7,6 +7,7 @@ import { coins, rememberMap } from '../garage/profile';
 import { t, type Text } from '../i18n';
 import type { TrackPlan } from '../maps/plan';
 import { MODES, modeOf } from '../modes/modes';
+import { LOOKS, animalOf } from '../secret/builds';
 import { isCaught, printsOn } from '../secret/finds';
 import { isHere, isNear } from '../secret/places';
 import { el } from '../ui/dom';
@@ -42,9 +43,10 @@ const medals = (name: string, which: ModeId): string => medalsOf(car, name, whic
 
 /** Golden footprints where this car still has something to find, the penguin himself where it has caught him. */
 function golden(plan: TrackPlan, id?: ModeId): string {
-  if (isCaught(car, world.id)) return (id ? isHere(car, plan, id) : isNear(car, plan)) ? `<u>${iconImage('golden_penguin')}</u>` : '';
+  const friend = LOOKS[animalOf(world.id)];
+  if (isCaught(car, world.id)) return (id ? isHere(car, plan, id) : isNear(car, plan)) ? `<u>${iconImage(friend.icon)}</u>` : '';
   const tried = printsOn(car, plan);
-  return tried && !(id && tried.includes(id)) ? `<u>${iconImage('golden_print')}</u>` : '';
+  return tried && !(id && tried.includes(id)) ? `<u>${iconImage(friend.print)}</u>` : '';
 }
 
 /** The race that opens a place or a mode: the first one on the way there that can be driven now. */

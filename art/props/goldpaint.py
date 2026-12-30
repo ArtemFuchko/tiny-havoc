@@ -63,15 +63,15 @@ def orange():
     return plain('penguin_beak', '#ff9216', '#ffd68a', rough=.28, shadow='#c04408')
 
 
-def lens(at):
+def lens(at, dark='#1a6fd0', light='#9adcff'):
     """Blue glass, two white bars of light across it."""
     def look(g, base):
         x, y, z = g.split(g.pos)
-        c = g.mix(g.smooth(-.20, .20, g.add(z, -at.z)), '#1a6fd0', '#9adcff')
+        c = g.mix(g.smooth(-.20, .20, g.add(z, -at.z)), dark, light)
         t = g.add(g.add(y, -at.y), g.mul(g.add(z, -at.z), -.8))
         bar = lambda a, b: g.mul(g.smooth(a, a + .012, t), g.inv(g.smooth(b, b + .012, t)))
         return g.mix(g.max(bar(-.10, -.02), bar(.02, .05)), c, '#ffffff')
-    return surface(f'penguin_glass{at.y > 0}', '#4ab0ff', rough=.08, edge=0, wear=0, scratch=0, dirt=0, tone=0, gradient=0, shade=.4, ink=0, wheel=True, custom=look)
+    return surface(f'penguin_glass{at.y > 0}{dark}', '#4ab0ff', rough=.08, edge=0, wear=0, scratch=0, dirt=0, tone=0, gradient=0, shade=.4, ink=0, wheel=True, custom=look)
 
 
 def pressed():

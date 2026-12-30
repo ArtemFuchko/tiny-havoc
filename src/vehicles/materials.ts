@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { reflections } from '../core/renderer';
-import { GOLD_PAINT } from '../garage/profile';
+import { CHROME_PAINT, GOLD_PAINT } from '../garage/profile';
 import { stickerImage, type StickerId } from '../garage/stickers';
 import { contactTexture, glowTexture } from '../maps/textures';
 import type { CarKit } from './library';
@@ -27,7 +27,7 @@ export function carPaint(kit: CarKit, factory: string, paint?: string): THREE.Me
     map: kit.color, roughnessMap: kit.data, metalnessMap: kit.data, roughness: 1, metalness: 1, envMap: reflections, envMapIntensity: 0.55,
   });
   if (!paint) return material;
-  const metal = paint === GOLD_PAINT;
+  const metal = paint === GOLD_PAINT || paint === CHROME_PAINT;
   if (metal) material.envMapIntensity = 1.15;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.oldPaint = { value: new THREE.Color(factory) };

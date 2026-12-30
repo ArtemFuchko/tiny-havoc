@@ -14,6 +14,7 @@ import { above, lift } from '../maps/stunts';
 import { plan } from '../maps/track';
 import { isLesson } from '../scenes/lessons';
 import type { CarModel } from '../vehicles/model';
+import { animalOf, type Animal } from './builds';
 import { isCaught, noteCaught, noteTried, rides } from './finds';
 import { createFigure, fetchFigure, type Figure } from './figure';
 import { isHere, isNear } from './places';
@@ -26,6 +27,7 @@ const SIZE = 0.72; // on the road
 const LEAP = 0.75; // seconds from the road to the roof
 const BYE = 1.5; // seconds he waves at the finish
 
+let animal: Animal = 'penguin';
 let figure: Figure | null = null;
 let prints: ReturnType<typeof layPrints> | null = null;
 let riding = false;
@@ -35,7 +37,7 @@ let byes = 0;
 let round = 0; // a file may arrive when the race it was meant for is over
 /** The car that has caught him in this race. */
 let caught = '';
-export const caughtNow = (): string => caught;
+export const caughtNow = (): Animal | null => (caught ? animal : null);
 
 export function clearSecret(): void {
   round++;
@@ -63,15 +65,16 @@ export function startSecret(player: Racer, model: CarModel | undefined, newRunne
     lineUp(runner, player);
     state.runner = runner;
   }
-  void fetchFigure().then((ready) => {
+  animal = animalOf(world);
+  void fetchFigure(animal).then((ready) => {
     if (!ready || now !== round) return;
     if (mine) return sitDown(model, car);
     if (!here) {
-      prints = layPrints(player);
+      prints = layPrints(animal, player);
       scene.add(prints);
       return;
     }
-    figure = createFigure(SIZE);
+    figure = createFigure(animal, SIZE);
     figure.act('hidden');
     figure.update(0);
     scene.add(figure.root);
@@ -80,7 +83,7 @@ export function startSecret(player: Racer, model: CarModel | undefined, newRunne
 
 function sitDown(model: CarModel, car: string): void {
   riding = true;
-  figure ??= createFigure(RIDER);
+  figure ??= createFigure(animal, RIDER);
   figure.root.scale.setScalar(RIDER);
   figure.root.position.set(...seatOf(car));
   figure.root.quaternion.identity();
@@ -126,9 +129,9 @@ function catchHim(player: Racer, model: CarModel, shown: Figure): void {
   if (!world) return;
   caught = player.spec.name;
   noteCaught(caught, world);
-  giveSticker(goldenSticker(caught));
+  giveSticker(goldenSticker(caught, animal));
   state.runner = null;
-  state.news = isLesson() ? '' : t('You have caught the golden penguin!');
+  state.news = isLesson() ? '' : t(animal === 'raccoon' ? 'You have caught the golden raccoon!' : 'You have caught the golden penguin!');
   sound('caught');
   const at = above(player, 1.6);
   for (let i = 0; i < 4; i++) sparkle(at, i % 2 ? '#ffffff' : '#ffc63b');

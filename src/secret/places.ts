@@ -2,11 +2,13 @@ import type { ModeId } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
 import { worldOf } from '../career/worlds';
 
-// A secret of the winter world. Every car has one track and one mode where somebody golden waits, the same for all players and for good.
+// A secret of every world with a golden animal. Every car has one track and one mode there where somebody waits, the same for all players and for good.
 // The list is not here on purpose, only what it leaves behind when it is hashed: whoever reads the code by accident learns nothing. Do not write it into comments, tests or messages.
 const SALT = 'ww3atnf289ne4rnp55';
-const PLACES = new Set(['21cak87u5d', '1p2rzd5j409', 'yd9rx469ic', '1gnz1520xmp', 'gpmfl51u80', '5hgr0ycfsu', 'b6f6p225kp', 'rt4sgyhx8s']);
-const TRACKS = new Set(['cfz3oz055a', '1njgvsvzww7', 'ms531bcy37', 'fqjjn1p1fr', '18jrourxm69', '14poj3gstni', 'nwod7u8nrl', '24x4jbj7n8l']);
+const PLACES = new Set(['21cak87u5d', '1p2rzd5j409', 'yd9rx469ic', '1gnz1520xmp', 'gpmfl51u80', '5hgr0ycfsu', 'b6f6p225kp', 'rt4sgyhx8s',
+  '1ax2g6e0o0r', '2xfgqeekab', '2d4wrhal4ug', '2g2me7700ik', '2cy77ufbhy6', '1k6sx709wwc', '174g0we6z5z', '1mnacnvr8r0']);
+const TRACKS = new Set(['cfz3oz055a', '1njgvsvzww7', 'ms531bcy37', 'fqjjn1p1fr', '18jrourxm69', '14poj3gstni', 'nwod7u8nrl', '24x4jbj7n8l',
+  'pmdmwgb6ur', 'ln19b6hzat', 's054qfiumx', '1wazp2p1e78', '23mlxfmkjwx', '1xz9j0ocrvf', 'kxs6s89dqh', '2a5bt6x08u6']);
 
 /** A short number for a text (cyrb53). */
 function hash(text: string): string {

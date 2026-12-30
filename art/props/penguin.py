@@ -1,21 +1,16 @@
 """The golden penguin of the winter world, a cheeky racer 2.6 m high, +x is the front. He moves, so he comes in pieces: the body with his scarf, the head with goggles, open eyes and laughing ones,
 a wing, a foot, the end of the scarf that flies behind him. `PLACES` says where they sit on the body (`src/secret/figure` has the same numbers). And one of his footprints: molten gold in a rim of snow."""
-from goldpaint import *
+from racergear import *
 
 PICTURE, SHARP = 1024, True
 PLACES = {'penguin_head': (0, 0, 1.46), 'penguin_eyes': (0, 0, 1.46), 'penguin_laugh': (0, 0, 1.46), 'penguin_wing': (-.02, .60, 1.33), 'penguin_foot': (.06, .37, .13), 'penguin_scarf': (-.42, .46, 1.44)}
-TOGETHER = [False]  # the icons and pictures build him in one piece
 NECK = PLACES['penguin_head'][2]
 BODY = [(.10, .0001), (.10, .40), (.20, .62), (.42, .78), (.72, .845), (1.02, .80), (1.28, .69), (1.50, .54), (1.62, .30), (1.65, .0001)]
 HEAD = [(1.32, .0001), (1.34, .30), (1.44, .52), (1.60, .645), (1.80, .695), (2.00, .69), (2.20, .62), (2.36, .48), (2.47, .28), (2.51, .0001)]
 
 
 def piece(name, height=1.0):
-    """Origin of a piece: a place of its own, or on the body."""
-    if not TOGETHER[0]:
-        return spot(name, height, turns=True)
-    pivot(name, V(PLACES.get(name, (0, 0, 0))))
-    return V(PLACES.get(name, (0, 0, 0)))
+    return seat(PLACES, name, height)
 
 
 def wide(z):
@@ -56,36 +51,7 @@ def head():
     bill(o, [(.46, 1.57, .20, .07), (.64, 1.525, .195, .06), (.79, 1.505, .14, .048), (.89, 1.515, .06, .028), (.915, 1.52, .01, .01)], orange(), 'penguin_head')
     ball('mouth', o + V(.58, 0, 1.665), .21, mouth, (1.0, 1.0, .68), seg=(18, 12), **k)
     ball('tongue', o + V(.70, 0, 1.58), .11, plain('penguin_tongue', '#ff5a5a', '#ffc0b0', ink=0), (1.0, 1.1, .4), seg=(14, 8), **k)
-    goggles(o)
-
-
-def goggles(o):
-    """Old racing goggles pushed up on his forehead; the strap follows the head and has a buckle behind."""
-    k = dict(node='penguin_head')
-    leather = plain('penguin_leather', '#7a3f1c', '#d08a50', rough=.7, scratch=.3, tone=.25, shadow='#2a1008')
-    steel_ = plain('penguin_steel', '#a9b2c4', '#ffffff', rough=.22, metal=.6, chrome=.7, shadow='#3a3a50')
-    def strap(a, h, out):
-        z = 2.12
-        for _ in range(8):
-            z = 2.12 + .30 * wide(z) * math.cos(a)
-        r = wide(z + h) + out
-        return o + V(math.cos(a) * r, math.sin(a) * r, z + h)
-    rows = [[strap(a, h, out) for h, out in ((-.10, .0), (-.10, .035), (-.06, .055), (.06, .055), (.10, .035), (.10, .0))] for a in (math.tau * i / 36 for i in range(36))]
-    loft('strap', rows + [rows[0]], leather, caps=False, sharp=70, **k)
-    back, up = strap(math.pi, 0, .07), (strap(math.pi, .08, 0) - strap(math.pi, -.08, 0)).normalized()
-    for s in (-1, 1):
-        cyl('buckle', back + V(0, s * .13, 0) - up * .14, back + V(0, s * .13, 0) + up * .14, .028, steel_, seg=8, bevel=.008, **k)
-        cyl('buckle', back + up * s * .13 - V(0, .15, 0), back + up * s * .13 + V(0, .15, 0), .028, steel_, seg=8, bevel=.008, **k)
-    cyl('pin', back - V(.02, .12, 0), back + V(-.02, .06, 0), .022, steel_, seg=8, bevel=.006, **k)
-    for s in (-1, 1):
-        at, way = o + V(.40, s * .275, 2.385), V(1, s * .30, .62).normalized()
-        h = dict(origin=at - way * .10, axis=way, seg=24, sharp=40, **k)
-        lathe('pad', [(-.10, .0001), (-.08, .22), (.03, .262), (.07, .25), (.07, .0001)], leather, **h)
-        lathe('rim', [(.06, .235), (.10, .252), (.19, .245), (.215, .222), (.205, .190), (.16, .182), (.15, .0001)], steel_, **h)
-        lathe('glass', [(.165, .186), (.185, .13), (.195, .0001)], lens(at), detail=1.6, **h)
-        side = strap(s * 1.02, 0, .06)
-        box('slide', (.07, .11, .22), side, steel_, rot=(0, -14, math.degrees(s * 1.02)), bevel=.02, **k)
-    beam('bridge', o + V(.60, -.09, 2.36), o + V(.60, .09, 2.36), .07, .08, leather, bevel=.02, **k)
+    goggles(o, wide, 2.12, .30, .40, .275, 2.385, 'penguin_head')
 
 
 def eye_at(o, s):

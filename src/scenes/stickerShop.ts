@@ -3,6 +3,8 @@ import { PACKS } from '../garage/packs';
 import { TIERS, stickerOf, stickerToy, type StickerId } from '../garage/stickers';
 import { sound } from '../audio/sounds';
 import { language, t, type Text } from '../i18n';
+import { townNow } from '../town/which';
+import { LOOKS, animalOf } from '../secret/builds';
 import { isCaught, letRide, rides } from '../secret/finds';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
@@ -92,14 +94,15 @@ function offer(car: string, refresh: () => void): void {
   (card.lastElementChild as HTMLElement).append(watchButton(t('WATCH'), 'short', { sticker: id }, refresh, got), payButton(`${t('BUY')}<i class="coin"></i>${price}`, 'short', coins() >= price, buy));
 }
 
-/** Whoever has caught the golden penguin can send him off the roof and call him back. */
+/** Whoever has caught the golden animal of this town can send it off the roof and call it back. */
 function riderSwitch(car: string, refresh: () => void): void {
   const button = el('#rider');
-  button.classList.toggle('hidden', !isCaught(car));
-  button.classList.toggle('off', !rides(car, 'winter'));
-  button.innerHTML ||= iconImage('golden_penguin');
+  const town = townNow();
+  button.classList.toggle('hidden', !isCaught(car, town));
+  button.classList.toggle('off', !rides(car, town));
+  button.innerHTML = iconImage(LOOKS[animalOf(town)].icon);
   button.onclick = () => {
-    letRide(car, 'winter', !rides(car, 'winter'));
+    letRide(car, town, !rides(car, town));
     sound('put');
     refresh();
   };

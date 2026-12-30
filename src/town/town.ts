@@ -51,6 +51,7 @@ let props: Props | null = null;
 let here = ''; // the car whose plot is in sight
 let hidden = -1; // number of the thing that is in the hand
 let open = false; // the roof is off, so one can look inside
+const CAMERA = 19; // metres around the car that belong to the camera then
 let bare = false; // what stands in front of the car is hidden, because the camera comes close
 const ready = new Map<TownId, Promise<unknown>>();
 let drawn = -1; // edition of the plots that stands there
@@ -75,7 +76,10 @@ function draw(): void {
   const [near, far]: [List, List] = [new Map(), new Map()];
   const middle = lotOf(here);
   const remote: List[] = Array.from({ length: PARTS }, () => new Map());
+  // When the camera comes close to the car no tree may stand between both.
+  const inTheWay = ({ x, z }: Place): boolean => bare && z > middle.z + PARKING.z + 1.4 && Math.hypot(x - middle.x - PARKING.x, z - middle.z - PARKING.z) < CAMERA;
   const furnish = (list: ReadonlyMap<PropName, readonly Place[]>): void => list.forEach((places, name) => places.forEach((place) => {
+    if (inTheWay(place)) return;
     const [dx, dz] = [place.x - middle.x - 6, place.z - middle.z - 6]; // the picture shows what lies in front of the garage
     const away = Math.hypot(dx, dz);
     note(away < CLOSE ? near : away < REMOTE ? far : (remote[Math.floor((Math.atan2(dz, dx) / (2 * Math.PI) + 0.5) * PARTS) % PARTS] as List), name, place);
