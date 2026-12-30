@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "TINY HAVOC’ta hayaletimi geçebilir misin? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "TINY HAVOC’ta hayaletini geçtim! {track}, {time}. Sıra sende!",
  "PHOTO": "FOTOĞRAF",
- "SAVE": "KAYDET"
+ "SAVE": "KAYDET",
+ "Nobody in front? Your shot flies back!": "Önünde kimse yok mu? Atışın geriye gider!"
 }

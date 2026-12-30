@@ -90,6 +90,13 @@ body:has(#lesson:not(.hidden)) #goals { visibility: hidden; }
 #behind i { width: 0; height: 0; border: .34em solid #0000; border-top: .5em solid #fff; border-bottom: 0; }
 #behind.close { border-color: #ff2a1c; }
 #behind.close i { border-top-color: #ff4a2e; }
+#behind.hit { border-color: var(--yellow); }
+#behind.hit img { animation: tumble .5s linear infinite; }
+@keyframes tumble { to { transform: rotate(360deg); } }
+/* With nobody in front the shot flies back: the same small arrow as on the mirror. */
+#action-button.back::after { content: ''; position: absolute; left: 50%; bottom: 1%; z-index: 1; width: clamp(24px, 7vh, 38px); aspect-ratio: 24 / 17; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 17'%3E%3Cpath d='M3 2.5h18L12 14z' fill='%23ffc21c' stroke='%23221826' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; transform: translateX(-50%); animation: nudge .5s ease-in-out infinite alternate; }
+@media (pointer: fine) { #action-button.back::after { bottom: 21%; } } /* above the label with the key */
+@keyframes nudge { to { transform: translate(-50%, 18%); } }
 #warning { position: fixed; left: 0; top: 0; display: flex; gap: 6px; align-items: center; pointer-events: none; }
 #warning svg { width: clamp(30px, 10vh, 54px); fill: #ff2a1c; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 2px 3px #000); }
 #warning-arrow { width: clamp(24px, 8vh, 42px) !important; }

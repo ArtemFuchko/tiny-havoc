@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Legyőzöd a szellememet a TINY HAVOC-ban? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Legyőztem a szellemedet a TINY HAVOC-ban! {track}, {time}. Te jössz!",
  "PHOTO": "FOTÓ",
- "SAVE": "MENTÉS"
+ "SAVE": "MENTÉS",
+ "Nobody in front? Your shot flies back!": "Senki sincs előtted? A lövésed hátrafelé száll!"
 }

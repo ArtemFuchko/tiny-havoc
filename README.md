@@ -163,6 +163,8 @@ A new player goes straight into a race on First Snow with a car that was dealt a
 
 **A photo of the car**, with paint, stickers and whoever rides on its roof: the toy camera in the STYLE tab. A phone sends it straight to friends, a computer saves it.
 
+**A leader shoots back.** With nobody in front and somebody close behind, whatever flies out of a car flies backwards. A small arrow on the button says so, and the mirror shows how the rival tumbles. Rivals do it too, only not as often.
+
 **A new day** begins with a card: a present for the first race, the track of the day with double stars and three tasks. It comes once a day and never to a new player.
 
 ## The hall of triumph

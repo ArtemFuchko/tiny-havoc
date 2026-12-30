@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Обженеш мого привида в TINY HAVOC? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Твого привида в TINY HAVOC побито! {track}, {time}. Твоя черга!",
  "PHOTO": "ФОТО",
- "SAVE": "ЗБЕРЕГТИ"
+ "SAVE": "ЗБЕРЕГТИ",
+ "Nobody in front? Your shot flies back!": "Попереду нікого? Постріл полетить назад!"
 }

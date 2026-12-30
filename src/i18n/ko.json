@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "TINY HAVOC에서 내 유령을 이길 수 있어? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "TINY HAVOC에서 네 유령을 이겼어! {track}, {time}. 이제 네 차례야!",
  "PHOTO": "사진",
- "SAVE": "저장"
+ "SAVE": "저장",
+ "Nobody in front? Your shot flies back!": "앞에 아무도 없어요? 뒤로 날아가요!"
 }

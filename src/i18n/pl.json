@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Pokonasz mojego ducha w TINY HAVOC? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Twój duch w TINY HAVOC pokonany! {track}, {time}. Twoja kolej!",
  "PHOTO": "ZDJĘCIE",
- "SAVE": "ZAPISZ"
+ "SAVE": "ZAPISZ",
+ "Nobody in front? Your shot flies back!": "Nikogo z przodu? Strzał poleci do tyłu!"
 }

@@ -5,7 +5,7 @@ import { goalsOf, medalsOf } from '../career/medals';
 import { t } from '../i18n';
 import { LAPS, RACE, TRACK_LENGTH, plan } from '../maps/track';
 import { HUNT_TIME } from '../modes/modes';
-import { MAX_CHARGES } from '../weapons/abilities';
+import { MAX_CHARGES, aimsBack } from '../weapons/abilities';
 import { ABILITY_INFO } from './abilityInfo';
 import { prepareCharge } from './charge';
 import { el } from './dom';
@@ -75,6 +75,7 @@ export function updateHud(player: Racer): void {
     el('#charges').innerHTML = pips(player.charges, MAX_CHARGES);
     el('#action-button').classList.toggle('used-up', player.charges === 0);
   });
+  when('back', String(aimsBack(player)), (yes) => el('#action-button').classList.toggle('back', yes === 'true'));
   // The super is a grey copy of the button that fills with colour from the bottom.
   when('super', `${Math.round((1 - player.superMeter) * 100)}%`, (rest) => el('#super-button').style.setProperty('--rest', rest));
   when('ready', String(player.superMeter >= 1), (yes) => document.body.classList.toggle('super-ready', yes === 'true'));

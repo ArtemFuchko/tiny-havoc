@@ -504,5 +504,6 @@
  "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Kan du slå mitt spöke i TINY HAVOC? {track}, {time}",
  "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Jag har slagit ditt spöke i TINY HAVOC! {track}, {time}. Din tur!",
  "PHOTO": "FOTO",
- "SAVE": "SPARA"
+ "SAVE": "SPARA",
+ "Nobody in front? Your shot flies back!": "Ingen framför dig? Skottet flyger bakåt!"
 }
