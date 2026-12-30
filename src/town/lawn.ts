@@ -91,7 +91,7 @@ export function rowsOf(car: string, links: readonly Link[], things: readonly Pla
 }
 
 // ---------- at the water ----------
-const SHORE: Record<TownId, { stone: PropName; reed: PropName; lily?: PropName }> = { yard: { stone: 'k_stone', reed: 'k_reed', lily: 'k_lily' }, winter: { stone: 'n_stone', reed: 'n_reed' } };
+const SHORE: Record<TownId, { stone: PropName; reed: PropName; lily?: PropName }> = { yard: { stone: 'k_stone', reed: 'k_reed', lily: 'k_lily' }, winter: { stone: 'n_stone', reed: 'n_reed' }, jungle: { stone: 'j_stone', reed: 'j_reed', lily: 'j_lily' } };
 const shores = new Map<string, { key: string; list: Map<PropName, Place[]> }>();
 /** Stones, reeds and lilies, always the same for the same drawing. */
 export function shoreOf(car: string, cells: Uint8Array, drawing: string): ReadonlyMap<PropName, readonly Place[]> {
@@ -119,6 +119,6 @@ export function shoreOf(car: string, cells: Uint8Array, drawing: string): Readon
   return list;
 }
 /** Puts them there as soon as their models have arrived. */
-export function putAll(props: Props, list: ReadonlyMap<PropName, readonly Place[]>, light = false, shadows = true): void {
+export function putAll(props: Props, list: ReadonlyMap<PropName, readonly Place[]>, light: boolean | 'low' = false, shadows = true): void {
   for (const [name, places] of list) if (props.has(name)) put(props, name, places, light).forEach((mesh) => (mesh.castShadow &&= shadows));
 }

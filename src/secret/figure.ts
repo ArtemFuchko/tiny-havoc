@@ -59,7 +59,7 @@ export function createFigure(animal: Animal, size: number, light = false): Figur
   root.add(body);
   const show = (name: PropName): THREE.Group => part(name, 1, light);
   body.add(show(animal));
-  const { face, arm, leg, tail, tool, tyre } = build;
+  const { face, arm, leg, tail, tool, tyre, leaf } = build;
   const [bold, happy] = [show(face.bold), show(face.happy)];
   skull.add(show(face.head), bold, happy);
   skull.position.y = build.neck - build.turns;
@@ -69,8 +69,9 @@ export function createFigure(animal: Animal, size: number, light = false): Figur
   const flag = joint(body, show(build.flag.piece), build.flag.at);
   const rear = tail && joint(body, show(tail.piece), tail.at);
   const held = tool && joint(arms[1].children[0] as THREE.Group, show(tool.piece), tool.at);
-  const wheel = tyre && show(tyre.piece);
-  if (wheel) root.add(wheel);
+  const under = tyre ?? leaf;
+  const ride = under && show(under.piece); // what he races on
+  if (ride) root.add(ride);
   body.rotation.order = head.rotation.order = 'YXZ';
   root.scale.setScalar(size);
   const now = shape({});
@@ -85,7 +86,7 @@ export function createFigure(animal: Animal, size: number, light = false): Figur
       figure.since += dt;
       blinks = (blinks + dt) % BLINK.every;
       const { pose, since: t } = figure;
-      const wanted = shapeOf(pose, t, push, turn, tyre?.radius);
+      const wanted = shapeOf(pose, t, push, turn, { tyre: tyre?.radius, leaf: leaf?.high });
       const share = fresh || pose === 'dive' ? 1 : damp(pose === 'flop' ? 9 : 16, dt);
       fresh = false;
       for (const key of Object.keys(now) as (keyof Shape)[]) now[key] += (wanted[key] - now[key]) * share;
@@ -106,11 +107,15 @@ export function createFigure(animal: Animal, size: number, light = false): Figur
       flag.rotation.set(Math.sin(t * 9.5) * now.flutter * 0.5, Math.sin(t * 14) * now.flutter * 0.6, now.flag * 0.9 + Math.sin(t * 17) * now.flutter * 0.4);
       rear?.rotation.set(-now.roll * 0.6, Math.sin(t * 2.7) * 0.16 + now.look * 0.4, now.lean * 0.5 + Math.sin(t * 3.9) * 0.07 + now.stride * 0.05);
       if (held) held.visible = pose === 'wave' || pose === 'hop';
-      if (wheel && tyre) {
-        wheel.visible = pose === 'slide' || pose === 'flop';
-        wheel.position.set(0, tyre.radius, 0);
-        if (pose === 'slide') wheel.rotation.z -= ROLLS * dt;
-        wheel.rotation.x = turn * 0.12;
+      if (!ride) return;
+      ride.visible = pose === 'slide' || pose === 'flop';
+      if (tyre) {
+        ride.position.set(0, tyre.radius, 0);
+        if (pose === 'slide') ride.rotation.z -= ROLLS * dt;
+        ride.rotation.x = turn * 0.12;
+      } else {
+        ride.position.set(0, Math.abs(Math.sin(t * 5)) * 0.05, 0);
+        ride.rotation.set(turn * 0.24 + Math.sin(t * 2.3) * 0.07, 0, 0.03 + Math.sin(t * 3.7) * 0.03);
       }
     },
     dispose: () => {

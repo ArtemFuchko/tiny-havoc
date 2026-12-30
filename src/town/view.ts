@@ -90,7 +90,7 @@ const moved = { x: 0, z: 0 }; // what is seen of `extra`
 export function updateView(dt: number): void {
   if (!on) return;
   const { pitch, fov, low } = SIGHTS[sight];
-  const far = SIGHTS[sight].far + (sight === 'town' && townNow() === 'winter' ? 22 : 0) + (sight === 'draw' ? (rightOf(landOf(car)) - rightOf(0) + frontOf(landOf(car)) - frontOf(0)) * 0.62 : 0);
+  const far = SIGHTS[sight].far + (sight === 'town' ? { winter: 22, yard: 0, jungle: 16 }[townNow()] : 0) + (sight === 'draw' ? (rightOf(landOf(car)) - rightOf(0) + frontOf(landOf(car)) - frontOf(0)) * 0.62 : 0);
   const share = damp(4.2, dt);
   now.x += (goal.x - now.x) * share;
   now.z += (goal.z - now.z) * share;

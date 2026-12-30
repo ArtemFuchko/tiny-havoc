@@ -37,6 +37,21 @@ const raccoon = (star: string): readonly Part[] => [
   ...both([ST, E(37, 15.5, 11.5, 10)], [GLASS, E(37, 15.5, 7.2, 6.1), 0], [W, 'M33.4 18L38 10.8L40.2 11.4L35.2 19.8Z', 0]),
   [BL, 'M24 59Q50 69 76 59L72 67Q61 71 51 87Q40 71 28 67Z'],
 ];
-const DRAWN = { penguin: { id: 'gp', name: 'Golden penguin', draw: penguin }, raccoon: { id: 'gr', name: 'Golden raccoon', draw: raccoon } } as const;
+/** The sloth on his leaf, eyes shut with joy under the hat of an explorer. */
+const [LEAF, FELT] = ['#46b83a', '#e0953c'];
+const sloth = (star: string): readonly Part[] => [
+  [star, S(50, 51, 49, 38, 13)],
+  [LEAF, 'M3 82Q20 66 50 77Q80 66 97 82Q84 97 50 95.5Q16 97 3 82Z'], ['#c8f06a', 'M8 83Q50 91 92 83L92 85Q50 94 8 85Z', 0],
+  [GO, 'M50 58Q78 58 82 80Q68 89 50 88Q32 89 18 80Q22 58 50 58Z'],
+  ...both([CREAM, 'M20 78Q15 87 19 93Q25 88 25 80Z'], [CREAM, 'M27.5 80Q24 89 28 95Q33 89 32.5 82Z']),
+  [GO, 'M50 18Q83 19 83 45Q82 67 50 68Q18 67 17 45Q17 19 50 18Z'],
+  [CREAM, 'M50 29Q74 26 76 46Q75 64 50 65Q25 64 24 46Q26 26 50 29Z', 0],
+  ...both([MASK, 'M44 41Q36 31 27 39Q17 49 20 57Q34 59 44 47Z', 0], [K, 'M28 46.5Q35 37 41.5 44L39.6 45.8Q35 41 30.4 47.8Z', 0]),
+  [K, E(50, 46.5, 5.2, 3.7), 0], [MOUTH, 'M40 51.5Q50 55 60 51.5Q59 62 50 62.5Q41 62 40 51.5Z'], [RD, E(50, 60, 5, 2.2), 0],
+  [FELT, 'M4 27Q50 39 96 27Q94 19 78 18Q50 24 22 18Q6 19 4 27Z'], [FELT, 'M25 21Q25 3 50 3Q75 3 75 21Q50 28 25 21Z'], [BR, 'M24.6 14.5Q50 22 75.4 14.5L75.4 21Q50 28 24.6 21Z', 0],
+  [LEAF, 'M70 16Q75 0 94 1Q93 14 74 18Z'],
+  ['#2fae35', 'M25 65Q50 74 75 65L71 72Q60 75 50 87Q40 75 29 72Z'],
+];
+const DRAWN = { penguin: { id: 'gp', name: 'Golden penguin', draw: penguin }, raccoon: { id: 'gr', name: 'Golden raccoon', draw: raccoon }, sloth: { id: 'gs', name: 'Golden sloth', draw: sloth } } as const;
 export const goldenSticker = (car: string, animal: keyof typeof DRAWN): string => `${DRAWN[animal].id}_${car.toLowerCase()}`;
 export const GOLDEN: readonly Drawn[] = (Object.keys(DRAWN) as (keyof typeof DRAWN)[]).flatMap((animal) => Object.entries(STARS).map(([car, star]) => [goldenSticker(car, animal), `${DRAWN[animal].name} of ${car}`, 4, DRAWN[animal].draw(star)] as const));

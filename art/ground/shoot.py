@@ -4,12 +4,13 @@ import sys
 import asphalt
 import garden
 import jungle
+import junglelawn
 import snowyard
 import tile
 import yard
 import frozen
 
-PICTURES = {**asphalt.PICTURES, **frozen.PICTURES, **garden.PICTURES, **jungle.PICTURES, **snowyard.PICTURES, **yard.PICTURES}
+PICTURES = {**asphalt.PICTURES, **frozen.PICTURES, **garden.PICTURES, **jungle.PICTURES, **junglelawn.PICTURES, **snowyard.PICTURES, **yard.PICTURES}
 names = [a for a in sys.argv[1:] if not a.startswith('--')] or PICTURES
 draft = '--draft' in sys.argv
 if draft:

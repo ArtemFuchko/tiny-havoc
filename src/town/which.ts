@@ -1,13 +1,13 @@
 import type { TownId } from './plans';
 
 // Which of the towns the player is in. Every world has its own, with plots and things of its own.
-export const TOWNS: readonly TownId[] = ['winter', 'yard'];
+export const TOWNS: readonly TownId[] = ['winter', 'yard', 'jungle'];
 const KEY = 'tiny-havoc-place';
 
 function first(): TownId {
   try {
-    const saved = localStorage.getItem(KEY);
-    if (saved === 'winter' || saved === 'yard') return saved;
+    const saved = TOWNS.find((id) => id === localStorage.getItem(KEY));
+    if (saved) return saved;
     // Whoever has built something before there were two towns finds it where it was.
     return localStorage.getItem('tiny-havoc-town') || localStorage.getItem('tiny-havoc-home') ? 'yard' : 'winter';
   } catch {

@@ -260,12 +260,42 @@ test('every world has its own town, shops bring stars', async ({ page }) => {
   await page.locator('[data-shop=shop_tyres]').dispatchEvent('click'); // the first stars wait at once, their sign never stands still
   await expect(page.locator('#coins')).toHaveText('715');
   await expect(page.locator('[data-shop=shop_tyres]')).toHaveCount(0);
-  await page.locator('#next').click();
+  // The jungle is still closed and says for a moment what it needs.
+  expect(await page.evaluate(() => {
+    document.querySelector<HTMLElement>('#next')?.click();
+    return document.querySelector('#town-name')?.textContent;
+  })).toContain('40 medals');
+  await page.locator('#previous').click();
   await expect(page.locator('#town-name b')).toHaveText('WINTER TOWN');
   // Nothing has come along, and without a medal the plot is not there yet.
   await page.locator('.sign.active').dispatchEvent('click'); // it never stands still
   await expect(page.locator('#info')).toContainText('Win a medal with Tank');
   await expect(page.locator('.town-thing')).toHaveCount(0);
+});
+
+test('the town of the jungle grows a flower and sells its own things', async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => {
+    if (localStorage.getItem('tiny-havoc-town-jungle')) return;
+    localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 2000, tested: true }));
+    localStorage.setItem('tiny-havoc-place', 'jungle');
+    localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Tank: Object.fromEntries(['Mushroom Hop', 'Monkey Toll', 'Coconut Rush'].map((track) => [track, { race: 7, hunt: 7, ghost: 7, knockout: 7 }])) }));
+    localStorage.setItem('tiny-havoc-town-jungle', JSON.stringify({ plots: { Tank: { stage: 3, things: [], levels: true, rules: 2 } }, stock: { a_totem: 1 }, had: [], brushes: ['pond'] }));
+  });
+  await page.goto('/?car=tank');
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.locator('[data-tab=town]').click();
+  await expect(page.locator('#town-name b')).toHaveText('JUNGLE TOWN');
+  await page.locator('[data-shop=shop_juice]').dispatchEvent('click');
+  await page.locator('#info .main').click();
+  await expect(page.locator('#coins')).toHaveText('1700');
+  await page.locator('.sign.active').dispatchEvent('click');
+  await page.locator('[data-thing=a_totem]').click();
+  await page.locator('#info .main').click();
+  const standing = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town-jungle') ?? '{}') as { plots: Record<string, { things: { id: string }[] }> }).plots.Tank?.things.map(({ id }) => id));
+  expect(standing).toEqual(['a_totem']);
+  await page.locator('[data-shelf=draw]').click();
+  await expect(page.locator('[data-brush]')).toHaveCount(9); // eight brushes and the rubber
 });
 
 test('a computer needs no mouse', async ({ page }) => {
@@ -333,7 +363,7 @@ test('style and the hall of triumph', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-medals')) return;
     localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3 }));
-    localStorage.setItem('tiny-havoc-golden', JSON.stringify({ winter: { caught: ['Tank'] }, yard: { caught: ['Tank'] } }));
+    localStorage.setItem('tiny-havoc-golden', JSON.stringify({ winter: { caught: ['Tank'] }, yard: { caught: ['Tank'] }, jungle: { caught: ['Tank'] } }));
     localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Tank: { 'First Snow': { race: 7, hunt: 3 } } }));
   });
   await page.goto('/?car=tank&map=first');
