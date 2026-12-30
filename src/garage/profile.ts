@@ -1,4 +1,6 @@
+import { keep, recallAs } from '../platform/keep';
 import { note } from '../platform/stats';
+import { testing } from '../platform/testing';
 import type { StickerId } from './stickers';
 
 /** How the player dressed one car. No paint means the factory colour, `null` means no sticker. */
@@ -19,29 +21,12 @@ const KEY = 'tiny-havoc';
 const PRIZES = [120, 90, 70, 55, 45, 35, 30, 25] as const;
 const HIT_BONUS = 5;
 
-/** Stars for trying everything while the game is being made, once in every browser. Goes away before the release. */
-const TEST_STARS = 10_000;
+const FIRST_STARS = 100;
+const TEST_STARS = 10_000; // once with `?all`
 
-/** Storage may be blocked inside an iframe; the game then simply forgets things after a reload. */
-function load(): Profile {
-  const found: Profile = { layout: 'split', coins: 100, owned: [], looks: {}, car: -1, map: '', nextVideo: 0, tested: false };
-  try {
-    Object.assign(found, JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Profile>);
-  } catch {
-    // Starts from the beginning.
-  }
-  return found.tested ? found : { ...found, coins: Math.max(found.coins, TEST_STARS), tested: true };
-}
-
-const profile = load();
-
-function save(): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(profile));
-  } catch {
-    // Not saved, still works until the page is closed.
-  }
-}
+const profile = recallAs<Profile>(KEY, { layout: 'split', coins: FIRST_STARS, owned: [], looks: {}, car: -1, map: '', nextVideo: 0, tested: false });
+if (testing && !profile.tested) Object.assign(profile, { coins: Math.max(profile.coins, TEST_STARS), tested: true });
+const save = (): void => keep(KEY, profile);
 
 export const coins = (): number => profile.coins;
 export const owns = (id: StickerId): boolean => profile.owned.includes(id);

@@ -1,3 +1,4 @@
+import { keep, recallAs } from '../platform/keep';
 import type { TownId } from '../town/plans';
 import type { ThingId } from '../town/things';
 
@@ -24,19 +25,5 @@ export interface Career {
 const KEY = 'tiny-havoc-career';
 const fresh = (): Career => ({ cups: {}, best: 0, wins: 0, boxes: 0, day: '', done: {}, cars: [], races: 0, raced: [], greeted: '', lastGift: 0, giftDay: '', gifts: [], week: 0, weekDone: 0, weekCars: [] });
 
-function load(): Career {
-  try {
-    return { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Career>) };
-  } catch {
-    return fresh();
-  }
-}
-
-export const career = load();
-export function saveCareer(): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(career));
-  } catch {
-    // Not saved, still counts until the page is closed.
-  }
-}
+export const career = recallAs(KEY, fresh());
+export const saveCareer = (): void => keep(KEY, career);

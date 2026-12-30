@@ -62,12 +62,12 @@
 #result-table .fresh { animation: arrive .45s ease-out; }
 @keyframes arrive { from { transform: translateX(-18px); background: #fff; } }
 .choices { gap: 4px; margin-left: -8px; animation: wake 1.3s step-end; } /* a thumb that was still steering must not press them */
-.choices .plate { --h: min(16.5vh, (var(--table) + 8px) / 7.12); --text: .28; } /* all three together are as wide as the table */
-.choices .short { --text: .25; }
-#onward { grid-auto-flow: column; justify-content: center; align-items: center; gap: .15em; --text: .34; }
+.choices .plate { --h: min(15.5vh, (var(--table) + 24px) / 8.35); --text: .3; } /* all three together are a little wider than the table */
+.choices .short { --text: .28; }
+#onward { grid-auto-flow: column; justify-content: center; align-items: center; gap: .15em; --text: .4; }
 #onward img { width: 1.75em; margin: -.4em 0; }
 #onward span { display: grid; justify-items: center; line-height: .95; }
-#onward small { font-size: .5em; font-style: italic; }
+#onward small { font-size: max(11px, .56em); font-style: italic; }
 @keyframes wake { from { visibility: hidden; } }
 @media (orientation: portrait) {
   #result { justify-content: flex-end; align-items: center; padding: 20px; background: linear-gradient(0deg, #1d1c26d0, #1d1c2600 60%); }

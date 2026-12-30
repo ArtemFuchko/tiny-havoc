@@ -1,6 +1,7 @@
 import type { ModeId } from '../core/types';
 import { t } from '../i18n';
 import type { TrackPlan } from '../maps/plan';
+import { keep, recallAs } from '../platform/keep';
 import { SPECS, speedOf } from '../vehicles/specs';
 
 // Three medals for every car, track and mode. The numbers come from races of bots: about every second one gets there.
@@ -9,14 +10,7 @@ export interface Goal { icon: 'cup' | 'target' | 'crate' | 'clock'; text: string
 
 type Book = Record<string, Record<string, Partial<Record<ModeId, number>>>>; // car, track, mode: one bit per medal
 const KEY = 'tiny-havoc-medals';
-function load(): Book {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Book;
-  } catch {
-    return {};
-  }
-}
-const book = load();
+const book = recallAs<Book>(KEY, {});
 
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(1).padStart(4, '0')}`;
 const win = (): Goal => ({ icon: 'cup', text: t('First place'), need: 1, have: (r) => (r.place === 1 ? 1 : 0), met: (r) => r.place === 1 });
@@ -61,10 +55,6 @@ export function giveMedals(car: string, plan: TrackPlan, mode: ModeId, result: R
   const tracks = (book[car] ??= {});
   const modes = (tracks[plan.name] ??= {});
   modes[mode] = [...before.keys()].reduce((bits, i) => bits | (before[i] || fresh[i] ? 1 << i : 0), 0);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(book));
-  } catch {
-    // Not saved, still counts until the page is closed.
-  }
+  keep(KEY, book);
   return fresh;
 }

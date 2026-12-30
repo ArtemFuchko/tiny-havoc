@@ -36,7 +36,7 @@
 .ability-row { display: flex; align-items: center; gap: 9px; margin: 0 10px clamp(4px, 1.8vh, 9px); padding-top: clamp(4px, 1.7vh, 8px); border-top: 2px dashed #22182630; }
 .ability-row img { flex: none; width: clamp(38px, 12.4vh, 62px); }
 .ability-row b { font-size: 1.16em; font-style: italic; }
-.ability-row i { margin-left: 7px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: max(10px, .72em); font-weight: 800; }
+.ability-row i { margin-left: 7px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: max(11px, .72em); font-weight: 800; }
 .ability-row span { display: block; }
 /* A low screen: `fitCard` takes away air first, then the size of the letters. */
 #info:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) :is(.numbers, .ability-row) { gap: 1px 7px; margin-bottom: 2px; padding-top: 3px; padding-bottom: 1px; }
@@ -144,6 +144,7 @@
 }
 @media (prefers-reduced-motion: reduce) { #start::before, #info { animation: none !important; } }
 
+body.ad { pointer-events: none; }
 #test-ad { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; text-align: center; background: #15141cf5; }
 #test-ad b { font-size: 90px; font-style: italic; color: var(--yellow); }
 

@@ -10,6 +10,7 @@ import { caughtNow } from '../secret/scene';
 import { payCoins } from '../garage/profile';
 import { t } from '../i18n';
 import { plan } from '../maps/track';
+import { platform } from '../platform';
 import { countHits } from '../town/plots';
 import { prizeName } from '../town/things';
 import { topOf } from '../town/tops';
@@ -53,6 +54,7 @@ export function countGains(deeds: Deeds, medals: readonly boolean[]): void {
   const event = countWeek(deeds, fresh);
   const present = countGift(deeds.car, deeds.map);
   const top = countHits(deeds.car, deeds.hits) ? t(topOf(deeds.car).name) : '';
+  if (gain?.risen || caughtNow()) platform.celebrate();
   payCoins(news.finished.length * TASK_COINS + fresh * MEDAL_COINS);
   const world = worldOf(plan);
   const statue = world && unveilings(world).includes(deeds.car) ? `<button class="plate long" data-hall>${iconImage(`trophy_${world.id}`)}<span>${t('NEW STATUE')}</span></button>` : '';

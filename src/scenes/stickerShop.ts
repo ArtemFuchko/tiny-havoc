@@ -3,6 +3,7 @@ import { PACKS } from '../garage/packs';
 import { TIERS, stickerOf, stickerToy, type StickerId } from '../garage/stickers';
 import { sound } from '../audio/sounds';
 import { language, t, type Text } from '../i18n';
+import { platform } from '../platform';
 import { townNow } from '../town/which';
 import { LOOKS, animalOf } from '../secret/builds';
 import { isCaught, letRide, rides } from '../secret/finds';
@@ -63,8 +64,9 @@ function option(id: StickerId | null, car: string, refresh: () => void): HTMLEle
     button.append(stickerToy(id));
     if (!paid) {
       const tag = document.createElement('b');
-      tag.className = sticker.tier === 0 ? 'video' : 'price';
-      tag.textContent = sticker.tier === 0 ? t('FREE') : String(sticker.price);
+      const gift = sticker.tier === 0 && platform.videos();
+      tag.className = gift ? 'video' : 'price';
+      tag.textContent = gift ? t('FREE') : String(sticker.price);
       button.append(tag);
     }
   }
@@ -93,7 +95,7 @@ function offer(car: string, refresh: () => void): void {
   };
   const head = `<h2 class="card-title">${language() === 'en' ? name : t('Sticker')}</h2><p class="tier" style="--tier:${TIERS[tier].color}">${t(TIERS[tier].name)}</p>`;
   const buy = (): void => void (buySticker(id, price) && got());
-  if (tier !== 0) return offerFor(card, head, price, t('BUY'), buy, refresh);
+  if (tier !== 0 || !platform.videos()) return offerFor(card, head, price, t('BUY'), buy, refresh);
   card.innerHTML = `${head}<div class="offer"></div>`;
   (card.lastElementChild as HTMLElement).append(watchButton(t('WATCH'), 'short', { sticker: id }, refresh, got), payButton(`${t('BUY')}<i class="coin"></i>${price}`, 'short', coins() >= price, buy));
 }

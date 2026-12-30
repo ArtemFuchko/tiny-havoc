@@ -5,25 +5,22 @@ import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
 import { RACE, headingAt, plan, pointAt } from '../maps/track';
+import { keep, recall, recallAs } from '../platform/keep';
 import { createRacer } from '../scenes/rules';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
+import { EVERY, packDrive, unpackDrive, type Drive } from './drive';
 import { driveGhost } from './ghostDriver';
 import { fadeGhost, ghostEdge, ghostSkin } from './ghostLook';
 
 // The glowing car of the ghost mode: the player's own best drive, or as long as there is none somebody who drives in the time of a medal.
-interface Drive { time: number; path: number[]; ways: number[]; ups?: number[] } // ten times a second: metres and offset, the way beside the main road, how high over the road, lengths in decimetres
-const EVERY = 0.1;
 const FLIES = 0.35; // metres over the road, from there on it is in the air
 
 const keyOf = (car: string, { name, road }: TrackPlan): string => `tiny-havoc-ghost-${car}-${name}${road ? `-${road}` : ''}`;
-/** Drives from before the ghost could jump do not count. */
 function bestDrive(car: string, track: TrackPlan): Drive | null {
-  try {
-    const drive = JSON.parse(localStorage.getItem(keyOf(car, track)) ?? 'null') as Drive | null;
-    return drive?.ups ? drive : null;
-  } catch {
-    return null;
-  }
+  const text = recall(keyOf(car, track));
+  if (!text?.startsWith('{')) return text ? unpackDrive(text) : null;
+  const old = recallAs<Partial<Drive>>(keyOf(car, track), {}); // drives were long lists once; those from before the ghost could jump do not count
+  return old.ups ? (old as Drive) : null;
 }
 
 let body: CarModel | null = null;
@@ -70,12 +67,12 @@ function note(player: Racer, at: number): void {
   while (record.ways.length <= at && !player.finished) {
     record.path.push(Math.round(player.progress * 10), Math.round(player.offset * 10));
     record.ways.push(player.route);
-    record.ups?.push(Math.max(0, Math.round((player.y - player.road) * 10)));
+    record.ups.push(Math.max(0, Math.round((player.y - player.road) * 10)));
   }
 }
 
 /** Puts the car where the best drive was at this time, also in the air over a ramp. */
-function replay(ghost: Racer, { path, ways, ups = [] }: Drive, at: number): void {
+function replay(ghost: Racer, { path, ways, ups }: Drive, at: number): void {
   const i = Math.min(Math.floor(at), ways.length - 1);
   const next = Math.min(i + 1, ways.length - 1);
   const between = (from = 0, to = 0): number => (from + (to - from) * Math.min(1, at - i)) / 10;
@@ -113,11 +110,7 @@ export const ghostSpot = (): { x: number; z: number } | null => (body ? car : nu
 export function keepDrive(player: Racer): boolean {
   const best = bestDrive(player.spec.name, plan);
   if (state.mode !== 'ghost' || (best && best.time <= player.time)) return false;
-  try {
-    localStorage.setItem(keyOf(player.spec.name, plan), JSON.stringify({ ...record, time: player.time }));
-  } catch {
-    // No room or no storage: the next drive starts without it.
-  }
+  keep(keyOf(player.spec.name, plan), packDrive({ ...record, time: player.time }));
   return true;
 }
 

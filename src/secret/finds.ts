@@ -1,6 +1,7 @@
 import type { ModeId } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
 import { worldOf, type WorldId } from '../career/worlds';
+import { keep, recallAs } from '../platform/keep';
 import { SPECS } from '../vehicles/specs';
 
 // What the player knows about the golden penguins: where footprints were seen, what has been tried there, who has been caught.
@@ -9,23 +10,10 @@ type Book = Partial<Record<WorldId, World>>;
 const KEY = 'tiny-havoc-golden';
 const blank = (): World => ({ caught: [], prints: {}, tried: {}, hidden: [], parade: false });
 
-function load(): Book {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Book;
-  } catch {
-    return {};
-  }
-}
-const book = load();
+const book = recallAs<Book>(KEY, {});
 for (const id of Object.keys(book) as WorldId[]) book[id] = { ...blank(), ...book[id] };
 const pages = (id: WorldId): World => (book[id] = { ...blank(), ...book[id] });
-function save(): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(book));
-  } catch {
-    // Not saved, still there until the page is closed.
-  }
-}
+const save = (): void => keep(KEY, book);
 
 export const isCaught = (car: string, id: WorldId): boolean => !!book[id]?.caught.includes(car);
 const caughtIn = (id: WorldId): readonly string[] => book[id]?.caught ?? [];

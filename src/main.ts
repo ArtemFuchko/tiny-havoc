@@ -30,6 +30,7 @@ import { bindGifts, openGifts } from './scenes/gift';
 import { bindLeague } from './scenes/league';
 import { bindNewDay, greet } from './scenes/newDay';
 import { bindPause, isPaused } from './scenes/pause';
+import { platform } from './platform';
 import { watchNotch } from './platform/notch';
 import './platform/statsWatch';
 import { joinTelegram } from './platform/telegram';
@@ -127,7 +128,17 @@ const onward = ({ track, mode }: Step): void => {
   openWorld(selectedName(), track);
   void race();
 };
-bindResults((step) => openGifts(() => onward(step)), () => openGifts(again), () => openGifts(() => {
+const CALM = 3; // races without a break in the beginning
+let resting = false;
+/** Between two races there may be an ad. */
+const rest = async (next: () => void): Promise<void> => {
+  if (resting) return;
+  resting = true;
+  if (career.races > CALM) await platform.rest();
+  resting = false;
+  next();
+};
+bindResults((step) => openGifts(() => void rest(() => onward(step))), () => openGifts(() => void rest(again)), () => openGifts(() => {
   dealTrack(stepAfter(selectedMap(), selectedName())); // the map shows what comes next
   toMap();
 }));
@@ -139,7 +150,7 @@ bindLeague(() => openGifts(openMenu));
 bindKeys(nudgeMenu);
 openMenu();
 greet(selectedName());
-liftSplash(menuReady());
+liftSplash(menuReady().then(platform.loaded));
 startLoop((dt, real) => {
   if (needsRotation()) return;
   if (isPaused()) {

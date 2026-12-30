@@ -179,7 +179,7 @@ Two toys on the right choose what lies on the shelf below the car: paint or stic
 | Legendary | 4000 |
 | Video | free for a video, or 900 stars |
 
-A race pays 25 to 120 stars and 5 for every hit. When stars are missing for a sticker or a repair, a video gives 100 more; there is a minute between two videos. On the game's own page a five second pause stands in for the video, real ones come with CrazyGames.
+A race pays 25 to 120 stars and 5 for every hit. When stars are missing for a sticker or a repair, a video gives 100 more; there is a minute between two videos. Videos exist only on CrazyGames; everywhere else no button asks for one and those stickers cost their stars. `?ads` in the address tries them out with a pause of five seconds.
 
 ## Controls
 
@@ -233,11 +233,11 @@ The game speaks the language of the device by itself, in Telegram the one of Tel
 
 Done: three worlds with five tracks each, ways to choose from, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town for every world with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
-While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
+**On CrazyGames** the game loads their module (`src/platform/crazy.ts`) before anything else: it says when somebody plays, keeps everything with the account of the player instead of the browser, takes the language and the silence of the page and shows ads. An ad comes only between two races, not before the fourth and at most every three minutes. When the module does not answer the game goes on without it. `?useLocalSdk=true` tries it out on this computer. Test switches like `?all` do nothing there.
 
 When the game opens, the car that was driven last waits and PLAY goes on where the tour has stopped. The player can still choose others.
 
-`?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
+`?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser and gives 10 000 stars once, `?first` starts with the race that teaches.
 
 On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what belongs to the open one (style, garage), M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next track, SPACE races again; the menu is for the mouse.
 

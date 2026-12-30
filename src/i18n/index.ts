@@ -1,3 +1,5 @@
+import { crazy } from '../platform/crazy';
+import { keep, recall } from '../platform/keep';
 import { telegramLanguage } from '../platform/telegram';
 import type uk from './uk.json';
 
@@ -24,14 +26,7 @@ export const language = (): Lang => lang;
 /** The language the player has chosen, then the one of the place around the game, then those of the device. */
 function wanted(): Lang {
   const query = new URLSearchParams(location.search).get('lang') ?? '';
-  const saved = ((): string => {
-    try {
-      return localStorage.getItem(KEY) ?? '';
-    } catch {
-      return '';
-    }
-  })();
-  return [query, saved, telegramLanguage(), ...navigator.languages].map((code) => code.toLowerCase().split(/[-_]/)[0] ?? '').find(isLang) ?? 'en';
+  return [query, recall(KEY) ?? '', telegramLanguage(), crazy?.user.systemInfo.locale ?? '', ...navigator.languages].map((code) => code.toLowerCase().split(/[-_]/)[0] ?? '').find(isLang) ?? 'en';
 }
 
 let forms: string[] = [];
@@ -78,11 +73,8 @@ export async function learnLanguage(): Promise<void> {
 export function chooseLanguage(code: Lang): void {
   const address = new URL(location.href);
   address.searchParams.delete('lang');
-  try {
-    localStorage.setItem(KEY, code);
-  } catch {
-    address.searchParams.set('lang', code); // nothing can be saved here, the address remembers it
-  }
+  keep(KEY, code);
+  if (recall(KEY) !== code) address.searchParams.set('lang', code); // nothing can be saved here, the address remembers it
   if (address.href === location.href) location.reload();
   else location.replace(address);
 }

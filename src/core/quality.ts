@@ -1,3 +1,4 @@
+import { keep, recall } from '../platform/keep';
 import { setLens } from './lens';
 import { renderer, setShadows } from './renderer';
 
@@ -16,12 +17,7 @@ const WINDOW = 1.5; // seconds of measuring before a decision
 const PATIENCE = 8; // seconds of a smooth game before a better picture is tried
 const KEY = 'tiny-havoc-quality';
 
-let mode: Quality = 'auto';
-try {
-  if (localStorage.getItem(KEY) === 'high') mode = 'high';
-} catch {
-  // Storage is blocked, start with AUTO.
-}
+let mode: Quality = recall(KEY) === 'high' ? 'high' : 'auto';
 
 let step = 0;
 let time = -1; // the first second is spent on loading, it does not count
@@ -44,11 +40,7 @@ export function setQuality(next: Quality): void {
   mode = next;
   patience = PATIENCE;
   show(0);
-  try {
-    localStorage.setItem(KEY, next);
-  } catch {
-    // Not remembered, that is fine.
-  }
+  keep(KEY, next);
 }
 
 export function watchFrameRate(real: number): void {

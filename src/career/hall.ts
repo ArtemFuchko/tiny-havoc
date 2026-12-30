@@ -1,4 +1,5 @@
 import type { Text } from '../i18n';
+import { keep, recallAs } from '../platform/keep';
 import { SPECS } from '../vehicles/specs';
 import { WORLDS, medalsOfCar, type World, type WorldId } from './worlds';
 
@@ -28,22 +29,8 @@ export const wayOn = (car: string, world: World): number => (seenStep(car, world
 
 type Seen = Partial<Record<WorldId, Record<string, number>>>;
 const [KEY, LAMPS] = ['tiny-havoc-hall', 'tiny-havoc-lamps'];
-function load(key: string): Seen {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? '{}') as Seen;
-  } catch {
-    return {};
-  }
-}
-function save(key: string, what: Seen): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(what));
-  } catch {
-    // Not saved, it will be shown again next time.
-  }
-}
-const seen = load(KEY); // the step at which the player has seen every statue
-const counted = load(LAMPS); // how many medals the lamps have shown
+const seen = recallAs<Seen>(KEY, {}); // the step at which the player has seen every statue
+const counted = recallAs<Seen>(LAMPS, {}); // how many medals the lamps have shown
 
 export const seenStep = (car: string, world: World): number => Math.min(stepOf(car, world), seen[world.id]?.[car] ?? 0);
 /** Cars whose statue waits under a cloth to be shown. */
@@ -52,7 +39,7 @@ export const anyUnveiling = (): boolean => WORLDS.some((world) => unveilings(wor
 
 export function markSeen(car: string, world: World): void {
   (seen[world.id] ??= {})[car] = stepOf(car, world);
-  save(KEY, seen);
+  keep(KEY, seen);
 }
 
 /** What the lamps showed when the player was here last, and from now on the medals of today. New ones light up while he looks. */
@@ -60,7 +47,7 @@ export function lampsBefore(car: string, world: World): number {
   const [had, has] = [counted[world.id]?.[car] ?? 0, medalsOfCar(car, world)];
   if (had !== has) {
     (counted[world.id] ??= {})[car] = has;
-    save(LAMPS, counted);
+    keep(LAMPS, counted);
   }
   return stepAt(had) === stepAt(has) ? wayAt(had) : 0;
 }

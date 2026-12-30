@@ -1,12 +1,13 @@
 import type { ModeId } from '../core/types';
 import type { TrackPlan } from '../maps/plan';
+import { JUNGLE } from '../maps/plans/jungle';
 import { WINTER } from '../maps/plans/winter';
 import { YARD } from '../maps/plans/yard';
 import { career } from './store';
 import { diceOf, today, turnPage } from './tasks';
 
 // Reasons to come back every day: a track with double stars, and double stars for the first race of every car.
-const TRACKS = [...WINTER, ...YARD];
+const TRACKS = [...WINTER, ...YARD, ...JUNGLE];
 const MODES: readonly ModeId[] = ['race', 'hunt', 'ghost', 'knockout'];
 
 /** The same for everybody on the same day; it can be raced even if it or its world is not open yet. */
