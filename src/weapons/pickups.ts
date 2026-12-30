@@ -15,7 +15,9 @@ import { MAX_CHARGES } from './abilities';
 import { bonusSpots, looseRoads, type Bonus } from './bonuses';
 
 type Kind = 'charge' | 'shield';
-interface Pickup { kind: Kind; mesh: THREE.Group; fixed: Bonus | null; route: number; sample: number; metres: number; offset: number; x: number; y: number; z: number; drop: number; respawn: number } // `drop` is how high it still is in the air, a `fixed` one always waits in the same place
+/** A crate that a monkey has stolen: from where it flies and for how long. It is only there after a theft. */
+interface Throw { x: number; y: number; z: number; time: number; left: number }
+interface Pickup { kind: Kind; mesh: THREE.Group; fixed: Bonus | null; loot: Throw | null; route: number; sample: number; metres: number; offset: number; x: number; y: number; z: number; drop: number; respawn: number } // `drop` is how high it still is in the air, a `fixed` one always waits in the same place
 
 const CHARGES = 9; // golden crates per kilometre
 const SHIELDS = 1.7; // blue ones
@@ -131,12 +133,13 @@ export function buildPickups(): void {
       glow.scale.setScalar(5.6);
       const mesh = new THREE.Group().add(crate, glow);
       scene.add(mesh);
-      return { kind, mesh, fixed: fixed ?? null, route: 0, sample: 0, metres: -999, offset: 0, x: 0, y: 0, z: 0, drop: 0, respawn: 0 };
+      return { kind, mesh, fixed: fixed ?? null, loot: null, route: 0, sample: 0, metres: -999, offset: 0, x: 0, y: 0, z: 0, drop: 0, respawn: 0 };
     };
   };
   const [gold, blue] = [make('charge'), make('shield')];
   const many = (per: number): number => Math.max(1, Math.round((TRACK_LENGTH / 1000) * per));
-  pickups = [...bonusSpots().map((spot) => (spot.kind === 'charge' ? gold : blue)(spot)), ...Array.from({ length: many(CHARGES) }, () => gold()), ...Array.from({ length: many(SHIELDS) }, () => blue())];
+  const loot = (plan.tolls ?? []).map(() => Object.assign(gold(), { loot: { x: 0, y: 0, z: 0, time: 1, left: 0 } }));
+  pickups = [...loot, ...bonusSpots().map((spot) => (spot.kind === 'charge' ? gold : blue)(spot)), ...Array.from({ length: many(CHARGES) }, () => gold()), ...Array.from({ length: many(SHIELDS) }, () => blue())];
   resetPickups();
 }
 
@@ -149,7 +152,7 @@ export function resetPickups(): void {
   if (state.mode === 'ghost') return;
   for (const p of pickups) p.metres = -999;
   for (const p of pickups) {
-    if (missing(p)) {
+    if (p.loot || missing(p)) {
       p.respawn = Infinity;
       continue;
     }
@@ -164,11 +167,28 @@ export function resetPickups(): void {
 function collect(p: Pickup, car: Racer): void {
   if (p.kind === 'charge') car.charges = Math.min(MAX_CHARGES, car.charges + 1);
   else car.shield = SHIELD_TIME;
-  p.respawn = p.fixed ? GONE : RESPAWN[p.kind];
+  p.respawn = p.loot ? Infinity : p.fixed ? GONE : RESPAWN[p.kind];
   p.mesh.visible = false;
   sparkle(real(p, p.metres, p.route), COLORS[p.kind].glow);
   if (car.isPlayer) state.deeds.crates++;
   if (car.isPlayer) sound(p.kind === 'charge' ? 'crate' : 'shield');
+}
+
+const ARC = 13; // metres that a thrown crate goes up
+function flyOn(mesh: THREE.Group, it: Throw, dt: number): void {
+  it.left -= dt;
+  const t = Math.min(1, 1 - it.left / it.time);
+  mesh.position.lerp(new THREE.Vector3(it.x, it.y, it.z), 1 - t);
+  mesh.position.y += ARC * 4 * t * (1 - t);
+  mesh.rotation.set(t * 11, t * 7, 0);
+}
+/** The monkey over toll `i` throws a charge to this place of the road. */
+export function tossCrate(i: number, from: { x: number; y: number; z: number }, metres: number, offset: number, time: number): void {
+  const p = pickups.filter(({ loot }) => loot)[i];
+  if (!p) return;
+  place(p, metres, offset, 0, 0);
+  p.loot = { ...from, time, left: time };
+  p.mesh.visible = true;
 }
 
 export function updatePickups(dt: number): void {
@@ -182,6 +202,10 @@ export function updatePickups(dt: number): void {
     }
     p.drop = Math.max(0, p.drop - dt * 26);
     hang(p);
+    if (p.loot && p.loot.left > 0) {
+      flyOn(p.mesh, p.loot, dt);
+      continue;
+    }
     const taker = state.racers.find((r) => !r.finished && r.stun <= 0 && p.drop < 2 && Math.abs(r.y + HEIGHT - p.y) < 3 && meet(r, p) && between(r, p, p.metres, p.route) < (r.spec.action === 'heart' ? WIDE_REACH : REACH));
     if (taker) collect(p, taker);
   }

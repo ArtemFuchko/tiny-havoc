@@ -1,17 +1,18 @@
 import { CatmullRomCurve3, Vector3 } from 'three';
 import { angleDelta, clamp } from '../core/math';
-import { setPace } from '../core/pace';
+import { pace, setPace } from '../core/pace';
 import type { TrackPlan } from './plan';
 import { WINTER } from './plans/winter';
-import { breakBridge, hump, joinLane, type Join } from './forks';
+import { RUNS, breakBridge, hump, joinLane, type Join } from './forks';
 import { heightLine, humpAt } from './heights';
-import { heapAt } from './slide';
+import { trunkAt, waveAt } from './jungle/tricks';
+import { avalanche, heapAt } from './slide';
 import type { TrackSample } from './sample';
 
 // Where the road goes: positions, heights, holes and shortcuts. How it looks lives in circuit.ts.
 export type { TrackSample } from './sample';
 export interface TrackSpot extends TrackSample { sample: number; offset: number; along: number; route: number }
-interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; lure: number; grip: number; rise: number; scale: number; join: Join; own: { from: number; to: number } }
+interface Route { samples: TrackSample[]; step: number; from: number; to: number; half: number; lure: number; grip: number; rise: number; runs: number; scale: number; join: Join; own: { from: number; to: number } }
 
 const NO_HUMP = { up: 0, steep: 0, hole: false };
 const TAKE = 40; // metres a way that begins on a wall can be reached from it
@@ -68,17 +69,18 @@ export function useTrack(next: TrackPlan): void {
   const { samples, length } = sampleLine(plan.layout, true, plan.jumps.filter(({ half }) => !half));
   TRACK_LENGTH = length;
   RACE = next.finish ?? LAPS * length;
-  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half, lure: 0, grip: 1, rise: 0, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
+  routes = [{ samples, step: length / samples.length, from: 0, to: length, half: next.half, lure: 0, grip: 1, rise: 0, runs: 0, scale: 1, join: { apart: [0, 0], gates: [0, 0] }, own: { from: 0, to: 0 } }];
   const bare = sampleLine(plan.layout, true, []).samples;
-  for (const { layout, half, lure, grip = 1, wall, rise = 0, gap = 0 } of plan.shortcuts) {
+  for (const { kind, layout, half, lure, grip = 1, wall, rise = 0, gap = 0 } of plan.shortcuts) {
+    const runs = RUNS[kind as keyof typeof RUNS] ?? 0;
     const line = sampleLine(layout, false, []);
     const [first, last] = [layout[0], layout[layout.length - 1]] as [readonly number[], readonly number[]];
     const [from, to] = [nearestMain(first[0] as number, first[1] as number), nearestMain(last[0] as number, last[1] as number)];
-    const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half, routeInfo(0).half, wall ? TAKE : 0, rise);
+    const join = joinLane(line.samples, bare, indexAt(from), indexAt(to), half, routeInfo(0).half, wall ? TAKE : 0, rise, runs);
     if (gap) breakBridge(line.samples, join, gap);
     const at = (sample: number): number => from + ((to - from) * sample) / (line.samples.length - 1);
     const own = { from: at(join.apart[0]), to: at(join.apart[1]) };
-    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, lure, grip, rise, scale: (to - from) / line.length, from, to, join, own });
+    routes.push({ samples: line.samples, step: line.length / (line.samples.length - 1), half, lure, grip, rise, runs, scale: (to - from) / line.length, from, to, join, own });
   }
 }
 
@@ -113,8 +115,15 @@ export const headingAt = (metres: number, route = 0): number => {
 
 /** How high a bridge is here over the ground; a tunnel is under it, so less than nothing. */
 export function raisedAt(metres: number, route: number): number {
-  const { rise, own, scale } = routes[route] as Route;
-  return rise * hump((lap(metres) - own.from) / (own.to - own.from), rise < 0, (own.to - own.from) / scale);
+  const { rise, runs, own, scale } = routes[route] as Route;
+  return rise * hump((lap(metres) - own.from) / (own.to - own.from), runs, (own.to - own.from) / scale);
+}
+
+/** What moves under a car on the back of the giant snake when it is awake. */
+export function backAt(metres: number, route: number): { up: number; steep: number; hole: boolean } {
+  if (avalanche.since < 0 || plan.shortcuts[route - 1]?.kind !== 'snake') return NO_HUMP;
+  const { own, scale } = routes[route] as Route;
+  return { ...waveAt((lap(metres) - own.from) / scale, (own.to - own.from) / scale, avalanche.since, pace.now), hole: false };
 }
 
 const CHOICE = 90; // metres before a fork where a driver looks for a way
@@ -154,7 +163,7 @@ export function locate(x: number, z: number, near: number, route = 0, reach = 12
   const offset = dz * s.tx - dx * s.tz;
   const y = s.y + (next.solid === s.solid ? (next.y - s.y) * Math.abs(ahead / r.step) : 0) + s.bank * offset;
   const along = lap(r.from + share * (r.to - r.from));
-  const { up, steep, hole } = route ? NO_HUMP : heapAt(plan, along, offset) ?? humpAt(plan.jumps, along, offset);
+  const { up, steep, hole } = route ? backAt(along, route) : heapAt(plan, along, offset) ?? trunkAt(plan.sneezes, along, offset) ?? humpAt(plan.jumps, along, offset);
   const sample = route ? best : ((best % r.samples.length) + r.samples.length) % r.samples.length;
   return { ...s, y: y + up, slope: s.slope + steep, solid: s.solid && !hole, sample, route, offset, along };
 }

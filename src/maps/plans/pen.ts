@@ -1,4 +1,5 @@
 import type { Bowl, DeadLoop, Jump, Press, Shortcut, TrackPlan, Wall } from '../plan';
+import { LANDS, type Coconuts, type Hops, type Sneeze, type Tail, type Toll } from '../jungle/tricks';
 import type { Slide } from '../slide';
 
 // Draws the middle of a road like a turtle: straight on, a bend to the left or right, up or down. Loops, walls and jumps are parts of the way.
@@ -13,7 +14,7 @@ const DEGREE = Math.PI / 180;
 
 /** A way beside the main road: it leaves and comes back this far from the middle, positive on the right. */
 export interface Way extends Omit<Shortcut, 'layout'> { leaves: number; returns: number; draw?: (pen: Pen) => unknown } // without `draw` it takes the straight line
-export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts' | 'slide' | 'presses' | 'bowls'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
+export interface Drawing extends Pick<TrackPlan, 'layout' | 'shortcuts' | 'slide' | 'presses' | 'bowls' | 'hops' | 'tolls' | 'coconuts' | 'sneezes' | 'tails' | 'wakes'> { jumps: Jump[]; loops: DeadLoop[]; walls: Wall[]; finish: number }
 
 interface Pose { x: number; z: number; tx: number; tz: number }
 /** A way with a shape of its own. It hardly ever ends exactly where it should, so the rest is spread over all of it. */
@@ -44,7 +45,9 @@ export class Pen {
   private readonly ways: Shortcut[] = [];
   private readonly presses: Press[] = [];
   private readonly bowls: Bowl[] = [];
+  private readonly jungle = { hops: [] as Hops[], tolls: [] as Toll[], coconuts: [] as Coconuts[], sneezes: [] as Sneeze[], tails: [] as Tail[] };
   private slides?: Slide;
+  private wakes?: number;
   private metres = 0;
   private mirror = 1;
 
@@ -116,6 +119,48 @@ export class Pen {
     return this.go(40);
   }
 
+  /** Three mushrooms stand in a row on this side and throw cars from one to the next: straight road. */
+  mushrooms(side: 'left' | 'right'): this {
+    this.go(50);
+    this.jungle.hops.push({ at: this.metres, side: side === 'right' ? 1 : -1 });
+    return this.go(LANDS + 40);
+  }
+
+  /** A monkey hangs over this side of the road and takes a charge from whoever drives under it. */
+  toll(side: 'left' | 'right'): this {
+    this.go(40);
+    this.jungle.tolls.push({ at: this.metres, side: side === 'right' ? 1 : -1 });
+    return this.go(40);
+  }
+
+  /** Coconuts roll along everything that `draw` adds. */
+  coconuts(draw: (pen: this) => unknown): this {
+    const from = this.metres;
+    draw(this);
+    this.jungle.coconuts.push({ from, to: this.metres });
+    return this;
+  }
+
+  /** An elephant lies on this side, its trunk is a ramp: 330 m of straight road. */
+  sneeze(side: 'left' | 'right'): this {
+    this.go(80);
+    this.jungle.sneezes.push({ at: this.metres, side: side === 'right' ? 1 : -1 });
+    return this.go(250);
+  }
+
+  /** The tail of the giant snake lies on this side and sweeps over the road when it is awake. */
+  tail(side: 'left' | 'right'): this {
+    this.go(40);
+    this.jungle.tails.push({ at: this.metres, side: side === 'right' ? 1 : -1 });
+    return this.go(40);
+  }
+
+  /** Here the leader wakes the giant snake at the end of the first lap. */
+  wake(): this {
+    this.wakes = this.metres;
+    return this;
+  }
+
   /** From the end of the first lap on an avalanche lies here, a ramp in the middle of the road; the hill stands on this side. */
   slide(side: 1 | -1 = 1): this {
     this.go(90);
@@ -177,8 +222,8 @@ export class Pen {
     const at = (t: number): Point => [...curve({ x: ax, z: az, tx: hx, tz: hz }, { x: sx, z: sz, tx: ex, tz: ez }, 1, t), ay + (sy - ay) * t * t * (3 - 2 * t)];
     const count = Math.max(2, Math.round((Math.hypot(sx - ax, sz - az) * 1.25) / STEP));
     for (let i = 1; i < count; i++) this.points.push(at(i / count));
-    const { points, jumps, loops, walls, ways, presses, bowls } = this;
+    const { points, jumps, loops, walls, ways, presses, bowls, jungle, wakes } = this;
     const length = points.reduce((sum, [x, z], i) => { const [u, w] = points[(i + 1) % points.length] as Point; return sum + Math.hypot(u - x, w - z); }, 0);
-    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest, presses, bowls, ...(this.slides ? { slide: this.slides } : {}) };
+    return { layout: points, jumps, loops, walls, shortcuts: ways, finish: length - rest, presses, bowls, ...jungle, ...(wakes ? { wakes } : {}), ...(this.slides ? { slide: this.slides } : {}) };
   }
 }

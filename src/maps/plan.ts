@@ -1,4 +1,5 @@
 import type { Splash } from '../core/wet';
+import type { Coconuts, Hops, Sneeze, Tail, Toll } from './jungle/tricks';
 import type { Slide } from './slide';
 
 /** Everything a map says about its road. Metres; y is the height, z grows to the right of a car that drives to +x. */
@@ -7,7 +8,7 @@ export interface TrackPlan {
   road?: number; // counts up when the road is drawn anew: old drives of the ghost no longer fit, medals stay
   color: string; // of its button in the menu
   laps: number;
-  theme: 'winter' | 'yard'; // which surroundings to build
+  theme: 'winter' | 'yard' | 'jungle'; // which surroundings to build
   dirt: Splash; // what flies onto the glass from under the wheels
   layout: readonly (readonly [x: number, z: number, y?: number])[]; // closed loop, the first point is the start line
   jumps: readonly Jump[];
@@ -17,12 +18,18 @@ export interface TrackPlan {
   slide?: Slide; // an avalanche comes down between two laps, or a truck tips its load
   presses?: readonly Press[];
   bowls?: readonly Bowl[]; // snowmen to knock over
+  hops?: readonly Hops[]; // mushrooms that throw cars from one to the next
+  tolls?: readonly Toll[]; // monkeys that steal charges
+  coconuts?: readonly Coconuts[]; // giant ones roll along the road
+  sneezes?: readonly Sneeze[]; // the trunk of an elephant is a ramp
+  tails?: readonly Tail[]; // the tail of the giant snake sweeps over the road, from the second lap on
+  wakes?: number; // metres: when the leader is here in the first lap, the giant snake wakes up
   half: number; // how far from the middle a car can get
   pace?: number; // how fast everybody is here, 1 where nothing is said
   crates?: readonly [race: number, hunt: number, knockout: number]; // how many a good driver collects, for the medals
   par?: number; // seconds a clean drive along the middle takes for the race alone, for the medals of the ghost mode
   ace?: number; // the same for the best line through all bends that was found
-  air?: 'aurora' | 'amber' | 'violet' | 'blizzard' | 'dusty' | 'shower' | 'sunset' | 'evening'; // a sky and a light of its own, otherwise that of its world
+  air?: 'aurora' | 'amber' | 'violet' | 'blizzard' | 'dusty' | 'shower' | 'sunset' | 'evening' | 'mist' | 'coral' | 'storm' | 'eclipse'; // a sky and a light of its own, otherwise that of its world
   finish?: number; // a sprint: the race ends here, metres after the start line, and not after some laps
 }
 
@@ -50,7 +57,7 @@ export interface Bowl { at: number; side: 1 | -1 }
 
 /** Another way between two places of the loop. */
 export interface Shortcut {
-  kind: 'loop' | 'spiral' | 'lake' | 'river' | 'bridge' | 'tunnel' | 'pipe' | 'wash'; // what it looks like; a loop, a spiral and a bridge also go through the air, a tunnel under the ground, a pipe rolls itself up, a wash is a hall full of brushes
+  kind: 'loop' | 'spiral' | 'lake' | 'river' | 'bridge' | 'tunnel' | 'pipe' | 'wash' | 'snake'; // what it looks like; a loop, a spiral and a bridge also go through the air, a tunnel under the ground, a pipe rolls itself up, a wash is a hall full of brushes or a waterfall, a snake lies there and carries the road on its back
   layout: readonly (readonly [x: number, z: number])[]; // open line that starts and ends on the main road and takes its heights from there
   half: number; // half width a car centre may use
   lure: number; // share of rivals that dare to take it, 0..1

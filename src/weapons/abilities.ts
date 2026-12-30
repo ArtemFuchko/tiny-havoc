@@ -199,7 +199,7 @@ function burn(car: Racer): void {
   shove(car, victim, COMET.shove);
 }
 
-const TIMERS = ['turbo', 'ram', 'pulled', 'stun', 'jolt', 'immune', 'shield', 'confused', 'flat', 'cooldown'] as const;
+const TIMERS = ['turbo', 'ram', 'pulled', 'stun', 'jolt', 'immune', 'shield', 'confused', 'flat', 'monkey', 'nut', 'cooldown'] as const;
 
 export function updateAbilities(car: Racer, place: number, dt: number): void {
   for (const timer of TIMERS) car[timer] = Math.max(0, car[timer] - dt);

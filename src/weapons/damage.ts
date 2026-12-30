@@ -67,6 +67,17 @@ export function flatten(car: Racer): boolean {
   return true;
 }
 
+/** Something of the track runs into a car: `keeps` is the share of its speed that is left. It costs no armor. */
+export function knock(car: Racer, keeps: number, safe: number): boolean {
+  if (untouchable(car) || blocks(car)) return false;
+  for (const key of ['speed', 'vx', 'vz'] as const) car[key] *= keeps;
+  car.immune = safe;
+  car.turbo = 0;
+  car.jolt = 0.6;
+  feel(car, 1.7);
+  return true;
+}
+
 /** One normal hit: takes a piece of armor and most of the speed. The last piece makes the car spin. */
 export function hit(car: Racer, by: Racer): boolean {
   if (untouchable(car)) return false;
