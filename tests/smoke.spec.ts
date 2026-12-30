@@ -332,7 +332,7 @@ test('style and the hall of triumph', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-medals')) return;
     localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3 }));
-    localStorage.setItem('tiny-havoc-golden', JSON.stringify({ winter: { caught: ['Tank'] } }));
+    localStorage.setItem('tiny-havoc-golden', JSON.stringify({ winter: { caught: ['Tank'] }, yard: { caught: ['Tank'] } }));
     localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Tank: { 'First Snow': { race: 7, hunt: 3 } } }));
   });
   await page.goto('/?car=tank&map=first');

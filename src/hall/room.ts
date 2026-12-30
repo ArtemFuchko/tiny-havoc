@@ -10,6 +10,7 @@ import { empty, within, world as map } from '../maps/world';
 import { ORDER } from '../town/layout';
 import { paper } from '../town/party';
 import { fetchFigure } from '../secret/figure';
+import { animalOf } from '../secret/builds';
 import { allCaught, anyCaught } from '../secret/finds';
 import { isLoaded } from '../vehicles/library';
 import { createModel, type CarModel } from '../vehicles/model';
@@ -119,9 +120,9 @@ export async function showHall(world: World, car: string): Promise<void> {
       within(drum, () => put(all, 'hall_drum', [spot(DRUM.x, DRUM.y, DRUM.z, 1, DRUM.turn)]));
     }
   }
-  if (anyCaught(world.id)) await fetchFigure();
+  if (anyCaught(world.id)) await fetchFigure(animalOf(world.id));
   if (!hall.visible || room !== world) return;
-  sharpen(['hall_room', 'penguin']);
+  sharpen(['hall_room', animalOf(world.id)]);
   drum.visible = allCaught(world.id);
   draw(moved);
 }

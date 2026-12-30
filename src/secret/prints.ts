@@ -4,6 +4,7 @@ import { sound } from '../audio/sounds';
 import { trail } from '../core/fx';
 import { edgesAt } from '../maps/curls';
 import { headingAt, pointAt } from '../maps/track';
+import { BUILDS, type Animal } from './builds';
 import { part } from './figure';
 import { createStars, type Stars } from './stars';
 
@@ -21,31 +22,31 @@ let stars: Stars | null = null;
 let spots: THREE.Vector3[] = [];
 let steps = 0;
 let time = 0;
-let molten: THREE.MeshBasicMaterial | null = null;
+const molten = new Map<Animal, THREE.MeshBasicMaterial>();
 
-/** Molten gold in a rim of snow. The gold shines by itself, also on white ground and in bright light. */
-export function goldenPrints(copies: number): THREE.Group {
-  const [gold, rim] = [part('penguin_print', copies), part('penguin_snow', copies)];
+/** Molten gold in a rim of snow, or golden paws in a puddle of oil. The gold shines by itself, also on white ground and in bright light. */
+export function goldenPrints(animal: Animal, copies: number): THREE.Group {
+  const { print } = BUILDS[animal];
+  const [gold, rim] = [part(print.gold, copies), part(print.rim, copies)];
   for (const foot of gold.children as THREE.InstancedMesh[]) {
-    if (!molten) {
-      molten = new THREE.MeshBasicMaterial({ map: (foot.material as THREE.MeshStandardMaterial).map, toneMapped: false });
-      molten.userData.shared = true;
-    }
-    foot.material = molten;
+    const known = molten.get(animal) ?? new THREE.MeshBasicMaterial({ map: (foot.material as THREE.MeshStandardMaterial).map, toneMapped: false });
+    known.userData.shared = true;
+    molten.set(animal, known);
+    foot.material = known;
   }
   const group = new THREE.Group();
   group.add(...gold.children, ...rim.children);
   return group;
 }
 
-export function layPrints(player: Racer): THREE.Group {
+export function layPrints(animal: Animal, player: Racer): THREE.Group {
   const metres = player.progress > -9 ? BEHIND_LINE : player.progress + AHEAD;
   const p = pointAt(metres);
   const [low, high] = edgesAt(metres);
   const from = low - 1;
   steps = Math.ceil((high + BEYOND - from) / STEP);
   time = 0;
-  walk = goldenPrints(steps);
+  walk = goldenPrints(animal, steps);
   spots = [];
   const place = new THREE.Object3D();
   place.rotation.order = 'YXZ';

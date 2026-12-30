@@ -88,7 +88,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 **Medals.** Three for every track, mode and car: for the first place, for hits and for crates, in the ghost mode for three times. That makes 60 for a car and 480 for a world, 40 stars for each. A medal opens the next track and the next mode, no matter with which car; a tap on a lock leads straight into the race where its key can be won. `?all` in the address opens everything, for testing.
 
-**A secret.** Somebody golden lives in the winter world. Whoever sees his footprints at the start is close, the rest is for the players to find. What he leaves behind (a passenger for the roof, a sticker, golden paint) is saved in the browser.
+**A secret.** Somebody golden lives in the winter world, and somebody else in the Yard. Whoever sees footprints at the start is close, the rest is for the players to find. What they leave behind (a passenger for the roof, a sticker, golden or chrome paint) is saved in the browser.
 
 **Every day** one track with one mode brings double stars (it is open even if it was not before), and the first race of every car does too.
 
@@ -247,7 +247,7 @@ src/
   garage/    coins, saved looks, stickers
   career/    worlds, medals, cups, leagues, tasks of the day, surprise boxes, presents
   hall/      the hall of triumph: its room, statues and how a new one is unveiled
-  secret/    the golden penguin of the winter world
+  secret/    the golden animals of the worlds
   town/      the towns of garages, one for every world: streets, shops, the middle that grows, plots, land, things and where they may stand, what is drawn on the ground, camera
   maps/      track data (`plans/`), road building, one folder of surroundings per world
   ai/        rival driving and tactics

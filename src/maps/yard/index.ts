@@ -87,7 +87,7 @@ export async function buildYard(): Promise<void> {
   const rows = rowsOf((plan.air ?? 'day') as Hour);
   const pumps = plan.air === 'sunset';
   // Only the files this track needs.
-  const needs: PropName[] = ['yarch', 'rimtyre', ...rows.flatMap(({ things }) => things.map(([name]) => name))];
+  const needs: PropName[] = ['yarch', 'rimtyre', 'raccoon', ...rows.flatMap(({ things }) => things.map(([name]) => name))];
   if (plan.shortcuts.some(({ kind }) => kind === 'wash')) needs.push('wash_hall');
   if (plan.shortcuts.some(({ gap }) => gap) || pumps) needs.push('leap_end');
   if (plan.presses?.length) needs.push('press_frame');

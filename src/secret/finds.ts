@@ -27,7 +27,7 @@ function save(): void {
   }
 }
 
-export const isCaught = (car: string, id: WorldId = 'winter'): boolean => !!book[id]?.caught.includes(car);
+export const isCaught = (car: string, id: WorldId): boolean => !!book[id]?.caught.includes(car);
 const caughtIn = (id: WorldId): readonly string[] => book[id]?.caught ?? [];
 export const anyCaught = (id: WorldId): boolean => caughtIn(id).length > 0;
 export const allCaught = (id: WorldId): boolean => caughtIn(id).length === SPECS.length;

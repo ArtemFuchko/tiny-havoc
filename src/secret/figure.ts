@@ -2,29 +2,25 @@ import * as THREE from 'three';
 import { damp } from '../core/math';
 import { loadProps, put, spot, type PropName, type Props } from '../maps/kit';
 import { empty, within } from '../maps/world';
+import { BUILDS, type Animal } from './builds';
 import { shape, shapeOf, type Pose, type Shape } from './poses';
 
-// The golden penguin as a figure that can stand, hop, wave, slide on his belly, ride on a roof and dive into the snow: a body with a head, wings, feet and the end of his scarf that move. +x is his front.
-type Piece = Extract<PropName, `penguin${string}`>;
-/** Where the pieces sit on the body, the same places as `PLACES` in `art/props/penguin` (its y is -z here). */
-const NECK = 1.46;
-const TURNS = 1.72; // height the head turns around, inside of it
-const SHOULDER = { x: -0.02, y: 1.33, z: 0.6 };
-const HIP = { x: 0.06, y: 0.13, z: 0.37 };
-const SCARF = { x: -0.42, y: 1.44, z: -0.46 };
-const HANGS = 0.36; // how far a resting wing stands away from the body
+// A golden animal as a figure that can stand, hop, wave, race in its own way, ride on a roof and dive into the ground: a body with a head, arms, legs and something that flies behind it. +x is the front.
 const BLINK = { every: 3.3, takes: 0.13 }; // seconds
+const ROLLS = 17; // radians per second of the tyre he runs on
 
 export interface Figure { root: THREE.Group; pose: Pose; since: number; act: (pose: Pose) => void; update: (dt: number, push?: number, turn?: number) => void; dispose: () => void }
 
 let props: Props | null = null;
+const here = new Set<Animal>();
 /** Asks for its files; `true` when they are here. */
-export async function fetchFigure(): Promise<boolean> {
+export async function fetchFigure(animal: Animal): Promise<boolean> {
   try {
-    props ??= await loadProps(['penguin']);
+    props = await loadProps([animal]);
   } catch {
     return false; // no connection: the race goes on without it
   }
+  here.add(animal);
   return true;
 }
 /** Gold is seen from far away, also in the shade and at night. */
@@ -35,9 +31,9 @@ function shine(paint: THREE.MeshStandardMaterial): void {
   paint.envMapIntensity = 1.1;
   paint.needsUpdate = true;
 }
-export const figureReady = (): boolean => props !== null;
+export const figureReady = (animal: Animal): boolean => here.has(animal);
 /** One piece of him, or of his footprints, as many copies as asked for; `light` has fewer triangles. */
-export function part(name: Piece, copies = 1, light = false): THREE.Group {
+export function part(name: PropName, copies = 1, light = false): THREE.Group {
   const group = new THREE.Group();
   within(group, () => {
     const meshes = props ? put(props, name, Array.from({ length: copies }, () => spot(0, 0, 0, 1)), light) : [];
@@ -57,18 +53,24 @@ function joint(body: THREE.Object3D, piece: THREE.Object3D, at: { x: number; y: 
 }
 
 /** `size` 1 is 2.6 m high. His files have to be here. `light`: one of many. */
-export function createFigure(size: number, light = false): Figure {
-  const [root, body] = [new THREE.Group(), new THREE.Group()];
+export function createFigure(animal: Animal, size: number, light = false): Figure {
+  const build = BUILDS[animal];
+  const [root, body, skull] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
   root.add(body);
-  body.add(part('penguin', 1, light));
-  const [skull, bold, happy] = [new THREE.Group(), part('penguin_eyes', 1, light), part('penguin_laugh', 1, light)];
-  skull.add(part('penguin_head', 1, light), bold, happy);
-  skull.position.y = NECK - TURNS;
-  const head = joint(body, skull, { x: 0, y: TURNS, z: 0 });
-  const pair = (name: Piece, at: typeof HIP): [THREE.Group, THREE.Group] => [joint(body, part(name, 1, light), at, -1), joint(body, part(name, 1, light), at, 1)];
-  const wings = pair('penguin_wing', SHOULDER);
-  const feet = pair('penguin_foot', HIP);
-  const scarf = joint(body, part('penguin_scarf', 1, light), SCARF);
+  const show = (name: PropName): THREE.Group => part(name, 1, light);
+  body.add(show(animal));
+  const { face, arm, leg, tail, tool, tyre } = build;
+  const [bold, happy] = [show(face.bold), show(face.happy)];
+  skull.add(show(face.head), bold, happy);
+  skull.position.y = build.neck - build.turns;
+  const head = joint(body, skull, { x: 0, y: build.turns, z: 0 });
+  const pair = ({ piece, at }: typeof arm | typeof leg): [THREE.Group, THREE.Group] => [joint(body, show(piece), at, -1), joint(body, show(piece), at, 1)];
+  const [arms, legs] = [pair(arm), pair(leg)];
+  const flag = joint(body, show(build.flag.piece), build.flag.at);
+  const rear = tail && joint(body, show(tail.piece), tail.at);
+  const held = tool && joint(arms[1].children[0] as THREE.Group, show(tool.piece), tool.at);
+  const wheel = tyre && show(tyre.piece);
+  if (wheel) root.add(wheel);
   body.rotation.order = head.rotation.order = 'YXZ';
   root.scale.setScalar(size);
   const now = shape({});
@@ -82,9 +84,9 @@ export function createFigure(size: number, light = false): Figure {
     update: (dt, push = 0, turn = 0) => {
       figure.since += dt;
       blinks = (blinks + dt) % BLINK.every;
-      const t = figure.since;
-      const wanted = shapeOf(figure.pose, t, push, turn);
-      const share = fresh || figure.pose === 'dive' ? 1 : damp(figure.pose === 'flop' ? 9 : 16, dt);
+      const { pose, since: t } = figure;
+      const wanted = shapeOf(pose, t, push, turn, tyre?.radius);
+      const share = fresh || pose === 'dive' ? 1 : damp(pose === 'flop' ? 9 : 16, dt);
       fresh = false;
       for (const key of Object.keys(now) as (keyof Shape)[]) now[key] += (wanted[key] - now[key]) * share;
       body.position.set(now.x, now.y, 0);
@@ -93,15 +95,23 @@ export function createFigure(size: number, light = false): Figure {
       head.rotation.set(-now.roll * 0.5, now.look, now.nod);
       happy.visible = now.joy > 0.5 || blinks < BLINK.takes;
       bold.visible = !happy.visible;
-      // The left wing is at -z. Raised wings swing outwards.
-      wings[0].rotation.set(HANGS + now.left, 0, now.back);
-      wings[1].rotation.set(-HANGS - now.right, 0, now.back);
-      feet.forEach((foot, i) => {
+      // The left arm is at -z. Raised arms swing outwards.
+      arms[0].rotation.set(arm.hangs + now.left, 0, now.back + now.stride * 0.8);
+      arms[1].rotation.set(-arm.hangs - now.right, 0, now.back - now.stride * 0.8);
+      legs.forEach((foot, i) => {
         const [side, kick] = [i ? 1 : -1, i ? now.kick : 0];
-        foot.position.set(HIP.x + kick * 0.42, HIP.y + Math.max(0, now.step * side) * 0.2 + kick * 0.3, HIP.z * side);
-        foot.rotation.set(0, -side * 0.24, kick * 1.05 - now.paddle);
+        foot.position.set(leg.at.x + kick * 0.42, leg.at.y + Math.max(0, now.step * side) * 0.2 + kick * 0.3, leg.at.z * side);
+        foot.rotation.set(0, -side * leg.spread, kick * 1.05 - now.paddle + now.stride * side * leg.swings);
       });
-      scarf.rotation.set(Math.sin(t * 9.5) * now.flutter * 0.5, Math.sin(t * 14) * now.flutter * 0.6, now.flag * 0.9 + Math.sin(t * 17) * now.flutter * 0.4);
+      flag.rotation.set(Math.sin(t * 9.5) * now.flutter * 0.5, Math.sin(t * 14) * now.flutter * 0.6, now.flag * 0.9 + Math.sin(t * 17) * now.flutter * 0.4);
+      rear?.rotation.set(-now.roll * 0.6, Math.sin(t * 2.7) * 0.16 + now.look * 0.4, now.lean * 0.5 + Math.sin(t * 3.9) * 0.07 + now.stride * 0.05);
+      if (held) held.visible = pose === 'wave' || pose === 'hop';
+      if (wheel && tyre) {
+        wheel.visible = pose === 'slide' || pose === 'flop';
+        wheel.position.set(0, tyre.radius, 0);
+        if (pose === 'slide') wheel.rotation.z -= ROLLS * dt;
+        wheel.rotation.x = turn * 0.12;
+      }
     },
     dispose: () => {
       root.removeFromParent();

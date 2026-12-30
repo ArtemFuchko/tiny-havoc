@@ -3,6 +3,7 @@ import { WORLDS, medalsOfCar, worldOpen, type World } from '../career/worlds';
 import { sound } from '../audio/sounds';
 import { closeHall, isHall, showHall, showNew } from '../hall/room';
 import { t } from '../i18n';
+import { LOOKS, animalOf } from '../secret/builds';
 import { allCaught } from '../secret/finds';
 import { askForParade } from '../secret/parade';
 import { el } from '../ui/dom';
@@ -62,14 +63,14 @@ function unveilNext(car: string): void {
   if (!started) next = window.setTimeout(() => unveilNext(car), 400); // its files are still on their way
 }
 
-/** Beats the golden drum: all penguins march through the town. */
+/** Beats the golden drum: all golden animals of this world march through the town. */
 function paradeCard(): HTMLElement {
   const button = option('Parade', false, '#ffb52a', () => {
     sound('caught');
-    askForParade();
+    askForParade(room.id);
     el('[data-tab=town]').click();
   });
-  button.innerHTML = `${iconImage('golden_penguin')}<b>${t('PARADE')}</b>`;
+  button.innerHTML = `${iconImage(LOOKS[animalOf(room.id)].icon)}<b>${t('PARADE')}</b>`;
   return button;
 }
 
