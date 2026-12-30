@@ -10,10 +10,9 @@
 
 .tabs { position: absolute; left: var(--safe-x); top: calc(26px + clamp(28px, 10.6vh, 88px)); bottom: var(--safe-bottom); width: var(--side); display: flex; flex-direction: column; justify-content: space-between; align-items: center; max-height: 520px; }
 .tabs button { position: relative; display: grid; justify-items: center; width: var(--side); --w: clamp(44px, 14vh, 92px); font-size: clamp(11px, 3.4vh, 18px); --stroke: .3em; transition: transform .1s; }
-/* Inside a tab: the style of a car, the garage in a town. They show only while it is open. */
+/* Inside a tab: the style of a car. It shows only while CARS is open. */
 .tabs .inner { --w: clamp(38px, 11.6vh, 76px); margin-left: 1.9em; margin-top: -.3em; font-size: clamp(11px, 3vh, 15px); }
-.tabs .inner::after { content: ''; position: absolute; left: calc(50% - var(--w) * .86); top: calc(var(--w) * -.06); width: calc(var(--w) * .3); height: calc(var(--w) * .56); border: solid var(--ink); border-width: 0 0 4px 4px; border-radius: 0 0 0 9px; }
-#overlay:not([data-open=cars], [data-open=style]) [data-tab=style], #overlay:not([data-open=town], [data-open=home]) [data-tab=home] { display: none; }
+#overlay:not([data-open=cars], [data-open=style]) [data-tab=style] { display: none; }
 .tabs button::before { content: ''; position: absolute; top: calc(var(--w) * -.12); width: calc(var(--w) * 1.3); height: calc(var(--w) * 1.38); background: var(--part-round) center / 100% 100% no-repeat; opacity: 0; transform: scale(.7); transition: transform .14s, opacity .14s; }
 .tabs img { position: relative; width: var(--w); height: var(--w); pointer-events: none; }
 .tabs span { position: relative; font-size: calc(1em * var(--fit, 1)); margin-top: -.62em; pointer-events: none; }

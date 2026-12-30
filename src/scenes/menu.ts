@@ -35,8 +35,8 @@ import { dealTrack } from './world';
 import { drawTrack } from './trackButton';
 import { leaveTownTab, nuts, openTownTab, townCalls, townOptions } from './townTab';
 
-type Tab = 'home' | 'cars' | 'style' | 'town' | 'hall'; // `town` shows all garages at once, `style` has paint and stickers
-const INSIDE: Partial<Record<Tab, Tab>> = { style: 'cars', home: 'town' }; // tabs that show only while the one above them is open
+type Tab = 'home' | 'cars' | 'style' | 'town' | 'hall'; // `town` shows all garages at once, `home` is the yard of one, `style` has paint and stickers
+const INSIDE: Partial<Record<Tab, Tab>> = { style: 'cars', home: 'town' }; // `style` has a tab that shows only while CARS is open, a yard is opened by the sign over its garage
 let tab: Tab = 'cars';
 let [selected, map] = [dealtCar(), dealtMap()];
 dealTrack(map);
@@ -150,8 +150,7 @@ function drawFrame(cards: HTMLElement[]): void {
   for (const one of ['cars', 'hall'] as const) el<HTMLImageElement>(`[data-tab=${one}] img`).src = tabToy(one, spec().name);
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab || b.dataset.tab === INSIDE[tab]));
   const calls = townCalls(spec().name);
-  el('[data-tab=home]').classList.toggle('waiting', calls);
-  el('[data-tab=town]').classList.toggle('waiting', shopsCall() || (calls && tab !== 'town' && tab !== 'home')); // the garage is behind the town
+  el('[data-tab=town]').classList.toggle('waiting', shopsCall() || (calls && tab !== 'town' && tab !== 'home')); // there the sign of the garage says it
   drawTrack(spec().name);
   el('[data-tab=hall]').classList.toggle('waiting', anyUnveiling());
 }
@@ -245,3 +244,4 @@ export function closeMenu(): void {
 export const selectedCar = (): number => selected;
 export const selectedMap = (): TrackPlan => map;
 export const selectedName = (): string => spec().name;
+export const selectedSpec = spec;
