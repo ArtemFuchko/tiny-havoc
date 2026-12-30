@@ -51,7 +51,7 @@ function placeOf(i: number): { x: number; z: number; turn: number } {
 function start(): void {
   moveTo('winter'); // where they come from
   marchers = SPECS.map(() => {
-    const figure = createFigure(SIZE);
+    const figure = createFigure(SIZE, true); // eight of them
     figure.act('march');
     scene.add(figure.root);
     return figure;

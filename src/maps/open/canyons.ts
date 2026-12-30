@@ -5,6 +5,7 @@ import { rim } from './land';
 
 // Holes with water under every jump: a canyon through the whole country, or a pond in the middle of the road.
 export const DEEP = 9; // metres down to the water
+const WATER = 34; // metres of its picture
 export const VERGE = 27; // metres of ground that follow the road on each side
 
 export const canyonAt = (metres: number, room = 0): boolean => plan.jumps.some(({ at, gap, half }) => !half && metres > at - room && metres < at + gap + room);
@@ -48,7 +49,10 @@ export function buildCanyons(cliff: THREE.Material, water: THREE.Material, tile:
     face(level(a, reach), level(b, reach), edge);
     face(level(b, -reach), level(a, -reach), edge);
     const middle = pointAt(at + gap / 2);
-    const lake = add(new THREE.Mesh(new THREE.PlaneGeometry(gap + 2, reach * 2).rotateX(-Math.PI / 2), water));
+    const surface = new THREE.PlaneGeometry(gap + 2, reach * 2).rotateX(-Math.PI / 2);
+    const uv = surface.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * gap) / WATER, (uv.getY(i) * reach * 2) / WATER);
+    const lake = add(new THREE.Mesh(surface, water));
     lake.position.set(middle.x, middle.y - DEEP * (half ? 0.45 : 1), middle.z);
     lake.rotation.y = Math.atan2(-middle.tz, middle.tx);
   }

@@ -298,6 +298,24 @@ test('the card of a car ends above PLAY on a low screen', async ({ page }) => {
   }
 });
 
+test('nothing covers the tracks of a world on a low screen', async ({ page }) => {
+  await page.setViewportSize({ width: 776, height: 328 });
+  await page.goto('/?all&track=oil&car=pirate&lang=uk');
+  await page.locator('#start').click();
+  for (const mode of ['race', 'hunt', 'ghost', 'knockout']) {
+    await page.locator(`.mode.${mode}`).click();
+    const covered = await page.evaluate(() => {
+      const box = (e: Element): DOMRect => e.getBoundingClientRect();
+      const front = [...document.querySelectorAll('.mode, #world-goals, #go')].map(box);
+      const words = [...document.querySelectorAll('.pad')].flatMap((pad) => [...pad.querySelectorAll('b, span')].map((part) => ({ name: pad.getAttribute('aria-label'), at: box(part) })));
+      return words.filter(({ at }) => front.some((f) => Math.min(at.right, f.right) - Math.max(at.left, f.left) > 3 && Math.min(at.bottom, f.bottom) - Math.max(at.top, f.top) > 3)).map(({ name }) => name);
+    });
+    expect(covered, mode).toEqual([]);
+    const over = await page.locator('#world-goals').evaluate((card) => Math.max(...[...card.querySelectorAll('span')].map((s) => s.getBoundingClientRect().right)) - card.getBoundingClientRect().right);
+    expect(over, mode).toBeLessThan(0);
+  }
+});
+
 test('style and the hall of triumph', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {

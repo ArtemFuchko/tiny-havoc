@@ -28,6 +28,7 @@ import { bindGains } from './scenes/gains';
 import { bindGifts, openGifts } from './scenes/gift';
 import { bindLeague } from './scenes/league';
 import { bindPause, isPaused } from './scenes/pause';
+import { watchNotch } from './platform/notch';
 import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
 import { bindResults } from './scenes/results';
@@ -65,6 +66,7 @@ fitWords();
 fitCard();
 bindHelp();
 joinTelegram();
+watchNotch();
 resize();
 new ResizeObserver(resize).observe(el('#game')); // also when a browser bar slides in or out
 const toWorld = (): void => {

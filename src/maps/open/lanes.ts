@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { groundAt, shapes } from '../curls';
-import { isPipe, rolledAt } from '../pipes';
+import { isPipe } from '../pipes';
 import { ribbon, type Rib } from '../ribbon';
 import type { Shortcut, Wall } from '../plan';
 import { plan, pointAt, routeCount, routeInfo } from '../track';
 import { add } from '../world';
 import { BUMPER, roadEdge } from './land';
-import { bridgePart, otherRoad, tunnelPart } from './roads';
+import { rimAt, ringAt, thickEdge } from './rims';
+import { bridgePart, otherRoad } from './roads';
 
 // The ways that leave the main road: ice of their own colour, bumpers, bright arrows where they begin, poles under a spiral.
 export interface LaneLook {
@@ -19,18 +20,6 @@ interface Rims { bumper: THREE.Material; bumperTile: number }
 const TILE = 28;
 const PLATES = 14; // metres of a picture on a pipe, it lies along the way there
 const RISE = 0.035; // over the main road, where both lie on the same ground
-
-/** Cross-section of a round bumper, `edge` metres from the middle. */
-export function thickEdge(edge: number, side: number, ring: boolean): Rib[] {
-  const N = 7;
-  const deep = ring ? 1.1 : 0.3;
-  const round = Array.from({ length: N + 1 }, (_, i): Rib => {
-    const a = (i / N) * Math.PI;
-    const up = Math.sin(a) ** 0.6;
-    return [side * (edge - 0.1 + (BUMPER * (1 - Math.cos(a))) / 2), up * 1.25 - (i === 0 || i === N ? deep : 0), side > 0 ? i / N : 1 - i / N];
-  });
-  return side > 0 ? round : round.reverse();
-}
 
 /** Its ice begins and ends in a tongue on the main road. */
 function tongue(metres: number, from: number, to: number, route: number): number {
@@ -47,19 +36,9 @@ function buildLane(route: number, from: number, to: number, floor: THREE.Materia
     return ribs.map((k): Rib => [k * edge, RISE, pipe ? (k * edge) / PLATES : 0.5 + (k * edge) / TILE]);
   }, { tile: pipe ? PLATES : TILE, route, from, to, along: pipe });
   if (/lake|river/.test(plan.shortcuts[route - 1]?.kind ?? '')) return; // banks of snow are enough there
-  const own = shapes().find((shape) => shape.route === route);
-  const bridge = bridgePart(route) ?? tunnelPart(route);
-  const inside = (part: { from: number; to: number } | null | undefined, metres: number): boolean => !!part && metres > part.from && metres < part.to;
-  const ring = (metres: number): boolean => inside(own, metres) || inside(bridge, metres) || rolledAt(metres, route) > 0;
   for (const side of [-1, 1]) {
-    ribbon(bumper, (metres) => thickEdge(roadEdge(metres, route), side, ring(metres)), {
-      tile: bumperTile, route, from, to, shadow: true,
-      skip: (metres) => {
-        if (ring(metres)) return false;
-        const { p, s } = groundAt(metres, 0, route);
-        p.addScaledVector(s, side * (roadEdge(metres, route) + BUMPER / 2));
-        return otherRoad(p.x, p.z, route).gap < BUMPER / 2;
-      },
+    ribbon(bumper, (metres) => thickEdge(roadEdge(metres, route), side, ringAt(metres, route), rimAt(metres, side, route)), {
+      tile: bumperTile, route, from, to, shadow: true, skip: (metres) => !rimAt(metres, side, route),
     });
   }
 }

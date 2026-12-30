@@ -35,13 +35,30 @@ export function hideSigns(): void {
   el('#signs').replaceChildren();
 }
 
-/** Keeps them over their garages while the camera moves. */
+interface Hung { sign: HTMLElement; x: number; y: number; wide: number; high: number }
+const RIM = 4; // pixels to the edge of the screen
+/** Pixels two signs lie over each other, from above to below. */
+const covers = (a: Hung, b: Hung): number => (Math.abs(a.x - b.x) < (a.wide + b.wide) / 2 ? Math.min(a.y, b.y) - Math.max(a.y - a.high, b.y - b.high) : 0);
+
+/** Keeps them over their garages while the camera moves: always whole on the screen, and a shop makes room for the sign of a car. */
 export function updateSigns(): void {
   if (!signs.size || sightNow() !== 'town') return;
-  const hang = (sign: HTMLElement | undefined, x: number, z: number): void => {
+  const hung: Hung[] = [];
+  const hang = (sign: HTMLElement | undefined, x: number, z: number, small = false): void => {
+    if (!sign) return;
     point.set(x, FLOOR + HIGH, z).project(camera);
-    if (sign) sign.style.transform = `translate(${((point.x + 1) / 2) * view.width}px, ${((1 - point.y) / 2) * view.height}px) translate(-50%, -100%)`;
+    const [wide, high] = [sign.offsetWidth, sign.offsetHeight];
+    const on = { sign, x: ((point.x + 1) / 2) * view.width, y: ((1 - point.y) / 2) * view.height, wide, high };
+    // Only what is nearly in sight is kept in it, a garage further away has no sign.
+    if (on.y > -high && on.y < high) on.y = Math.max(on.y, high + RIM);
+    if (on.y > view.height && on.y < view.height + high) on.y = view.height - RIM;
+    if (small) for (const car of hung) {
+      const over = covers(on, car);
+      if (over > 0) on.y += on.y < car.y ? -over : over;
+    }
+    else hung.push(on);
+    sign.style.transform = `translate(${on.x}px, ${on.y}px) translate(-50%, -100%)`;
   };
   for (const { car, x, z } of lots()) hang(signs.get(car), x - 2, z - 3);
-  for (const { sign, x, z } of shops) hang(sign, x, z);
+  for (const { sign, x, z } of shops) hang(sign, x, z, true);
 }

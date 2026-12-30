@@ -57,7 +57,11 @@ function buildLoop(at: number, side: number, radius: number, route: number): Sha
     .addScaledVector(middle.s, side * RING.apart * (smooth(k) - 0.5))
     .addScaledVector(UP, radius * (1 - Math.cos(k * Math.PI * 2)));
   const { frames, length } = follow(place, () => middle.s.clone());
-  return { route, kind: 'loop', from: at - (drift / 2) * scale, to: at + (drift / 2) * scale, lead: (route ? RING.own : RING.lead) * scale, side, long: length / drift, frames };
+  const [from, to] = [at - (drift / 2) * scale, at + (drift / 2) * scale];
+  // As long as a car can still choose between two roads, both lie where the race thinks they do: only then the way in goes aside.
+  const { own } = routeInfo(route);
+  const lead = route ? Math.min(RING.own * scale, from - own.from, own.to - to) : RING.lead * scale;
+  return { route, kind: 'loop', from, to, lead, side, long: length / drift, frames };
 }
 
 /** `lean`, `aside` and `up` say how the wall lies where the spiral leaves it, seen from the middle of its own road. */

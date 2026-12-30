@@ -69,7 +69,7 @@ export async function buildYard(): Promise<void> {
   buildLand(ground('y_grass', { roughness: 0.95, relief: 0.8 }), 26);
   buildLakes(oil, 60);
   buildVerges(earth, 22);
-  buildCanyons(earth, new THREE.MeshStandardMaterial({ color: '#17131f', roughness: 0.08, metalness: 0.3 }), 14);
+  buildCanyons(ground('y_earth', { roughness: 0.9, relief: 1, ...both }), ground('y_oil', { roughness: 0.14, relief: 0, shine: 0.9 }), 14);
   buildWay({
     road: ground('y_wide', { roughness: 0.75, relief: 1, shine: 0.25, ...both }), roadWide: 40.8,
     wall: tin, wallTile: 14, bumper: ground('g_kerb', { roughness: 0.55, relief: 1, shine: 0.3, ...both }), bumperTile: 14, shell: tin, shellTile: 14, ramp: planks,

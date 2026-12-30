@@ -65,7 +65,7 @@ function openLock(at: number, id: ModeId, what: string): void {
 function placeOf(plan: TrackPlan, at: number): HTMLElement {
   const [x, y] = PLACES[at] as readonly [number, number];
   const place = document.createElement('button');
-  place.className = `pad${plan === track ? ' active' : ''}${open(at) ? '' : ' locked'}`;
+  place.className = `pad${y < 35 ? ' high' : ''}${plan === track ? ' active' : ''}${open(at) ? '' : ' locked'}`;
   place.style.cssText = `left:${x}%;top:${y}%`;
   place.setAttribute('aria-label', plan.name);
   place.innerHTML = `<b>${t(plan.name as Text)}</b><span>${open(at) ? medals(plan.name, mode) : '<i class="lock"></i>'}</span>${trackOfDay().track === plan ? `<em>${t('TODAY x2')}</em>` : ''}${golden(plan)}`;
@@ -97,7 +97,7 @@ function draw(): void {
   el('#world-places').replaceChildren(...world.tracks.map(placeOf));
   el('#world-modes').replaceChildren(...MODES.map(({ id }) => modeButton(id)));
   const won = medalsOf(car, track.name, mode);
-  el('#world-goals').innerHTML = `<b>${t(track.name as Text)}: ${t(modeOf(mode).name)}</b><p>${t(modeOf(mode).text)}</p><ul>${goalsOf(track, mode, car).map(({ icon, text }, i) => `<li class="${won[i] ? 'won' : ''}">${iconImage(`medal_${icon}`)}<span>${text}</span></li>`).join('')}</ul>`;
+  el('#world-goals').innerHTML = `<p><b>${t(modeOf(mode).name)}.</b> ${t(modeOf(mode).text)}</p><ul>${goalsOf(track, mode, car).map(({ icon, text }, i) => `<li class="${won[i] ? 'won' : ''}">${iconImage(`medal_${icon}`)}<span>${text}</span></li>`).join('')}</ul>`;
   el('#world-name').textContent = t(world.name);
   el('#world-car').innerHTML = `${iconImage('medal_cup')}<b>${medalsOfCar(car, world)}<i>/${fullCar(world)}</i></b><small>${car}</small>`;
   el('#world-all').innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${medalsOfWorld(world)}<i>/${fullWorld(world)}</i></b><small>${t('all cars')}</small>`;

@@ -13,6 +13,7 @@ The eight cars and the things on the maps are drawn by code. Python scripts buil
 | `cars/sight.py`, `cars/atlas.py`, `cars/pack.py`, `cars/export.py`, `cars/build.py` | Drop hidden faces, unwrap, pack, bake and save one car |
 | `props/props.py` | Common start of every prop script. One script is one paint picture, `spot(name)` starts a new prop |
 | `props/frost.py`, `props/festive.py`, `props/winter.py`, `props/xmas.py`, `props/cabins.py` | The winter world: words for snow, icicles, bricks and knitting; for bulbs, stripes, bows and logs; snowman, sled, fir; tree, presents, lantern; houses and the arch |
+| `props/goldpaint.py`, `props/penguin.py` | Polished gold with painted reflections, wool, glass and pressed snow; the golden penguin in pieces and his footprint. `TOGETHER[0] = True` builds him in one piece for a picture |
 | `props/garagekit.py`, `props/garage<car>.py` | The garages of the town: what all share, then walls, gate and roof of each |
 | `props/housekit.py`, `props/townhouses.py`, `props/townshops.py` | Words for houses (roof tiles one by one, stones at the corners, plaster over bricks, windows, doors, awnings, crates); cottage and villa; bakery, fruit shop, water tower, fountain |
 | `props/leafkit.py`, `props/towngreen.py` | Everything green: hundreds of leaves over a dark body, flowers with petals; trees, bushes, benches and lamps of the town, the podium and the cups |

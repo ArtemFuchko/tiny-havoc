@@ -15,7 +15,7 @@ const SETS = {
   bowling: ['host', 'host_arm', 'host_hat', 'pin', 'pin_bucket'],
   hallroom: ['hall_room', 'hall_plinth', 'hall_cloth', 'hall_drum'],
   shots: ['shot_spike', 'shot_tyre', 'shot_heart', 'shot_ball', 'shot_rocket', 'shot_mine', 'shot_harpoon', 'shot_rope', 'shot_bomb', 'shot_plasma', 'shot_swap'],
-  penguin: ['penguin', 'penguin_wing', 'penguin_print'],
+  penguin: ['penguin', 'penguin_head', 'penguin_eyes', 'penguin_laugh', 'penguin_wing', 'penguin_foot', 'penguin_scarf', 'penguin_print', 'penguin_snow'],
   yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
   yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard', 'rimtyre', 'rimtyre_red', 'rimtyre_white'],
   weekthings: ['e_balloon', 'e_ufo', 'e_dino', 'e_duck', 'e_robot', 'e_arcade'],

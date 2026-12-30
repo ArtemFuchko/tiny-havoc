@@ -15,7 +15,7 @@
 #town-name span { display: inline-flex; align-items: center; gap: 2px; }
 #town-name img { width: 1.4em; height: 1.4em; }
 #overlay { --arrow: clamp(38px, 11.5vh, 60px); }
-#overlay:not([data-open=town]) #town-name { display: none; }
+#overlay:not([data-open=town]) #town-name, #overlay.shopping :is(#town-name, #previous, #next) { display: none; } /* the card of a shop takes their place */
 #overlay[data-open=town] :is(#previous, #next) { --w: var(--arrow); top: auto; bottom: calc(25vh + (11.5vh - var(--arrow)) / 2); }
 #overlay[data-open=town] #next { right: calc(var(--safe-x) + 4px); }
 #overlay[data-open=town] #previous { left: auto; right: calc(var(--safe-x) + 12px + var(--arrow) + min(calc(var(--right) - 2 * var(--arrow) - 12px), 300px)); }
