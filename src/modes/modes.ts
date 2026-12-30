@@ -14,8 +14,8 @@ export const modeOf = (id: ModeId): Mode => MODES.find((m) => m.id === id) as Mo
 
 export const HUNT_TIME = 75; // seconds
 /** Seconds for a new charge in a hunt: long enough to feel that a weapon is empty. Weapons that find their target by themselves load slowly. */
-export const HUNT_LOAD: Record<ActionId, number> = { turbo: 9, plasma: 3, spikes: 3, tyre: 5, ball: 3, mine: 4, heart: 13, rocket: 12 };
+export const HUNT_LOAD: Record<ActionId, number> = { turbo: 7.4, plasma: 3, spikes: 3, tyre: 5.2, ball: 3, mine: 3.7, heart: 8.6, rocket: 9.4 };
 /** How much faster a super fills in a hunt, so that every car can win. */
-export const HUNT_SUPER: Record<SuperId, number> = { oil: 1, swap: 1.7, harpoon: 1.45, carousel: 1, hearts: 1, broadside: 1.7, airstrike: 1, ram: 2 };
+export const HUNT_SUPER: Record<SuperId, number> = { oil: 1, swap: 1.46, harpoon: 1.55, carousel: 1, hearts: 1, broadside: 1.85, airstrike: 1, ram: 1.8 };
 export const FIRST_FUSE = 14; // seconds until the first car blows up
 export const FUSE = 10; // and every next one
