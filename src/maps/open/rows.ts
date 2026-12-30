@@ -7,7 +7,7 @@ import { seeded } from '../textures';
 import { TRACK_LENGTH, pointAt } from '../track';
 import { hillAt } from './hills';
 import { lakeAt } from './lakes';
-import { LOOP_ROOM, groundRoads, underSpiral } from './roads';
+import { LOOP_ROOM, groundRoads, otherRoad, underSpiral } from './roads';
 import { onTick } from '../world';
 import { BUMPER, landAt, rim } from './land';
 
@@ -73,7 +73,7 @@ export function buildRows(props: Props, rows: readonly Row[], seed = 5): void {
       const offset = aside + BUMPER + back;
       const [x, z] = [p.x - p.tz * side * offset, p.z + p.tx * side * offset];
       const ground = landAt(x, z);
-      if (ground.far < offset - 3 || ground.far < aside + BUMPER + room * 0.3 || !clear(metres, offset, route) || (lakeAt(x, z).deep && !(route && back < 2.6)) || underSpiral(x, z, size * 2.6, size) || hillAt(x, z) > 0.5) continue;
+      if (ground.far < offset - 3 || ground.far < aside + BUMPER + room * 0.3 || otherRoad(x, z, route).gap < BUMPER + Math.max(room * 0.3, size * 0.6) || !clear(metres, offset, route) || (lakeAt(x, z).deep && !(route && back < 2.6)) || underSpiral(x, z, size * 2.6, size) || hillAt(x, z) > 0.5) continue;
       const heading = (Math.atan2(-p.tz, p.tx) * 180) / Math.PI;
       const front = look === 'road' ? heading + side * 90 + (turn - 0.5) * 24 : look === 'along' ? heading : turn * 360;
       hand(lists, name, metres, { x, y: Math.max(ground.y, back < 8 ? p.y + up : -99) - 0.12, z, size: size * (0.9 + random() * 0.2), turn: front });

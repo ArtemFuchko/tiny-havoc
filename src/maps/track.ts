@@ -174,6 +174,7 @@ export const meet = (a: { route: number; sample: number }, b: { route: number; s
 export function follow(x: number, z: number, near: number, route: number): TrackSpot {
   let best = locate(x, z, near, route);
   if (routes.length === 1) return best;
+  const beyond = ({ offset, route: on }: TrackSpot): number => Math.abs(offset) - routeInfo(on).half; // metres outside its road
   let bestShare = Math.abs(best.offset) / routeInfo(route).half;
   for (let other = 0; other < routes.length; other++) {
     if (other === route || (other && route)) continue;
@@ -183,11 +184,17 @@ export function follow(x: number, z: number, near: number, route: number): Track
     const share = Math.abs(spot.offset) / r.half;
     const end = other && (spot.sample === 0 || spot.sample === r.samples.length - 1 || !touching(r, spot.sample, true));
     // A little stubborn, so a car between two roads does not flicker from one to the other.
-    if (!end && (share < bestShare * 0.75 || (bestShare > 1 && share < bestShare))) [best, bestShare] = [spot, share];
+    // Between both he goes to the nearer one.
+    if (!end && (share < bestShare * 0.75 || (bestShare > 1 && beyond(spot) < beyond(best)))) [best, bestShare] = [spot, share];
   }
   const { samples } = routes[best.route] as Route;
   if (best.route && (best.sample === 0 || best.sample === samples.length - 1)) return locate(x, z, indexAt(best.along), 0, 40); // the shortcut is over
   return best;
+}
+
+/** The same place on the main road, as long as nothing divides it from the way he is on. */
+export function backOnMain(x: number, z: number, spot: TrackSpot): TrackSpot | null {
+  return spot.route && touching(routes[spot.route] as Route, spot.sample, true) ? locate(x, z, indexAt(spot.along), 0, 40) : null;
 }
 
 /** First place with a road under it, starting from `metres`. */

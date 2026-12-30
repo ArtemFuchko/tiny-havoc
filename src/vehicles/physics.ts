@@ -4,7 +4,7 @@ import { isBoosting, type DriveInput, type Racer } from '../core/types';
 import { WALL_WAY, curled, edgesAt, stretchAt, tiltAt } from '../maps/curls';
 import { isPipe } from '../maps/pipes';
 import { advance } from '../maps/stunts';
-import { TRACK_LENGTH, follow, headingAt, meet, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
+import { TRACK_LENGTH, backOnMain, follow, headingAt, meet, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
 import { PULL } from './slipstream';
 
@@ -69,8 +69,14 @@ function accelerate(car: Racer, input: DriveInput, dt: number): void {
 
 /** Keeps the car between the guardrails and updates its place on the track. */
 function settle(car: Racer, dt: number): TrackSpot {
-  const spot = follow(car.x, car.z, car.sample, car.route);
-  const edge = edgesAt(spot.along, spot.route)[spot.offset < 0 ? 0 : 1];
+  const edgeOf = ({ along, route, offset }: TrackSpot): number => edgesAt(along, route)[offset < 0 ? 0 : 1];
+  let spot = follow(car.x, car.z, car.sample, car.route);
+  if (Math.abs(spot.offset) > Math.abs(edgeOf(spot))) {
+    // Nothing stops him where the main road still lies beside this way, also on its wall.
+    const main = backOnMain(car.x, car.z, spot);
+    if (main && Math.abs(main.offset) <= Math.abs(edgeOf(main))) spot = main;
+  }
+  const edge = edgeOf(spot);
   // Shortest way from the old place to the new one, so crossing the start line keeps counting up.
   const step = (spot.along - car.progress) / TRACK_LENGTH;
   car.progress += (step - Math.round(step)) * TRACK_LENGTH;

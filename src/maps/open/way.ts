@@ -3,12 +3,13 @@ import { WALL_WAY, edgesAt, groundAt, halfAt, shapes, wallAt } from '../curls';
 import { humpAt } from '../heights';
 import { ribbon, type Rib } from '../ribbon';
 import { checkers } from '../textures';
-import { RACE, TRACK_LENGTH, plan, pointAt, routeCount, routeInfo } from '../track';
+import { RACE, TRACK_LENGTH, plan, pointAt, routeInfo } from '../track';
 import { add } from '../world';
-import { buildLanes, thickEdge, type LaneLook } from './lanes';
+import { buildLanes, type LaneLook } from './lanes';
 import { pondAt } from './canyons';
 import { BUMPER, roadEdge } from './land';
-import { LIP, otherRoad } from './roads';
+import { rimAt, ringAt, thickEdge } from './rims';
+import { LIP } from './roads';
 
 // The road itself with everything that is fixed to it: walls to drive on, bumpers, loops, ramps, the lines of the start and the finish.
 export interface WayLook {
@@ -54,22 +55,10 @@ function buildSurface({ road, roadWide = WIDE, wall, wallTile }: WayLook): void 
 /** Thick rounded bumpers. In a loop they are the rims of the ring. */
 function buildBumpers({ bumper, bumperTile }: WayLook): void {
   for (const side of [-1, 1]) {
-    ribbon(bumper, (metres) => {
-      const inside = shapes().some(({ from, to, route }) => !route && metres > from && metres < to);
-      return thickEdge(Math.abs(edgesAt(metres)[side < 0 ? 0 : 1]) + LIP, side, inside);
-    }, { tile: bumperTile, shadow: true, skip: (metres) => routeCount() > 1 && (cutHere(metres, side) || gone(metres, side)) });
+    ribbon(bumper, (metres) => thickEdge(Math.abs(edgesAt(metres)[side < 0 ? 0 : 1]) + LIP, side, ringAt(metres, 0), rimAt(metres, side)), {
+      tile: bumperTile, shadow: true, skip: (metres) => !rimAt(metres, side),
+    });
   }
-}
-
-/** A spiral has just taken the upper part of the wall: the bumper up there ends and another one begins further down. */
-const cutHere = (metres: number, side: number): boolean => !!plan.walls?.some((w) => w.side === side && w.cut !== undefined && metres > w.cut - 1.3 && metres < w.cut + 1.3);
-
-/** Another road goes through here, so there is no bumper. */
-function gone(metres: number, side: number): boolean {
-  if (wallAt(metres, side)) return false;
-  const p = pointAt(metres);
-  const offset = side * (roadEdge(metres) + BUMPER / 2);
-  return otherRoad(p.x - p.tz * offset, p.z + p.tx * offset, 0).gap < BUMPER / 2;
 }
 
 /** The ring needs an outer side and something to stand on. */
