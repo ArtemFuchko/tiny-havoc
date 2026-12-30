@@ -12,9 +12,9 @@ import { add, onTick, within } from '../world';
 
 // Between the two laps of the final a giant truck tips its load: tyres and earth roll onto the road and leave a ramp, then the evening comes.
 const SIZE = 7; // the models are seven times smaller
-const HINGE = { x: -1.75, y: 1.42 }; // of the bed, see art/props/yardtruck
+export const HINGE = { x: -1.75, y: 1.42 }; // of the bed, see art/props/yardtruck
 const ASIDE = 45; // metres from the middle of the road to the middle of the truck
-const TIPPED = 0.88; // radians
+export const TIPPED = 0.88; // radians
 const TYRES = 34;
 const CLOUDS = 22;
 

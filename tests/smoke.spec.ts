@@ -381,10 +381,14 @@ test('style and the hall of triumph', async ({ page }) => {
   await expect(page.locator('#rider')).toHaveClass(/off/);
   await expect(page.locator('[data-tab=hall]')).toHaveClass(/waiting/);
   await page.locator('[data-tab=hall]').click();
-  await expect(page.locator('#info .statue')).toHaveText('Wooden statue');
-  await expect(page.locator('[data-tab=hall]')).not.toHaveClass(/waiting/, { timeout: SLOW * 2 }); // unveiled
+  await expect(page.locator('#info')).toBeHidden(); // all eight cars are seen first
+  await expect(page.locator('#info .statue')).toHaveText('A statue waits under the cloth', { timeout: SLOW }); // then the camera goes to what is new
+  await expect(page.locator('#info .statue')).toHaveText('Wooden statue', { timeout: SLOW * 2 }); // the first cloth flies off by itself
+  await expect(page.locator('[data-tab=hall]')).not.toHaveClass(/waiting/);
   await page.locator('#next').click();
-  await expect(page.locator('#info .statue')).toHaveText('A statue waits under the cloth');
+  await expect(page.locator('#info .statue')).toHaveText('Medals in Winter make it grow');
+  await page.locator('[data-tab=hall]').click();
+  await expect(page.locator('#next')).toBeHidden();
   await page.locator('[data-tab=town]').click();
   await expect(page.locator('#overlay')).toHaveAttribute('data-open', 'town');
 });

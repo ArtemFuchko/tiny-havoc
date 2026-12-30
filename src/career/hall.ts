@@ -12,29 +12,38 @@ export const STEPS: readonly Step[] = [
   { metal: 'gold', name: 'Golden statue', from: 60 }, // every medal there is
 ];
 
+const stepAt = (medals: number): number => STEPS.filter(({ from }) => medals >= from).length;
 /** How many steps the statue of a car has made: 0 is no statue yet, 4 is gold. */
-export const stepOf = (car: string, world: World): number => STEPS.filter(({ from }) => medalsOfCar(car, world) >= from).length;
+export const stepOf = (car: string, world: World): number => stepAt(medalsOfCar(car, world));
 
-/** How far the next step is, 0 to 1, and how many medals that takes and how many are there. */
-export function wayOn(car: string, world: World): { share: number; have: number; need: number } | null {
-  const step = stepOf(car, world);
+/** How far it is to the next step, 0 to 1; with every medal there is the way is full. */
+function wayAt(medals: number): number {
+  const step = stepAt(medals);
   const next = STEPS[step];
-  if (!next) return null;
   const start = STEPS[step - 1]?.from ?? 0;
-  const [have, need] = [medalsOfCar(car, world) - start, next.from - start];
-  return { share: have / need, have, need };
+  return next ? (medals - start) / (next.from - start) : 1;
 }
+/** What the lamps of a plinth show. While a statue waits under its cloth they are all lit. */
+export const wayOn = (car: string, world: World): number => (seenStep(car, world) < stepOf(car, world) ? 1 : wayAt(medalsOfCar(car, world)));
 
 type Seen = Partial<Record<WorldId, Record<string, number>>>;
-const KEY = 'tiny-havoc-hall';
-function load(): Seen {
+const [KEY, LAMPS] = ['tiny-havoc-hall', 'tiny-havoc-lamps'];
+function load(key: string): Seen {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Seen;
+    return JSON.parse(localStorage.getItem(key) ?? '{}') as Seen;
   } catch {
     return {};
   }
 }
-const seen = load(); // the step at which the player has seen every statue
+function save(key: string, what: Seen): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(what));
+  } catch {
+    // Not saved, it will be shown again next time.
+  }
+}
+const seen = load(KEY); // the step at which the player has seen every statue
+const counted = load(LAMPS); // how many medals the lamps have shown
 
 export const seenStep = (car: string, world: World): number => Math.min(stepOf(car, world), seen[world.id]?.[car] ?? 0);
 /** Cars whose statue waits under a cloth to be shown. */
@@ -43,9 +52,15 @@ export const anyUnveiling = (): boolean => WORLDS.some((world) => unveilings(wor
 
 export function markSeen(car: string, world: World): void {
   (seen[world.id] ??= {})[car] = stepOf(car, world);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(seen));
-  } catch {
-    // Not saved, it will be shown again next time.
+  save(KEY, seen);
+}
+
+/** What the lamps showed when the player was here last, and from now on the medals of today. New ones light up while he looks. */
+export function lampsBefore(car: string, world: World): number {
+  const [had, has] = [counted[world.id]?.[car] ?? 0, medalsOfCar(car, world)];
+  if (had !== has) {
+    (counted[world.id] ??= {})[car] = has;
+    save(LAMPS, counted);
   }
+  return stepAt(had) === stepAt(has) ? wayAt(had) : 0;
 }

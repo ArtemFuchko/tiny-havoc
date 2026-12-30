@@ -49,7 +49,7 @@ function paintRainbow(c: CanvasRenderingContext2D, w: number, h: number, strong:
   c.globalAlpha = 1;
 }
 
-function buildDome({ colors, stars = 0, moon, clouds = 0, cloud = ['#b9d6ea', '#ffffff'], rainbow = 0 }: Heaven): THREE.Mesh {
+export function buildDome({ colors, stars = 0, moon, clouds = 0, cloud = ['#b9d6ea', '#ffffff'], rainbow = 0 }: Heaven): THREE.Mesh {
   const map = canvasTexture(2048, 1024, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h / 2);
     for (const [k, color] of colors) g.addColorStop(k, color);

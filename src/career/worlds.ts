@@ -57,3 +57,10 @@ export function nextTrack(car: string): TrackPlan {
   }
   return WINTER[0] as TrackPlan;
 }
+/** The first race of a world where this car still misses a medal and that can be driven now. */
+export function wanted(car: string, world: World): { track: TrackPlan; mode: ModeId } | null {
+  for (const [i, track] of world.tracks.entries()) for (const mode of ORDER) {
+    if (trackOpen(world, i) && modeOpen(track, mode) && !medalsOf(car, track.name, mode).every(Boolean)) return { track, mode };
+  }
+  return null;
+}

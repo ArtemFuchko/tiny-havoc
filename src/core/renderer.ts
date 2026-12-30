@@ -104,6 +104,16 @@ export function aimSun(x: number, z: number, y = 0): void {
   sun.position.copy(middle).addScaledVector(SUN, AWAY);
 }
 
+/** The light of a small stage: the sun stands on the side `from` and its box is only as large as the stage, so shadows are sharp. Without a stage the road has it back. */
+export function lightStage(stage?: { at: THREE.Vector3; from: THREE.Vector3; side: number }): void {
+  if (!stage) return boxAhead();
+  const { at, from, side } = stage;
+  sun.shadow.camera.up.set(0, 1, 0);
+  sun.target.position.copy(at);
+  sun.position.copy(at).addScaledVector(from, AWAY / from.length());
+  boxShadows(side, side, 440, -0.0004);
+}
+
 export function setShadows(on: boolean): void {
   sun.castShadow = on;
 }

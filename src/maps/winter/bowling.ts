@@ -30,9 +30,8 @@ export function nearHost(x: number, z: number): boolean {
   return !!host && Math.hypot(x - host.x, z - host.z) < 46;
 }
 
-function buildHost(props: Props): void {
-  const at = hostAt();
-  if (!at) return;
+/** The giant snowman himself: he breathes and waves, `glad` 0 to 1 lets him hop and lift his hat. */
+export function snowHost(props: Props, size: number): { root: THREE.Group; act: (time: number, glad: number) => void } {
   const [root, arm, hat] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
   within(root, () => put(props, 'host', [spot(0, 0, 0, 1)]));
   within(arm, () => put(props, 'host_arm', [spot(0, 0, 0, 1)]));
@@ -40,6 +39,23 @@ function buildHost(props: Props): void {
   arm.position.set(...HOST.shoulder);
   hat.position.set(...HOST.head);
   root.add(arm, hat);
+  return {
+    root,
+    act(time, glad) {
+      const hop = Math.abs(Math.sin(time * 7)) * glad;
+      const breath = Math.sin(time * 2.1) * 0.012;
+      root.scale.set(size * (1 - breath * 0.6 - (0.5 - hop) * glad * 0.05), size * (1 + breath + (hop - 0.5) * glad * 0.07), size * (1 - breath * 0.6 - (0.5 - hop) * glad * 0.05));
+      arm.rotation.x = -0.12 + Math.sin(time * (3.2 + (glad > 0 ? 9 : 0))) * (0.24 + 0.2 * glad);
+      hat.position.y = HOST.head[1] + glad * (1.15 + hop * 0.35);
+      hat.rotation.set(0, 0, glad * 0.35 + Math.sin(time * 9) * 0.12 * glad);
+    },
+  };
+}
+
+function buildHost(props: Props): void {
+  const at = hostAt();
+  if (!at) return;
+  const { root, act } = snowHost(props, HOST.size);
   root.position.set(at.x, landAt(at.x, at.z).y - 0.8, at.z);
   root.rotation.y = Math.atan2(at.tz, -at.tx);
   add(root);
@@ -54,12 +70,7 @@ function buildHost(props: Props): void {
     // He turns to whoever comes, waves, and hops with joy.
     const wanted = Math.atan2(-(z - at.z), x - at.x);
     root.rotation.y += Math.atan2(Math.sin(wanted - root.rotation.y), Math.cos(wanted - root.rotation.y)) * damp(1.4, dt);
-    const hop = Math.abs(Math.sin(time * 7)) * glad;
-    const breath = Math.sin(time * 2.1) * 0.012;
-    root.scale.set(HOST.size * (1 - breath * 0.6 - (0.5 - hop) * glad * 0.05), HOST.size * (1 + breath + (hop - 0.5) * glad * 0.07), HOST.size * (1 - breath * 0.6 - (0.5 - hop) * glad * 0.05));
-    arm.rotation.x = -0.12 + Math.sin(time * (3.2 + (glad > 0 ? 9 : 0))) * (0.24 + 0.2 * glad);
-    hat.position.y = HOST.head[1] + glad * (1.15 + hop * 0.35);
-    hat.rotation.set(0, 0, glad * 0.35 + Math.sin(time * 9) * 0.12 * glad);
+    act(time, glad);
   });
 }
 
