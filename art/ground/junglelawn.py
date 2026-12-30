@@ -25,7 +25,7 @@ def chips():
     rnd = random.Random(12)
     for i in range(430):
         x, y, a = rnd.uniform(-3, 3), rnd.uniform(-3, 3), rnd.uniform(0, 360)
-        long, wide = rnd.uniform(.26, .56), rnd.uniform(.11, .20)
+        long, wide = rnd.uniform(.50, .92), rnd.uniform(.20, .34)
         for dx in (0, 6 if x < 0 else -6):
             for dy in (0, 6 if y < 0 else -6):
                 if abs(x + dx) > 3.4 or abs(y + dy) > 3.4:
