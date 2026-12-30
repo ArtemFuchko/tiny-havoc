@@ -491,5 +491,18 @@
  "Gingerbread": "생강 쿠키",
  "Presents": "선물 가게",
  "Open it once, and every day {n} stars wait for you here.": "한 번 열면 매일 별 {n}개가 여기서 기다려요.",
- "STRIKE!": "스트라이크!"
+ "STRIKE!": "스트라이크!",
+ "CHALLENGE A FRIEND": "친구에게 도전",
+ "STRIKE BACK": "되갚아 주기",
+ "{name} challenges you!": "{name}의 도전이에요!",
+ "A friend": "친구",
+ "Drive the same car beside your friend. Who is faster?": "친구 옆에서 같은 차로 달려요. 누가 더 빠를까요?",
+ "Your friend races against your ghost. Send the link!": "친구가 내 유령과 경주해요. 링크를 보내요!",
+ "Your name": "내 이름",
+ "SEND": "보내기",
+ "LINK COPIED!": "링크를 복사했어요!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "TINY HAVOC에서 내 유령을 이길 수 있어? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "TINY HAVOC에서 네 유령을 이겼어! {track}, {time}. 이제 네 차례야!",
+ "PHOTO": "사진",
+ "SAVE": "저장"
 }

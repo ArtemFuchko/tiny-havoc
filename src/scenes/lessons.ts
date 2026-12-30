@@ -5,6 +5,7 @@ import { touchMode } from '../core/input';
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { t, type Text } from '../i18n';
+import { duelNow } from '../modes/duel';
 import { el } from '../ui/dom';
 
 // The first race of a new player: one short line at a time. Each is told as soon as it is of use, whatever has been told before.
@@ -29,7 +30,7 @@ export const rivalsNow = (): Skill => (isBeginner() ? GENTLE : SKILLS[league()] 
 export const isLesson = (): boolean => open !== null;
 
 export function startLessons(car: Racer): void {
-  open = isBeginner() ? [...LESSONS] : null;
+  open = !isBeginner() ? null : duelNow() ? LESSONS.slice(0, 1) : [...LESSONS]; // no weapons in a duel, the race that teaches comes later
   [steered, shots, shot] = [0, car.charges, false];
   if (open) car.superMeter = 0.75;
 }
@@ -51,7 +52,7 @@ export function updateLessons(car: Racer, dt: number): void {
   say(open[0] === LESSONS[0] ? LESSONS[0] : state.countdown <= 0 ? open.find((lesson) => lesson.when?.(car)) : undefined);
 }
 export function endLessons(): void {
-  if (open) lessonOver();
+  if (open && !duelNow()) lessonOver();
   open = null;
   say(undefined);
 }

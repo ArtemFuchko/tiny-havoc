@@ -491,5 +491,18 @@
  "Gingerbread": "Perníčky",
  "Presents": "Dárky",
  "Open it once, and every day {n} stars wait for you here.": "Otevři jednou a každý den tu na tebe čeká tolik hvězd: {n}.",
- "STRIKE!": "STRIKE!"
+ "STRIKE!": "STRIKE!",
+ "CHALLENGE A FRIEND": "VYZVI KAMARÁDA",
+ "STRIKE BACK": "VRAŤ VÝZVU",
+ "{name} challenges you!": "{name} tě vyzývá!",
+ "A friend": "Kamarád",
+ "Drive the same car beside your friend. Who is faster?": "Jeď stejným autem vedle kamaráda. Kdo je rychlejší?",
+ "Your friend races against your ghost. Send the link!": "Kamarád pojede proti tvému duchovi. Pošli mu odkaz!",
+ "Your name": "Tvoje jméno",
+ "SEND": "POSLAT",
+ "LINK COPIED!": "ODKAZ ZKOPÍROVÁN!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Porazíš mého ducha v TINY HAVOC? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Tvůj duch v TINY HAVOC je poražen! {track}, {time}. Jsi na řadě!",
+ "PHOTO": "FOTKA",
+ "SAVE": "ULOŽIT"
 }

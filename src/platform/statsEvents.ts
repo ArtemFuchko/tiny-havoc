@@ -15,6 +15,8 @@ export interface Events {
   buy: { what: 'sticker' | 'garage' | 'thing' | 'roof' | 'shop' | 'brush'; id: string; price: number };
   open: { place: string }; // a place of the menu, once in every play
   video: { step: 'asked' | 'watched' | 'broken off'; prize: string };
+  duel: { step: 'opened' | 'won' | 'lost' | 'sent' }; // with a friend, over a link
+  photo: { step: 'taken' | 'sent' }; // of the own car
   picture: { fps: number; slow: number; quality: string; pixels: number }; // of one race; `slow` is the percentage of frames below 32 in a second
   error: { text: string; at: string };
 }

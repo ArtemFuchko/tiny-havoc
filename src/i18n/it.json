@@ -491,5 +491,18 @@
  "Gingerbread": "Pan di zenzero",
  "Presents": "Regali",
  "Open it once, and every day {n} stars wait for you here.": "Aprilo una volta e ogni giorno qui ti aspettano {n} stelle.",
- "STRIKE!": "STRIKE!"
+ "STRIKE!": "STRIKE!",
+ "CHALLENGE A FRIEND": "SFIDA UN AMICO",
+ "STRIKE BACK": "RISPONDI ALLA SFIDA",
+ "{name} challenges you!": "{name} ti sfida!",
+ "A friend": "Un amico",
+ "Drive the same car beside your friend. Who is faster?": "Guida la stessa macchina accanto al tuo amico. Chi è più veloce?",
+ "Your friend races against your ghost. Send the link!": "Il tuo amico correrà contro il tuo fantasma. Mandagli il link!",
+ "Your name": "Il tuo nome",
+ "SEND": "INVIA",
+ "LINK COPIED!": "LINK COPIATO!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Riesci a battere il mio fantasma in TINY HAVOC? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Ho battuto il tuo fantasma in TINY HAVOC! {track}, {time}. Tocca a te!",
+ "PHOTO": "FOTO",
+ "SAVE": "SALVA"
 }

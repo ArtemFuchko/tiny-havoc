@@ -96,9 +96,12 @@
 .kinds [data-kind]:active { transform: scale(.94); }
 .spots { flex: none; display: flex; justify-content: center; margin: 2px 0 0; }
 .spots .plate { --h: clamp(42px, 12.4vh, 62px); --text: .285; }
+/* Above the arrow, beside the car that it takes a picture of. */
+#camera { --w: clamp(50px, 15vh, 78px); position: absolute; right: calc(var(--safe-x) + var(--right) + 1.5vw); bottom: calc(60% + 14px); display: none; width: var(--w); transition: transform .1s; }
+[data-open=style] #camera { display: block; }
 #rider { flex: none; align-self: center; width: clamp(38px, 11.6vh, 60px); margin-left: 3px; transition: transform .1s; }
-#rider img { display: block; width: 100%; }
-#rider:active { transform: scale(.9); }
+:is(#rider, #camera) img { display: block; width: 100%; }
+:is(#rider, #camera):active { transform: scale(.9); }
 #rider.off { filter: grayscale(1) brightness(.6); }
 #options.paint .metal { background: linear-gradient(125deg, #b86a00 0 14%, #ffc21f 30%, #fff6c4 44% 50%, #ffc21f 62%, #c87a08 88%); }
 .spots .plate:not(.active) { filter: grayscale(.9) brightness(.62); }

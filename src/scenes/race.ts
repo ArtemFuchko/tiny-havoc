@@ -12,14 +12,17 @@ import type { Racer } from '../core/types';
 import { lookOf, payPrize } from '../garage/profile';
 import { rivalLook } from '../garage/stickers';
 import { starsTimes } from '../career/daily';
-import { giveMedals, type Result } from '../career/medals';
+import { isBeginner } from '../career/gifts';
+import { giveMedals } from '../career/medals';
 import { stepAfter } from '../career/onward';
 import { sharpen } from '../maps/kit';
 import { headroom } from '../maps/roofs';
 import { above } from '../maps/stunts';
 import { TRACK_LENGTH, plan } from '../maps/track';
+import { duelNow } from '../modes/duel';
 import { clearGhost, keepDrive, startGhost, updateGhost } from '../modes/ghost';
 import { platform } from '../platform';
+import { el } from '../ui/dom';
 import { wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
 import { clearTags, updateTags } from '../ui/tags';
@@ -30,6 +33,7 @@ import { SPECS } from '../vehicles/specs';
 import { useAction, useSuper } from '../weapons/abilities';
 import { cheer, clearCheers } from './cheers';
 import { countGains } from './gains';
+import { offerDuel } from './duelCard';
 import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './lessons';
 import { hideResults, showResults, updateResults } from './results';
 import { createRacer, setGrid, stepRace } from './rules';
@@ -147,16 +151,24 @@ function passLine(player: Racer): void {
 function finishRace(player: Racer): void {
   endDriving();
   document.body.classList.add('finished');
-  const place = standings().indexOf(player) + 1;
+  const { name } = player.spec;
+  const { mode, deeds } = state;
+  const duel = duelNow();
+  const place = duel ? (player.time <= duel.drive.time ? 1 : 2) : standings().indexOf(player) + 1;
   sound(place === 1 ? 'win' : 'finish');
-  const result: Result = { place, hits: player.hits, crates: state.deeds.crates, time: player.time };
-  const record = keepDrive(player);
-  const medals = giveMedals(player.spec.name, plan, state.mode, result);
+  if (duel && isBeginner()) { // whoever came for a friend begins afterwards, with the race that teaches
+    el('#gains').replaceChildren();
+    showResults(place, 0, false, stepAfter(plan, name));
+    return offerDuel();
+  }
   // Nobody else drives in the ghost mode, so it counts neither as a win nor as a place in front.
-  const alone = state.mode === 'ghost';
-  const prize = payPrize(alone ? (record ? 3 : 5) : place, player.hits, starsTimes(player.spec.name, plan, state.mode));
-  countGains({ car: player.spec.name, map: plan.name, mode: state.mode, place: alone ? 8 : place, hits: player.hits, ...state.deeds }, medals);
-  showResults(place, prize, record, stepAfter(plan, player.spec.name));
+  const alone = mode === 'ghost';
+  const record = keepDrive(player);
+  const medals = giveMedals(name, plan, mode, { place, hits: player.hits, crates: deeds.crates, time: player.time });
+  const prize = payPrize(alone ? (record ? 3 : 5) : place, player.hits, starsTimes(name, plan, mode));
+  countGains({ car: name, map: plan.name, mode, place: alone ? 8 : place, hits: player.hits, ...deeds }, medals);
+  showResults(place, prize, record, stepAfter(plan, name));
+  offerDuel();
 }
 
 /** The race goes on without the player: the others arrive one by one and the table fills up. */

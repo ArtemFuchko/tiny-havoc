@@ -491,5 +491,18 @@
  "Gingerbread": "Mézeskalács",
  "Presents": "Ajándékok",
  "Open it once, and every day {n} stars wait for you here.": "Nyisd meg egyszer, és minden nap {n} csillag vár itt.",
- "STRIKE!": "STRIKE!"
+ "STRIKE!": "STRIKE!",
+ "CHALLENGE A FRIEND": "HÍVJ KI EGY BARÁTOT",
+ "STRIKE BACK": "VÁGJ VISSZA",
+ "{name} challenges you!": "{name} kihív téged!",
+ "A friend": "Egy barát",
+ "Drive the same car beside your friend. Who is faster?": "Ugyanazzal az autóval mész a barátod mellett. Ki a gyorsabb?",
+ "Your friend races against your ghost. Send the link!": "A barátod a te szellemed ellen fut. Küldd el neki a linket!",
+ "Your name": "A neved",
+ "SEND": "KÜLDÉS",
+ "LINK COPIED!": "LINK MÁSOLVA!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Legyőzöd a szellememet a TINY HAVOC-ban? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Legyőztem a szellemedet a TINY HAVOC-ban! {track}, {time}. Te jössz!",
+ "PHOTO": "FOTÓ",
+ "SAVE": "MENTÉS"
 }

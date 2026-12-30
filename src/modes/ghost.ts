@@ -7,12 +7,14 @@ import type { TrackPlan } from '../maps/plan';
 import { RACE, headingAt, plan, pointAt } from '../maps/track';
 import { keep, recall, recallAs } from '../platform/keep';
 import { createRacer } from '../scenes/rules';
+import { glowing } from '../vehicles/materials';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { EVERY, packDrive, unpackDrive, type Drive } from './drive';
 import { driveGhost } from './ghostDriver';
-import { fadeGhost, ghostEdge, ghostSkin } from './ghostLook';
+import { duelNow } from './duel';
+import { fadeGhost, friendEdge, ghostEdge, ghostSkin } from './ghostLook';
 
-// The glowing car of the ghost mode: the player's own best drive, or as long as there is none somebody who drives in the time of a medal.
+// The glowing car of the ghost mode: the player's own best drive, or as long as there is none somebody who drives in the time of a medal. In a duel it is the car of a friend as he has painted it.
 const FLIES = 0.35; // metres over the road, from there on it is in the air
 
 const keyOf = (car: string, { name, road }: TrackPlan): string => `tiny-havoc-ghost-${car}-${name}${road ? `-${road}` : ''}`;
@@ -29,34 +31,49 @@ let drive: Drive | null = null;
 let steady = 0;
 let level = 0;
 let before = 0; // how old the race was in the last frame
-let record: Drive = { time: 0, path: [], ways: [], ups: [] };
+const empty = (): Drive => ({ time: 0, path: [], ways: [], ups: [] });
+let record = empty();
+let paints = new Set<Material>(); // of the car of a friend, they fade
+let stickers: Mesh[] = [];
+/** The drive that has just come to its end, for a friend. */
+export const lastDrive = (): Drive | null => (record.time && record.ways.length ? record : null);
 
-export function startGhost(player: Racer): void {
-  clearGhost();
-  record = { time: 0, path: [], ways: [], ups: [] };
-  before = 0;
-  if (state.mode !== 'ghost') return;
-  const best = bestDrive(player.spec.name, plan);
-  const goals = goalsOf(plan, 'ghost', player.spec.name);
-  // The best drive counts from the first try: once it is worth a medal, it is the ghost. Before that somebody else shows the way, on a new track as well as the player is used to.
-  drive = best && best.time <= (goals[0]?.need ?? 0) ? best : null;
-  level = ghostLevel();
-  steady = goals[level]?.need ?? 60;
-  car = createRacer(player.spec, 0, false);
-  const model = createModel(player.spec);
+/** A bright shape with an ink line. The car of a friend keeps its paint and its stickers and gets a bright line. */
+function haunt(model: CarModel, friend: boolean): void {
   const parts: Mesh[] = [];
   model.root.traverse((o) => void (o instanceof Mesh && parts.push(o)));
   for (const part of parts) {
     part.castShadow = false;
-    if ((part.material as Material).transparent) {
-      part.visible = false;
-      continue;
+    const material = part.material as Material;
+    if (friend && part.name.startsWith('sticker')) stickers.push(part);
+    else if (material.transparent) part.visible = false; // shadows and flames
+    else {
+      if (!friend) part.material = ghostSkin;
+      else if (material !== glowing) paints.add(material);
+      const edge = new Mesh(part.geometry, friend ? friendEdge : ghostEdge);
+      edge.frustumCulled = false;
+      part.add(edge);
     }
-    part.material = ghostSkin;
-    const edge = new Mesh(part.geometry, ghostEdge);
-    edge.frustumCulled = false;
-    part.add(edge);
   }
+  paints.forEach((paint) => (paint.transparent = true));
+}
+
+export function startGhost(player: Racer): void {
+  clearGhost();
+  record = empty();
+  before = 0;
+  if (state.mode !== 'ghost') return;
+  const duel = duelNow();
+  const best = bestDrive(player.spec.name, plan);
+  const goals = goalsOf(plan, 'ghost', player.spec.name);
+  // The best drive counts from the first try: once it is worth a medal, it is the ghost. Before that somebody else shows the way, on a new track as well as the player is used to.
+  drive = duel?.drive ?? (best && best.time <= (goals[0]?.need ?? 0) ? best : null);
+  level = ghostLevel();
+  steady = goals[level]?.need ?? 60;
+  car = createRacer(player.spec, 0, false);
+  const model = createModel(player.spec, duel?.look);
+  [paints, stickers] = [new Set(), []];
+  haunt(model, !!duel);
   scene.add(model.root);
   body = model;
   updateGhost(player);
@@ -90,10 +107,11 @@ function replay(ghost: Racer, { path, ways, ups }: Drive, at: number): void {
 }
 
 export function updateGhost(player: Racer): void {
+  if (state.mode === 'race' || state.mode === 'ghost') note(player, state.elapsed / EVERY);
+  if (player.finished) record.time = player.time;
   if (!body || !car) return;
   const dt = Math.max(0, state.elapsed - before);
   before = state.elapsed;
-  note(player, state.elapsed / EVERY);
   if (drive) replay(car, drive, state.elapsed / EVERY);
   else driveGhost(car, steady, level, dt);
   animateModel(car, body, dt);
@@ -101,10 +119,12 @@ export function updateGhost(player: Racer): void {
   const seen = Math.min(1, (Math.hypot(car.progress - player.progress, car.offset - player.offset, car.y - player.y) - 2.5) / 3);
   body.root.visible = car.progress < RACE + 30 && seen > 0;
   fadeGhost(seen);
+  paints.forEach((paint) => (paint.opacity = seen));
+  stickers.forEach((sticker) => (sticker.visible = seen === 1));
 }
 
-/** Where it drives, for the map. */
-export const ghostSpot = (): { x: number; z: number } | null => (body ? car : null);
+/** Where it drives, for the map and for the name of a friend over it. */
+export const ghostCar = (): Racer | null => (body ? car : null);
 
 /** Keeps the drive if it is the best one so far. */
 export function keepDrive(player: Racer): boolean {

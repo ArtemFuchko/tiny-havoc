@@ -491,5 +491,18 @@
  "Gingerbread": "ジンジャークッキー",
  "Presents": "プレゼント屋",
  "Open it once, and every day {n} stars wait for you here.": "一度ひらけば、毎日ここで{n}この星が待ってるよ。",
- "STRIKE!": "ストライク！"
+ "STRIKE!": "ストライク！",
+ "CHALLENGE A FRIEND": "ともだちに挑戦",
+ "STRIKE BACK": "やりかえす",
+ "{name} challenges you!": "{name}からの挑戦だ!",
+ "A friend": "ともだち",
+ "Drive the same car beside your friend. Who is faster?": "おなじ車でともだちの横を走ろう。どっちが速い?",
+ "Your friend races against your ghost. Send the link!": "ともだちがきみのゴーストとレースするよ。リンクをおくろう!",
+ "Your name": "きみの名前",
+ "SEND": "おくる",
+ "LINK COPIED!": "リンクをコピーしたよ!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "TINY HAVOCでぼくのゴーストに勝てる? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "TINY HAVOCできみのゴーストに勝ったよ! {track}, {time}. つぎはきみの番!",
+ "PHOTO": "写真",
+ "SAVE": "ほぞん"
 }

@@ -48,6 +48,8 @@ var events = map[string]map[string]field{
 	"buy":     {"what": word, "id": word, "price": upTo(1000000)},
 	"open":    {"place": word},
 	"video":   {"step": word, "prize": word},
+	"duel":    {"step": word},
+	"photo":   {"step": word},
 	"picture": {"fps": upTo(500), "slow": upTo(100), "quality": word, "pixels": upTo(10)},
 	"error":   {"text": text, "at": text},
 }

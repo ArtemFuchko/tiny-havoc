@@ -491,5 +491,18 @@
  "Gingerbread": "Pepparkakor",
  "Presents": "Presenter",
  "Open it once, and every day {n} stars wait for you here.": "Öppna en gång, så väntar {n} stjärnor här varje dag.",
- "STRIKE!": "STRIKE!"
+ "STRIKE!": "STRIKE!",
+ "CHALLENGE A FRIEND": "UTMANA EN VÄN",
+ "STRIKE BACK": "SLÅ TILLBAKA",
+ "{name} challenges you!": "{name} utmanar dig!",
+ "A friend": "En vän",
+ "Drive the same car beside your friend. Who is faster?": "Kör samma bil bredvid din vän. Vem är snabbast?",
+ "Your friend races against your ghost. Send the link!": "Din vän tävlar mot ditt spöke. Skicka länken!",
+ "Your name": "Ditt namn",
+ "SEND": "SKICKA",
+ "LINK COPIED!": "LÄNK KOPIERAD!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Kan du slå mitt spöke i TINY HAVOC? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Jag har slagit ditt spöke i TINY HAVOC! {track}, {time}. Din tur!",
+ "PHOTO": "FOTO",
+ "SAVE": "SPARA"
 }

@@ -8,7 +8,7 @@ export interface Look { paint?: string; hood?: StickerId | null; doors?: Sticker
 export type Spot = 'hood' | 'doors';
 /** Where the buttons stand on a phone. */
 export type Layout = 'split' | 'left';
-interface Profile { layout: Layout; coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string; nextVideo: number; tested: boolean }
+interface Profile { layout: Layout; coins: number; owned: StickerId[]; looks: Record<string, Look>; car: number; map: string; name: string; nextVideo: number; tested: boolean }
 
 export const PAINTS = ['#dc1c17', '#ff7a10', '#ffc107', '#7cc51e', '#13884a', '#12a7b8', '#1257e6', '#6a1fd0', '#f73fa2', '#f2f0ea', '#8a8f9c', '#25242b'] as const;
 
@@ -24,7 +24,7 @@ const HIT_BONUS = 5;
 const FIRST_STARS = 100;
 const TEST_STARS = 10_000; // once with `?all`
 
-const profile = recallAs<Profile>(KEY, { layout: 'split', coins: FIRST_STARS, owned: [], looks: {}, car: -1, map: '', nextVideo: 0, tested: false });
+const profile = recallAs<Profile>(KEY, { layout: 'split', coins: FIRST_STARS, owned: [], looks: {}, car: -1, map: '', name: '', nextVideo: 0, tested: false });
 if (testing && !profile.tested) Object.assign(profile, { coins: Math.max(profile.coins, TEST_STARS), tested: true });
 const save = (): void => keep(KEY, profile);
 
@@ -39,6 +39,13 @@ export const buttonLayout = (): Layout => (profile.layout === 'left' ? 'left' : 
 
 export function rememberLayout(layout: Layout): void {
   profile.layout = layout;
+  save();
+}
+
+/** What friends read over his ghost, typed by the player and told only in his own links. */
+export const nameNow = (): string => profile.name;
+export function rememberName(name: string): void {
+  profile.name = name;
   save();
 }
 
