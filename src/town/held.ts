@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { put, spot, type Props } from '../maps/kit';
 import { empty, within } from '../maps/world';
 import { LIFT, lotOf } from './layout';
-import { LARGEST, SIZE, fits, frontOf, liftOf, rightOf, type Ground, type Placed } from './places';
+import { LARGEST, SIZE, fits, frontOf, rightOf, type Ground, type Placed } from './places';
 import { groundOf } from './plots';
 import { thingOf } from './things';
 
@@ -63,8 +63,7 @@ export function holdUp(town: THREE.Object3D, props: Props | null, car: string, p
   const ground = groundOf(car);
   paintGlow(car, placed, index, ground);
   const [l, r, b, f] = thing.foot;
-  const lift = liftOf(placed, ground.stage);
-  within(carried, () => put(props, placed.id, [spot(0, lift + 0.12, 0, thing.size)]));
+  within(carried, () => put(props, placed.id, [spot(0, 0.12, 0, thing.size)]));
   const mark = new THREE.Mesh(new THREE.PlaneGeometry(r - l + 0.3, f - b + 0.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: good ? '#e8ff5a' : '#ff3a2a', transparent: true, opacity: 0.7, depthWrite: false }));
   mark.position.set((l + r) / 2, 0.09, (b + f) / 2);
   mark.renderOrder = 3;

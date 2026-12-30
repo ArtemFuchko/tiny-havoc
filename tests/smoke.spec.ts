@@ -187,8 +187,8 @@ test('stars build a garage and put things around it', async ({ page }) => {
     if (!localStorage.getItem('tiny-havoc-town')) localStorage.setItem('tiny-havoc-home', JSON.stringify({ fixed: ['junk'] }));
   });
   await page.goto('/?car=tank');
-  await expect(page.locator('[data-tab=town]')).toHaveClass(/waiting/, { timeout: SLOW });
-  await expect(page.locator('#coins')).toHaveText('250');
+  await expect(page.locator('#coins')).toHaveText('250', { timeout: SLOW });
+  await expect(page.locator('[data-tab=town]')).not.toHaveClass(/waiting/); // enough stars for something is no reason to call
   await openYard(page);
   await page.locator('#info .main').click(); // the walls
   await expect(page.locator('#coins')).toHaveText('150');
@@ -208,7 +208,7 @@ test('old pieces of fence come back as stars, a fence has levels, a path is draw
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-town')) return;
     localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 1000, tested: true }));
-    const things = [{ id: 't_fence', x: -4, z: -4, turn: 0 }, { id: 'tree', x: 2, z: 4, turn: 0 }]; // a fence inside the garage
+    const things = [{ id: 't_fence', x: -4, z: -4, turn: 0 }, { id: 'tree', x: 2, z: 4, turn: 0 }, { id: 'sapling', x: -4.5, z: -4, turn: 0 }]; // two of them inside the garage
     localStorage.setItem('tiny-havoc-town', JSON.stringify({ plots: { Tank: { stage: 3, things } }, stock: {}, had: ['t_fence', 'tree'] }));
   });
   await page.goto('/?car=tank');
@@ -222,7 +222,8 @@ test('old pieces of fence come back as stars, a fence has levels, a path is draw
   await page.locator('.town-thing.fence').click();
   await page.locator('#info .main').click();
   await expect(page.locator('#coins')).toHaveText('510');
-  const tank = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town') ?? '{}') as { plots: Record<string, { land: number; fence: number; things: { id: string }[] }> }).plots.Tank);
+  const tank = await page.evaluate(() => (JSON.parse(localStorage.getItem('tiny-havoc-town') ?? '{}') as { plots: Record<string, { land: number; fence: number; things: { id: string; x: number; z: number }[] }> }).plots.Tank);
+  expect(tank?.things.find(({ id }) => id === 'sapling')?.z).toBeGreaterThan(-0.7); // nothing stays inside a garage
   expect([tank?.land, tank?.fence]).toEqual([1, 1]);
   expect(tank?.things.map(({ id }) => id)).toEqual(['tree']);
   await expect(page.locator('.town-thing.top')).toContainText('0/50');
@@ -247,7 +248,7 @@ test('every world has its own town, shops bring stars', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-town')) return;
     localStorage.setItem('tiny-havoc', JSON.stringify({ coins: 1000, tested: true }));
-    localStorage.setItem('tiny-havoc-town', JSON.stringify({ plots: { Tank: { stage: 1, things: [], levels: true, rules: 1 } }, stock: {}, had: [] }));
+    localStorage.setItem('tiny-havoc-town', JSON.stringify({ plots: { Tank: { stage: 1, things: [], levels: true, rules: 2 } }, stock: {}, had: [] }));
   });
   await page.goto('/?car=tank');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
@@ -341,6 +342,11 @@ test('style and the hall of triumph', async ({ page }) => {
   await expect(page.locator('#wardrobe')).toBeVisible();
   await page.locator('#options .option').nth(3).click();
   await expect(page.locator('#options .option').nth(3)).toHaveClass(/active/);
+  await expect(page.locator('.option.sticker')).toHaveCount(0);
+  await page.locator('[data-kind=stickers]').click();
+  await page.locator('.option.sticker.on-sale').first().click();
+  await expect(page.locator('#info .offer .plate').first()).toBeVisible();
+  await page.locator('[data-kind=paint]').click();
   await page.locator('#rider').click(); // the golden penguin leaves the roof
   await expect(page.locator('#rider')).toHaveClass(/off/);
   await expect(page.locator('[data-tab=hall]')).toHaveClass(/waiting/);

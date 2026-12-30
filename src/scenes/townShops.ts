@@ -13,7 +13,7 @@ import { offerFor } from './offer';
 let chosen: Shop | null = null;
 
 /** Something can be opened or taken there. */
-export const shopsCall = (): boolean => shopsHere().some((shop) => hasStars(shop) || (!isOpen(shop) && shop.price <= coins()));
+export const shopsCall = (): boolean => shopsHere().some(hasStars);
 export const closeShopCard = (): void => {
   chosen = null;
   el('#overlay').classList.remove('shopping');

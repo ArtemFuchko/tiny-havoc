@@ -23,9 +23,9 @@ export function gainOf(land: number): { metres: number; wider: boolean } {
   const wider = rightOf(land + 1) > rightOf(land);
   return { metres: wider ? rightOf(land + 1) - rightOf(land) : frontOf(land + 1) - frontOf(land), wider };
 }
-/** Walls and the car keep their places free, also before they are there: left, right, back, front. */
+/** The garage and the car keep their places free, also before they are there: left, right, back, front. */
 const FENCE = 0.5; // metres inside the edge of the plot that belong to the fence and its posts
-const WALLS: readonly Box[] = [[-8.1, -7.2, -7.2, -0.8], [-8.1, -1.1, -7.2, -6.3], [-8.1, -1.1, -1.5, -0.7], [-1.9, -1.0, -7.2, -5.7], [-1.9, -1.0, -2.1, -0.7]];
+const HOUSE: Box = [-8.1, -1.0, -7.2, -0.7]; // the garage: nothing goes inside
 const CAR: Box = [PARKING.x - 2.5, PARKING.x + 2.6, PARKING.z - 1.5, PARKING.z + 1.5];
 /** The way of the car from its garage to the gate; no water is drawn there. */
 export const DRIVE = { back: PARKING.z - 2.1, front: PARKING.z + 2.1, left: GARAGE.x + 3 } as const;
@@ -72,7 +72,7 @@ export function fits(ground: Ground, placed: Placed, index = -1): boolean {
   if (placed.on === 'edge') return !!rule.post && free();
   if (rect[0] < FENCE + LARGEST.left || rect[1] > rightOf(ground.land) - FENCE || rect[2] < FENCE + LARGEST.back || rect[3] > frontOf(ground.land) - FENCE) return false;
   if (!rule.water && ground.cells && isWet(ground.cells, rect)) return false;
-  return !WALLS.some((wall) => meet(rect, wall)) && (!!flat || (!meet(rect, CAR) && free()));
+  return !meet(rect, HOUSE) && (!!flat || (!meet(rect, CAR) && free()));
 }
 
 // ---------- the nearest place ----------
@@ -139,9 +139,6 @@ export function turnsOf({ x, turn, on }: Placed): number {
   const line = on === 'wall' ? (x > GARAGE.x + 1 ? 0 : 3) : on === 'drive' || x < LEFT + 0.01 || LINES.has(Math.round(x * 100)) ? 0 : 3;
   return ((turn - line + 4) % 4) / 2;
 }
-
-/** What stands on the floor of the garage stands a little higher than the lawn. */
-export const liftOf = ({ x, z }: Placed, stage: number): number => (stage && Math.abs(x - GARAGE.x - 0.1) < 3.7 && Math.abs(z - GARAGE.z) < 3.2 ? 0.11 : 0);
 
 /** What stands in a wrong place on an old plot goes to the nearest right one. Returns what found no place. */
 export function tidy(ground: Ground): { things: Placed[]; left: ThingId[] } {

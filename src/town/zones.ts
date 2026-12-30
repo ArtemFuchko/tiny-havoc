@@ -1,6 +1,6 @@
 import type { ThingId } from './things';
 
-// Where a thing of the town may stand. Pure data. Most of them stand on the ground, also inside the garage.
+// Where a thing of the town may stand. Pure data. Most of them stand on the ground of the yard, none inside the garage.
 export type Box = readonly [left: number, right: number, back: number, front: number];
 /** A place that is not the bare ground: the line of the fence, the way of the car, the outside of the garage. */
 export type On = 'edge' | 'drive' | 'wall';

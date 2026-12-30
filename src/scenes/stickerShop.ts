@@ -8,16 +8,20 @@ import { LOOKS, animalOf } from '../secret/builds';
 import { isCaught, letRide, rides } from '../secret/finds';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
+import { picture, tabToy } from '../ui/thumbs';
 import { SPECS } from '../vehicles/specs';
 import { offerFor, payButton, watchButton } from './offer';
 
-// The right half of the STYLE tab: packs, pictures, trying a sticker on and paying for it. The paint is on the shelf below the car.
+// The STYLE tab: two toys on the right choose what lies on the shelf below the car, paint or stickers. Here are the stickers: packs over the shelf, trying one on, paying for it on a card.
 const MINE = 'mine';
+export type Kind = 'paint' | 'stickers';
+let kind: Kind = 'paint';
 let spot: Spot = 'hood';
 let pack = PACKS[0]?.id ?? MINE;
 let trying: StickerId | null = null; // on the car, but not paid for
 
 export const shopSpot = (): Spot => spot;
+export const shopKind = (): Kind => kind;
 export const stopTrying = (): void => void (trying = null);
 
 /** What the car wears in the menu: its own look plus the sticker that is being tried on. */
@@ -27,7 +31,7 @@ export const wearing = (car: string): Look => (trying ? { ...lookOf(car), [spot]
 const packName = (name: string): string => (SPECS.some((car) => car.name === name) ? name : t(name as Text));
 
 function packStrip(refresh: () => void): void {
-  const strip = el('#packs');
+  const strip = el('#shelves');
   const chip = (id: string, name: string, color: string): HTMLButtonElement => {
     const button = document.createElement('button');
     button.textContent = name;
@@ -41,7 +45,7 @@ function packStrip(refresh: () => void): void {
     return button;
   };
   const kept = strip.scrollLeft;
-  strip.replaceChildren(chip(MINE, `${t('MY STICKERS')} ${ownedStickers().length}`, '#ffffff'), ...PACKS.map(({ id, name, color }) => chip(id, packName(name), color)));
+  strip.replaceChildren(chip(MINE, `${t('MY STICKERS')} ${ownedStickers().length}`, '#d9d2ea'), ...PACKS.map(({ id, name, color }) => chip(id, packName(name), color)));
   strip.scrollLeft = kept;
 }
 
@@ -108,31 +112,40 @@ function riderSwitch(car: string, refresh: () => void): void {
   };
 }
 
-let filled = '';
-/** Draws the packs and the pictures of the chosen one: what the player has comes first. The list stays where it was as long as the pack is the same. */
-export function fillStickers(car: string, refresh: () => void): void {
-  packStrip(refresh);
+/** Draws what is around the shelf of the STYLE tab, and with stickers on it the packs and the card of the one that is being tried on. */
+export function fillWardrobe(car: string, refresh: () => void): void {
   riderSwitch(car, refresh);
+  document.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((b) => b.classList.toggle('active', b.dataset.kind === kind));
+  el('.spots').classList.toggle('hidden', kind !== 'stickers');
+  if (kind === 'stickers') packStrip(refresh);
+  else el('#shelves').replaceChildren();
   offer(car, refresh);
+}
+
+/** The pictures of the chosen pack: what the player has comes first. */
+export function stickerOptions(car: string, refresh: () => void): HTMLElement[] {
   const all = pack === MINE ? ownedStickers() : (PACKS.find(({ id }) => id === pack)?.stickers ?? []).map(([id]) => id);
   const ids = [...all.filter(owns), ...all.filter((id) => !owns(id))].filter((id) => stickerOf(id));
-  const list = el('#stickers');
-  const kept = filled === pack ? list.scrollTop : 0;
-  filled = pack;
-  list.replaceChildren(option(null, car, refresh), ...ids.map((id) => option(id, car, refresh)));
-  list.scrollTop = kept;
-  if (trying) list.querySelector('.active')?.scrollIntoView({ block: 'nearest' }); // the offer covers the lower rows
+  return [option(null, car, refresh), ...ids.map((id) => option(id, car, refresh))];
 }
 
 export function bindShop(refresh: () => void): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((b) => {
+    b.prepend(picture(tabToy(b.dataset.kind as Kind, '')));
+    b.onclick = () => {
+      kind = b.dataset.kind as Kind;
+      trying = null;
+      refresh();
+    };
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-spot]').forEach((b) => (b.onclick = () => {
     spot = b.dataset.spot as Spot;
     trying = null;
     refresh();
   }));
   // A mouse wheel moves the strip of packs sideways.
-  el('#packs').addEventListener('wheel', (e) => {
-    el('#packs').scrollLeft += e.deltaY + e.deltaX;
+  el('#shelves').addEventListener('wheel', (e) => {
+    el('#shelves').scrollLeft += e.deltaY + e.deltaX;
     e.preventDefault();
   }, { passive: false });
 }

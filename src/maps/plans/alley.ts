@@ -4,7 +4,7 @@ import { BRIDGE, LOOP, POND, WASH, YARDS, aroundLoop, besideWash, underBridge } 
 
 /** The start of the Yard, at noon: through the car wash, over a pond of oil, around a ring of tyres. */
 export const ALLEY: TrackPlan = {
-  ...YARDS, name: 'Tyre Alley', road: 2, color: '#d8542a', par: 50.9, ace: 48.4, crates: [11, 11, 14],
+  ...YARDS, name: 'Tyre Alley', road: 2, color: '#d8542a', par: 50.9, ace: 48.4, crates: [11, 4, 14],
   ...new Pen()
     .go(250).wall('left', (p) => p.go(40).right(100, 110, 6).go(50))
     .go(90).way(WASH, besideWash)

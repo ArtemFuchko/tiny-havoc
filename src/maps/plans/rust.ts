@@ -4,7 +4,7 @@ import { LAKE, PIPE, SPIRAL, YARDS, besideLake, besidePipe, underSpiral } from '
 
 /** A shower while the sun shines: tin walls in a row, and a rusty pipe so large that one can drive on its ceiling. */
 export const RUST: TrackPlan = {
-  ...YARDS, name: 'Rusty Wall', road: 2, color: '#5f7fa8', air: 'shower', par: 50.3, ace: 48, crates: [7, 8, 8],
+  ...YARDS, name: 'Rusty Wall', road: 2, color: '#5f7fa8', air: 'shower', par: 50.3, ace: 48, crates: [7, 2, 8],
   ...new Pen()
     .go(290).wall('right', (p) => p.go(40).left(120, 108, 6).go(50))
     .go(80).way(PIPE, besidePipe)

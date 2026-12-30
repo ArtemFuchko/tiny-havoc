@@ -4,7 +4,7 @@ import { LAKE, LEAP, LOOP, POND, YARDS, aroundLoop, besideLake, underBridge } fr
 
 /** The sun goes down over black lakes: three pits to jump over, and a bridge without a middle that throws cars over everybody else. */
 export const PIT: TrackPlan = {
-  ...YARDS, name: 'Oil Pit', road: 2, color: '#e0587a', air: 'sunset', par: 53.3, ace: 50.8, crates: [13, 13, 16],
+  ...YARDS, name: 'Oil Pit', road: 2, color: '#e0587a', air: 'sunset', par: 53.3, ace: 50.8, crates: [13, 5, 16],
   ...new Pen()
     .go(260).jump(30, POND).go(40)
     .right(90, 115, 6).go(110)

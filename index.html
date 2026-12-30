@@ -73,14 +73,16 @@
   <b id="town-name"></b>
   <button id="previous" class="knob arrow" tabindex="-1" aria-label="Previous car"></button>
   <button id="next" class="knob arrow right" tabindex="-1" aria-label="Next car"></button>
-  <aside id="wardrobe" class="card">
+  <aside id="wardrobe">
+    <div class="kinds">
+      <button data-kind="paint"><span data-t>PAINT</span></button>
+      <button data-kind="stickers"><span data-t>STICKERS</span></button>
+      <button id="rider" class="hidden" aria-label="Golden penguin on the roof"></button>
+    </div>
     <div class="spots">
       <button class="plate small-plate" data-spot="hood" data-t>HOOD</button>
       <button class="plate small-plate" data-spot="doors" data-t>DOORS</button>
-      <button id="rider" class="hidden" aria-label="Golden penguin on the roof"></button>
     </div>
-    <div id="packs"></div>
-    <div id="stickers"></div>
   </aside>
   <aside id="info" class="card"></aside>
   <div class="shelf">

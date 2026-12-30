@@ -4,7 +4,7 @@ import { BRIDGE, LOOP, POND, SPIRAL, YARDS, aroundLoop, underBridge, underSpiral
 
 /** A golden afternoon in the scrap yard: twice the press comes down on the road, and whoever is under it drives on as a pancake. */
 export const SCRAP: TrackPlan = {
-  ...YARDS, name: 'Scrap Loop', road: 2, color: '#c9862a', air: 'dusty', par: 52.3, ace: 49.7, crates: [10, 10, 11],
+  ...YARDS, name: 'Scrap Loop', road: 2, color: '#c9862a', air: 'dusty', par: 52.3, ace: 49.7, crates: [10, 3, 11],
   ...new Pen()
     .go(230).press().go(60)
     .left(95, 115, 6).go(120)

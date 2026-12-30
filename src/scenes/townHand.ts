@@ -2,8 +2,8 @@ import { Box3, Vector3 } from 'three';
 import { coins } from '../garage/profile';
 import { FLOOR, fetchShelf, holdUp, party, visit } from '../town/town';
 import { lotOf } from '../town/layout';
-import { LARGEST, fits, frontOf, liftOf, nearest, rectOf, rightOf, suggest, turnsOf, type Placed } from '../town/places';
-import { MOST, groundOf, landOf, moveTo, putAway, putNew, stageOf, stockOf, thingsOf } from '../town/plots';
+import { LARGEST, fits, frontOf, nearest, rectOf, rightOf, suggest, turnsOf, type Placed } from '../town/places';
+import { MOST, groundOf, landOf, moveTo, putAway, putNew, stockOf, thingsOf } from '../town/plots';
 import { thingOf, type Thing, type ThingId } from '../town/things';
 import { pointed } from '../town/view';
 import { clamp } from '../core/math';
@@ -46,7 +46,7 @@ export function grab(forCar: string, index: number): void {
   const placed = thingsOf(car)[index];
   if (!placed) return;
   held = { wanted: { ...placed, turn: turnsOf(placed) }, placed, index, good: true };
-  visit(car, true, index);
+  visit(car, index);
   holdUp(placed, index, true);
 }
 
@@ -83,7 +83,7 @@ export function putDown(): boolean {
   }
   moveTo(car, index, placed);
   letGo();
-  visit(car, true);
+  visit(car);
   return true;
 }
 /** Nobody has to press OK: what is owned goes down by itself as soon as the player does something else. */
@@ -91,7 +91,7 @@ export function leaveHand(): void {
   if (!held) return;
   if (costs() > 0 || !putDown()) {
     letGo();
-    visit(car, true);
+    visit(car);
   }
 }
 /** Takes it from the plot. A thing that was only tried on goes back to its shelf. */
@@ -99,10 +99,10 @@ export function takeAway(): void {
   if (!held) return;
   const { index } = held;
   letGo();
-  visit(car, true);
+  visit(car);
   if (index < 0) return;
   putAway(car, index);
-  visit(car, true);
+  visit(car);
 }
 
 const [box, low, high, hit] = [new Box3(), new Vector3(), new Vector3(), new Vector3()];
@@ -114,8 +114,7 @@ export function thingAt(forCar: string, px: number, py: number): number | undefi
   let least = Infinity;
   const test = (placed: Placed, index: number): void => {
     const [l, r, b, f] = rectOf(placed);
-    const up = FLOOR + liftOf(placed, stageOf(forCar));
-    box.set(low.set(lot.x + l - 0.15, up, lot.z + b - 0.15), high.set(lot.x + r + 0.15, up + Math.max(0.4, thingOf(placed.id)?.high ?? 1), lot.z + f + 0.15));
+    box.set(low.set(lot.x + l - 0.15, FLOOR, lot.z + b - 0.15), high.set(lot.x + r + 0.15, FLOOR + Math.max(0.4, thingOf(placed.id)?.high ?? 1), lot.z + f + 0.15));
     const at = ray.ray.intersectBox(box, hit);
     const far = at ? at.distanceTo(ray.ray.origin) : Infinity;
     if (far < least) [best, least] = [index, far];

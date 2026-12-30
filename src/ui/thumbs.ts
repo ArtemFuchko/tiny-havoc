@@ -5,7 +5,7 @@ const url = (name: string): string => pictures[`../assets/thumbs/${name}.webp`] 
 
 export const carThumb = (car: string): string => url(car.toLowerCase());
 /** What stands on a tab: the chosen car itself, in the hall cast in gold, or a toy. */
-export const tabToy = (tab: 'home' | 'style' | 'hall' | 'cars' | 'town', car: string): string => url(`tab_${tab === 'cars' ? car.toLowerCase() : tab === 'hall' ? `hall_${car.toLowerCase()}` : tab}`);
+export const tabToy = (tab: 'home' | 'style' | 'paint' | 'stickers' | 'hall' | 'cars' | 'town', car: string): string => url(`tab_${tab === 'cars' ? car.toLowerCase() : tab === 'hall' ? `hall_${car.toLowerCase()}` : tab}`);
 export const logo = (): string => url('logo');
 /** The picture of a whole world for its screen. */
 export const worldPicture = (id: string): string => url(`world_${id}`);
