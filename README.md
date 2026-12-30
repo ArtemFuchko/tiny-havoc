@@ -73,7 +73,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Track | Metres | Sky | What it has |
 | --- | --- | --- | --- |
 | Mushroom Hop | 4650 | A morning as green as mint | Twice **three giant mushrooms** that throw cars from one to the next, higher every time, over the heads of everybody else; a bridge, a swamp |
-| Monkey Toll | 4830 | Mist | Three **monkeys** swing over one half of the road, steal a charge and throw it far ahead: whoever is there first gets it. The last car and a car with a shield are left alone; a spiral of bark, a swamp |
+| Monkey Toll | 4830 | Mist | Five **monkeys** swing over one half of the road, steal a charge and throw it far ahead: whoever is there first gets it. The last car and a car with a shield are left alone; a spiral of bark, a swamp |
 | Coconut Rush | 3850 | Coral sunset | Twice **coconuts** three times as tall as a car roll along the road. Whoever runs into one rolls on inside its shell, whoever shoots one leaves two halves for those behind; the road goes through half a coconut, two bridges, one without its middle |
 | Elephant Sneeze | 4470 | A violet storm | Twice an **elephant** lies beside the road, its trunk is a ramp: it breathes in, sneezes, and the car flies 190 m. A way behind a **waterfall** out of a giant watering can, a spiral |
 | Serpent Cup | 2 x 2770 | Noon, then an eclipse | A way over the back of a **giant snake**. It sleeps through the first lap; then the sun goes out, it wakes up, humps run over its back and throw cars, and its tail sweeps over the road |

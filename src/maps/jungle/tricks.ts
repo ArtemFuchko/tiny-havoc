@@ -23,7 +23,7 @@ export function onArc(from: number, to: number, far: number, speed: number, shar
 export const ASIDE = 9.4;
 
 /** The monkey swings from side to side over its half of the road: `reach` metres to both sides of its hand, `throws` metres ahead lands what it has stolen, after `flies` seconds. */
-export const MONKEY = { sway: 4.2, period: 2.9, reach: 3.2, high: 4.6, throws: 185, flies: 1.5, rests: 2.6 };
+export const MONKEY = { sway: 4.6, period: 2.9, reach: 4, high: 4.6, throws: 185, flies: 1.5, rests: 1.2 };
 export const monkeyAt = ({ side, at }: Toll, time: number): number => side * ASIDE + MONKEY.sway * Math.sin((time / MONKEY.period) * Math.PI * 2 + at);
 
 /** Coconuts: radius, metres between two of them, metres per second at the usual pace, how far they roll to both sides, metres of one bend, metres in which they come out of the bushes and go back. */

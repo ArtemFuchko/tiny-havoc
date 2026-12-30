@@ -4,7 +4,7 @@ import { BRIDGE, JUNGLES, LEAP, POND, onTheLeft, underBridge } from './ways';
 
 /** The sun goes down over the palms: twice giant coconuts roll along the road, and one of them is so large that the road goes through it. */
 export const COCONUT: TrackPlan = {
-  ...JUNGLES, name: 'Coconut Rush', color: '#c8762e', air: 'coral',
+  ...JUNGLES, name: 'Coconut Rush', color: '#c8762e', air: 'coral', par: 47, ace: 45.1, crates: [9, 2, 11],
   ...new Pen()
     .go(140).coconuts((p) => p.go(240, 3).left(40, 190, 3).go(180))
     .left(60, 115, 3).go(80)

@@ -4,7 +4,7 @@ import { BRIDGE, JUNGLES, LAKE, besideLake, onTheLeft, underBridge } from './way
 
 /** The start of the Jungle, on a morning as green as mint: twice three mushrooms throw cars from one to the next, higher every time. */
 export const MUSHROOM: TrackPlan = {
-  ...JUNGLES, name: 'Mushroom Hop', color: '#e2463a',
+  ...JUNGLES, name: 'Mushroom Hop', color: '#e2463a', par: 57, ace: 54.6, crates: [8, 2, 9],
   ...new Pen()
     .go(190).mushrooms('right').go(10)
     .left(95, 112, 5).go(70)

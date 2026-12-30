@@ -4,7 +4,7 @@ import { JUNGLES, POND, SNAKE, besideSnake } from './ways';
 
 /** The final: two laps, the first at noon over the back of a giant snake that is asleep. Then the moon covers the sun, and it wakes up. */
 export const SERPENT: TrackPlan = {
-  ...JUNGLES, name: 'Serpent Cup', color: '#3f9a3a', air: 'eclipse', laps: 2,
+  ...JUNGLES, name: 'Serpent Cup', color: '#3f9a3a', air: 'eclipse', par: 67, ace: 62.9, crates: [11, 3, 12], laps: 2,
   ...new Pen()
     .go(190).way(SNAKE, besideSnake)
     .go(70).left(95, 112, 5).go(50)
