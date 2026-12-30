@@ -13,6 +13,14 @@ function fit(button: HTMLElement): void {
   if (room && width > room) button.style.setProperty('--fit', String(Math.floor((room / width) * 100) / 100)); // the letters take `--fit` into their size
 }
 
+/** Words side by side in a row that is too narrow for them: all get smaller together. */
+export function fitRow(row: HTMLElement): void {
+  for (let share = 1; share > 0.7; share -= 0.03) {
+    row.style.setProperty('--fit', share.toFixed(2));
+    if (row.scrollWidth <= row.clientWidth) return;
+  }
+}
+
 /** A button that is hidden has no width, so each is measured when it appears and when its words change. */
 export function fitWords(): void {
   const sizes = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target as HTMLElement)));

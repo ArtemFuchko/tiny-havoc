@@ -140,12 +140,20 @@ export function buildPickups(): void {
   resetPickups();
 }
 
+/** Weapons load by themselves in a hunt, so only shields lie on the road there. */
+const missing = ({ kind }: Pickup): boolean => state.mode === 'hunt' && kind === 'charge';
+
 /** Every race finds them in other places. */
 export function resetPickups(): void {
   for (const p of pickups) p.mesh.visible = false;
   if (state.mode === 'ghost') return;
   for (const p of pickups) p.metres = -999;
   for (const p of pickups) {
+    if (missing(p)) {
+      p.respawn = Infinity;
+      continue;
+    }
+    p.respawn = 0;
     throwDown(p);
     if (!p.fixed?.late) continue;
     p.mesh.visible = false;

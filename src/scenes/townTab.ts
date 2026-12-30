@@ -2,7 +2,7 @@ import { sound } from '../audio/sounds';
 import { WORLDS, everythingOpen, medalsIn, type WorldId } from '../career/worlds';
 import { coins } from '../garage/profile';
 import { t, type Text } from '../i18n';
-import { FENCES, LANDS, MOST, STAGES, TOP_PRICE, build, fenceStars, landOf, nextFence, nextStep, nutsOf, plotOpen, stageOf, stockOf, thingsOf, topStands, waiting, type Step } from '../town/plots';
+import { FENCES, LANDS, MOST, STAGES, build, fenceStars, landOf, nextFence, nextStep, nutsOf, plotOpen, stageOf, stockOf, thingsOf, topStands, waiting, type Step } from '../town/plots';
 import type { TownId } from '../town/plans';
 import { thingsHere, type Shelf, type Thing } from '../town/things';
 import { townNow } from '../town/which';
@@ -14,7 +14,7 @@ import { iconImage } from '../ui/skins/icons';
 import { picture, townThumb } from '../ui/thumbs';
 import { offerFor, payButton } from './offer';
 import { brushCards, drawBrushCard, dropBrush, hasBrushInHand } from './townBrush';
-import { topCard, topForSale, topOption } from './townTop';
+import { topCard, topOption } from './townTop';
 import { costs, heldFits, heldIndex, heldThing, isNew, leaveHand, putDown, takeAway, takeNew, turnHeld } from './townHand';
 
 // The tab where the player builds the garage of the chosen car and puts things around it: its card and its shelf. What fingers do is in `townFingers`.
@@ -33,8 +33,8 @@ export const nuts = (name: string): string => {
   const won = nutsOf(name).filter(({ done }) => done).length;
   return `<span class="nuts">${nutsOf(name).map((_, i) => iconImage(i < won ? 'nut' : 'nut_none')).join('')}</span>`;
 };
-/** Something can be built or put down right now. */
-export const townCalls = (name: string): boolean => plotOpen(name) && (waiting(name).length > 0 || Math.min(nextStep(name)?.price ?? Infinity, nextFence(name)?.price ?? Infinity, topForSale(name) ? TOP_PRICE : Infinity) <= coins());
+/** Something the player has won waits for its place in this yard. What stars could buy is no reason to call. */
+export const townCalls = (name: string): boolean => plotOpen(name) && waiting(name).length > 0;
 
 export const carNow = (): string => car;
 export const drawTab = (): void => draw();
@@ -220,8 +220,8 @@ export function leaveTownTab(): void {
 }
 
 export function openTownTab(name: string): void {
-  const up = chosen === 'top' && name === car && topStands(name); // then the roof stays on
-  visit(name, !up, name === car ? heldIndex() : -1);
+  const up = chosen === 'top' && name === car && topStands(name); // then the camera looks up to it
+  visit(name, name === car ? heldIndex() : -1);
   el('#overlay').classList.toggle('drawing', hasBrushInHand());
   lookAt(name, up ? 'roof' : hasBrushInHand() ? 'draw' : 'work', FLOOR);
 }

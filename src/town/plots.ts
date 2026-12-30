@@ -35,7 +35,7 @@ const SAME = 4; // so many of one kind count for a nut
 const OLD_FENCES: Record<string, number> = { whitefence: 20, woodfence: 20, t_fence: 60, t_gate: 180, xfence: 45, plankfence: 45 };
 
 /** Counts up when `places` gets other rules: things that stand wrong then go to the nearest right place, once. */
-const RULES = 1;
+const RULES = 2;
 
 function plotOf(car: string): Plot {
   const town = book();

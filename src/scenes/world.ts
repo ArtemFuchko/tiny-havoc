@@ -11,6 +11,7 @@ import { LOOKS, animalOf } from '../secret/builds';
 import { isCaught, printsOn } from '../secret/finds';
 import { isHere, isNear } from '../secret/places';
 import { el } from '../ui/dom';
+import { fitRow } from '../ui/fit';
 import { iconImage } from '../ui/skins/icons';
 import { picture, tabToy, worldPicture } from '../ui/thumbs';
 
@@ -101,6 +102,7 @@ function draw(): void {
   el('#world-modes').replaceChildren(...MODES.map(({ id }) => modeButton(id)));
   const won = medalsOf(car, track.name, mode);
   el('#world-goals').innerHTML = `<p><b>${t(modeOf(mode).name)}.</b> ${t(modeOf(mode).text)}</p><ul>${goalsOf(track, mode, car).map(({ icon, text }, i) => `<li class="${won[i] ? 'won' : ''}">${iconImage(`medal_${icon}`)}<span>${text}</span></li>`).join('')}</ul>`;
+  fitRow(el('#world-goals ul'));
   el('#world-name').textContent = t(world.name);
   el('#world-car').innerHTML = `${iconImage('medal_cup')}<b>${medalsOfCar(car, world)}<i>/${fullCar(world)}</i></b><small>${car}</small>`;
   el('#world-all').innerHTML = `${iconImage(`trophy_${world.id}`)}<b>${medalsOfWorld(world)}<i>/${fullWorld(world)}</i></b><small>${t('all cars')}</small>`;

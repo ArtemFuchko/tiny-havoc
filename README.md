@@ -78,7 +78,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Mode | Who wins |
 | --- | --- |
 | Race | The first at the finish |
-| Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves, every 3 seconds at the fastest, a mine every 5; cars that miss more get their super sooner. The air strike goes to whoever drives in front, not to whoever has most hits |
+| Hunt | Whoever has hit most rivals after 75 seconds. Weapons load by themselves, every 3 seconds at the fastest, those that find their target on their own every 8 or 9; cars that miss more get their super sooner. Only shields lie on the road. The air strike goes to whoever drives in front, not to whoever has most hits |
 | Ghost | Nobody else is there, so it is no win: beat the times. A see-through car drives one of them through the inside of the bends, over the jumps and through the stunts beside the road; it is faster at the start and has to be caught. From the first drive that is worth a medal it is the own best one |
 | Knockout | Every 10 seconds the last car blows up, the one that is left wins. The place counts only cars that are left, and gets red for the last one |
 
@@ -106,6 +106,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 - Nobody has a charge at the start: the first crate decides who shoots first.
 - The turbo of Speedster burns: whoever its nose touches takes a hit and flies aside, and every hit keeps the fire going.
 - The mace of the Tank throws its mine over the cabin onto the road ahead, so everybody sees where it lies. The Tank drives over it unharmed, whoever follows does not. The mines of the player blink on the small map, and a line at the top tells who has hit one. A mine thrown in time destroys the missile behind you.
+- In a hunt weapons load by themselves, so only blue crates lie on the road there.
 - Crates lie in other places in every race, in no pattern. When one is taken, another one falls from the sky somewhere else.
 
 ## Cups, tasks and boxes
@@ -131,7 +132,7 @@ The menu is a place: a toy town with streets, seen from above. **Every world has
 - **A plot starts empty**, only a parking place is painted on the grass. Walls (100), gate (150) and roof (250) build the garage, every car has its own: Tank lives behind rusty plates, Cute under pink icing.
 - **More land** comes after the roof, in seven pieces (400 to 1500): the yard grows from 18 by 16 to 44 by 40 metres, room for a small park. It joins the yard in front of the garage, nothing that stands there moves; trees and a house on the meadow make room.
 - **Drawing on the ground** with a finger: stone paths, gravel, a striped lawn, steel plates, a race track, water, rows of hedges, tyres and posts. The winter town has cobbles, trodden snow, planks, a chequered floor, ice, snowy hedges, low walls and posts of ice. A brush is bought once for a whole town and then draws for nothing. Lines get straight and corners round by themselves, stones appear along every edge, reeds and lilies at the water, a hedge leaves a gap for the car and for arches. A rubber and a button to take strokes back.
-- **150 things** can stand on a plot, inside the garage too. They are pulled from the shelf, turned and moved with a finger; the roof goes away meanwhile. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
+- **150 things** can stand in a yard, none inside the garage: its roof stays on. They are pulled from the shelf, turned and moved with a finger. Moving and putting away costs nothing. A thing always goes to the nearest place where it may stand, and the ground glows where that is.
 - **The fence** comes with the walls and gets better in two steps: first the own fence of the car (150), wavy sheets for Tank, candy canes for Cute, then something on every post and a gate over the way (350). Lamps, flags and the letter box may stand in the line of the fence, so they take nothing from the yard. Party lights hang under the edge of the roof.
 - **The weapon of the car, two metres large**, can be bought for the roof (600) after 50 hits with this car: a mace for Tank, a winged heart for Cute.
 - One finger or the mouse slides the plot, two fingers or the right button turn it, the wheel brings it closer.
@@ -150,7 +151,7 @@ The third button of the menu. Every world has a room there, every car a statue i
 
 ## Style: paint and stickers
 
-One screen for both: the car in the middle, paint below it, stickers beside it. Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Stars come from race results, hits, tasks and boxes and are saved in the browser.
+Two toys on the right choose what lies on the shelf below the car: paint or stickers (with their packs above, and hood or doors). Free repainting in 12 colours and a sticker shop for the hood and the doors. A car keeps its pattern and shape in any colour. Stars come from race results, hits, tasks and boxes and are saved in the browser.
 
 **Stickers**: 245 of them in 28 packs, all drawn in code. In the shop and in the surprise boxes they are 3D toys made from the same drawing, on a car they are printed flat. Eight packs of 15 follow the cars, but every sticker fits every car; 30 classics; 19 themes of 5 (holidays, seasons, space, rock, dinosaurs and so on). A tap tries a sticker on, buying is a separate button.
 

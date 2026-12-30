@@ -27,7 +27,7 @@ import { cupImage, drawLeagueButton } from './league';
 import { paintOptions } from './paintShelf';
 import { closeShowroom, showCar } from './showroom';
 import { hideSigns, showSigns } from './signs';
-import { bindShop, fillStickers, shopSpot, stopTrying, wearing } from './stickerShop';
+import { bindShop, fillWardrobe, shopKind, shopSpot, stickerOptions, stopTrying, wearing } from './stickerShop';
 import { nudgeThing, onPlot, onShelf } from './townFingers';
 import { drawTownName, goWithRace, rideToTown } from './townSwitch';
 import { closeShopCard, shopsCall } from './townShops';
@@ -85,12 +85,13 @@ export async function fetchTrack(plan: TrackPlan): Promise<void> {
 /** Puts new cards on the shelf, the chosen one is always in sight. The shelf stays where it was while the tab is the same. */
 function fillShelf(cards: HTMLElement[]): void {
   const shelf = el('#options');
-  const kept = shelf.className === tab ? shelf.scrollLeft : 0;
-  shelf.className = tab;
+  const what = tab === 'style' ? shopKind() : tab;
+  const kept = shelf.className === what ? shelf.scrollLeft : 0;
+  shelf.className = what;
   shelf.replaceChildren(...cards);
   shelf.scrollLeft = kept;
   const chosen = shelf.querySelector<HTMLElement>('.active');
-  if (!chosen || tab === 'style') return;
+  if (!chosen || what === 'paint') return;
   const [card, box] = [chosen.getBoundingClientRect(), shelf.getBoundingClientRect()];
   if (card.right > box.right) shelf.scrollLeft += card.right - box.right + 30;
   else if (card.left < box.left) shelf.scrollLeft += card.left - box.left - 20;
@@ -111,11 +112,11 @@ function refresh(): void {
     visit(spec().name);
     lookAt(spec().name, tab === 'town' ? 'town' : 'plot', FLOOR);
   } else {
-    visit(spec().name, false, -1, true);
+    visit(spec().name, -1, true);
     stopLooking();
   }
-  const lists: Record<Exclude<Tab, 'hall'>, () => HTMLElement[]> = { home: () => townOptions(spec().name, refresh), cars: () => [], town: () => [], style: () => paintOptions(spec(), refresh) };
-  if (tab === 'style') fillStickers(spec().name, refresh);
+  const lists: Record<Exclude<Tab, 'hall'>, () => HTMLElement[]> = { home: () => townOptions(spec().name, refresh), cars: () => [], town: () => [], style: () => (shopKind() === 'paint' ? paintOptions(spec(), refresh) : stickerOptions(spec().name, refresh)) };
+  if (tab === 'style') fillWardrobe(spec().name, refresh);
   else {
     stopTrying();
     el('#info').innerHTML = tab === 'cars' ? carCard(spec(), nuts(spec().name), `${cupImage(league())}${cupsOf(spec().name)}`) : '';

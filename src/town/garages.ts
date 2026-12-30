@@ -1,6 +1,6 @@
 import { spot, type Place, type PropName } from '../maps/kit';
 import { LIFT, type Lot } from './layout';
-import { GARAGE, PARKING, gateOf, liftOf, piecesOf, type Placed } from './places';
+import { GARAGE, PARKING, gateOf, piecesOf, type Placed } from './places';
 import { STAGES, fenceLevel, landOf, stageOf, topStands } from './plots';
 import { thingOf } from './things';
 import { topOf, topSpot } from './tops';
@@ -11,8 +11,8 @@ const WHITE = new Set(['Cute', 'Drifter', 'Speedster']); // cars with white fenc
 const KINDS = STAGES.map(({ id }) => id);
 export const partOf = (car: string, kind: string): PropName => `${car.toLowerCase()}_${kind}` as PropName;
 
-export const placeOf = ({ car, x, z }: Lot, placed: Placed): Place =>
-  spot(x + placed.x, LIFT + 0.02 + liftOf(placed, stageOf(car)), z + placed.z, thingOf(placed.id)?.size ?? 1, placed.turn * 90);
+export const placeOf = ({ x, z }: Lot, placed: Placed): Place =>
+  spot(x + placed.x, LIFT + 0.02, z + placed.z, thingOf(placed.id)?.size ?? 1, placed.turn * 90);
 
 export interface Part { name: PropName; kind: string; place: Place }
 /** The parts of a garage that have been built, seen from its middle. In winter thick snow lies on the roof. */

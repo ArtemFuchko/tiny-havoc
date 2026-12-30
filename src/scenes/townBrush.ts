@@ -104,7 +104,7 @@ export function endLine(): void {
   before.push({ town: townNow(), car, drawing: old });
   if (before.length > BACK) before.shift();
   sound('put');
-  visit(car, true);
+  visit(car);
 }
 const canUndo = (): boolean => {
   const last = before[before.length - 1];
@@ -115,7 +115,7 @@ function undo(): void {
   if (!last) return;
   setDrawing(car, last.drawing);
   sound('put');
-  visit(car, true);
+  visit(car);
 }
 
 // ---------- the card and the shelf ----------

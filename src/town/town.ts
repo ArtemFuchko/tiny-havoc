@@ -17,7 +17,7 @@ import { glows, layGlows, noGlows } from './glows';
 import { LIFT, bridges, lotOf, lots } from './layout';
 import { park } from './parked';
 import { celebrate, endParty, paper, updateParty } from './party';
-import { GARAGE, PARKING, SIZE, frontOf, liftOf, piecesOf, rectOf, rightOf, type Placed } from './places';
+import { GARAGE, PARKING, SIZE, frontOf, piecesOf, rectOf, rightOf, type Placed } from './places';
 import type { TownId } from './plans';
 import { landOf, stageOf, thingsOf, waiting, type Step } from './plots';
 import { layShades, shades } from './shade';
@@ -37,7 +37,6 @@ export const FLOOR = UP + LIFT + 0.02; // of the plots
 const CLOSE = touchMode ? 20 : 30; // metres around the plot in sight where everything is drawn with all its details
 const REMOTE = touchMode ? 85 : 190; // metres from which nothing throws a shadow any more
 const PARTS = 8; // slices of the land far away, those behind the camera are not drawn
-const ADMIRE = 2600; // milliseconds a new roof stays on while the player builds
 
 const town = new THREE.Group();
 town.position.y = UP;
@@ -50,7 +49,6 @@ town.add(streets, lawnsGroup, traffic, flakes, strokeMesh, stuff, fresh, garage,
 let props: Props | null = null;
 let here = ''; // the car whose plot is in sight
 let hidden = -1; // number of the thing that is in the hand
-let open = false; // the roof is off, so one can look inside
 const CAMERA = 19; // metres around the car that belong to the camera then
 let bare = false; // what stands in front of the car is hidden, because the camera comes close
 const ready = new Map<TownId, Promise<unknown>>();
@@ -126,22 +124,20 @@ function refine(): void {
   const lot = lotOf(here);
   const things = thingsOf(here).filter((_, i) => i !== hidden);
   sharpen(['tree', ...besides(here, landOf(here)).keys(), ...rowsOf(here, linksOf(here), []).keys(), ...shoreOf(here, soilOf(here), drawingOf(here).soil ?? '').keys(), ...[...partsOf(here), ...fenceOf(lot)].map(({ name }) => name), ...things.map(({ id }) => id)]);
-  const on = (box: Box, y = 0): { box: Box; y: number } => ({ box: [lot.x + box[0], lot.x + box[1], lot.z + box[2], lot.z + box[3]], y: LIFT + 0.045 + y });
+  const on = (box: Box): { box: Box; y: number } => ({ box: [lot.x + box[0], lot.x + box[1], lot.z + box[2], lot.z + box[3]], y: LIFT + 0.045 });
   const garageBox: Box = [GARAGE.x - 3.6, GARAGE.x + 3.8, GARAGE.z - 3.2, GARAGE.z + 3.5];
   layShades([
     ...(stageOf(here) ? [on(garageBox), ...piecesOf(landOf(here)).map(({ x, z, turn }) => on(turn ? [x - 1, x + 1, z - 0.12, z + 0.12] : [x - 0.12, x + 0.12, z - 1, z + 1]))] : []),
-    ...things.filter((placed) => hasShade(placed.id) && !(bare && placed.on === 'drive')).map((placed) => on(rectOf(placed), liftOf(placed, stageOf(here)))),
+    ...things.filter((placed) => hasShade(placed.id) && !(bare && placed.on === 'drive')).map((placed) => on(rectOf(placed))),
   ]);
 }
 
-/** The garage in sight has a group of its own: its roof can go away, and what stands on it too. */
+/** The garage in sight has a group of its own: a new part of it grows while paper flies. */
 function drawGarage(all: Props): void {
   const { x, z } = lotOf(here);
   garage.position.set(x + GARAGE.x, LIFT + 0.05, z + GARAGE.z);
   within(garage, () => partsOf(here).filter(({ name }) => all.has(name)).forEach(({ name, kind, place }) => put(all, name, [place]).forEach((mesh) => Object.assign(mesh.userData, { kind, name }))));
-  showRoof();
 }
-const showRoof = (): void => garage.children.forEach((o) => (o.visible = !(open && o.userData.kind === 'roof')));
 
 /** Everything the plots need; the things of a shelf are fetched when it opens. */
 async function fetchThings(ids: readonly PropName[]): Promise<void> {
@@ -188,10 +184,9 @@ export function showTown(on: boolean): void {
   world.visible = !on;
 }
 
-/** Another plot comes into sight, or its roof goes off. `inHand` is the number of a thing that is being moved. */
-export function visit(car: string, look = false, inHand = -1, close = false): void {
-  open = look;
-  if (car === here && inHand === hidden && close === bare && drawn === plotsEdition()) return showRoof();
+/** Another plot comes into sight. `inHand` is the number of a thing that is being moved. */
+export function visit(car: string, inHand = -1, close = false): void {
+  if (car === here && inHand === hidden && close === bare && drawn === plotsEdition()) return;
   [here, hidden, bare] = [car, inHand, close];
   draw();
   parkCars();
@@ -206,14 +201,10 @@ export function party(what: { step: Step['id'] | 'top' } | { placed: Placed }, l
     parkCars();
     if (what.step.startsWith('fence')) return celebrate(null, lot.x + rightOf(landOf(here)) - 1, LIFT + 1, lot.z + PARKING.z);
     if (what.step.startsWith('land')) return celebrate(null, lot.x + (rightOf(landOf(here)) - SIZE.x / 2) / 2, LIFT + 1, lot.z + (frontOf(landOf(here)) + frontOf(landOf(here) - 1)) / 2);
-    if (what.step === 'top') open = false; // it comes onto a roof that is there
     const parts = garage.children.filter((o) => (what.step === 'top' ? o.userData.name === topOf(here).id : o.userData.kind === what.step));
     garage.remove(...parts);
     fresh.position.copy(garage.position);
     fresh.add(...parts);
-    parts.forEach((o) => (o.visible = true));
-    const car = here;
-    if (what.step === 'roof') setTimeout(() => car === here && open && draw(), ADMIRE); // then it goes off again
     return celebrate(fresh, garage.position.x, LIFT + 1, garage.position.z);
   }
   const at = placeOf(lot, what.placed);

@@ -4,7 +4,7 @@ import { FAST, LAKE, LOOP, POND, aroundLoop, besideLake, onTheLeft } from './way
 
 /** An evening full of lanterns: five holes to jump over, the last one inside a giant present. */
 export const GIFTS: TrackPlan = {
-  ...FAST, name: 'Gift Run', road: 3, color: '#e08a3a', air: 'amber', par: 52.6, ace: 50.2, crates: [16, 18, 22],
+  ...FAST, name: 'Gift Run', road: 3, color: '#e08a3a', air: 'amber', par: 52.6, ace: 50.2, crates: [16, 10, 22],
   ...new Pen()
     .go(250).jump(30, POND).go(60)
     .left(110, 120, 6).go(190)
