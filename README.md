@@ -118,6 +118,8 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 ## The towns
 
+**One tap and the race begins.** PLAY starts on the track that the card beside it shows; a tap on that card opens the picture of the world with its five tracks and four modes. On the left are the cars (with their style), the town (with the garage) and the hall of triumph.
+
 The menu is a place: a toy town with streets, seen from above. **Every world has a town of its own**: the winter town lies under snow, with ice on the river, lit lamps, falling flakes and thick caps on the roofs of the garages; the town of the Yard is green. Every car has a plot in both, along winding streets with alleys, wooden bridges and a roundabout. The arrows ride from garage to garage, that is how a car is chosen. The TOWN tab shows the whole town, a tap on a garage goes there, arrows change the town. After a race the menu opens in the town of the world that was driven.
 
 - **Nothing goes from one town to the other**: garages, land, things and brushes are bought in each of them. Only stars are common.
@@ -144,7 +146,7 @@ A new player goes straight into a race on First Snow. One line at a time tells w
 
 ## The hall of triumph
 
-The first button of the menu. Every world has a room there, every car a statue in it: under a cloth at first, wooden from 5 medals of this car in this world, bronze from 20, silver from 40, golden with all 60. When a statue is ready the button gets a red dot and the results a way to it: the car drives in and pulls off the cloth. Only what is won stands in the room, and there are no numbers.
+The third button of the menu. Every world has a room there, every car a statue in it: under a cloth at first, wooden from 5 medals of this car in this world, bronze from 20, silver from 40, golden with all 60. When a statue is ready the button gets a red dot and the results a way to it: the car drives in and pulls off the cloth. Only what is won stands in the room, and there are no numbers.
 
 ## Style: paint and stickers
 
@@ -220,7 +222,7 @@ Every time the game opens, the car and one of the open tracks are dealt at rando
 
 `?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser, `?first` starts with the race that teaches.
 
-On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 5 open the tabs from top to bottom, left and right ride through the town (and from town to town on its map), R turns a thing, M shows the whole town. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
+On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what hangs below the open one, M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next mode, after the fourth one to the next track, SPACE races again; the menu is for the mouse.
 
 Next: a third world; music; records of friends; CrazyGames release.
 

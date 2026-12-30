@@ -65,11 +65,11 @@
   </header>
   <div id="signs"></div>
   <nav class="tabs">
-    <button data-tab="hall"></button>
-    <button data-tab="town"></button>
     <button data-tab="cars"></button>
-    <button data-tab="home" data-name="GARAGE"></button>
-    <button data-tab="style"></button>
+    <button data-tab="style" class="inner"></button>
+    <button data-tab="town"></button>
+    <button data-tab="home" class="inner" data-name="GARAGE"></button>
+    <button data-tab="hall"></button>
   </nav>
   <b id="town-name"></b>
   <button id="previous" class="knob arrow" tabindex="-1" aria-label="Previous car"></button>
@@ -88,6 +88,7 @@
     <div id="shelves"></div>
     <div id="options"></div>
   </div>
+  <button id="track" class="card" aria-label="Choose a track"></button>
   <button id="start" class="plate long" data-hint="SPACE" data-t>PLAY</button>
 </section>
 

@@ -5,6 +5,13 @@ const SLOW = 120_000; // CI draws on the CPU and moves a car by 40 ms of race pe
 type Snap = { running: boolean; progress: number };
 const snap = (page: Page): Promise<Snap> => page.evaluate(() => (window as unknown as { __havoc: () => Snap }).__havoc());
 
+/** The garage of a car is behind the town. */
+async function openYard(page: Page): Promise<void> {
+  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
+  await page.locator('[data-tab=town]').click();
+  await page.locator('[data-tab=home]').click();
+}
+
 // Without a graphics card HIGH would take minutes, so the tests play with AUTO.
 // Whoever has raced before chooses a track, a new player would go straight into the race that teaches.
 test.beforeEach(({ page }) => page.addInitScript(() => {
@@ -44,9 +51,8 @@ test('game loads, starts and the car drives', async ({ page }, info) => {
   }
   await expect(page.locator('#rotate')).toBeHidden();
   await expect(page.locator('#start')).toBeInViewport({ ratio: 1 });
-  await page.locator('#start').click();
-  await expect(page.locator('#go')).toBeInViewport({ ratio: 1 });
-  await page.locator('#go').click();
+  await expect(page.locator('#track')).toBeInViewport({ ratio: 1 });
+  await page.locator('#start').click(); // one tap and the race begins
   await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
   expect((await snap(page)).running).toBe(true);
   const before = await snap(page);
@@ -83,7 +89,6 @@ test('leaving during the countdown takes the numbers away', async ({ page }) => 
     }).observe(numbers, { attributes: true, childList: true });
   });
   await page.locator('#start').click();
-  await page.locator('#go').click();
   await expect(page.locator('#pause')).toBeVisible({ timeout: SLOW });
   await expect(page.locator('#countdown')).toBeVisible();
   await page.locator('#leave').click();
@@ -96,7 +101,7 @@ test('every visit brings another car and another map', async ({ page }) => {
   for (let visit = 0; visit < 3; visit++) {
     await page.goto('/?all');
     const car = await page.locator('#overlay').getAttribute('data-car');
-    await page.locator('#start').click();
+    await page.locator('#track').click();
     const map = await page.locator('.pad.active').getAttribute('aria-label');
     seen.push([car ?? '', map ?? '']);
   }
@@ -133,14 +138,17 @@ test('a world has five tracks and four modes', async ({ page }, info) => {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.addInitScript(() => localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Cute: { 'First Snow': { race: 5 } } })));
   await page.goto('/?track=first&car=tank');
-  await page.locator('#start').click();
+  await expect(page.locator('#track b')).toHaveText('First Snow');
+  await page.locator('#track').click();
   await expect(page.locator('.pad')).toHaveCount(5);
   await expect(page.locator('#world-all b')).toHaveText('2/480');
   // A medal opens the next track and the next mode, with any car. The track of the day is always open.
   await expect(page.locator('.pad:not(.locked)').nth(1)).toHaveAttribute('aria-label', 'Frozen River');
   await page.locator('.mode.hunt').click();
   await expect(page.locator('#world-goals li')).toHaveCount(3);
-  await page.locator('#go').click();
+  await page.locator('#world-back').click(); // the menu keeps what was chosen
+  await expect(page.locator('#track img').first()).toHaveAttribute('src', /mode_hunt/);
+  await page.locator('#start').click();
   await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
   await expect(page.locator('#lap')).toHaveText('1:15');
   await page.keyboard.down('KeyW');
@@ -179,9 +187,9 @@ test('stars build a garage and put things around it', async ({ page }) => {
     if (!localStorage.getItem('tiny-havoc-town')) localStorage.setItem('tiny-havoc-home', JSON.stringify({ fixed: ['junk'] }));
   });
   await page.goto('/?car=tank');
-  await expect(page.locator('[data-tab=home]')).toHaveClass(/waiting/, { timeout: SLOW });
+  await expect(page.locator('[data-tab=town]')).toHaveClass(/waiting/, { timeout: SLOW });
   await expect(page.locator('#coins')).toHaveText('250');
-  await page.locator('[data-tab=home]').click();
+  await openYard(page);
   await page.locator('#info .main').click(); // the walls
   await expect(page.locator('#coins')).toHaveText('150');
   await page.locator('[data-shelf=garden]').click();
@@ -190,7 +198,7 @@ test('stars build a garage and put things around it', async ({ page }) => {
   await page.locator('#info .main').click();
   await expect(page.locator('#coins')).toHaveText('125');
   await page.reload();
-  await page.locator('[data-tab=home]').click();
+  await openYard(page);
   await expect(page.locator('#info .about')).toContainText('1 of 150');
   await expect(page.locator('.town-thing.step')).toHaveAttribute('aria-label', 'BUILD: Gate');
   expect(errors).toEqual([]);
@@ -205,7 +213,7 @@ test('old pieces of fence come back as stars, a fence has levels, a path is draw
   });
   await page.goto('/?car=tank');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
-  await page.locator('[data-tab=home]').click();
+  await openYard(page);
   await expect(page.locator('#info')).toContainText('60 stars came back');
   await expect(page.locator('#coins')).toHaveText('1060');
   await page.locator('.town-thing.step').click(); // more land
@@ -267,15 +275,18 @@ test('a computer needs no mouse', async ({ page }) => {
   await expect(page.locator('#help kbd').first()).toBeVisible();
   await page.keyboard.press('Space');
   await expect(page.locator('#help')).toBeHidden();
+  await page.keyboard.press('Digit2');
   await page.keyboard.press('Digit4');
   await expect(page.locator('.town-thing.step')).toBeVisible();
-  await page.keyboard.press('Digit3');
+  await page.keyboard.press('Digit1');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#overlay')).toHaveAttribute('data-car', 'Cute'); // along the street
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
-  await page.keyboard.press('Space');
+  await page.keyboard.press('KeyM');
   await expect(page.locator('#world')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#world')).toBeHidden();
   await page.keyboard.press('Space');
   await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
   await page.keyboard.press('Escape');
@@ -301,7 +312,7 @@ test('the card of a car ends above PLAY on a low screen', async ({ page }) => {
 test('nothing covers the tracks of a world on a low screen', async ({ page }) => {
   await page.setViewportSize({ width: 776, height: 328 });
   await page.goto('/?all&track=oil&car=pirate&lang=uk');
-  await page.locator('#start').click();
+  await page.locator('#track').click();
   for (const mode of ['race', 'hunt', 'ghost', 'knockout']) {
     await page.locator(`.mode.${mode}`).click();
     const covered = await page.evaluate(() => {
@@ -350,7 +361,6 @@ for (const [track, title] of [['frozen', 'the tunnel under the ice works'], ['gi
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(`/?track=${track}`);
     await page.locator('#start').click(); // waits until the models have arrived
-    await page.locator('#go').click();
     await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
     await page.keyboard.down('KeyW');
     await expect.poll(async () => (await snap(page)).progress, { timeout: SLOW }).toBeGreaterThan(3);

@@ -77,6 +77,6 @@
 #goals span { display: flex; align-items: center; gap: 2px; }
 #goals img { width: 1.9em; height: 1.9em; margin: -.3em 0; }
 #goals .met { color: var(--yellow); }
-.fetching #world::after { content: attr(data-loading); position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #101a50a8; font-size: clamp(34px, 13vh, 90px); font-style: italic; font-weight: 800; paint-order: stroke fill; -webkit-text-stroke: .2em var(--ink); }
+.fetching :is(#world, #overlay)::after { content: attr(data-loading); position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #101a50a8; font-size: clamp(34px, 13vh, 90px); font-style: italic; font-weight: 800; paint-order: stroke fill; -webkit-text-stroke: .2em var(--ink); }
 [data-mode=ghost] :is(.ability, .hud .place) { display: none; }
 #lap-word:empty { display: none; }
