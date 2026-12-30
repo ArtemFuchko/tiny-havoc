@@ -1,6 +1,7 @@
 import { state } from '../core/state';
 import type { Racer } from '../core/types';
 import { t, type Text } from '../i18n';
+import { keep, recallAs } from '../platform/keep';
 import { flying } from '../weapons/projectiles';
 import { el } from './dom';
 
@@ -14,14 +15,7 @@ const TEXT: Record<Tip, Text> = {
   comet: 'Your turbo burns: drive into rivals!',
 };
 
-function load(): Partial<Record<Tip, number>> {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Record<Tip, number>>;
-  } catch {
-    return {};
-  }
-}
-const seen = load();
+const seen = recallAs<Partial<Record<Tip, number>>>(KEY, {});
 let left = 0; // seconds
 let mines = 0; // of the player on the road in the last frame
 let told = false; // the tip of this race
@@ -34,11 +28,7 @@ function say(text: string): void {
 function tip(id: Tip): void {
   if ((seen[id] ?? 0) >= TIMES) return;
   seen[id] = (seen[id] ?? 0) + 1;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(seen));
-  } catch {
-    // Shown again next time.
-  }
+  keep(KEY, seen);
   say(t(TEXT[id]));
 }
 

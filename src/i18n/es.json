@@ -491,5 +491,18 @@
  "Gingerbread": "Galletas de jengibre",
  "Presents": "Regalos",
  "Open it once, and every day {n} stars wait for you here.": "Ábrela una vez y cada día te esperarán aquí {n} estrellas.",
- "STRIKE!": "¡PLENO!"
+ "STRIKE!": "¡PLENO!",
+ "CHALLENGE A FRIEND": "RETA A UN AMIGO",
+ "STRIKE BACK": "DEVUELVE EL RETO",
+ "{name} challenges you!": "¡{name} te reta!",
+ "A friend": "Un amigo",
+ "Drive the same car beside your friend. Who is faster?": "Conduce el mismo coche junto a tu amigo. ¿Quién es más rápido?",
+ "Your friend races against your ghost. Send the link!": "Tu amigo correrá contra tu fantasma. ¡Envíale el enlace!",
+ "Your name": "Tu nombre",
+ "SEND": "ENVIAR",
+ "LINK COPIED!": "¡ENLACE COPIADO!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "¿Puedes ganar a mi fantasma en TINY HAVOC? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "¡He ganado a tu fantasma en TINY HAVOC! {track}, {time}. ¡Te toca!",
+ "PHOTO": "FOTO",
+ "SAVE": "GUARDAR"
 }

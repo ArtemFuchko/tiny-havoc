@@ -22,8 +22,8 @@ void main() {
 });
 
 /** The ink line: the same shape a little larger on the screen, seen from inside. Far away it gets thinner, otherwise only ink is left. */
-export const ghostEdge = new ShaderMaterial({
-  uniforms: { seen, ink: { value: new Color('#2b0a2e') } },
+const edge = (ink: string): ShaderMaterial => new ShaderMaterial({
+  uniforms: { seen, ink: { value: new Color(ink) } },
   vertexShader: `void main() {
   vec4 at = projectionMatrix * modelViewMatrix * vec4(position, 1.); vec2 out_ = (projectionMatrix * vec4(normalMatrix * normal, 0.)).xy;
   at.xy += normalize(out_ + 1e-5) * min(.0045 * at.w, .055); gl_Position = at;
@@ -34,3 +34,6 @@ export const ghostEdge = new ShaderMaterial({
   side: BackSide,
   transparent: true,
 });
+export const ghostEdge = edge('#2b0a2e');
+/** Around the car of a friend, which keeps its own paint. */
+export const friendEdge = edge(GHOST_COLOUR);

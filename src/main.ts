@@ -22,17 +22,22 @@ import { career } from './career/store';
 import { learnLanguage, t } from './i18n';
 import { WINTER } from './maps/plans/winter';
 import { updateWorld } from './maps/world';
-import { buildMenu, closeMenu, fetchTrack, menuReady, nudgeMenu, openMenu, openPlace, selectedCar, selectedMap, selectedName, selectedSpec } from './scenes/menu';
+import { buildMenu, closeMenu, fetchTrack, menuReady, nudgeMenu, openMenu, openPlace, pickNamed, selectedCar, selectedMap, selectedName, selectedSpec } from './scenes/menu';
 import { bindTrack, drawTrack } from './scenes/trackButton';
 import { bindWorld, chosenTrack, closeWorld, dealTrack, isWorldShown, openWorld, raceNow } from './scenes/world';
+import { bindDuel, greetDuel } from './scenes/duelCard';
 import { bindGains } from './scenes/gains';
 import { bindGifts, openGifts } from './scenes/gift';
 import { bindLeague } from './scenes/league';
 import { bindNewDay, greet } from './scenes/newDay';
 import { bindPause, isPaused } from './scenes/pause';
+import { setDuel } from './modes/duel';
+import { platform } from './platform';
 import { watchNotch } from './platform/notch';
+import './platform/statsWatch';
 import { joinTelegram } from './platform/telegram';
 import { clearRace, startRace, stopRace, updateRace } from './scenes/race';
+import { bindPhoto } from './scenes/photo';
 import { bindResults } from './scenes/results';
 import { updateShowroom } from './scenes/showroom';
 import { updateHall } from './hall/room';
@@ -99,6 +104,7 @@ bindTrack(toWorld);
 buildMenu(toRace);
 const again = (): void => play(selectedCar());
 const toMenu = (): void => {
+  setDuel(null);
   stopRace();
   clearRace();
   openMenu();
@@ -126,19 +132,36 @@ const onward = ({ track, mode }: Step): void => {
   openWorld(selectedName(), track);
   void race();
 };
-bindResults((step) => openGifts(() => onward(step)), () => openGifts(again), () => openGifts(() => {
+const CALM = 3; // races without a break in the beginning
+let resting = false;
+/** Between two races there may be an ad. */
+const rest = async (next: () => void): Promise<void> => {
+  if (resting) return;
+  resting = true;
+  if (career.races > CALM) await platform.rest();
+  resting = false;
+  next();
+};
+const goOn = (step: Step): void => {
+  setDuel(null);
+  onward(step);
+};
+bindResults((step) => openGifts(() => void rest(() => goOn(isBeginner() ? { track: WINTER[0] ?? step.track, mode: 'race' } : step))), () => openGifts(() => void rest(again)), () => openGifts(() => {
   dealTrack(stepAfter(selectedMap(), selectedName())); // the map shows what comes next
   toMap();
 }));
 bindGains(() => openGifts(toHall));
 bindPause(again, toMap);
 bindGifts();
+bindDuel();
+bindPhoto(selectedName);
 bindNewDay(toRace);
 bindLeague(() => openGifts(openMenu));
 bindKeys(nudgeMenu);
 openMenu();
-greet(selectedName());
-liftSplash(menuReady());
+const dueled = greetDuel(menuReady, pickNamed, ({ track }) => onward({ track, mode: 'ghost' }));
+if (!dueled) greet(selectedName());
+liftSplash(menuReady().then(platform.loaded));
 startLoop((dt, real) => {
   if (needsRotation()) return;
   if (isPaused()) {

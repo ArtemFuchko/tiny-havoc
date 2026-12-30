@@ -36,7 +36,7 @@
 .ability-row { display: flex; align-items: center; gap: 9px; margin: 0 10px clamp(4px, 1.8vh, 9px); padding-top: clamp(4px, 1.7vh, 8px); border-top: 2px dashed #22182630; }
 .ability-row img { flex: none; width: clamp(38px, 12.4vh, 62px); }
 .ability-row b { font-size: 1.16em; font-style: italic; }
-.ability-row i { margin-left: 7px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: max(10px, .72em); font-weight: 800; }
+.ability-row i { margin-left: 7px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--paper); font-size: max(11px, .72em); font-weight: 800; }
 .ability-row span { display: block; }
 /* A low screen: `fitCard` takes away air first, then the size of the letters. */
 #info:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) :is(.numbers, .ability-row) { gap: 1px 7px; margin-bottom: 2px; padding-top: 3px; padding-bottom: 1px; }
@@ -96,9 +96,12 @@
 .kinds [data-kind]:active { transform: scale(.94); }
 .spots { flex: none; display: flex; justify-content: center; margin: 2px 0 0; }
 .spots .plate { --h: clamp(42px, 12.4vh, 62px); --text: .285; }
+/* Above the arrow, beside the car that it takes a picture of. */
+#camera { --w: clamp(50px, 15vh, 78px); position: absolute; right: calc(var(--safe-x) + var(--right) + 1.5vw); bottom: calc(60% + 14px); display: none; width: var(--w); transition: transform .1s; }
+[data-open=style] #camera { display: block; }
 #rider { flex: none; align-self: center; width: clamp(38px, 11.6vh, 60px); margin-left: 3px; transition: transform .1s; }
-#rider img { display: block; width: 100%; }
-#rider:active { transform: scale(.9); }
+:is(#rider, #camera) img { display: block; width: 100%; }
+:is(#rider, #camera):active { transform: scale(.9); }
 #rider.off { filter: grayscale(1) brightness(.6); }
 #options.paint .metal { background: linear-gradient(125deg, #b86a00 0 14%, #ffc21f 30%, #fff6c4 44% 50%, #ffc21f 62%, #c87a08 88%); }
 .spots .plate:not(.active) { filter: grayscale(.9) brightness(.62); }
@@ -144,6 +147,7 @@
 }
 @media (prefers-reduced-motion: reduce) { #start::before, #info { animation: none !important; } }
 
+body.ad { pointer-events: none; }
 #test-ad { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; text-align: center; background: #15141cf5; }
 #test-ad b { font-size: 90px; font-style: italic; color: var(--yellow); }
 

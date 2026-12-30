@@ -9,9 +9,9 @@ interface TelegramWindow extends Window {
   TelegramGameProxy?: Ear; // and iPhones to this one
 }
 const host = window as TelegramWindow;
-const inTelegram = host.TelegramWebviewProxy !== undefined || location.hash.includes('tgWebApp');
+export const inTelegram = host.TelegramWebviewProxy !== undefined || location.hash.includes('tgWebApp');
 
-function tell(name: string, data: Record<string, unknown> = {}): void {
+export function tellTelegram(name: string, data: Record<string, unknown> = {}): void {
   if (host.TelegramWebviewProxy) host.TelegramWebviewProxy.postEvent(name, JSON.stringify(data));
   else window.parent.postMessage(JSON.stringify({ eventType: name, eventData: data }), 'https://web.telegram.org');
 }
@@ -48,10 +48,10 @@ export function joinTelegram(): void {
       // some other message, not for the game
     }
   });
-  tell('web_app_ready');
-  tell('web_app_expand');
-  tell('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
-  tell('web_app_set_header_color', { color: '#1d1c26' });
-  tell('web_app_request_fullscreen');
-  tell('web_app_request_content_safe_area');
+  tellTelegram('web_app_ready');
+  tellTelegram('web_app_expand');
+  tellTelegram('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
+  tellTelegram('web_app_set_header_color', { color: '#1d1c26' });
+  tellTelegram('web_app_request_fullscreen');
+  tellTelegram('web_app_request_content_safe_area');
 }

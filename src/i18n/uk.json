@@ -491,5 +491,18 @@
  "Gingerbread": "Пряники",
  "Presents": "Подарунки",
  "Open it once, and every day {n} stars wait for you here.": "Відкрий один раз, і щодня тут чекатиме зірок: {n}.",
- "STRIKE!": "СТРАЙК!"
+ "STRIKE!": "СТРАЙК!",
+ "CHALLENGE A FRIEND": "КИНЬ ВИКЛИК ДРУГОВІ",
+ "STRIKE BACK": "КИНУТИ У ВІДПОВІДЬ",
+ "{name} challenges you!": "{name} кидає тобі виклик!",
+ "A friend": "Друг",
+ "Drive the same car beside your friend. Who is faster?": "Їдь на такій самій машинці поруч із другом. Хто швидший?",
+ "Your friend races against your ghost. Send the link!": "Друг поженеться з твоїм привидом. Надішли йому посилання!",
+ "Your name": "Твоє імʼя",
+ "SEND": "НАДІСЛАТИ",
+ "LINK COPIED!": "ПОСИЛАННЯ СКОПІЙОВАНО!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Обженеш мого привида в TINY HAVOC? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Твого привида в TINY HAVOC побито! {track}, {time}. Твоя черга!",
+ "PHOTO": "ФОТО",
+ "SAVE": "ЗБЕРЕГТИ"
 }

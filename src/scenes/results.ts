@@ -4,6 +4,7 @@ import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { lookOf } from '../garage/profile';
 import { language, t, type Text } from '../i18n';
+import { duelNow, type Duel } from '../modes/duel';
 import { el } from '../ui/dom';
 import { iconImage } from '../ui/skins/icons';
 import { carThumb, picture } from '../ui/thumbs';
@@ -29,7 +30,7 @@ export function bindResults(onNext: (step: Step) => void, onAgain: () => void, o
 }
 
 /** 83.456 becomes 1:23.46 */
-function raceClock(seconds: number): string {
+export function raceClock(seconds: number): string {
   const hundredths = Math.round(seconds * 100);
   const rest = hundredths % 6000;
   return `${Math.floor(hundredths / 6000)}:${String(Math.floor(rest / 100)).padStart(2, '0')}.${String(rest % 100).padStart(2, '0')}`;
@@ -47,21 +48,32 @@ function rowOf(car: Racer, place: number, fresh: boolean): HTMLElement {
   return row;
 }
 
+/** The two of a duel, the faster one on top. */
+function duelTable(me: Racer, { name, look, drive }: Duel): HTMLElement[] {
+  const [won, spec] = [me.time <= drive.time, me.spec];
+  const friend = { ...me, isPlayer: false, time: drive.time, spec: { ...spec, color: look.paint ?? spec.color } };
+  const rows = [rowOf(me, won ? 1 : 2, won), rowOf(friend, won ? 2 : 1, !won)];
+  (rows[1]?.querySelector('span') as HTMLElement).textContent = name || t('A friend');
+  return won ? rows : rows.reverse();
+}
+
 /** Called in every frame, draws the table again only when something has changed. */
 export function updateResults(): void {
   const order = standings();
   const now = order.map((car) => `${car.spec.name}${car.finished}`).join();
   if (now === shown) return;
+  const duel = duelNow();
+  shown = now;
+  if (duel && state.player) return el('#result-table').replaceChildren(...duelTable(state.player, duel));
   const news = arrived.size > 0;
   if (news && state.finishOrder.length > arrived.size) sound('arrive');
   el('#result-table').replaceChildren(...order.map((car, i) => rowOf(car, i + 1, news && car.finished && !arrived.has(car))));
-  shown = now;
   arrived = new Set(state.finishOrder);
 }
 
 export function showResults(place: number, prize: number, record: boolean, next?: Step): void {
   const alone = state.mode === 'ghost';
-  el('#result-title').textContent = alone ? t(record ? 'NEW RECORD!' : 'FINISH') : place === 1 ? t('YOU WIN!') : t('PLACE {nth}', { nth: language() === 'en' ? `${place}${ENDING[place] ?? 'th'}` : place });
+  el('#result-title').textContent = alone && !duelNow() ? t(record ? 'NEW RECORD!' : 'FINISH') : place === 1 ? t('YOU WIN!') : t('PLACE {nth}', { nth: language() === 'en' ? `${place}${ENDING[place] ?? 'th'}` : place });
   el('#result-coins').textContent = String(prize);
   shown = '';
   arrived = new Set();

@@ -4,6 +4,7 @@ import type { TrackPlan } from '../maps/plan';
 import { JUNGLE } from '../maps/plans/jungle';
 import { WINTER } from '../maps/plans/winter';
 import { YARD } from '../maps/plans/yard';
+import { testing } from '../platform/testing';
 import { SPECS } from '../vehicles/specs';
 import { allMedals, medalsOf } from './medals';
 import { career } from './store';
@@ -25,20 +26,10 @@ const USUAL: Record<WorldId, readonly ModeId[]> = {
 };
 const MEDALS_EACH = 3; // in one mode on one track
 
-/** `?all` opens everything in this browser, for testing. */
-const OPEN = 'tiny-havoc-all';
-let everything = false;
-try {
-  if (new URLSearchParams(location.search).has('all')) localStorage.setItem(OPEN, '1');
-  everything = localStorage.getItem(OPEN) === '1';
-} catch {
-  // Storage is blocked, the usual rules hold.
-}
-
-export const everythingOpen = (): boolean => everything;
+export const everythingOpen = (): boolean => testing;
 const any = (track: TrackPlan, mode: ModeId): boolean => SPECS.some(({ name }) => medalsOf(name, track.name, mode).some(Boolean));
 export const worldOf = (plan: TrackPlan): World | undefined => WORLDS.find(({ tracks }) => tracks.includes(plan));
-export const worldOpen = ({ needs }: World): boolean => everything || allMedals() >= needs;
+export const worldOpen = ({ needs }: World): boolean => testing || allMedals() >= needs;
 /** Has anybody finished a race here, with any car? */
 export const raced = ({ name }: TrackPlan): boolean => career.raced.includes(name) || MODES.some((mode) => SPECS.some((car) => medalsOf(car.name, name, mode).some(Boolean)));
 export function usualMode(track: TrackPlan): ModeId {
@@ -47,11 +38,11 @@ export function usualMode(track: TrackPlan): ModeId {
 }
 export function trackOpen(world: World, at: number): boolean {
   const before = world.tracks[at - 1];
-  return everything || (worldOpen(world) && (!before || raced(before)));
+  return testing || (worldOpen(world) && (!before || raced(before)));
 }
 export function modeOpen(track: TrackPlan, mode: ModeId): boolean {
   const before = MODES[MODES.indexOf(mode) - 1];
-  return everything || !before || mode === usualMode(track) || any(track, before);
+  return testing || !before || mode === usualMode(track) || any(track, before);
 }
 
 export const medalsOfCar = (car: string, world: World): number => world.tracks.reduce((sum, { name }) => sum + MODES.reduce((n, mode) => n + medalsOf(car, name, mode).filter(Boolean).length, 0), 0);

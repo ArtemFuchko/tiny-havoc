@@ -491,5 +491,18 @@
  "Gingerbread": "Turtă dulce",
  "Presents": "Cadouri",
  "Open it once, and every day {n} stars wait for you here.": "Deschide-l o dată și în fiecare zi te așteaptă aici {n} stele.",
- "STRIKE!": "STRIKE!"
+ "STRIKE!": "STRIKE!",
+ "CHALLENGE A FRIEND": "PROVOACĂ UN PRIETEN",
+ "STRIKE BACK": "RĂSPUNDE PROVOCĂRII",
+ "{name} challenges you!": "{name} te provoacă!",
+ "A friend": "Un prieten",
+ "Drive the same car beside your friend. Who is faster?": "Condu aceeași mașină lângă prietenul tău. Cine e mai rapid?",
+ "Your friend races against your ghost. Send the link!": "Prietenul tău se va întrece cu fantoma ta. Trimite-i linkul!",
+ "Your name": "Numele tău",
+ "SEND": "TRIMITE",
+ "LINK COPIED!": "LINK COPIAT!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Îmi poți învinge fantoma în TINY HAVOC? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Ți-am învins fantoma în TINY HAVOC! {track}, {time}. E rândul tău!",
+ "PHOTO": "POZĂ",
+ "SAVE": "SALVEAZĂ"
 }

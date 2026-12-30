@@ -1,6 +1,7 @@
 import { VIDEO_COINS, coins, rewardVideo, videoWait, type VideoPrize } from '../garage/profile';
 import { t } from '../i18n';
 import { platform } from '../platform';
+import { note } from '../platform/stats';
 
 // Buttons of the card on the right: paying with stars or with a video.
 type Size = 'mid' | 'short';
@@ -23,8 +24,10 @@ export function watchButton(reward: string, size: Size, prize: VideoPrize, refre
   const button = payButton(`<i class="play"></i>${wait ? t('{n} MIN', { n: Math.ceil(wait / 60) }) : reward}`, size, !wait, () => {
     busy = true;
     refresh();
+    note('video', { step: 'asked', prize: prize === 'coins' ? prize : prize.sticker });
     void platform.rewardedAd().then((watched) => {
       busy = false;
+      note('video', { step: watched ? 'watched' : 'broken off', prize: prize === 'coins' ? prize : prize.sticker });
       if (watched) rewardVideo(prize);
       (watched ? onWatched : refresh)();
     });
@@ -33,9 +36,9 @@ export function watchButton(reward: string, size: Size, prize: VideoPrize, refre
   return button;
 }
 
-/** Pays when there are enough stars, otherwise says how many are missing and offers a video. */
+/** Pays when there are enough stars, otherwise says how many are missing and offers a video, where there are any. */
 export function offerFor(card: HTMLElement, head: string, price: number, word: string, pay: () => void, refresh: () => void): void {
   const missing = price - coins();
   card.innerHTML = `${head}${missing > 0 ? `<p class="missing">${t('You need {stars} more', { stars: `<i class="coin"></i>${missing}` })}</p>` : ''}<div class="offer"></div>`;
-  (card.lastElementChild as HTMLElement).append(missing > 0 ? watchButton(`+${VIDEO_COINS}<i class="coin"></i>`, 'mid', 'coins', refresh) : payButton(`${word}<i class="coin"></i>${price}`, 'mid', true, pay));
+  (card.lastElementChild as HTMLElement).append(missing > 0 && platform.videos() ? watchButton(`+${VIDEO_COINS}<i class="coin"></i>`, 'mid', 'coins', refresh) : payButton(`${word}<i class="coin"></i>${price}`, 'mid', missing <= 0, pay));
 }

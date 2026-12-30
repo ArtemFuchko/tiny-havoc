@@ -154,6 +154,20 @@ def info():
     ball('dot', V(.42, 0, .68), .30, light, scale=(.7, 1, 1), seg=(24, 16))
 
 
+def camera():
+    """A toy camera: a fat lens, a flash and a red button."""
+    body, dark, metal = candy('body', '#ff9a1c'), candy('dark', '#35303c', edge=.3), candy('ring', '#e4e8f4', edge=.9)
+    cutout('hump', rounded([(-.62, .55), (.62, .55), (.44, 1.30), (-.44, 1.30)], .16), body, deep=1.0, bevel=.12)
+    cutout('button', rounded([(.88, .80), (1.42, .80), (1.42, 1.24), (.88, 1.24)], .12), candy('red', '#ee2f22'), deep=.5, bevel=.09)
+    cutout('body', rounded([(-1.70, -1.10), (1.70, -1.10), (1.70, .95), (-1.70, .95)], .34), body, deep=1.05, bevel=.15)
+    cutout('belt', [(-1.72, -.52), (1.72, -.52), (1.72, .16), (-1.72, .16)], dark, deep=1.12, bevel=.05)
+    o, d = V(.45, 0, -.16), V(1, 0, 0)
+    lathe('lens', [(0, .0001), (0, 1.06), (.34, 1.06), (.42, .98), (.42, .82), (.80, .80), (.88, .72), (.88, .58), (.60, .52), (.60, .0001)], metal, origin=o, axis=d, seg=48, sharp=50)
+    ball('glass', o + d * .60, .56, candy('glass', '#2aa8ff', rough=.05, shade=.4), scale=(.55, 1, 1), seg=(32, 20))
+    ball('shine', o + V(.90, -.18, .22), .13, candy('shine', '#ffffff', shade=0, edge=0), scale=(.4, 1.2, 1), seg=(16, 10))
+    cutout('flash', rounded([(-1.44, .36), (-.86, .36), (-.86, .76), (-1.44, .76)], .10), candy('flash', '#fff6b8', shade=0), deep=.22, x=.52, bevel=.05)
+
+
 def shield():
     shape = curve([(0, 1.62), (.62, 1.36), (1.32, 1.30), (1.34, .30), (.90, -.86), (0, -1.66), (-.90, -.86), (-1.34, .30), (-1.32, 1.30), (-.62, 1.36)], 6)
     puffy('rim', shape, candy('metal', '#e4e8f4', edge=.9), deep=.34)
@@ -170,4 +184,4 @@ def coin():
 
 
 SUPERS = {'swap': swap, 'harpoon': harpoon, 'carousel': carousel, 'hearts': hearts, 'broadside': broadside, 'airstrike': airstrike, 'ram': ram,
-          'brake': brake, 'pause': pause, 'sound': sound, 'mute': mute, 'gear': gear, 'info': info, 'shield': shield, 'coin': coin}
+          'brake': brake, 'pause': pause, 'sound': sound, 'mute': mute, 'gear': gear, 'info': info, 'camera': camera, 'shield': shield, 'coin': coin}

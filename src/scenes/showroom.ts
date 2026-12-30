@@ -1,6 +1,7 @@
 import { orbit } from '../core/camera';
 import { angleDelta, damp } from '../core/math';
 import { aimSun, scene } from '../core/renderer';
+import type { Parked } from '../core/snapshot';
 import { headingAt, pointAt } from '../maps/track';
 import { isLoaded, loadCar } from '../vehicles/library';
 import { animateParts, createModel, type CarModel } from '../vehicles/model';
@@ -28,6 +29,9 @@ export function closeShowroom(): void {
   model.dispose();
   model = null;
 }
+
+/** Where the car stands and which way it looks, for a photo. */
+export const parkedCar = (): Parked | null => (model ? { x: model.root.position.x, y: model.root.position.y, z: model.root.position.z, turn: model.root.rotation.y } : null);
 
 /** Parks the chosen car for the menu: in front of its garage, or on the track when the maps are open. */
 export function showCar(spec: CarSpec, spot: Spot | null = null, look: Look = lookOf(spec.name)): void {

@@ -1,0 +1,93 @@
+/* The colours are those of the checked palette for charts, every one with its own step for the dark. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f5f7, #0f0f0f); --surface: light-dark(#ffffff, #191919);
+  --ink: light-dark(#191919, #efefef); --quiet: light-dark(#666666, #9c9c9c);
+  --grid: light-dark(#e6e6e6, #333333); --rail: light-dark(#eef1f5, #262626);
+  --one: light-dark(#257de0, #338ced); --two: light-dark(#f47230, #e76624); --three: light-dark(#00b894, #00a888);
+  --good: #0aac23; --close: #fbb315; --far: #dc3c3d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px 20px 48px; }
+main > .ant-alert { margin: 0 0 12px; }
+header { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 12px; }
+h1 { margin: 0; font-size: 20px; font-weight: 700; }
+h1 small { font-size: 14px; font-weight: 400; color: var(--quiet); }
+.tools { display: flex; gap: 8px; }
+.filters { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.login { min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+.login .ant-card { width: min(360px, 100%); }
+.blank { min-height: 40vh; display: grid; place-content: center; }
+.page { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.ant-card { min-width: 0; }
+.ant-card-head-title { white-space: normal !important; }
+.wrapped .ant-card-head-wrapper { flex-wrap: wrap; gap: 4px 12px; padding: 10px 0; }
+.wrapped .ant-card-head-title, .wrapped .ant-card-extra { padding: 0; }
+.wrapped .ant-card-extra { margin: 0; max-width: 100%; overflow-x: auto; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 16px; }
+.hint { color: var(--quiet); font-size: 13px; cursor: help; }
+.foot { margin: 12px 0 0; color: var(--quiet); font-size: 12px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.tiles.goals { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tiles h3 { margin: 0; font-size: 13px; font-weight: 400; color: var(--quiet); }
+.tiles strong { display: block; font-size: 30px; line-height: 1.25; font-weight: 600; }
+.tiles strong.small { font-size: 20px; }
+.tiles p { margin: 0; font-size: 13px; color: var(--quiet); }
+.tiles .state { color: var(--ink); font-weight: 500; }
+.state.good .anticon { color: var(--good); } .state.close .anticon { color: var(--close); } .state.far .anticon { color: var(--far); } .state.none .anticon { color: var(--quiet); }
+.change { font-size: 12px; color: var(--quiet); }
+
+.chart { position: relative; touch-action: pan-y; outline-offset: 4px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font-size: 12px; fill: var(--quiet); }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .mark { fill: var(--one); }
+.chart .line { fill: none; stroke: var(--one); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: var(--one); stroke: var(--surface); stroke-width: 2; }
+.chart .here { fill: var(--ink); opacity: .06; }
+.chart .goal line { stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.goalname { margin: 0; color: var(--quiet); font-size: 12px; text-align: right; }
+.goalname::before { content: ''; display: inline-block; width: 24px; margin-right: 6px; vertical-align: middle; border-top: 1.5px dashed var(--quiet); }
+.tip { position: absolute; top: 0; transform: translateX(-50%); display: grid; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--surface); font-size: 12px; pointer-events: none; white-space: nowrap; }
+.tip b { font-size: 14px; }
+
+ol { list-style: none; margin: 0; padding: 0; }
+ol li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 52px 64px 52px; gap: 10px; align-items: center; min-height: 32px; }
+ol.returns li { grid-template-columns: 60px minmax(0, 1fr) 52px 72px; min-height: 28px; }
+ol.numbers li { grid-template-columns: 80px minmax(0, 1fr) 52px 100px; min-height: 28px; }
+ol b { text-align: right; font-variant-numeric: tabular-nums; }
+ol .count, ol .lost { color: var(--quiet); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+ol .name { line-height: 1.2; }
+ol .track { display: block; }
+ol .track i { display: block; height: 18px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--one); }
+.numbers .track > span { display: block; }
+.numbers .cut { display: flex; gap: 2px; }
+.numbers .cut i:not(:last-child) { border-radius: 0; }
+.numbers .cut .part2, .legend .part2 { background: var(--two); }
+.numbers .cut .part3, .legend .part3 { background: var(--three); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; color: var(--quiet); font-size: 13px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--one); }
+.ways { display: flex; gap: 2px; max-width: 480px; }
+.ways > div { flex: 1; display: grid; grid-template-rows: 20px 64px auto; justify-items: center; font-size: 11px; color: var(--quiet); }
+.ways b { color: var(--ink); }
+.ways i { align-self: end; width: min(24px, 100%); border-radius: 4px 4px 0 0; background: var(--one); }
+.long { max-width: 460px; overflow-wrap: anywhere; }
+td { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  main { padding: 12px 12px 40px; }
+  .filters > * { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .filters > .ant-segmented, .filters > .ant-picker { flex-basis: 100%; }
+  .filters .ant-segmented-group { width: 100%; }
+  .filters .ant-segmented-item { flex: 1; }
+  .tiles, .tiles.goals { grid-template-columns: 1fr 1fr; }
+  .tiles strong { font-size: 24px; }
+  .ant-card-body { padding: 12px; }
+  ol li { grid-template-columns: 104px minmax(0, 1fr) 46px 44px; gap: 8px; }
+  ol li .lost { display: none; }
+  ol.numbers li { grid-template-columns: 74px minmax(0, 1fr) 40px 88px; }
+  ol .name { font-size: 13px; }
+  .tiles.goals > :first-child { grid-column: 1 / -1; }
+}

@@ -74,6 +74,7 @@
   <b id="town-name"></b>
   <button id="previous" class="knob arrow" tabindex="-1" aria-label="Previous car"></button>
   <button id="next" class="knob arrow right" tabindex="-1" aria-label="Next car"></button>
+  <button id="camera" aria-label="Take a photo"></button>
   <aside id="wardrobe">
     <div class="kinds">
       <button data-kind="paint"><span data-t>PAINT</span></button>
@@ -135,10 +136,36 @@
     <ol id="result-table"></ol>
   </div>
   <div id="gains"></div>
+  <button id="challenge" class="plate long hidden"></button>
   <div class="row choices">
     <button id="menu" class="plate short" data-t>MENU</button>
     <button id="again" class="plate mid" data-hint="SPACE" data-t>RACE AGAIN</button>
-    <button id="onward" class="plate mid" data-hint="Q"></button>
+    <button id="onward" class="plate long" data-hint="Q"></button>
+  </div>
+</section>
+
+<section id="photo" class="hidden">
+  <img id="photo-picture" alt="">
+  <div class="row">
+    <button id="photo-back" class="plate short" data-t>DONE</button>
+    <button id="photo-send" class="plate long" data-hint="SPACE"></button>
+  </div>
+</section>
+
+<section id="duel" class="hidden">
+  <h1 id="duel-title"></h1>
+  <div class="card halves">
+    <img id="duel-car" alt="">
+    <div>
+      <div id="duel-track"></div>
+      <p id="duel-text"></p>
+      <label id="duel-name"><span data-t>Your name</span><input type="text" autocomplete="off" spellcheck="false"></label>
+      <input id="duel-link" class="hidden" type="text" readonly aria-label="Link">
+    </div>
+  </div>
+  <div class="row">
+    <button id="duel-back" class="plate short"></button>
+    <button id="duel-go" class="plate long" data-hint="SPACE"></button>
   </div>
 </section>
 

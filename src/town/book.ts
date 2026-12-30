@@ -1,4 +1,5 @@
 import { payCoins } from '../garage/profile';
+import { forget, keep, recallAs } from '../platform/keep';
 import type { Placed } from './places';
 import type { TownId } from './plans';
 import { onMove, townNow } from './which';
@@ -15,16 +16,12 @@ const PAID: Record<string, number> = { junk: 60, roof: 90, floor: 120, walls: 16
 
 function load(id: TownId): Book {
   const fresh: Book = { plots: {}, stock: {}, had: [] };
-  try {
-    const old = id === 'yard' && localStorage.getItem(OLD);
-    if (old) { // stars that went into the old garage come back
-      payCoins((JSON.parse(old) as { fixed?: string[] }).fixed?.reduce((sum, part) => sum + (PAID[part] ?? 0), 0) ?? 0);
-      localStorage.removeItem(OLD);
-    }
-    return { ...fresh, ...(JSON.parse(localStorage.getItem(KEYS[id]) ?? '{}') as Partial<Book>) };
-  } catch {
-    return fresh;
+  const old = id === 'yard' ? recallAs<{ fixed?: string[] }>(OLD, {}).fixed : undefined;
+  if (old) { // stars that went into the old garage come back
+    payCoins(old.reduce((sum, part) => sum + (PAID[part] ?? 0), 0));
+    forget(OLD);
   }
+  return recallAs(KEYS[id], fresh);
 }
 const books: Record<TownId, Book> = { yard: load('yard'), winter: load('winter'), jungle: load('jungle') };
 export const book = (id: TownId = townNow()): Book => books[id];
@@ -35,9 +32,5 @@ export const plotsEdition = (): number => edition;
 onMove(() => void edition++);
 export function save(): void {
   edition++;
-  try {
-    localStorage.setItem(KEYS[townNow()], JSON.stringify(book()));
-  } catch {
-    // Not saved, still there until the page is closed.
-  }
+  keep(KEYS[townNow()], book());
 }

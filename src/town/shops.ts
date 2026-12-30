@@ -1,6 +1,7 @@
 import { coins, payCoins } from '../garage/profile';
 import type { Text } from '../i18n';
 import type { PropName } from '../maps/kit';
+import { note } from '../platform/stats';
 import { book, save } from './book';
 import type { TownId } from './plans';
 import { townNow } from './which';
@@ -32,6 +33,7 @@ export function openShop(shop: Shop): boolean {
   payCoins(-shop.price);
   book().shops = { ...book().shops, [shop.id]: '' };
   save();
+  note('buy', { what: 'shop', id: shop.id, price: shop.price });
   return true;
 }
 /** Takes the stars of today and tells how many. */

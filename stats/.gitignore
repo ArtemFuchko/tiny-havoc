@@ -1,0 +1,5 @@
+data/
+data-test/
+tiny-havoc-stats
+web/node_modules/
+web/dist/

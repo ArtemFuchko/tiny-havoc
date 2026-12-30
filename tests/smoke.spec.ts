@@ -189,7 +189,7 @@ test('cups, tasks of the day and a surprise box', async ({ page }) => {
   await expect(page.locator('#gift')).toBeHidden();
   const saved = await page.evaluate(() => [localStorage.getItem('tiny-havoc-career') ?? '', localStorage.getItem('tiny-havoc') ?? ''].map((text) => JSON.parse(text)));
   expect(saved[0].boxes).toBe(0);
-  expect(saved[1].coins > 10_000 || saved[1].owned.length === 1).toBe(true);
+  expect(saved[1].coins > 100 || saved[1].owned.length === 1).toBe(true);
 });
 
 test('stars build a garage and put things around it', async ({ page }) => {

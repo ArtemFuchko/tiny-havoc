@@ -1,6 +1,6 @@
 import { standings, state } from '../core/state';
 import { TRACK_LENGTH, plan as map, pointAt, routeCount, routeInfo } from '../maps/track';
-import { ghostSpot } from '../modes/ghost';
+import { ghostCar } from '../modes/ghost';
 import { GHOST_COLOUR } from '../modes/ghostLook';
 import { flying } from '../weapons/projectiles';
 import { el } from './dom';
@@ -120,7 +120,7 @@ export function drawMinimap(): void {
   drawRoad(c, plan);
   const blink = performance.now() % 700 < 450;
   for (const { kind, owner, x, z } of flying()) if (kind === 'mine' && owner.isPlayer && blink) drawMine(c, ...plan.at(x, z));
-  const ghost = ghostSpot();
+  const ghost = ghostCar();
   if (ghost) drawRival(c, ...plan.at(ghost.x, ghost.z), GHOST_COLOUR, '');
   const order = standings();
   const numbers = canvas.clientWidth >= NUMBERS_FROM;

@@ -4,7 +4,10 @@ import { camera, view } from '../core/renderer';
 import { angleDelta } from '../core/math';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
+import { t } from '../i18n';
 import { above } from '../maps/stunts';
+import { duelNow } from '../modes/duel';
+import { ghostCar } from '../modes/ghost';
 import { threatTo } from '../weapons/threats';
 import { el } from './dom';
 import { carThumb } from './thumbs';
@@ -55,6 +58,21 @@ function updateRivals(player: Racer): void {
   });
 }
 
+const BESIDE = 4; // metres: next to the player the car of a friend fades, and his name with it
+/** The name of a friend over his car. */
+function updateFriend(player: Racer): void {
+  const [duel, friend] = [duelNow(), ghostCar()];
+  if (!duel || !friend) return;
+  const tag = tagOf(friend);
+  const distance = Math.hypot(friend.x - player.x, friend.z - player.z);
+  const spot = distance > BESIDE && distance < VISIBLE * 2 && !player.finished ? onScreen(friend, friend.spec.height + 0.5) : null;
+  tag.hidden = !spot;
+  if (!spot) return;
+  tag.classList.add('friend');
+  tag.style.transform = `translate(${spot.x}px, ${spot.y}px) translate(-50%, -100%)`;
+  (tag.firstElementChild as HTMLElement).textContent = duel.name || t('A friend');
+}
+
 const NEAR = 15; // metres behind the player: from there the camera shows a car itself
 const HEARD = 170; // and further back nobody counts
 let follows = '';
@@ -100,6 +118,7 @@ function updateWarning(player: Racer): void {
 
 export function updateTags(player: Racer): void {
   updateRivals(player);
+  updateFriend(player);
   updateBehind(player);
   updateWarning(player);
 }

@@ -1,6 +1,7 @@
 import { WORLDS, everythingOpen, medalsOfCar, worldOpen, type World } from '../career/worlds';
 import { coins, payCoins } from '../garage/profile';
 import { t, type Text } from '../i18n';
+import { note } from '../platform/stats';
 import { SPECS } from '../vehicles/specs';
 import { book, save, type Plot } from './book';
 import { soilOf } from './drawings';
@@ -87,6 +88,7 @@ export function build(car: string, step = nextStep(car)): Step | null {
   else if (STAGES.includes(step)) plot.stage++;
   else Object.assign(plot, { things: stepForward(plot.things, landOf(car)), land: landOf(car) + 1 });
   save();
+  note('buy', { what: 'garage', id: step.id, price: step.price });
   return step;
 }
 
@@ -112,8 +114,10 @@ export function putNew(car: string, placed: Placed): boolean {
   const { things } = plotOf(car);
   if (!thing || things.length >= MOST || !fits(groundOf(car), placed)) return false;
   if (stockOf(placed.id)) book().stock[placed.id] = stockOf(placed.id) - 1;
-  else if (thing.shelf !== 'event' && coins() >= thing.price) payCoins(-thing.price);
-  else return false;
+  else if (thing.shelf !== 'event' && coins() >= thing.price) {
+    payCoins(-thing.price);
+    note('buy', { what: 'thing', id: thing.id, price: thing.price });
+  } else return false;
   things.push(placed);
   had(placed.id);
   save();
@@ -148,6 +152,7 @@ export function buyTop(car: string): boolean {
   payCoins(-TOP_PRICE);
   plotOf(car).top = true;
   save();
+  note('buy', { what: 'roof', id: car, price: TOP_PRICE });
   return true;
 }
 /** It stands on the finished roof, unless the player has taken it down. */

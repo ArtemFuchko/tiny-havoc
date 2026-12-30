@@ -54,7 +54,7 @@ function ride(step: number): void {
   const at = ORDER.indexOf(spec().name);
   pickNamed(ORDER[(at + step + ORDER.length) % ORDER.length] ?? spec().name);
 }
-function pickNamed(name: string): void {
+export function pickNamed(name: string): void {
   if (tab === 'town') tab = 'home'; // into its yard
   pickCar(SPECS.findIndex((s) => s.name === name));
   refresh();

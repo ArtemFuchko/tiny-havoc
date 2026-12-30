@@ -491,5 +491,18 @@
  "Gingerbread": "Bánh gừng",
  "Presents": "Quà tặng",
  "Open it once, and every day {n} stars wait for you here.": "Mở một lần, mỗi ngày {n} ngôi sao sẽ chờ bạn ở đây.",
- "STRIKE!": "STRIKE!"
+ "STRIKE!": "STRIKE!",
+ "CHALLENGE A FRIEND": "THÁCH ĐẤU BẠN BÈ",
+ "STRIKE BACK": "ĐÁP TRẢ",
+ "{name} challenges you!": "{name} thách đấu bạn!",
+ "A friend": "Một người bạn",
+ "Drive the same car beside your friend. Who is faster?": "Lái cùng loại xe bên cạnh bạn mình. Ai nhanh hơn?",
+ "Your friend races against your ghost. Send the link!": "Bạn của bạn sẽ đua với bóng ma của bạn. Gửi liên kết đi!",
+ "Your name": "Tên của bạn",
+ "SEND": "GỬI",
+ "LINK COPIED!": "ĐÃ CHÉP LIÊN KẾT!",
+ "Can you beat my ghost in TINY HAVOC? {track}, {time}": "Bạn thắng được bóng ma của mình trong TINY HAVOC không? {track}, {time}",
+ "I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!": "Mình đã thắng bóng ma của bạn trong TINY HAVOC! {track}, {time}. Đến lượt bạn!",
+ "PHOTO": "ẢNH",
+ "SAVE": "LƯU"
 }
