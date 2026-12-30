@@ -34,7 +34,7 @@ test('the first race teaches and brings a present', async ({ context }) => {
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   await page.locator('#start').click(); // no choice of tracks before the first race
   await expect(page.locator('#overlay')).toBeHidden({ timeout: SLOW });
-  await expect(page.locator('#lesson')).toContainText('steer', { timeout: SLOW });
+  await expect(page.locator('#lesson')).toContainText('Steer', { timeout: SLOW });
   expect(errors).toEqual([]);
 });
 
