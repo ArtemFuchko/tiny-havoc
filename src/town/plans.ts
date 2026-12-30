@@ -3,7 +3,7 @@ import type { PropName } from '../maps/kit';
 import { curve, type Point } from './contour';
 
 // The two towns on paper: where streets, river and hills run, which car lives where. Pure data; `roads` measures it, `layout` puts houses and trees around it.
-export type TownId = WorldId; // every world has a town of its own
+export type TownId = Exclude<WorldId, 'jungle'>; // every world has a town of its own, that of the jungle is still being built
 export interface Road { points: Point[]; half: number }
 export interface Home { car: string; x: number; z: number; house: PropName; street: Road } // the middle of the largest yard, the house on its meadow, the street of its gate
 export interface TownPlan {

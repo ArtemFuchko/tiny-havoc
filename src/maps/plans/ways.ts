@@ -52,7 +52,7 @@ export const besideWash: Draw = (p) => p.left(22, 170).right(22, 170).go(170).ri
 
 /** On the back of a giant snake: high over the ground, in tight bends. */
 export const SNAKE: Way = { kind: 'snake', half: 8, lure: 0.45, rise: 5.5, leaves: 9.5, returns: 9.5, draw: (p) => p.right(38, 105).left(76, 105).right(76, 105).left(76, 105).right(38, 105) };
-export const besideSnake: Draw = (p) => p.left(30, 150).right(60, 150).left(30, 150).go(28);
+export const besideSnake: Draw = (p) => p.left(38, 211).right(76, 211).left(38, 211);
 
 /** A pond in the middle of the road; whoever does not want to jump drives past it. */
 export const POND = { half: 9.5, ramp: 26, lift: 1.7 } as const;

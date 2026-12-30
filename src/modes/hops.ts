@@ -14,7 +14,7 @@ const BLAST = 1.12; // ... and a sneeze
 const NARROW = 0.05; // radians a car may still look aside after the last throw
 
 /** When something last threw a car, by its place in the plan: `caps[row][mushroom]`, `sneezes[elephant]`. The files that draw them look here. */
-export const thrown = { caps: [] as number[][], sneezes: [] as number[] };
+export const thrown = { caps: [] as number[][], sneezes: [] as number[], feats: 0 }; // `feats`: all three mushrooms or a sneeze, by the player
 const chain = new WeakMap<Racer, number>(); // mushrooms in a row
 export function resetThrows(): void {
   thrown.caps = (plan.hops ?? []).map(() => CAPS.map(() => -99));
@@ -45,7 +45,10 @@ function onCap(car: Racer, row: number, at: number, side: number, i: number): vo
     (thrown.caps[row] ??= [])[i] = state.elapsed;
     chain.set(car, i ? (chain.get(car) ?? 0) + 1 : 1);
     sound('boing', car);
-    if (car.isPlayer && !next && chain.get(car) === CAPS.length) state.news = t('TRIPLE HOP!');
+    if (car.isPlayer && !next && chain.get(car) === CAPS.length) {
+      state.news = t('TRIPLE HOP!');
+      thrown.feats++;
+    }
   } else if (i && high < cap.high - DIPS && away < STEM) {
     // Under the cap the stem is in the way: it gives in and pushes the car aside.
     const push = aside < 0 ? -1 : 1;
@@ -63,6 +66,7 @@ function onTrunk(car: Racer, i: number, at: number, side: number): void {
   throwCar(car, TRUNK.throws, 0, null, BLAST);
   thrown.sneezes[i] = state.elapsed;
   sound('sneeze', car);
+  if (car.isPlayer) thrown.feats++;
 }
 
 export function updateThrows(): void {

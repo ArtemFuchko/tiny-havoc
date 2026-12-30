@@ -22,9 +22,10 @@ function steal(car: Racer, i: number, at: number, offset: number): void {
   grabs[i] = 0;
   const p = pointAt(at);
   const from = { x: p.x - p.tz * offset, y: p.y + MONKEY.high, z: p.z + p.tx * offset };
-  tossCrate(i, from, at + MONKEY.throws, (Math.random() * 2 - 1) * SPREAD, MONKEY.flies);
+  const hunt = state.mode === 'hunt'; // no golden crates there, the monkey keeps it
+  if (!hunt) tossCrate(i, from, at + MONKEY.throws, (Math.random() * 2 - 1) * SPREAD, MONKEY.flies);
   sound('monkey', from);
-  if (car.isPlayer) state.news = t('The monkey took a charge! It lies ahead.');
+  if (car.isPlayer) state.news = t(hunt ? 'The monkey took a charge!' : 'The monkey took a charge! It lies ahead.');
 }
 
 export function updateMonkeys(dt: number): void {

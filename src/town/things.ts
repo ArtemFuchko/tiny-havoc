@@ -97,7 +97,7 @@ const EVENTS: readonly Row[] = [
   ['e_arcade', 'Arcade machine', 500, -0.8, 1, -0.9, 0.9, 3], ['e_duck', 'Bath duck', 500, -1.8, 1.8, -1.8, 1.8, 3.3], ['e_dino', 'Dinosaur', 500, -2.4, 2.5, -0.9, 0.9, 3.9],
 ];
 /** From the worlds, the number in front is how many medals of that world they need. */
-const FROM: Record<WorldId, readonly (readonly [medals: number, size: number, ...row: Row])[]> = {
+const FROM: Record<TownId, readonly (readonly [medals: number, size: number, ...row: Row])[]> = {
   winter: [
     [2, 0.6, 'gift_red', 'Red present', 40, -0.8, 0.9, -0.8, 0.9, 1.3], [5, 0.7, 'cane', 'Candy cane', 60, -0.7, 0.7, -0.9, 0.7, 2.9], [9, 0.6, 'gift_violet', 'Violet present', 50, -0.6, 0.7, -0.6, 0.7, 1.8],
     [20, 0.75, 'snowman', 'Snowman', 120, -1.1, 1.2, -1.3, 1.3, 3.4], [28, 0.7, 'sled', 'Sledge', 140, -1.8, 2.1, -0.8, 0.9, 0.8],
@@ -122,7 +122,7 @@ export const THINGS: readonly Thing[] = [
   ...ANYWHERE.map((row) => thing('garden', row)),
   ...GARAGE.map((row) => thing('garage', row)),
   ...EVENTS.map((row) => thing('event', row)),
-  ...Object.entries(FROM).flatMap(([world, rows]) => rows.map(([medals, size, ...row]) => thing(world as WorldId, row, { medals, size, towns: [world as WorldId] }))),
+  ...Object.entries(FROM).flatMap(([world, rows]) => rows.map(([medals, size, ...row]) => thing(world as TownId, row, { medals, size, towns: [world as TownId] }))),
 ];
 const byId = new Map(THINGS.map((t) => [t.id as string, t]));
 export const thingOf = (id: string): Thing | undefined => byId.get(id);

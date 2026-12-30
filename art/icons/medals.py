@@ -89,7 +89,7 @@ def trophy(kind):
     def model():
         body, trim, star_ = look(GOLD)
         up = dict(axis=(0, 0, 1), seg=44, sharp=40)
-        plinth = candy('plinth', {'winter': '#2a5fd8', 'yard': '#d8301f'}.get(kind, '#3a3444'))
+        plinth = candy('plinth', {'winter': '#2a5fd8', 'yard': '#d8301f', 'jungle': '#2f9a34'}.get(kind, '#3a3444'))
         box('foot', (1.9, 2.3, .85), (0, 0, -1.78), plinth, bevel=.10, taper=(.86, .86))
         box('foot2', (2.1, 2.5, .28), (0, 0, -2.18), steel('base', '#6a6f86', rust=0, wear=0), bevel=.06)
         lathe('stem', [(-1.36, .0001), (-1.36, .62), (-1.24, .66), (-1.12, .40), (-.92, .20), (-.70, .22), (-.58, .42), (-.46, .30)], body, **up)
@@ -106,6 +106,22 @@ def trophy(kind):
             ring('eye', (1.02, -.55, -1.80), (1, 0, 0), .19, .09, silver, seg=24, sides=8)
             for s in (-1, 1):
                 cutout('jaw', turn2(rounded([(0, -.08), (.36, -.08), (.36, .08), (0, .08)], .03), s * 24, (.38, -1.80 + s * .10)), silver, deep=.12, x=.98, bevel=.02)
+        if kind == 'jungle':  # a snake winds up the cup and looks over its rim, a hibiscus on its foot
+            green, pink = candy('snake', '#5cc42e'), candy('diamond', '#ff4f86')
+            coil = [V(math.cos(a) * r, math.sin(a) * r, z) for a, r, z in ((math.radians(-60 + i * 30), .50 + .92 * min(1, i / 9), -1.0 + i * .155) for i in range(17))]
+            tube('snake', coil, .19, green, corner=.1, sides=12)
+            top = V(.62, -.55, 1.72)
+            tube('neck', [coil[-1], coil[-1] + V(0, 0, .30), top], .19, green, corner=.25, sides=12)
+            ball('head', top + V(.16, -.02, .10), .44, green, (1.15, 1, .78), seg=(24, 16))
+            for s in (-1, 1):
+                ball('eye', top + V(.40, s * .24, .36), .17, candy('white', '#ffffff'), seg=(14, 10))
+                ball('pupil', top + V(.53, s * .24, .38), .085, black('pupil', '#1c1208'), seg=(12, 8))
+            for i in range(3, 15, 2):
+                ball('spot', coil[i] + V(math.cos(math.radians(-60 + i * 30)) * .13, math.sin(math.radians(-60 + i * 30)) * .13, .04), .11, pink, seg=(10, 8))
+            for i in range(5):
+                a = math.radians(90 + i * 72)
+                ball('petal', (1.0, math.cos(a) * .26, -1.78 + math.sin(a) * .26), .22, pink, (.35, 1, 1), seg=(14, 10))
+            ball('middle', (1.10, 0, -1.78), .13, candy('pollen', '#ffd02e'), seg=(12, 8))
         if kind == 'winter':
             wave = lambda t: 1 + .035 * math.sin(7 * t)
             snow_ = candy('snow', '#f4faff', rough=.6)
@@ -118,7 +134,7 @@ def trophy(kind):
                 for s in (-1, 1):
                     for k in (-1, 1):
                         cutout('twig', turn2(rounded([(0, -.04), (.18, -.04), (.18, .04), (0, .04)], .02), i * 60 + (0 if s > 0 else 180) + k * 48, (s * .26 * math.cos(math.radians(i * 60)), -1.80 + s * .26 * math.sin(math.radians(i * 60)))), candy('white', '#ffffff'), deep=.09, x=.98, bevel=.015)
-        else:
+        elif kind != 'jungle':
             wall, roof_ = candy('garage', '#d98a3a'), candy('roof', '#a85a20')
             cutout('house', rounded([(-.60, .02), (.60, .02), (.60, .72), (0, 1.10), (-.60, .72)], .04), wall, deep=.22, x=1.24, bevel=.04)
             for s in (-1, 1):
@@ -193,4 +209,4 @@ def fuse():
 
 
 MEDALS = {'medal_cup': medal('cup'), 'medal_target': medal('target'), 'medal_crate': medal('crate'), 'medal_clock': medal('clock'), 'medal_none': medal(None),
-          'nut': nut(True), 'nut_none': nut(False), 'trophy_winter': trophy('winter'), 'trophy_town': trophy('town'), 'trophy_yard': trophy('yard'), 'mode_race': flag, 'mode_hunt': hunt, 'mode_ghost': spook, 'mode_knockout': fuse}
+          'nut': nut(True), 'nut_none': nut(False), 'trophy_winter': trophy('winter'), 'trophy_town': trophy('town'), 'trophy_yard': trophy('yard'), 'trophy_jungle': trophy('jungle'), 'mode_race': flag, 'mode_hunt': hunt, 'mode_ghost': spook, 'mode_knockout': fuse}

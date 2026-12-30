@@ -34,6 +34,7 @@ import { endLessons, isLesson, rivalsNow, startLessons, updateLessons } from './
 import { hideResults, showResults, updateResults } from './results';
 import { createRacer, setGrid, stepRace } from './rules';
 import { wearBucket } from './buckets';
+import { carryGuest } from './guests';
 import { dirtyGlass, smokeTyres, springBack, touchDown } from './traces';
 
 const models = new Map<Racer, CarModel>();
@@ -51,6 +52,7 @@ function animate(dt: number): void {
     animateModel(racer, model, dt);
     springBack(racer);
     wearBucket(racer, model, dt);
+    carryGuest(racer, model, dt);
     smokeTyres(racer, model, dt);
     if (racer.bump > 0) touchDown(racer);
   });

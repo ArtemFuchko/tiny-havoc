@@ -75,6 +75,12 @@ export function freeze(): void {
   }
 }
 
+/** A fall into a warm swamp: a sheet of water, and mud that runs down. */
+export function soak(): void {
+  wet.wash = 1;
+  splash('mud', 4, 1);
+}
+
 /** Water that comes off the melting ice. */
 function drip(dt: number): void {
   if (wet.frost <= 0 || wet.frost > MELTING || Math.random() > dt * 30) return;

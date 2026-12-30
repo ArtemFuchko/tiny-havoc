@@ -7,7 +7,7 @@ export const SERPENT: TrackPlan = {
   ...JUNGLES, name: 'Serpent Cup', color: '#3f9a3a', air: 'eclipse', laps: 2,
   ...new Pen()
     .go(190).way(SNAKE, besideSnake)
-    .go(80).left(95, 112, 5).go(50)
+    .go(70).left(95, 112, 5).go(50)
     .wall('right', (p) => p.go(40).left(90, 112).go(50))
     .go(70).jump(30, POND).go(60)
     .tail('left').go(30)

@@ -8,9 +8,9 @@ export interface Sneeze { at: number; side: 1 | -1 } // the edge of the trunk
 export interface Tail { at: number; side: 1 | -1 } // where it is at home
 
 /** Three mushrooms, every one higher than the last: metres behind the first, height of the top, half as wide as the cap. */
-export const CAPS = [{ far: 0, high: 1.6, wide: 7 }, { far: 80, high: 3.9, wide: 7.4 }, { far: 186, high: 5.8, wide: 7.8 }] as const;
+export const CAPS = [{ far: 0, high: 2.2, wide: 7.2 }, { far: 82, high: 6.6, wide: 7.9 }, { far: 190, high: 10.4, wide: 8.6 }] as const;
 /** Metres behind the first one where whoever has taken all three comes down. */
-export const LANDS = 326;
+export const LANDS = 332;
 const GRAVITY = 32; // of `vehicles/flight`
 /** How fast a car has to go up to come down again `far` metres further on; heights over the road, `speed` along it. */
 export const upTo = (from: number, to: number, far: number, speed: number): number => ((to - from) * speed) / far + (GRAVITY * far) / speed / 2;
@@ -41,7 +41,7 @@ export function nutAt({ from, to }: Coconuts, i: number, time: number, pace: num
 }
 
 /** The trunk: half as wide, metres of its slope, height of its edge, metres that a sneeze throws a car. */
-export const TRUNK = { half: 4.6, long: 56, high: 5.6, throws: 205, soft: 1.6 };
+export const TRUNK = { half: 4.6, long: 56, high: 5.6, throws: 190, soft: 1.6 };
 /** What a trunk adds to the road here. Its sides are steep, but not a wall. */
 export function trunkAt(sneezes: readonly Sneeze[] | undefined, metres: number, offset: number): { up: number; steep: number; hole: boolean } | null {
   for (const { at, side } of sneezes ?? []) {
@@ -55,7 +55,7 @@ export function trunkAt(sneezes: readonly Sneeze[] | undefined, metres: number, 
 }
 
 /** The tail comes in from its side, sweeps as far as `reach` metres beyond the middle and goes home again, once in every `period` seconds. */
-export const TAIL = { period: 4.2, reach: 5.5, thick: 3, high: 2.4, home: 30 };
+export const TAIL = { period: 4.2, reach: 5.5, thick: 3, high: 3.4, home: 30 };
 /** 0 at home, 1 as far on the road as it gets. It trembles before it comes. */
 export function sweepAt(time: number): { out: number; warns: number } {
   const t = (time / TAIL.period) % 1;

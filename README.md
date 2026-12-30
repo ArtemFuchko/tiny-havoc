@@ -68,9 +68,19 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 | Oil Pit | 4430 | Sunset | **A bridge without its middle** that throws cars over everybody else; nodding pumps, a lake of oil, a loop, three jumps |
 | Wrench Cup | 2 x 3240 | Morning, then evening | At the end of the first lap **a giant truck tips its load** and leaves a ramp; a leap, a loop, a press, a lake |
 
+**Jungle** opens with 40 medals: somebody watered the flowers, forgot his toys, and the flower bed has become a jungle. Warm slabs with moss between them, bamboo tied with rope for an edge, hibiscus as large as cars. No dead loops here, instead somebody or something lives on every track.
+
+| Track | Metres | Sky | What it has |
+| --- | --- | --- | --- |
+| Mushroom Hop | 4650 | A morning as green as mint | Twice **three giant mushrooms** that throw cars from one to the next, higher every time, over the heads of everybody else; a bridge, a swamp |
+| Monkey Toll | 4830 | Mist | Three **monkeys** swing over one half of the road, steal a charge and throw it far ahead: whoever is there first gets it. The last car and a car with a shield are left alone; a spiral of bark, a swamp |
+| Coconut Rush | 3850 | Coral sunset | Twice **coconuts** three times as tall as a car roll along the road. Whoever runs into one rolls on inside its shell, whoever shoots one leaves two halves for those behind; the road goes through half a coconut, two bridges, one without its middle |
+| Elephant Sneeze | 4470 | A violet storm | Twice an **elephant** lies beside the road, its trunk is a ramp: it breathes in, sneezes, and the car flies 190 m. A way behind a **waterfall** out of a giant watering can, a spiral |
+| Serpent Cup | 2 x 2770 | Noon, then an eclipse | A way over the back of a **giant snake**. It sleeps through the first lap; then the sun goes out, it wakes up, humps run over its back and throw cars, and its tail sweeps over the road |
+
 - **Walls**: beside some bends the road goes up into a bank of ice, 45 degrees at its top. The higher a car drives, the faster it gets, so the longer way around the outside costs no time, and a charge and a shield always wait up there. Slow cars slide down.
 - **Snowman bowling**: ten snowmen stand like skittles on one half of the road, ten more on the other half a second later. Every one costs a little speed and fills the super a little; one from every row is a strike, all ten fly and the super gets a lot more. Whoever is in a hurry drives past. They pop up again right behind the car, so everybody can have a strike.
-- **Fireworks** go up beside the road after every trick: a loop, a spiral, a leap over a torn bridge, the giant present, a strike.
+- **Fireworks** go up beside the road after every trick: a loop, a spiral, a leap over a torn bridge, the giant present, a strike, three mushrooms, a sneeze.
 - **Dead loops**: cars go through a ring upside down and keep their speed.
 
 **Modes.** Every track can be driven in four ways:
@@ -215,7 +225,7 @@ The game speaks the language of the device by itself, in Telegram the one of Tel
 
 ## Where it is now
 
-Done: two worlds with five tracks each, ways to choose from, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town for every world with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
+Done: three worlds with five tracks each, ways to choose from, dead loops, walls to drive on, four modes and medals, jumps, falls and shortcuts, a town for every world with a garage for every car, presents, eight cars, combat, bots, synthesised sounds, minimap, picture quality HIGH or AUTO.
 
 While the game is being made, every browser gets 10 000 stars once to try everything (`TEST_STARS` in `src/garage/profile.ts`, out before the release).
 

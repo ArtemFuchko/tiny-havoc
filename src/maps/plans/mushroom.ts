@@ -6,15 +6,15 @@ import { BRIDGE, JUNGLES, LAKE, besideLake, onTheLeft, underBridge } from './way
 export const MUSHROOM: TrackPlan = {
   ...JUNGLES, name: 'Mushroom Hop', color: '#e2463a',
   ...new Pen()
-    .go(210).mushrooms('right').go(20)
-    .left(95, 112, 5).go(90)
+    .go(190).mushrooms('right').go(10)
+    .left(95, 112, 5).go(70)
     .way(BRIDGE, underBridge)
-    .go(80).wall('left', (p) => p.go(40).right(95, 110, 5).go(50))
-    .go(70).left(60, 115).go(60)
+    .go(60).wall('left', (p) => p.go(40).right(80, 110, 5).go(50))
+    .go(50).left(75, 115).go(50)
     .way(...onTheLeft(LAKE, besideLake))
-    .go(60).left(75, 112, -5).go(90)
-    .mushrooms('left')
-    .left(110, 112, -5).go(120)
-    .wall('right', (p) => p.go(40).left(70, 112).go(50))
-    .go(90).home(),
+    .go(50).left(90, 112, -5).go(50)
+    .mushrooms('left').go(10)
+    .left(65, 112, -5).go(50)
+    .wall('right', (p) => p.go(40).left(50, 125).go(50))
+    .go(180).home(),
 };

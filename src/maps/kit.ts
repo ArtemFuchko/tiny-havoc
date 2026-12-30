@@ -19,6 +19,11 @@ const SETS = {
   raccoon: ['raccoon', 'raccoon_head', 'raccoon_eyes', 'raccoon_laugh', 'raccoon_arm', 'raccoon_leg', 'raccoon_tail', 'raccoon_ends', 'raccoon_wrench', 'raccoon_tyre', 'raccoon_paw', 'raccoon_oil'],
   yardbig: ['workshop', 'lookout', 'yarch', 'bigpipe'],
   yardjunk: ['oldtruck', 'tyreheap', 'toolboxes', 'plankfence', 'yardblock', 'woodcrates', 'cup_yard', 'rimtyre', 'rimtyre_red', 'rimtyre_white'],
+  junglestunts: ['shroom_cap', 'shroom_stem', 'nut', 'nut_half'],
+  junglemonkey: ['monkey', 'monkey_arm', 'monkey_dance', 'toll_tree'],
+  junglebeasts: ['elephant_body', 'elephant_head', 'elephant_trunk', 'snake_head', 'snake_lids', 'snake_eyes', 'snake_tail'],
+  junglebig: ['treehouse', 'flower_arch', 'wateringcan', 'nutgate', 'cup_jungle'],
+  junglegreen: ['palm', 'jungletree', 'bananas', 'hibiscusbush', 'bamboos', 'giantfern', 'canelamp', 'fencepost', 'idol'],
   weekthings: ['e_balloon', 'e_ufo', 'e_dino', 'e_duck', 'e_robot', 'e_arcade'],
   garagetank: ['tank_walls', 'tank_gate', 'tank_roof'],
   garagepirate: ['pirate_walls', 'pirate_gate', 'pirate_roof'],
@@ -107,7 +112,7 @@ async function loadSet(set: SetName): Promise<void> {
 }
 
 /** Sets with a second picture, twice as large, for what a player looks at from close by. Phones do without it: their screens are too small to show the difference. */
-const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice)|^(yardrows|winterrows|wintergarden|towncentre|towncars|yardwash|yardpress|yardtruck|yardoil|shopsyard|shopswinter|snowroofs|bigpresent|bowling|hallroom|penguin|raccoon|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
+const LARGE: ReadonlySet<SetName> = new Set((Object.keys(SETS) as SetName[]).filter((set) => /^(garage|things|ice|jungle)|^(yardrows|winterrows|wintergarden|towncentre|towncars|yardwash|yardpress|yardtruck|yardoil|shopsyard|shopswinter|snowroofs|bigpresent|bowling|hallroom|penguin|raccoon|shots|fences|rooftops|towngreen|townhouses|townshops)$/.test(set)));
 const large = new Map<SetName, THREE.Texture | null>(); // null: still on its way
 /** Large pictures for the sets of these props, and only for them: the others give their memory back. */
 export function sharpen(names: readonly PropName[]): void {

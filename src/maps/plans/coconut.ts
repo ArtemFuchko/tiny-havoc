@@ -6,14 +6,13 @@ import { BRIDGE, JUNGLES, LEAP, POND, onTheLeft, underBridge } from './ways';
 export const COCONUT: TrackPlan = {
   ...JUNGLES, name: 'Coconut Rush', color: '#c8762e', air: 'coral',
   ...new Pen()
-    .go(150).coconuts((p) => p.go(250, 3).left(40, 190, 3).go(190))
-    .left(60, 115, 3).go(100)
+    .go(140).coconuts((p) => p.go(240, 3).left(40, 190, 3).go(180))
+    .left(60, 115, 3).go(80)
     .way(BRIDGE, underBridge)
-    .go(70).wall('right', (p) => p.go(40).left(90, 110).go(50))
-    .go(110).left(75, 115, -4).go(70)
+    .go(60).wall('right', (p) => p.go(40).left(90, 110).go(50))
+    .go(70).way(...onTheLeft(LEAP, underBridge))
+    .go(70).left(85, 115, -4).go(60)
     .coconuts((p) => p.go(200, -3).right(35, 200, -2).go(170))
-    .go(60).jump(28, POND).go(50)
-    .left(95, 112).go(90)
-    .way(...onTheLeft(LEAP, underBridge))
-    .go(70).left(40, 130).go(90).home(),
+    .go(50).jump(28, POND).go(40)
+    .left(75, 112).go(120).home(),
 };
