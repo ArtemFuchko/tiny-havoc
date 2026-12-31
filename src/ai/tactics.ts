@@ -54,7 +54,7 @@ function worthIt(car: Racer): boolean {
 
 /** Presses the two buttons for a rival, a little late and not every time, like a person would. */
 export function useButtons(car: Racer, dt: number): void {
-  if (Math.random() > dt * state.rivals.reaction || !worthIt(car)) return;
+  if (Math.random() > dt * state.rivals.reaction * (1 + car.eager) || !worthIt(car)) return;
   if (car.superMeter >= 1 && SUPER_MOMENT[car.spec.super](car)) useSuper(car);
   else if (car.charges > 0 && ACTION_MOMENT[car.spec.action](car)) useAction(car);
 }

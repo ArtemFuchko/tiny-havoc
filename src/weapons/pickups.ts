@@ -210,3 +210,10 @@ export function updatePickups(dt: number): void {
     if (taker) collect(p, taker);
   }
 }
+
+/** Where the next golden crate waits that a car can still steer to, so many metres in front of it. */
+export function crateAhead({ progress, route, offset }: Racer, from: number, to: number): number | null {
+  const at = ((progress % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
+  const near = pickups.filter((p) => p.kind === 'charge' && p.route === route && p.respawn <= 0 && !p.drop && p.metres - at > from && p.metres - at < to && Math.abs(p.offset - offset) < (p.metres - at) * 0.3);
+  return near.sort((a, b) => a.metres - b.metres)[0]?.offset ?? null;
+}

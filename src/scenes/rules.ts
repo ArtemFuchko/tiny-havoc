@@ -1,4 +1,4 @@
-import { chooseHunters, keepCompany } from '../ai/chase';
+import { chooseHunters, comeAfter, keepCompany } from '../ai/chase';
 import { steerRival } from '../ai/rivals';
 import { useButtons } from '../ai/tactics';
 import { standings, state } from '../core/state';
@@ -13,7 +13,7 @@ import { setPins } from '../maps/pins';
 import { headingAt, indexAt, pointAt, routeInfo } from '../maps/track';
 import { runAhead } from '../secret/runner';
 import { collide, drive } from '../vehicles/physics';
-import { updateDraft } from '../vehicles/slipstream';
+import { updateDraft, wakeOf } from '../vehicles/slipstream';
 import { SPECS, speedOf, type CarSpec } from '../vehicles/specs';
 import { ramContact, updateAbilities } from '../weapons/abilities';
 import { clearHazards, updateHazards } from '../weapons/hazards';
@@ -34,9 +34,9 @@ export function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Rac
   return {
     spec, isPlayer,
     x: p.x - p.tz * lane, y: p.y, z: p.z + p.tx * lane, heading: headingAt(progress),
-    vx: 0, vy: 0, vz: 0, speed: 0, draft: 0, top: (speedOf(spec) / 5) * skill * pace.now, steer: 0, throttle: 0,
+    vx: 0, vy: 0, vz: 0, speed: 0, draft: 0, wake: 0, top: (speedOf(spec) / 5) * skill * pace.now, steer: 0, throttle: 0,
     sample: indexAt(progress), offset: lane, progress, finished: false, time: 0, hits: 0, out: false,
-    route: 0, road: p.y, slope: p.slope, air: false, bump: 0, detour: 0, hunter: false,
+    route: 0, road: p.y, slope: p.slope, air: false, bump: 0, detour: 0, hunter: false, eager: 0,
     lane: (lane * 1.15 + (slot > 3 ? 1.8 : -0.6)) * Math.max(1, routeInfo(0).half / NARROW), line: lane,
     armor: spec.armor, charges: 0, superMeter: 0, load: 0, corner: 0, cooldown: 0,
     turbo: 0, ram: 0, pulled: 0, stun: 0, broken: false, jolt: 0, immune: 0, shield: 0, confused: 0, flat: 0, bucket: 0, monkey: 0, nut: 0,
@@ -67,8 +67,11 @@ export function stepRace(dt: number, readPlayer: () => DriveInput): void {
   state.damageFlash = Math.max(0, state.damageFlash - dt);
   standings().forEach((car, place) => updateAbilities(car, place, dt));
   keepCompany();
+  comeAfter();
+  const first = state.mode === 'race' || state.mode === 'knockout' ? standings().find((car) => !car.finished && !car.out) : undefined;
   for (const car of state.racers) {
     if (car.out) continue;
+    car.wake = wakeOf(car, first);
     updateDraft(car, car.isPlayer && state.runner ? [...state.racers, state.runner] : state.racers, dt);
     drive(car, car.isPlayer && !car.finished ? readPlayer() : steerRival(car, dt), dt);
     if (!car.isPlayer && !car.finished) useButtons(car, dt);

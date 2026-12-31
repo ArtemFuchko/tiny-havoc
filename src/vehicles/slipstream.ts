@@ -20,3 +20,9 @@ export function updateDraft(car: Racer, others: readonly Lead[], dt: number): vo
   });
   car.draft = clamp(car.draft + (behind ? BUILDS : -FADES) * dt, 0, 1);
 }
+
+// Whoever drives first cuts the air for all the others: far behind him everybody is a little faster, a player too. So nobody gets away for good and nobody is left behind for good.
+const [NEAR, DISTANT] = [12, 40]; // metres at the usual pace: from here on it helps, and here it helps most
+/** Share of the top speed it adds at most. */
+export const WAKE = 0.05;
+export const wakeOf = (car: Lead, first: Lead | undefined): number => (first ? clamp(((first.progress - car.progress) / pace.now - NEAR) / (DISTANT - NEAR), 0, 1) : 0);

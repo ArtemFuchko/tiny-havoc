@@ -8,7 +8,7 @@ import { onRoute, pointAt, routeCount, routeInfo, TRACK_LENGTH, plan } from '../
 import { activeHazards, gapTo } from '../weapons/hazards';
 import { isComet, nearestAhead } from '../weapons/abilities';
 import { flying } from '../weapons/projectiles';
-import { freeRoad, inside } from './chase';
+import { freeRoad, inside, onHisHeels } from './chase';
 import { besideTricks, ontoTrick } from './jungle';
 
 const lapOf = (metres: number): number => ((metres % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH;
@@ -75,11 +75,11 @@ function pickLine(car: Racer, dt: number): void {
     if (ahead < -3 || ahead > 14 || Math.abs(side) > CAR_GAP) continue;
     push += (side >= 0 ? 1 : -1) * (CAR_GAP - Math.abs(side));
   }
-  const bend = car.hunter ? inside(car) : { line: 0, strong: 0 };
+  const bend = car.hunter || car.eager ? inside(car) : { line: 0, strong: 0 };
   const own = car.lane + (bend.line - car.lane) * bend.strong;
-  const wanted = escape ?? (push === 0 ? ontoTrick(car) ?? upTheWall(car) ?? own : car.offset + push * 2);
+  const wanted = escape ?? (push === 0 ? ontoTrick(car) ?? (bend.strong < 0.25 ? onHisHeels(car) : null) ?? (car.eager ? null : upTheWall(car)) ?? own : car.offset + push * 2);
   const [low, high] = [0, 14 + car.speed * 0.5].map((ahead) => edgesAt(car.progress + ahead)).reduce(([a, b], [c, d]) => [Math.max(a, c), Math.min(b, d)] as const);
-  car.line += (clamp(wanted, low + 3, high - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : car.hunter ? 1.5 : 0.7, dt);
+  car.line += (clamp(wanted, low + 3, high - 3) - car.line) * damp(escape !== null || push !== 0 ? 4 : car.hunter || car.eager ? 1.5 : 0.7, dt);
 }
 
 const DECIDES = 45; // metres before a fork where a rival makes up its mind
