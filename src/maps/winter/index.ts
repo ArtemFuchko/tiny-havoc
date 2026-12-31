@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { damp } from '../../core/math';
 import { shade } from '../../core/renderer';
 import { ground } from '../ground';
-import { loadProps, put, type PropName } from '../kit';
+import { loadProps, put, type PropName, type SetName } from '../kit';
 import { buildAurora } from '../open/aurora';
 import { buildHeaven } from '../open/heaven';
 import { buildCanyons } from '../open/canyons';
@@ -12,6 +12,7 @@ import { buildRows, buildWoods, type Row } from '../open/rows';
 import { buildTunnels, underRoof } from '../open/tunnels';
 import { buildBulbs, buildWay, finishAt } from '../open/way';
 import { buildSnowfall } from './weather';
+import type { TrackPlan } from '../plan';
 import { plan, pointAt } from '../track';
 import { onTick } from '../world';
 import { airOf } from '../airs';
@@ -36,6 +37,9 @@ const ROWS: readonly Row[] = [
 
 const BULBS = ['#ff4a3a', '#ffd23a', '#3fe06a', '#3f9dff', '#ff6fd0'];
 const TREES: readonly (readonly [PropName, number])[] = [['fir', 4.2], ['fir', 5.2], ['fir', 3.4]];
+
+/** The files this track needs. */
+export const winterSets = ({ jumps, bowls }: TrackPlan): SetName[] => ['xmas', 'cabins', 'winter', 'penguin', ...(jumps.some(({ gift }) => gift) ? ['bigpresent' as const] : []), ...(bowls?.length ? ['bowling' as const] : [])];
 
 /** Winter town at night under the open sky: ice, presents, lit windows. */
 export async function buildWinter(): Promise<void> {
@@ -90,7 +94,7 @@ export async function buildWinter(): Promise<void> {
     rib: ground('w_candy', { roughness: 0.3, relief: 0, shine: 0.5 }),
     bulbs: BULBS,
   });
-  const props = await loadProps(['xmas', 'cabins', 'winter', 'penguin', ...(plan.jumps.some(({ gift }) => gift) ? ['bigpresent' as const] : []), ...(plan.bowls?.length ? ['bowling' as const] : [])]);
+  const props = await loadProps(winterSets(plan));
   if (plan !== here) return;
   buildPresent(props, BULBS);
   buildRows(props, ROWS);

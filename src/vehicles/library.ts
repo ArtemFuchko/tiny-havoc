@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { loadPicture, loadShape } from '../core/models';
+import { AHEAD, NOW, SOON, inTurn, sooner } from '../core/queue';
 import { findRoof } from './roof';
 import { SPECS, type CarSpec } from './specs';
 
@@ -31,14 +32,18 @@ async function load(id: string): Promise<CarKit> {
 
 const idOf = (spec: CarSpec): string => spec.name.toLowerCase();
 
-export function loadCar(spec: CarSpec): Promise<CarKit> {
+/** `turn`: how soon somebody looks at it. */
+export function loadCar(spec: CarSpec, turn = NOW): Promise<CarKit> {
   const id = idOf(spec);
-  const known = pending.get(id) ?? load(id);
+  const known = pending.get(id) ?? inTurn(turn, () => load(id));
   pending.set(id, known);
+  known.catch(() => pending.delete(id)); // whoever asks again may have a better network
+  if (!kits.has(id)) inTurn(turn, () => sooner(`cars/${id}`));
   return known;
 }
 
-export const loadAllCars = (): Promise<unknown> => Promise.all(SPECS.map(loadCar));
+/** Everybody who starts in a race. */
+export const loadAllCars = (): Promise<unknown> => Promise.all(SPECS.map((spec) => loadCar(spec, SOON)));
 export const isLoaded = (spec: CarSpec): boolean => kits.has(idOf(spec));
 
 export function carKit(spec: CarSpec): CarKit {
@@ -52,7 +57,7 @@ const sharp = new Map<string, Promise<THREE.Texture>>();
 /** Twice as sharp paint for the car the player looks at. */
 export function sharpPaint(spec: CarSpec): Promise<THREE.Texture> {
   const id = idOf(spec);
-  const known = sharp.get(id) ?? loadPicture(`cars/${id}_sharp`, true);
+  const known = sharp.get(id) ?? inTurn(AHEAD, () => loadPicture(`cars/${id}_sharp`, true));
   sharp.set(id, known);
   return known;
 }

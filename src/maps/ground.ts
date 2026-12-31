@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadPicture } from '../core/models';
+import { sooner } from '../core/queue';
 import { reflections } from '../core/renderer';
 
 // Roads, ground and walls photographed from models by `art/ground`: their paint and, if there is one, their relief. Every picture is asked for once and stays in memory.
@@ -10,6 +11,7 @@ const looks = new Map<string, THREE.MeshStandardMaterial>();
 const coming = new Set<Promise<unknown>>();
 
 function picture(file: string, isColor: boolean): Promise<THREE.Texture> {
+  sooner(`surfaces/${file}`);
   const known = pictures.get(file) ?? loadPicture(`surfaces/${file}`, isColor).then((texture) => {
     texture.flipY = true; // v goes up, along the road
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
@@ -17,6 +19,7 @@ function picture(file: string, isColor: boolean): Promise<THREE.Texture> {
     return texture;
   });
   pictures.set(file, known);
+  known.catch(() => pictures.delete(file));
   return known;
 }
 
@@ -52,5 +55,6 @@ export function ground(name: string, finish: Finish = {}): THREE.MeshStandardMat
     coming.delete(all);
   });
   coming.add(all);
+  all.catch(() => [coming.delete(all), looks.delete(key)]);
   return look;
 }

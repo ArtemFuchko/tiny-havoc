@@ -1,8 +1,10 @@
+import { ofPlayer } from './player';
+
 // How the statistics know that somebody has come back, without knowing who. The browser keeps two dates and never tells a name or a number:
 // only the day of the first play and which day since then it is. Everybody who began on the same day looks the same.
 export interface Days { met: string; day: number; first: boolean } // day: 0 on the first one, -1 when the browser keeps nothing; first: no play yet today
 
-const KEY = 'tiny-havoc-days';
+const KEY = ofPlayer('tiny-havoc-days');
 const DAY = 86_400_000;
 const today = (): string => new Date().toISOString().slice(0, 10); // the server counts its days by the same clock
 

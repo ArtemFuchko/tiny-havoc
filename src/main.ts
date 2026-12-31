@@ -13,16 +13,18 @@ import { drawPane } from './core/pane';
 import { startLoop } from './core/loop';
 import { watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
+import { hold } from './core/queue';
 import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
 import { drawCharge } from './ui/charge';
 import { isBeginner } from './career/gifts';
-import { stepAfter, type Step } from './career/onward';
+import { stepAfter, trackAhead, type Step } from './career/onward';
 import { career } from './career/store';
 import { learnLanguage, t } from './i18n';
+import { fetchAhead, isOpen } from './maps/circuit';
 import { WINTER } from './maps/plans/winter';
 import { updateWorld } from './maps/world';
-import { buildMenu, closeMenu, fetchTrack, menuReady, nudgeMenu, openMenu, openPlace, pickNamed, selectedCar, selectedMap, selectedName, selectedSpec } from './scenes/menu';
+import { buildMenu, closeMenu, fetchTrack, menuOpens, menuReady, nudgeMenu, openMenu, openPlace, pickNamed, selectedCar, selectedMap, selectedName, selectedSpec } from './scenes/menu';
 import { bindTrack, drawTrack } from './scenes/trackButton';
 import { bindWorld, chosenTrack, closeWorld, dealTrack, isWorldShown, openWorld, raceNow } from './scenes/world';
 import { bindDuel, greetDuel } from './scenes/duelCard';
@@ -53,12 +55,14 @@ import { fitCard, fitWords } from './ui/fit';
 import { bindHelp } from './ui/help';
 import { bindLanguages } from './ui/languages';
 import { bindSettings } from './ui/settings';
-import { liftSplash } from './ui/splash';
+import { isWaiting, liftSplash, waitingFor } from './ui/splash';
 
 const play = (car: number): void => {
   unlockAudio();
   closeMenu();
+  hold(true);
   startRace(car);
+  fetchAhead(trackAhead(selectedMap(), selectedName()));
 };
 
 // Canvas textures use the game font, so it has to be there first.
@@ -89,10 +93,8 @@ const toRace = (): void => {
 /** From the world into the race. The first drive on a track has to fetch its things. */
 const race = async (): Promise<void> => {
   unlockAudio();
-  document.body.classList.add('fetching');
-  await new Promise((painted) => requestAnimationFrame(() => setTimeout(painted)));
-  await fetchTrack(chosenTrack());
-  document.body.classList.remove('fetching');
+  hold(true); // the race comes first
+  if (!(await waitingFor(() => fetchTrack(chosenTrack()), isOpen(chosenTrack())))) return toMenu(); // no network at all
   closeWorld();
   play(selectedCar());
 };
@@ -107,6 +109,7 @@ const toMenu = (): void => {
   setDuel(null);
   stopRace();
   clearRace();
+  hold(false);
   openMenu();
 };
 /** After a race the world with its new medals comes first, the town lies behind it. */
@@ -161,7 +164,7 @@ bindKeys(nudgeMenu);
 openMenu();
 const dueled = greetDuel(menuReady, pickNamed, ({ track }) => onward({ track, mode: 'ghost' }));
 if (!dueled) greet(selectedName());
-liftSplash(menuReady().then(platform.loaded));
+liftSplash(menuOpens().then(platform.loaded));
 startLoop((dt, real) => {
   if (needsRotation()) return;
   if (isPaused()) {
@@ -171,7 +174,7 @@ startLoop((dt, real) => {
     drawCharge(0);
     return;
   }
-  if (isWorldShown()) return;
+  if (isWorldShown() || isWaiting()) return;
   watchFrameRate(real);
   updateWorld(dt);
   updateShowroom(dt);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { touchMode } from '../core/input';
+import { LATER, NOW, inTurn } from '../core/queue';
 import { scene, setMood } from '../core/renderer';
 import { moodNow } from '../maps/circuit';
 import { groundReady } from '../maps/ground';
@@ -14,7 +15,7 @@ import { flakes, updateFlakes } from './flakes';
 import { besides, furnitureOf } from './furniture';
 import { fenceOf, partOf, partsOf, placeOf } from './garages';
 import { glows, layGlows, noGlows } from './glows';
-import { LIFT, bridges, lotOf, lots } from './layout';
+import { LIFT, bridges, lotOf, lots, type Lot } from './layout';
 import { park } from './parked';
 import { celebrate, endParty, paper, updateParty } from './party';
 import { GARAGE, PARKING, SIZE, frontOf, piecesOf, rectOf, rightOf, type Placed } from './places';
@@ -27,7 +28,7 @@ import { ownThings, thingOf, type ThingId } from './things';
 import { theme } from './theme';
 import { topOf } from './tops';
 import { startTraffic, traffic, trafficModels, updateTraffic } from './traffic';
-import { lookingAt } from './view';
+import { inPicture, lookingAt } from './view';
 import { townNow } from './which';
 import type { Box } from './zones';
 
@@ -142,18 +143,28 @@ function drawGarage(all: Props): void {
 }
 
 /** Everything the plots need; the things of a shelf are fetched when it opens. */
-async function fetchThings(ids: readonly PropName[]): Promise<void> {
-  const sets = [...new Set([...ids, ...furnitureOf().keys(), ...besides(here, 0).keys(), 'k_span'].map((id) => setOf(id as PropName)))];
-  await Promise.allSettled(sets.map((set) => loadProps([set]))); // a file that does not come leaves a gap, not an empty town
+async function fetchThings(ids: readonly PropName[], turn = NOW): Promise<void> {
+  const sets = [...new Set(ids.map(setOf))];
+  await inTurn(turn, () => Promise.allSettled(sets.map((set) => loadProps([set])))); // a file that does not come leaves a gap, not an empty town
   props = await loadProps([]);
 }
+/** What always stands in the town. Of this only what is in the picture has to be there when the menu opens, or everything when the whole town is in sight. */
+function fetchTown(car: string): Promise<void> {
+  const seen = [furnitureOf(), besides(car, landOf(car))].flatMap((list) => [...list].filter(([, places]) => places.some(({ x, z }) => inPicture(car, x, z))).map(([name]) => name));
+  const first = fetchThings([...seen, ...placedOn(lotOf(car))]);
+  const others = placedNow();
+  others.forEach((id) => asked.add(id));
+  void fetchThings([...furnitureOf().keys(), ...besides(car, 0).keys(), 'k_span', ...others], LATER).then(() => (town.visible ? draw() : (drawn = -1)));
+  return first;
+}
 /** Models of everything that stands on the plots now. Garages that have not been built are not fetched. */
-const placedNow = (): PropName[] => lots().flatMap((lot) => [...thingsOf(lot.car).map(({ id }) => id), ...partsOf(lot.car).map(({ name }) => name), ...fenceOf(lot).map(({ name }) => name), ...rowsOf(lot.car, linksOf(lot.car), []).keys()]).concat(centreModels(), trafficModels());
+const placedOn = (lot: Lot): PropName[] => [...thingsOf(lot.car).map(({ id }) => id), ...partsOf(lot.car).map(({ name }) => name), ...fenceOf(lot).map(({ name }) => name), ...rowsOf(lot.car, linksOf(lot.car), []).keys()];
+const placedNow = (): PropName[] => lots().flatMap(placedOn).concat(centreModels(), trafficModels());
 /** The garage and the own things of a car and what waits for a place, before the shelf with them opens. */
 export const fetchShelf = (car: string, more: readonly ThingId[] = []): Promise<void> => fetchThings([...ownThings(car), ...waiting(car)].map(({ id }) => id).concat(partOf(car, 'walls'), more));
 
 /** Resolves when the town of the player can be seen. */
-export function townReady(): Promise<unknown> {
+export function townReady(car = here): Promise<unknown> {
   const id = townNow();
   if (!paved.has(id)) {
     const group = new THREE.Group();
@@ -162,7 +173,7 @@ export function townReady(): Promise<unknown> {
     within(group, buildStreets);
   }
   paved.forEach((group, town) => (group.visible = town === id));
-  const going = ready.get(id) ?? Promise.allSettled([fetchThings(placedNow()), groundReady()]).then(() => id === townNow() && draw());
+  const going = ready.get(id) ?? Promise.allSettled([fetchTown(car), groundReady()]).then(() => id === townNow() && draw());
   ready.set(id, going);
   return going;
 }
@@ -174,9 +185,9 @@ export function parkingOf(car: string): { x: number; y: number; z: number } {
 }
 const parkCars = (): void => park(town, here, () => town.visible && parkCars());
 
-/** Swaps the map for the town and back. */
-export function showTown(on: boolean): void {
-  if (on) void townReady();
+/** Swaps the map for the town and back. The picture begins at the plot of `car`. */
+export function showTown(on: boolean, car = here): void {
+  if (on) void townReady(car);
   if (town.visible !== on || world.visible === on || (on && shown !== townNow())) setMood(on ? theme().air : moodNow());
   town.visible = on;
   shown = townNow();
