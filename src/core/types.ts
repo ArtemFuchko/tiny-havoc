@@ -25,6 +25,7 @@ export interface Racer {
   steer: number; // smoothed steering, -1..1
   throttle: number; // last gas input, drives the exhaust
   draft: number; // 0..1, how much the air behind another car pulls
+  wake: number; // the same far behind the first car
   route: number; // 0 is the main road, others are shortcuts
   sample: number; // index of the nearest track sample
   road: number; // height of the road here, goes on over holes
@@ -39,6 +40,7 @@ export interface Racer {
   out: boolean; // blown up, it is not on the road any more
   // AI only
   hunter: boolean; // comes after whoever leads
+  eager: number; // 0 to 1: how much a rival comes after a player who gets away
   lane: number; // preferred offset
   line: number; // offset it is steering to right now
   detour: number; // shortcut it has decided to take, 0 is none

@@ -6,7 +6,7 @@ import { isPipe } from '../maps/pipes';
 import { advance } from '../maps/stunts';
 import { TRACK_LENGTH, backOnMain, follow, headingAt, meet, pointAt, roadFor, routeInfo, type TrackSpot } from '../maps/track';
 import { rideHeights } from './flight';
-import { PULL } from './slipstream';
+import { PULL, WAKE } from './slipstream';
 
 // Speeds and strengths at the usual pace, a fast track makes all of them greater.
 const BOOST_SPEED = 13; // added to the usual top speed
@@ -56,7 +56,7 @@ const banked = ({ progress, offset, route }: Racer): number => (route ? 0 : (til
 function accelerate(car: Racer, input: DriveInput, dt: number): void {
   if (car.air) return; // wheels have nothing to push against
   const boosting = isBoosting(car);
-  const limit = car.top * (1 + PULL * car.draft + banked(car)) + (boosting ? BOOST_SPEED * pace.now ** 0.4 : 0);
+  const limit = car.top * (1 + PULL * car.draft + WAKE * car.wake + banked(car)) + (boosting ? BOOST_SPEED * pace.now ** 0.4 : 0);
   if (input.throttle > 0 || boosting) {
     if (car.speed < limit) car.speed = Math.min(limit, car.speed + (boosting ? BOOST_ACCEL : ACCEL) * pace.now * dt);
     else car.speed += (limit - car.speed) * damp(1.6, dt);
