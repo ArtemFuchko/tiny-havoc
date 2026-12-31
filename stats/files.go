@@ -14,12 +14,13 @@ import (
 )
 
 // Store writes every batch into the file of its day and keeps the plays of the last days in the memory, ready to be counted.
-// It never deletes a file: older ones just are not read any more.
+// It never deletes a file, older ones just are not read any more, unless All says how much place there is for all of them.
 type Store struct {
 	mu    sync.RWMutex
 	dir   string
 	days  int   // so many days are kept in the memory
 	most  int64 // bytes of one day, a flood stops here
+	All   int64 // bytes of all days together, the oldest ones go when a new one needs their place; 0 keeps everything
 	now   func() time.Time
 	file  *os.File
 	name  string
@@ -119,6 +120,42 @@ func (s *Store) open(name string) error {
 		return errors.Join(err, file.Close())
 	}
 	s.file, s.name, s.size = file, name, info.Size()
+	return s.makeRoom()
+}
+
+// makeRoom throws the oldest days away until a whole new one fits, on the disk and in the memory.
+func (s *Store) makeRoom() error {
+	if s.All == 0 {
+		return nil
+	}
+	files, err := filepath.Glob(filepath.Join(s.dir, "*.jsonl"))
+	if err != nil {
+		return err
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(files)))
+	left, full := s.All-s.most, false // the day that begins may grow to its limit
+	for _, file := range files {
+		name := strings.TrimSuffix(filepath.Base(file), ".jsonl")
+		if name == s.name {
+			continue
+		}
+		info, err := os.Stat(file)
+		if err != nil {
+			return err
+		}
+		left -= info.Size()
+		if full = full || left < 0; !full {
+			continue
+		}
+		if err := os.Remove(file); err != nil {
+			return err
+		}
+		for id, play := range s.plays {
+			if nameOf(play.Date) == name {
+				delete(s.plays, id)
+			}
+		}
+	}
 	return nil
 }
 

@@ -5,6 +5,7 @@ import 'dayjs/locale/uk';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { Games } from './parts/Games';
 import './style.css';
 
 dayjs.locale('uk');
@@ -22,7 +23,7 @@ function Root(): React.JSX.Element {
       algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
       token: { colorPrimary: dark ? '#338ced' : '#257de0', colorBgContainer: dark ? '#191919' : '#ffffff', colorBgLayout: dark ? '#0f0f0f' : '#f4f5f7', borderRadius: 8, fontFamily: 'system-ui, sans-serif' },
     }}>
-      <Messages><App /></Messages>
+      <Messages><Games /><App /></Messages>
     </ConfigProvider>
   );
 }
