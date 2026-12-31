@@ -21,7 +21,7 @@ test('a friend comes with a link and drives beside the player', async ({ page })
 });
 
 test('a broken link opens the usual menu, and the car can be photographed', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7, greeted: new Date().toLocaleDateString('sv') })));
+  await page.addInitScript(() => localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7 })));
   await page.goto('/?car=tank#duel=1~Tank~winter1-3~%3Cb%3E~~~~nonsense');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
   await expect(page.locator('#duel')).toBeHidden();

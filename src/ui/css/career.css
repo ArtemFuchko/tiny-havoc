@@ -43,13 +43,11 @@
 #league .row { gap: 4px; }
 #league .plate { --h: clamp(56px, 17vh, 92px); --text: .3; }
 
-/* The first screen of a new day */
-:is(#new-day, #duel, #photo) { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; background: color-mix(in srgb, var(--skin-dark) 34%, #120f18e6); }
-:is(#new-day, #duel) .halves { width: min(94vw, 760px); box-sizing: border-box; grid-template-columns: 1fr 1.25fr; align-items: center; }
-#new-day p { display: flex; align-items: center; gap: 8px; margin: 0 0 clamp(6px, 2vh, 12px); font-size: clamp(14px, 4.3vh, 20px); font-style: italic; line-height: 1.12; }
-#day-gift img { display: block; width: clamp(56px, 18vh, 100px); }
-:is(#new-day, #duel, #photo) .plate { --h: clamp(56px, 17vh, 92px); --text: .32; }
-:is(#new-day, #duel, #photo) .short { --text: .27; }
+/* Cards on the whole screen */
+:is(#duel, #photo) { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; background: color-mix(in srgb, var(--skin-dark) 34%, #120f18e6); }
+#duel .halves { width: min(94vw, 760px); box-sizing: border-box; grid-template-columns: 1fr 1.25fr; align-items: center; }
+:is(#duel, #photo) .plate { --h: clamp(56px, 17vh, 92px); --text: .32; }
+:is(#duel, #photo) .short { --text: .27; }
 
 #photo { gap: 1.6vh; }
 #photo-picture { max-width: 92vw; max-height: 72vh; border-radius: 10px; box-shadow: 0 0 0 4px var(--ink), 0 12px 30px #0009; transform: rotate(-1.5deg); animation: appear .25s ease-out; -webkit-touch-callout: default; } /* a long touch saves it */

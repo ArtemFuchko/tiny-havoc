@@ -19,7 +19,7 @@ export function wayUp(cups: number): number {
   return now && next ? (cups - now.from) / (next.from - now.from) : 1;
 }
 
-export function taskRow(task: Task): string {
+function taskRow(task: Task): string {
   const done = progress(task);
   const full = done >= task.goal;
   return `<li class="${full ? 'done' : ''}"><i></i><span>${task.text}</span><b>${full ? `+${TASK_COINS}<i class="coin"></i>` : `${done}/${task.goal}`}</b><u style="--way:${done / task.goal}"></u></li>`;

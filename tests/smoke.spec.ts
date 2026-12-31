@@ -16,7 +16,7 @@ async function openYard(page: Page): Promise<void> {
 // Whoever has raced before chooses a track, a new player would go straight into the race that teaches.
 test.beforeEach(({ page }) => page.addInitScript(() => {
   localStorage.setItem('tiny-havoc-quality', 'auto');
-  if (!localStorage.getItem('tiny-havoc-career')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7, greeted: new Date().toLocaleDateString('sv') })); // this day has been welcomed
+  if (!localStorage.getItem('tiny-havoc-career')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7 })); // this day has been welcomed
 }));
 
 test('the picture of a new player fits his device', async ({ context }) => {
@@ -97,7 +97,7 @@ test('leaving during the countdown takes the numbers away', async ({ page }) => 
 
 test('the last car waits, and NEXT is always a new track', async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('tiny-havoc')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 2, raced: ['First Snow', 'Frozen River'], greeted: new Date().toLocaleDateString('sv') }));
+    if (!localStorage.getItem('tiny-havoc')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 2, raced: ['First Snow', 'Frozen River'] }));
   });
   await page.goto('/');
   const car = await page.locator('#overlay').getAttribute('data-car');
@@ -113,19 +113,16 @@ test('the last car waits, and NEXT is always a new track', async ({ page }) => {
   await expect(page.locator('#overlay')).toHaveAttribute('data-car', other ?? '');
 });
 
-test('a new day shows what waits', async ({ page }) => {
+test('a new day begins with the menu', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('came')) return;
     sessionStorage.setItem('came', 'yes');
     localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7, giftDay: '2026-01-01' })); // the last race was on another day
   });
   await page.goto('/');
-  await expect(page.locator('#new-day')).toBeVisible({ timeout: SLOW });
-  await expect(page.locator('#day-tasks li')).toHaveCount(3);
-  await page.locator('#day-later').click();
-  await page.reload();
-  await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
-  await expect(page.locator('#new-day')).toBeHidden(); // once a day
+  await expect(page.locator('#splash')).toHaveClass(/gone/, { timeout: SLOW });
+  await page.locator('#start').click({ timeout: SLOW }); // nothing lies over PLAY
+  await expect(page.locator('body')).toHaveClass(/racing/, { timeout: SLOW });
 });
 
 test('the game speaks the language of the device', async ({ browser }) => {
@@ -174,7 +171,7 @@ test('a world has five tracks and four modes', async ({ page }, info) => {
 
 test('cups, tasks of the day and a surprise box', async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('tiny-havoc-career')?.includes('cups')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ cups: { Tank: 50, Cute: 15 }, best: 1, boxes: 1, races: 7, greeted: new Date().toLocaleDateString('sv') }));
+    if (!localStorage.getItem('tiny-havoc-career')?.includes('cups')) localStorage.setItem('tiny-havoc-career', JSON.stringify({ cups: { Tank: 50, Cute: 15 }, best: 1, boxes: 1, races: 7 }));
   });
   await page.goto('/?track=first&car=tank');
   await expect(page.locator('#league-button b')).toHaveText('65', { timeout: SLOW });
@@ -377,7 +374,7 @@ test('style and the hall of triumph', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {
     if (localStorage.getItem('tiny-havoc-medals')) return;
-    localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3, greeted: new Date().toLocaleDateString('sv') }));
+    localStorage.setItem('tiny-havoc-career', JSON.stringify({ races: 3 }));
     localStorage.setItem('tiny-havoc-golden', JSON.stringify({ winter: { caught: ['Tank'] }, yard: { caught: ['Tank'] }, jungle: { caught: ['Tank'] } }));
     localStorage.setItem('tiny-havoc-medals', JSON.stringify({ Tank: { 'First Snow': { race: 7, hunt: 3 } } }));
   });
