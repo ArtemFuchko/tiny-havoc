@@ -6,7 +6,7 @@ import { foremost, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { t } from '../i18n';
 import { above } from '../maps/stunts';
-import { RACE } from '../maps/track';
+import { RACE, apart } from '../maps/track';
 import { HUNT_SUPER } from '../modes/modes';
 import type { ActionId, SuperId } from '../vehicles/specs';
 import { blocks, hit, spin } from './damage';
@@ -19,10 +19,11 @@ export const COOLDOWN = 0.45; // seconds between two shots
 const SUPER_TIME = 35; // seconds to fill the meter for the leader
 const LAST_PLACE_BONUS = 0.4; // the last car fills it this much faster
 const TURBO_TIME = 1.5;
-const HARPOON = { reach: 170, pull: 1.8, more: 0.006 }; // metres at the usual pace, seconds, and more of them for every metre of rope
+const HARPOON = { reach: 170, least: 18, pull: 1.8, more: 0.006 }; // metres at the usual pace, metres, seconds, and more of them for every metre of rope
 const RAM_TIME = 3;
 const COMET = { long: 6.5, wide: 2.8, more: 0.9, shove: 20 }; // metres in front of the car and to its sides, seconds after a hit, m/s
 const THROW = 42; // sideways speed of a car caught by the plough, m/s
+const CHASE_LOAD = 7; // seconds of a chase for one charge
 const CONFUSE_TIME = 2;
 const CORNER_TIME = 3; // seconds of clean cornering for one Drifter charge
 const SWAP_BAN = 100; // metres before the finish
@@ -32,9 +33,15 @@ export const harpoonRange = (): number => HARPOON.reach * pace.now;
 const gap = (from: Racer, to: Racer): number => to.progress - from.progress;
 const left = (car: Racer): number => (state.mode === 'race' ? RACE - car.progress : Infinity);
 
-/** Closest rival in front within `range` metres. */
-export function nearestAhead(car: Racer, range: number): Racer | undefined {
-  return state.racers.filter((r) => r !== car && !r.finished && gap(car, r) > 0 && gap(car, r) < range).sort((a, b) => gap(car, a) - gap(car, b))[0];
+const ahead = (car: Racer, range: number): Racer[] => state.racers.filter((r) => r !== car && !r.finished && gap(car, r) > 0 && gap(car, r) < range).sort((a, b) => gap(car, a) - gap(car, b));
+/** Closest rival in front within `range` metres whom a shot can follow along the road: not somebody on another road beside this one. */
+export const nearestAhead = (car: Racer, range: number): Racer | undefined => ahead(car, range).find((r) => !apart(car, r));
+/** ... no matter where he drives. */
+export const anybodyAhead = (car: Racer): Racer | undefined => ahead(car, Infinity)[0];
+/** The harpoon needs some rope to pull at, so it flies over whoever is right in front, if there is somebody behind him. */
+export function harpoonTarget(car: Racer, range = harpoonRange()): Racer | undefined {
+  const all = ahead(car, range).filter((r) => !apart(car, r));
+  return all.find((r) => gap(car, r) > HARPOON.least) ?? all[0];
 }
 
 const FOLLOWS = 62; // metres at the usual pace: so near somebody behind is worth a shot
@@ -99,7 +106,7 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     return true;
   },
   swap(car) {
-    const target = nearestAhead(car, Infinity);
+    const target = anybodyAhead(car);
     if (!target || target.finished || left(target) < SWAP_BAN || left(car) < SWAP_BAN) return false;
     const distance = gap(car, target);
     const time = Math.min(3, Math.max(0.6, distance / 130));
@@ -107,8 +114,11 @@ const SUPERS: Record<SuperId, (car: Racer) => boolean> = {
     return true;
   },
   harpoon(car) {
-    const target = nearestAhead(car, harpoonRange());
-    if (!target) return false;
+    const target = harpoonTarget(car);
+    if (!target) {
+      if (car.isPlayer) state.news = t('Nobody ahead on your road');
+      return false;
+    }
     shootHoming(car, 'harpoon', target, (caught, owner) => {
       if (caught.immune > 0 || caught.ram > 0 || blocks(caught)) return;
       caught.speed *= 0.35;
@@ -199,7 +209,7 @@ export function ramContact(a: Racer, b: Racer): void {
 /** Speedster has nothing to shoot with: its nose burns while the turbo lasts, and every hit keeps the fire going. */
 export const isComet = (car: Racer): boolean => car.turbo > 0 && car.spec.action === 'turbo';
 function burn(car: Racer): void {
-  const victim = state.racers.find((r) => r !== car && !r.finished && gap(car, r) > -1 && gap(car, r) < COMET.long && Math.abs(r.offset - car.offset) < COMET.wide && Math.abs(r.y - car.y) < 2);
+  const victim = state.racers.find((r) => r !== car && !r.finished && !apart(car, r) && gap(car, r) > -1 && gap(car, r) < COMET.long && Math.abs(r.offset - car.offset) < COMET.wide && Math.abs(r.y - car.y) < 2);
   if (!victim || !hit(victim, car)) return;
   car.turbo = Math.max(car.turbo, COMET.more);
   shove(car, victim, COMET.shove);
@@ -214,6 +224,7 @@ export function updateAbilities(car: Racer, place: number, dt: number): void {
   const faster = state.mode === 'hunt' ? HUNT_SUPER[car.spec.super] : 1;
   car.superMeter = Math.min(1, before + ((dt * faster) / SUPER_TIME) * (1 + (LAST_PLACE_BONUS * place) / Math.max(1, state.racers.length - 1)));
   if (car.isPlayer && before < 1 && car.superMeter === 1) sound('ready');
+  if (car.eager && !car.charges && (car.load += dt / CHASE_LOAD) >= 1) [car.load, car.charges] = [0, 1]; // whoever comes after a player who gets away does not come with empty hands
   if (car.spec.action !== 'tyre' || car.charges >= MAX_CHARGES) return;
   if (Math.abs(car.steer) > 0.35 && car.speed > 28 && car.stun <= 0) car.corner += dt / CORNER_TIME;
   if (car.corner < 1) return;

@@ -23,7 +23,7 @@ const LESSONS: readonly Lesson[] = [
 let open: Lesson[] | null = null; // what has not been learned yet, nothing in a usual race
 
 /** Rivals of the race that teaches. */
-const GENTLE: Skill = { speed: 0.88, notices: 0.35, reaction: 0.8, chase: 0.95, cuts: 0, company: true, waits: 0.72 };
+const GENTLE: Skill = { speed: 0.88, notices: 0.35, reaction: 0.8, chase: 0.95, cuts: 0, company: true, waits: 0.55 };
 /** How good the rivals of the next race are. */
 export const rivalsNow = (): Skill => (isBeginner() ? GENTLE : SKILLS[league()] ?? USUAL);
 /** Whether this race teaches. The super is nearly full then. */

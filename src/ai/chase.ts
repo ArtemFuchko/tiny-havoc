@@ -3,7 +3,7 @@ import { pace } from '../core/pace';
 import { standings, state } from '../core/state';
 import type { Racer } from '../core/types';
 import { edgesAt } from '../maps/curls';
-import { RACE, headingAt, onRoute, routeCount, routeInfo } from '../maps/track';
+import { headingAt, onRoute, routeCount, routeInfo } from '../maps/track';
 import { speedOf } from '../vehicles/specs';
 import { crateAhead } from '../weapons/pickups';
 
@@ -25,25 +25,29 @@ export function chooseHunters(): void {
   }
 }
 
-const COMPANY = { ahead: [9, 24], after: [-14, -30], slows: 90, least: 0.6 } as const; // metres in front of the player where they like to be, and near the finish
-const FAR = 110; // metres in front of the player: the others are as slow as they get
+// Where the seven like to be around a slow player, in metres at the usual pace: some a little in front of him, some a little behind. Drawn anew for every race.
+const AROUND = [26, 15, 7, 0, -7, -14, -24] as const;
+const FIRST_TIME = -9; // metres further back in the race that teaches: there he passes most of them
+const SLOWS = 34; // metres in front of that place where a rival is as slow as it gets
+const SWAY = 5; // metres that it changes its mind by, so nobody drives in formation
 const PREY = 0.12; // they wait more where it is no race to the finish: in a hunt nobody should be without a target, and a beginner should not be the first who blows up
 const usual = new WeakMap<Racer, number>(); // the top speed a rival has drawn for this race
+const homes = new WeakMap<Racer, number>();
 
-/** In the lowest leagues nobody leaves a slow player behind for good. Two keep a beginner company: a little in front of him most of the way, a little behind at the end.
- *  Everybody else only waits when he is far behind. Nobody is ever faster than his car, so whoever drives well does not feel any of it. */
+/** In the lowest leagues nobody leaves a slow player behind for good: whoever is in front of his place near him takes it easy. They only wait, nobody is ever faster than his car,
+ *  so whoever drives well does not feel any of it, and whoever drives very badly still ends up behind. */
 export function keepCompany(): void {
   const { player, rivals: { company, waits = 1 } } = state;
   if (waits === 1 || !player || player.finished) return;
   const least = state.mode === 'race' ? waits : waits - PREY;
-  const places = player.progress > RACE * 0.82 ? COMPANY.after : COMPANY.ahead;
-  let friend = 0;
-  for (const car of state.racers) {
-    if (car.isPlayer || car.finished) continue;
+  const rivals = state.racers.filter((car) => !car.isPlayer);
+  if (!homes.has(rivals[0] as Racer)) rivals.map((car) => ({ car, key: Math.random() })).sort((a, b) => a.key - b.key).forEach(({ car }, i) => homes.set(car, AROUND[i] ?? 0));
+  for (const car of rivals) {
+    if (car.finished) continue;
     if (!usual.has(car)) usual.set(car, car.top);
-    const gap = car.progress - player.progress;
-    if (company && car.hunter) car.top = (speedOf(car.spec) / 5) * pace.now * clamp(1 - (gap / pace.now - (places[friend++] ?? 0)) / COMPANY.slows, COMPANY.least, 1);
-    else car.top = (usual.get(car) as number) * (1 - (1 - least) * clamp(gap / pace.now / FAR, 0, 1));
+    const home = (homes.get(car) ?? 0) + (company ? FIRST_TIME : 0) + SWAY * Math.sin(state.elapsed * 0.21 + car.lane);
+    const ahead = (car.progress - player.progress) / pace.now - home;
+    car.top = (usual.get(car) as number) * (1 - (1 - least) * clamp(ahead / SLOWS, 0, 1));
   }
 }
 

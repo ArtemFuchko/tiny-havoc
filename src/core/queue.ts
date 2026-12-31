@@ -1,4 +1,4 @@
-// Files do not all come at once: what can be seen first, then what a race needs, then the rest. On a slow network this decides how long a child waits for the menu.
+// Files do not all come at once: what can be seen first, then what a race needs, then the rest. On a slow network this decides how long a player waits for the menu.
 /** NOW: it can be seen. SOON: for the race behind PLAY. LATER: nobody misses it yet. AHEAD: for the race after this one, and pictures twice as sharp. */
 export const [NOW, SOON, LATER, AHEAD] = [0, 1, 2, 3];
 const LANES = 8; // so many files of one turn come side by side, the bar grows evenly then
