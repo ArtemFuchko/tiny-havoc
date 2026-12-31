@@ -11,12 +11,10 @@ const TRACKS = [...WINTER, ...YARD, ...JUNGLE];
 const MODES: readonly ModeId[] = ['race', 'hunt', 'ghost', 'knockout'];
 
 /** The same for everybody on the same day; it can be raced even if it or its world is not open yet. */
-export function trackOfDay(day = today()): { track: TrackPlan; mode: ModeId } {
-  const dice = diceOf(`${day}track`);
+export function trackOfDay(): { track: TrackPlan; mode: ModeId } {
+  const dice = diceOf(`${today()}track`);
   return { track: TRACKS[dice % TRACKS.length] as TrackPlan, mode: MODES[(dice >>> 8) % MODES.length] as ModeId };
 }
-const nextDay = (): string => { const day = new Date(); day.setDate(day.getDate() + 1); return day.toLocaleDateString('sv'); };
-export const trackTomorrow = (): TrackPlan => trackOfDay(nextDay()).track;
 export const isOfDay = (track: TrackPlan, mode: ModeId): boolean => { const day = trackOfDay(); return day.track === track && day.mode === mode; };
 
 /** Has this car not raced yet today? */

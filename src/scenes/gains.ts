@@ -1,16 +1,14 @@
 import { LEAGUES, giveCups, leagueAt, type Gain } from '../career/cups';
-import { trackTomorrow } from '../career/daily';
 import { countGift } from '../career/gifts';
 import { goalsOf, medalsOf } from '../career/medals';
 import { unveilings } from '../career/hall';
 import { countWeek, eventNow } from '../career/week';
 import { TASK_COINS, countRace, type Deeds, type News } from '../career/tasks';
-import { career } from '../career/store';
 import { worldOf } from '../career/worlds';
 import { LOOKS } from '../secret/builds';
 import { caughtNow } from '../secret/scene';
 import { payCoins } from '../garage/profile';
-import { t, type Text } from '../i18n';
+import { t } from '../i18n';
 import { plan } from '../maps/track';
 import { platform } from '../platform';
 import { countHits } from '../town/plots';
@@ -23,8 +21,6 @@ import { cupImage, wayUp } from './league';
 // What a finished race has brought besides stars: medals, cups, finished tasks, boxes. Stands on the right side of the results.
 const MEDAL_COINS = 40;
 const FEW = 4; // so many lines have room in full size
-const CURIOUS = 3; // races after which a player hears what waits for him tomorrow, as long as there is not more to tell than that
-const ROOM = 2;
 const line = (picture: string, text: string, value = ''): string => `<li>${picture}<span>${text}</span><b>${value}</b></li>`;
 
 /** The three medals of this track: won just now, won before, or still open. */
@@ -47,7 +43,6 @@ function newsLines({ finished, allDone, winBox }: News, gain: Gain | null, prese
   const friend = caughtNow();
   if (friend) rows.unshift(line(iconImage(LOOKS[friend].icon), t('He rides with you now, and brings his sticker')));
   if (present) rows.push(line(iconImage('box'), t('A present for you')));
-  if (career.races >= CURIOUS && rows.length + more < ROOM) rows.push(line(iconImage('box'), `<em>${t('Tomorrow')}</em> ${t('A present, and double stars on {track}', { track: t(trackTomorrow().name as Text) })}`));
   return rows.length ? `<ul${rows.length + more > FEW ? ' class="many"' : ''}>${rows.join('')}</ul>` : '';
 }
 

@@ -166,7 +166,7 @@ A new player goes straight into a race on First Snow with a car that was dealt a
 
 **A leader shoots back.** With nobody in front and somebody close behind, whatever flies out of a car flies backwards. A small arrow on the button says so, and the mirror shows how the rival tumbles. Rivals do it too, only not as often.
 
-**A new day** begins with a card: a present for the first race, the track of the day with double stars and three tasks. It comes once a day and never to a new player. After the third race the results tell what waits tomorrow, when there is not much else to tell: a present, and the track with double stars.
+**A new day** begins with the menu, nothing lies over PLAY. The first race brings a present as a surprise, the track of the day with double stars is marked in the picture of its world, the three tasks stand behind the cup.
 
 ## The hall of triumph
 

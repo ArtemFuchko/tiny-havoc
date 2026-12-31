@@ -22,7 +22,7 @@ const said = (page: Page): Promise<string[]> => page.evaluate(() => (window as u
 test('on CrazyGames the account remembers and videos disappear when there are none', async ({ page }) => {
   await page.route('https://sdk.crazygames.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: MODULE }));
   await page.addInitScript(() => {
-    if (!localStorage.getItem('account')) localStorage.setItem('account', JSON.stringify([['tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7, greeted: new Date().toLocaleDateString('sv') })], ['tiny-havoc', JSON.stringify({ coins: 321 })]]));
+    if (!localStorage.getItem('account')) localStorage.setItem('account', JSON.stringify([['tiny-havoc-career', JSON.stringify({ races: 7, lastGift: 7 })], ['tiny-havoc', JSON.stringify({ coins: 321 })]]));
   });
   await page.goto('/?useLocalSdk=true&track=first&car=pirate');
   await expect(page.locator('#start')).toBeEnabled({ timeout: SLOW });
