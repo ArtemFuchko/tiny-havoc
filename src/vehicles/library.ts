@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import { loadPicture, loadShape } from '../core/models';
-import { LATER, NOW, SOON, hurry, inTurn } from '../core/queue';
+import { AHEAD, NOW, SOON, inTurn, sooner } from '../core/queue';
 import { findRoof } from './roof';
 import { SPECS, type CarSpec } from './specs';
 
@@ -38,7 +38,7 @@ export function loadCar(spec: CarSpec, turn = NOW): Promise<CarKit> {
   const known = pending.get(id) ?? inTurn(turn, () => load(id));
   pending.set(id, known);
   known.catch(() => pending.delete(id)); // whoever asks again may have a better network
-  if (turn === NOW && !kits.has(id)) hurry(LATER, `cars/${id}`);
+  if (!kits.has(id)) inTurn(turn, () => sooner(`cars/${id}`));
   return known;
 }
 
@@ -57,7 +57,7 @@ const sharp = new Map<string, Promise<THREE.Texture>>();
 /** Twice as sharp paint for the car the player looks at. */
 export function sharpPaint(spec: CarSpec): Promise<THREE.Texture> {
   const id = idOf(spec);
-  const known = sharp.get(id) ?? inTurn(LATER, () => loadPicture(`cars/${id}_sharp`, true));
+  const known = sharp.get(id) ?? inTurn(AHEAD, () => loadPicture(`cars/${id}_sharp`, true));
   sharp.set(id, known);
   return known;
 }

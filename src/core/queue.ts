@@ -1,5 +1,5 @@
 // Files do not all come at once: what can be seen first, then what a race needs, then the rest. On a slow network this decides how long a child waits for the menu.
-/** NOW: it can be seen. SOON: for the race behind PLAY. LATER: nobody misses it yet. AHEAD: for the race after this one. */
+/** NOW: it can be seen. SOON: for the race behind PLAY. LATER: nobody misses it yet. AHEAD: for the race after this one, and pictures twice as sharp. */
 export const [NOW, SOON, LATER, AHEAD] = [0, 1, 2, 3];
 const LANES = 8; // so many files of one turn come side by side, the bar grows evenly then
 const TRIES = 6; // a weak signal loses files
@@ -67,9 +67,14 @@ export function enqueue<T>(name: string, load: () => Promise<T>): Promise<T> {
   });
 }
 
-/** Somebody waits for these files now. Without a name: for all up to this turn. */
-export function hurry(which: number, name = ''): void {
-  for (const file of [...waiting, ...coming]) if (file.turn <= which && file.name.startsWith(name)) file.turn = NOW;
+/** Everything up to this turn is wanted now. */
+export function hurry(which: number): void {
+  for (const file of [...waiting, ...coming]) if (file.turn <= which) file.turn = NOW;
+  next();
+}
+/** A model that was asked for before is wanted again: it comes no later than the turn of whoever asks now. Without it a race could wait for something that waits for the end of the race. */
+export function sooner(name: string): void {
+  for (const file of [...waiting, ...coming]) if (file.name === name || file.name.startsWith(`${name}_`)) file.turn = Math.min(file.turn, turn);
   next();
 }
 
