@@ -1,0 +1,32 @@
+# Builds the server of the statistics when it has changed. The server at home is small, it only downloads the finished image (stats/deploy/setup.sh).
+name: Statistics server
+on:
+  push:
+    branches: [main]
+    paths: ['stats/**', '.github/workflows/stats.yml']
+  workflow_dispatch:
+permissions:
+  contents: write # to put the image into the release `stats`
+concurrency: stats
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tiny-havoc-stats stats
+      - name: Does it start?
+        run: |
+          docker network create server_default
+          echo "STATS_PASSWORD='only a short try'" > stats/deploy/.env
+          docker compose -f stats/deploy/compose.yml up -d
+          address=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' tiny-havoc-stats)
+          for i in 1 2 3 4 5; do curl -fsS "http://$address:8090/health" && exit 0; sleep 1; done
+          docker logs tiny-havoc-stats; exit 1
+      - run: docker save tiny-havoc-stats | gzip -9 > tiny-havoc-stats.tar.gz && ls -l tiny-havoc-stats.tar.gz
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view stats >/dev/null 2>&1 || gh release create stats --prerelease --latest=false --title "Statistics server" --notes "The newest image of stats/, for stats/deploy/setup.sh. This is not the game."
+          gh release upload stats tiny-havoc-stats.tar.gz --clobber

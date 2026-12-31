@@ -1,0 +1,30 @@
+# The statistics of TINY HAVOC beside other games on one server. Caddy of the other game reaches it by its name over their common network,
+# so no port of the server is taken. `setup.sh` starts it.
+name: tiny-havoc-stats
+services:
+  tiny-havoc-stats:
+    image: tiny-havoc-stats
+    container_name: tiny-havoc-stats
+    pull_policy: never # setup.sh brings it
+    restart: unless-stopped
+    mem_limit: 400m
+    env_file: .env # the password, only here
+    environment:
+      STATS_PROXY: "1"
+      STATS_DAY_MB: "50" # about 7000 visits a day
+      STATS_ALL_MB: "400" # the disk of this server is small: then the oldest days go
+      GOMEMLIMIT: 320MiB
+    volumes:
+      - data:/data
+    networks:
+      - web
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+volumes:
+  data:
+networks:
+  web:
+    external: true
+    name: ${CADDY_NETWORK:-server_default}
