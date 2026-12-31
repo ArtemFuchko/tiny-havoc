@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ground } from '../ground';
-import { loadProps, put, setOf, type PropName } from '../kit';
+import { loadProps, put, setOf, type PropName, type SetName } from '../kit';
 import { airOf } from '../airs';
 import { buildHeaven } from '../open/heaven';
 import { buildCanyons } from '../open/canyons';
@@ -10,6 +10,7 @@ import { buildPipes } from '../open/pipes';
 import { buildRows, buildWoods, type Row } from '../open/rows';
 import { buildTyres } from '../open/tyres';
 import { buildWay, finishAt } from '../open/way';
+import type { TrackPlan } from '../plan';
 import { plan, pointAt } from '../track';
 import type { YARD_AIRS } from './airs';
 import { buildLoad } from './load';
@@ -53,6 +54,16 @@ function rowsOf(air: Hour): Row[] {
 }
 const TREES: readonly (readonly [PropName, number])[] = [['tree', 3.4], ['tree', 4.2], ['tree', 2.8]];
 
+/** The files this track needs. */
+export function yardSets({ air, shortcuts, presses, slide }: TrackPlan): SetName[] {
+  const needs: PropName[] = ['yarch', 'rimtyre', 'raccoon', ...rowsOf((air ?? 'day') as Hour).flatMap(({ things }) => things.map(([name]) => name))];
+  if (shortcuts.some(({ kind }) => kind === 'wash')) needs.push('wash_hall');
+  if (shortcuts.some(({ gap }) => gap) || air === 'sunset') needs.push('leap_end');
+  if (presses?.length) needs.push('press_frame');
+  if (slide) needs.push('dump_truck');
+  return [...new Set(needs.map(setOf))];
+}
+
 /** The yard of a car repair shop: patched asphalt, walls of tin, heaps of tyres, lakes of oil. */
 export async function buildYard(): Promise<void> {
   const here = plan;
@@ -86,13 +97,7 @@ export async function buildYard(): Promise<void> {
   if (air.rain) buildRain(air.rain);
   const rows = rowsOf((plan.air ?? 'day') as Hour);
   const pumps = plan.air === 'sunset';
-  // Only the files this track needs.
-  const needs: PropName[] = ['yarch', 'rimtyre', 'raccoon', ...rows.flatMap(({ things }) => things.map(([name]) => name))];
-  if (plan.shortcuts.some(({ kind }) => kind === 'wash')) needs.push('wash_hall');
-  if (plan.shortcuts.some(({ gap }) => gap) || pumps) needs.push('leap_end');
-  if (plan.presses?.length) needs.push('press_frame');
-  if (plan.slide) needs.push('dump_truck');
-  const props = await loadProps([...new Set(needs.map(setOf))]);
+  const props = await loadProps(yardSets(plan));
   if (plan !== here) return;
   buildTyres(props);
   buildPipes({ shell: rust, collar: ground('y_plate', { roughness: 0.45, metalness: 0.3, shine: 0.5 }), mouth: ground('y_hazard', { roughness: 0.5, relief: 0.6, repeat: [8, 1] }) }, props);

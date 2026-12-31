@@ -50,6 +50,15 @@ export function lookAt(name: string, wanted: Sight, floor: number, jump = false)
   if (jump || !on) Object.assign(now, goal, { far: SIGHTS[wanted].far * (on ? 1 : 1.5) });
   on = true;
 }
+/** Whether something on the ground is in the picture of a plot, or close to its edge. */
+export function inPicture(name: string, x: number, z: number): boolean {
+  const { x: mx, z: mz } = lotOf(name);
+  const { far, pitch, fov } = SIGHTS.plot;
+  const [near, side] = [(x - mx) * Math.cos(SIDE) + (z - mz) * Math.sin(SIDE), (x - mx) * Math.sin(SIDE) - (z - mz) * Math.cos(SIDE)]; // towards the camera and across the picture
+  const deep = far - near * Math.cos(pitch);
+  const high = deep * Math.tan((fov * Math.PI) / 360);
+  return deep > 0 && Math.abs(side) < high * (view.width / view.height) * 1.2 + 3 && Math.abs(near * Math.sin(pitch)) < high * 1.2 + 4; // things are taller than their place
+}
 /** Something moves through the town and the camera goes with it. */
 export function glanceAt(x: number, z: number): void {
   [sight, extra] = ['plot', { ...calm }];

@@ -17,6 +17,7 @@ function picture(file: string, isColor: boolean): Promise<THREE.Texture> {
     return texture;
   });
   pictures.set(file, known);
+  known.catch(() => pictures.delete(file));
   return known;
 }
 
@@ -52,5 +53,6 @@ export function ground(name: string, finish: Finish = {}): THREE.MeshStandardMat
     coming.delete(all);
   });
   coming.add(all);
+  all.catch(() => [coming.delete(all), looks.delete(key)]);
   return look;
 }

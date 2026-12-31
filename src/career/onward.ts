@@ -8,10 +8,10 @@ import { MODES, WORLDS, modeOpen, raced, trackOpen, usualMode, worldOf, worldOpe
 export interface Step { track: TrackPlan; mode: ModeId }
 
 /** The next new track of the worlds that are open. */
-function tour(): Step | null {
+function tour(besides?: TrackPlan): Step | null {
   for (const world of WORLDS) {
     if (!worldOpen(world)) continue;
-    const track = world.tracks.find((one) => !raced(one));
+    const track = world.tracks.find((one) => one !== besides && !raced(one));
     if (track) return { track, mode: usualMode(track) };
   }
   return null;
@@ -34,3 +34,5 @@ function missing(car: string, track: TrackPlan): Step | null {
 
 /** Where NEXT leads after a race on this track, and PLAY on the next visit. */
 export const stepAfter = (track: TrackPlan, car: string): Step => tour() ?? missing(car, track) ?? { track: from(track, worldOf(track) ?? (WORLDS[0] as World))[0] ?? track, mode: 'race' };
+/** The track that most likely comes after the race that is going on now. */
+export const trackAhead = (track: TrackPlan, car: string): TrackPlan => (tour(track) ?? stepAfter(track, car)).track;

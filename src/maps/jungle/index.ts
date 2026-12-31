@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { touchMode } from '../../core/input';
 import { airOf } from '../airs';
 import { ground } from '../ground';
-import { loadProps, put, setOf, type PropName } from '../kit';
+import { loadProps, put, setOf, type PropName, type SetName } from '../kit';
 import { buildCanyons } from '../open/canyons';
 import { buildHeaven } from '../open/heaven';
 import { buildLakes } from '../open/lakes';
@@ -11,6 +11,7 @@ import { buildLater } from '../open/later';
 import { buildRain } from '../open/rain';
 import { buildRows, buildWoods, type Row } from '../open/rows';
 import { buildWay, finishAt } from '../open/way';
+import type { TrackPlan } from '../plan';
 import { plan, pointAt } from '../track';
 import { onTick } from '../world';
 import type { JUNGLE_AIRS } from './airs';
@@ -68,6 +69,15 @@ function rowsOf(air: Hour): Row[] {
 const LAND = '#c6d6b4'; // a little darker than its picture
 const WOODS: readonly (readonly [PropName, number])[] = [['jungletree', 4.6], ['palm', 4], ['jungletree', 3.8], ['jungletree', 5.4], ['bananas', 4.4]];
 
+/** The files this track needs. */
+export function jungleSets({ air, hops, coconuts, tolls, sneezes, tails }: TrackPlan): SetName[] {
+  const needs: PropName[] = ['flower_arch', 'sloth', ...WOODS.map(([name]) => name), ...rowsOf((air ?? 'morning') as Hour).flatMap(({ things }) => things.map(([name]) => name))];
+  if (hops?.length || coconuts?.length) needs.push('nut');
+  if (tolls?.length) needs.push('monkey');
+  if (sneezes?.length || tails?.length) needs.push('snake_tail');
+  return [...new Set(needs.map(setOf))];
+}
+
 /** A flower bed that has become a jungle: warm slabs with moss, bamboo and rope, leaves as large as cars. */
 export async function buildJungle(): Promise<void> {
   const here = plan;
@@ -101,12 +111,7 @@ export async function buildJungle(): Promise<void> {
   const later = air.later && buildLater(air);
   if (later) onTick((dt) => void later(dt));
   const rows = rowsOf(hour);
-  // Only the files this track needs.
-  const needs: PropName[] = ['flower_arch', 'sloth', ...WOODS.map(([name]) => name), ...rows.flatMap(({ things }) => things.map(([name]) => name))];
-  if (plan.hops?.length || plan.coconuts?.length) needs.push('nut');
-  if (plan.tolls?.length) needs.push('monkey');
-  if (plan.sneezes?.length || plan.tails?.length) needs.push('snake_tail');
-  const props = await loadProps([...new Set(needs.map(setOf))]);
+  const props = await loadProps(jungleSets(plan));
   if (plan !== here) return;
   buildMushrooms(props);
   buildMonkeys(props);

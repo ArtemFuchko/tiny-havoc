@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#1d1c26">
 <title>TINY HAVOC: Grab. Blast. Last.</title>
 <meta name="description" content="Tiny toy cars, big weapons. Eight cars race and blast each other through loops, over frozen rivers and past an avalanche.">
+<link rel="preload" as="image" href="./icons/cover.jpg" fetchpriority="high">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icons/favicon.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -265,7 +266,8 @@
   <button id="gift-go" class="plate mid" data-hint="SPACE" data-t>OPEN</button>
 </section>
 
-<div id="splash" style="background-image:url(./icons/cover.jpg)"><b data-t>LOADING</b></div>
+<div id="splash" style="background-image:url(./icons/cover.jpg)"><b data-t>LOADING</b><i class="arriving"><u></u></i></div>
+<div id="fetching"><b data-t>LOADING</b><i class="arriving"><u></u></i></div>
 
 <section id="rotate" role="alert">
   <svg viewBox="0 0 120 120"><rect x="38" y="16" width="44" height="88" rx="8"/><path d="M55 95h10"/></svg>

@@ -166,7 +166,6 @@ export function closeWorld(): void {
 
 export function bindWorld(race: typeof onRace, back: () => void): void {
   onRace = race;
-  for (const id of ['#world', '#overlay']) el(id).dataset.loading = t('LOADING...');
   el('#world-back').append(picture(tabToy('home', '')));
   el('#world-back').onclick = back;
   el('#go').onclick = () => raceNow(car);

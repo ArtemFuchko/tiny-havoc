@@ -3,6 +3,7 @@ import { anyUnveiling } from '../career/hall';
 import { coins, rememberCar } from '../garage/profile';
 import { isHall } from '../hall/room';
 import { t, type Text } from '../i18n';
+import { LATER, SOON, hurry, inTurn } from '../core/queue';
 import { mapReady, openMap } from '../maps/circuit';
 import type { TrackPlan } from '../maps/plan';
 import { ORDER, lots } from '../town/layout';
@@ -60,24 +61,19 @@ export function pickNamed(name: string): void {
   refresh();
 }
 
-/** All eight cars race and the map has its own models, so START waits until everything has arrived. */
-function waitForFiles(): void {
-  const start = el<HTMLButtonElement>('#start');
-  const wanted = map;
-  start.disabled = true;
-  start.textContent = t('LOADING...');
-  void loadCar(spec()).then(() => Promise.all([loadAllCars(), mapReady()])).then(() => {
-    if (wanted !== map) return;
-    start.disabled = false;
-    start.textContent = t('PLAY');
+/** Asks for everything that a race on the chosen track needs. */
+function prepareRace(): Promise<unknown> {
+  return inTurn(SOON, () => {
+    if (openMap(map)) buildPickups();
+    return Promise.all([mapReady(), loadAllCars(), loadShots()]);
   });
 }
-
-/** Gets everything for a race on this track. */
+/** Somebody wants to race on this track now. */
 export async function fetchTrack(plan: TrackPlan): Promise<void> {
   map = plan;
-  if (openMap(map)) buildPickups();
-  await Promise.all([loadCar(spec()), loadAllCars(), mapReady(), loadShots()]);
+  const ready = prepareRace();
+  hurry(SOON);
+  await ready;
 }
 
 /** Puts new cards on the shelf, the chosen one is always in sight. The shelf stays where it was while the tab is the same. */
@@ -96,15 +92,12 @@ function fillShelf(cards: HTMLElement[]): void {
 }
 
 function refresh(): void {
-  if (openMap(map)) {
-    buildPickups();
-    waitForFiles();
-  }
   if (tab !== 'home') leaveTownTab();
   closeShopCard();
   if (tab === 'hall') return refreshHall();
   leaveHallTab();
-  showTown(true);
+  showTown(true, spec().name);
+  if (tab !== 'cars') hurry(LATER); // now the player sees more than the picture of the beginning
   if (tab === 'home') openTownTab(spec().name);
   else if (tab === 'cars' || tab === 'town') {
     visit(spec().name);
@@ -228,8 +221,15 @@ export function openPlace(place: 'home' | 'hall' | 'town'): void {
   refresh();
 }
 
-/** The chosen car and its map are there. */
-export const menuReady = (): Promise<unknown> => Promise.allSettled([loadCar(spec()), mapReady(), townReady()]);
+/** The chosen car and what is around it are there. */
+export const menuReady = (): Promise<unknown> => Promise.allSettled([loadCar(spec()), townReady(spec().name)]);
+const PATIENCE = 1200; // milliseconds: with a fast network everything is there by then and nothing moves in later
+/** The menu can be seen. The files of a race are on their way, whoever is not waiting for them does not notice. */
+export async function menuOpens(): Promise<void> {
+  await menuReady();
+  const race = prepareRace().catch(() => undefined); // PLAY tries again
+  await Promise.race([race, new Promise((done) => setTimeout(done, PATIENCE))]);
+}
 
 export function closeMenu(): void {
   goWithRace(map);

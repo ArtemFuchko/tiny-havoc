@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { loadPicture, loadShape } from '../core/models';
 import { touchMode } from '../core/input';
+import { LATER, inTurn } from '../core/queue';
 import { reflections } from '../core/renderer';
 import { addGrain } from './detail';
 import { snowed } from './snowed';
@@ -140,7 +141,7 @@ export function sharpen(names: readonly PropName[]): void {
   for (const set of sets) {
     if (large.has(set)) continue;
     large.set(set, null);
-    void loadPicture(`maps/${set}_sharp`, true).then((picture) => {
+    void inTurn(LATER, () => loadPicture(`maps/${set}_sharp`, true)).then((picture) => {
       const look = looks.get(set);
       if (large.get(set) !== null || !look) return picture.dispose(); // nobody looks any more
       large.set(set, picture);
@@ -154,6 +155,7 @@ export async function loadProps(sets: readonly SetName[]): Promise<Props> {
   await Promise.all(sets.map((set) => {
     const going = loading.get(set) ?? loadSet(set);
     loading.set(set, going);
+    going.catch(() => loading.delete(set)); // whoever asks again may have a better network
     return going;
   }));
   return arrived;

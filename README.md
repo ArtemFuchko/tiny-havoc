@@ -244,7 +244,9 @@ Done: three worlds with five tracks each, ways to choose from, dead loops, walls
 
 When the game opens, the car that was driven last waits and PLAY goes on where the tour has stopped. The player can still choose others.
 
-`?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser and gives 10 000 stars once, `?first` starts with the race that teaches.
+`?track=double` (the beginning of any name) opens a track directly, `?car=tank` opens a car, `?all` opens all tracks, modes and things for good in this browser and gives 10 000 stars once, `?first` starts with the race that teaches. `?player=2` (any word) is a game of its own in the same browser: several children can try the game on one phone, each from the beginning.
+
+The files come in turns (`core/queue`): first what the picture of the menu shows, about 4 MB, then the cars and the track of the race behind PLAY, then the rest of the town. While a race is going on the files of the next track are fetched. A lost signal is tried again for about 20 seconds, a bar shows how far it is.
 
 On a computer no mouse is needed: arrows or WASD walk over all buttons, SPACE does the main thing, ESC goes back, 1 to 3 open the tabs, 4 what belongs to the open one (style, garage), M the tracks, left and right ride through the town (and from town to town on its map), R turns a thing. After the finish Q goes on to the next track, SPACE races again; the menu is for the mouse.
 
