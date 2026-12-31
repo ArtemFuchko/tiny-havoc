@@ -23,6 +23,7 @@ const HARPOON = { reach: 170, least: 18, pull: 1.8, more: 0.006 }; // metres at 
 const RAM_TIME = 3;
 const COMET = { long: 6.5, wide: 2.8, more: 0.9, shove: 20 }; // metres in front of the car and to its sides, seconds after a hit, m/s
 const THROW = 42; // sideways speed of a car caught by the plough, m/s
+const CHASE_LOAD = 7; // seconds of a chase for one charge
 const CONFUSE_TIME = 2;
 const CORNER_TIME = 3; // seconds of clean cornering for one Drifter charge
 const SWAP_BAN = 100; // metres before the finish
@@ -223,6 +224,7 @@ export function updateAbilities(car: Racer, place: number, dt: number): void {
   const faster = state.mode === 'hunt' ? HUNT_SUPER[car.spec.super] : 1;
   car.superMeter = Math.min(1, before + ((dt * faster) / SUPER_TIME) * (1 + (LAST_PLACE_BONUS * place) / Math.max(1, state.racers.length - 1)));
   if (car.isPlayer && before < 1 && car.superMeter === 1) sound('ready');
+  if (car.eager && !car.charges && (car.load += dt / CHASE_LOAD) >= 1) [car.load, car.charges] = [0, 1]; // whoever comes after a player who gets away does not come with empty hands
   if (car.spec.action !== 'tyre' || car.charges >= MAX_CHARGES) return;
   if (Math.abs(car.steer) > 0.35 && car.speed > 28 && car.stun <= 0) car.corner += dt / CORNER_TIME;
   if (car.corner < 1) return;

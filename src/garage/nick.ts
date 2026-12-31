@@ -17,7 +17,7 @@ const LISTS = {
 const LONGEST = 12; // as many letters as a player can type, see NAME in modes/duel
 
 const oneOf = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)] as T;
-/** With a number behind it, which nobody sees in the game: two children may get the same words. */
+/** With a number behind it, which nobody sees in the game: two players may get the same words. */
 function invent(): string {
   const [firsts, seconds] = LISTS[language() === 'uk' ? 'uk' : 'en'];
   const first = oneOf<string>(firsts);
@@ -27,7 +27,7 @@ function invent(): string {
 /** The name of the player: his own, or the one that the game has made. */
 export const nickNow = (): string => nameNow() || (madeName(invent).split(' ')[0] ?? '');
 
-/** The statistics tell players apart by the name that the game has made, and show the one that a player has chosen instead. Not on CrazyGames: strange children play there. */
+/** The statistics tell players apart by the name that the game has made, and show the one that a player has chosen instead. Not on CrazyGames, there everybody has an account. */
 export function signIn(): void {
   if (!hasAccounts) signAs(madeName(invent), nameNow());
 }
