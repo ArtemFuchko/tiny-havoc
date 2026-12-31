@@ -27,7 +27,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
         env:
-          VITE_STATS_URL: ${{ vars.VITE_STATS_URL }} # empty: the game counts nothing, see stats/README.md
+          VITE_STATS_URL: https://stats.176-103-48-121.sslip.io # empty: the game counts nothing, see stats/README.md
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

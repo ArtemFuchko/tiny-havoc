@@ -89,7 +89,7 @@ location / {
 
 Адреса потрапляє в гру під час збирання, без скісної риски в кінці:
 
-- **сайт на GitHub Pages і Telegram:** у репозиторії Settings, Secrets and variables, Actions, вкладка Variables, нова змінна `VITE_STATS_URL` зі значенням `https://stats.твій-сайт.com`. Запрацює з наступним викладанням;
+- **сайт на GitHub Pages і Telegram:** рядок `VITE_STATS_URL` у `.github/workflows/pages.yml`. Запрацює з наступним викладанням, порожній вимикає статистику;
 - **CrazyGames:** збери гру так: `VITE_STATS_URL=https://stats.твій-сайт.com npm run build`, і завантаж `dist`.
 
 Щоб вимкнути, прибери змінну й збери ще раз.
