@@ -9,7 +9,7 @@ import type { Racer } from '../core/types';
 import { t } from '../i18n';
 import { edgesAt } from '../maps/curls';
 import { above, advance, between, lift, paceAt } from '../maps/stunts';
-import { follow, headingAt, meet, pointAt } from '../maps/track';
+import { follow, headingAt, meet, pointAt, wayTo } from '../maps/track';
 import { hit } from './damage';
 import { blink, createShotMesh, forget, type Rope } from './looks';
 import { clearTethers, hookSize, showRope, tie, trailRope, updateTethers } from './tether';
@@ -46,6 +46,7 @@ export interface Shot {
   high: number; // over the road, of a mine in the air
   pitch: number; // the nose goes up and down with the road
   route: number;
+  from: number; // the road of its owner when it was shot
   sample: number;
   // Homing shots fly along the road to their target instead of straight.
   target: Racer | null;
@@ -64,7 +65,7 @@ function launch(kind: ShotKind, owner: Racer, extra: Partial<Shot>): Shot {
   const rope = kind === 'harpoon' ? showRope() : null;
   const shot: Shot = {
     kind, owner, mesh, rope, age: 0, life: STATS[kind].life,
-    x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, high: 0, pitch: 0, route: owner.route, sample: owner.sample,
+    x: owner.x, z: owner.z, vx: 0, vz: 0, y: owner.y, high: 0, pitch: 0, route: owner.route, from: owner.route, sample: owner.sample,
     target: null, speed: 0, progress: owner.progress + 3, offset: owner.offset, onArrive: null, ...extra,
   };
   shots.push(shot);
@@ -96,7 +97,7 @@ export function shootStraight(owner: Racer, kind: ShotKind, turn = 0, back = fal
 }
 
 export function shootHoming(owner: Racer, kind: ShotKind, target: Racer, onArrive: Shot['onArrive'] = null, speed = STATS[kind].speed * pace.now + Math.max(20, owner.speed)): void {
-  launch(kind, owner, { target, speed, onArrive });
+  launch(kind, owner, { target, speed, onArrive, from: kind === 'swap' ? 0 : owner.route }); // a swap finds everybody, also across to another road
 }
 
 /** The mace throws it over the cabin onto the road in front, so the player sees where it lies. It does nothing to its owner. */
@@ -122,17 +123,19 @@ function moveMine(shot: Shot, dt: number): boolean {
   return solid;
 }
 
+/** Along the road of its owner until the roads meet, then along the one of its target. */
 function moveHoming(shot: Shot, target: Racer, dt: number): boolean {
-  shot.progress += shot.speed * dt * paceAt(shot.progress, target.route);
+  const route = wayTo(shot.progress, shot.from, target.route);
+  shot.progress += shot.speed * dt * paceAt(shot.progress, route);
   const left = target.progress - shot.progress;
   shot.offset += (target.offset - shot.offset) * damp(left < 25 ? 9 : 2.2, dt);
-  const p = pointAt(shot.progress, target.route);
+  const p = pointAt(shot.progress, route);
   shot.y = p.y + p.bank * shot.offset + Math.max(0, target.y - target.road) * clamp(1 - left / 20, 0, 1); // up to a car that is in the air
   shot.pitch = Math.atan(p.slope);
   shot.x = p.x - p.tz * shot.offset;
   shot.z = p.z + p.tx * shot.offset;
-  shot.mesh.rotation.set(0, headingAt(shot.progress, target.route), shot.pitch, 'YXZ');
-  shot.route = target.route;
+  shot.mesh.rotation.set(0, headingAt(shot.progress, route), shot.pitch, 'YXZ');
+  shot.route = route;
   return left < 1.5;
 }
 

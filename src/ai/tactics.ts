@@ -4,7 +4,7 @@ import { headingAt } from '../maps/track';
 import { angleDelta } from '../core/math';
 import { pace } from '../core/pace';
 import type { ActionId, SuperId } from '../vehicles/specs';
-import { harpoonRange, nearestAhead, shootsBack, useAction, useSuper } from '../weapons/abilities';
+import { anybodyAhead, harpoonRange, harpoonTarget, nearestAhead, shootsBack, useAction, useSuper } from '../weapons/abilities';
 import { runaway } from './chase';
 
 const HOLDS = 0.35; // how often they still shoot at each other while somebody gets away
@@ -33,10 +33,10 @@ const ACTION_MOMENT: Record<ActionId, (car: Racer) => boolean> = {
 const SUPER_MOMENT: Record<SuperId, (car: Racer) => boolean> = {
   oil: (car) => others(car, (gap) => gap < -8 && gap > -far(75)) > 0,
   swap(car) {
-    const target = nearestAhead(car, Infinity);
+    const target = anybodyAhead(car);
     return target !== undefined && target.progress - car.progress > 12;
   },
-  harpoon: (car) => nearestAhead(car, harpoonRange() * 0.9) !== undefined,
+  harpoon: (car) => harpoonTarget(car, harpoonRange() * 0.9) !== undefined,
   carousel: (car) => others(car, (gap) => Math.abs(gap) < 22) > 1,
   hearts: (car) => others(car, (gap) => Math.abs(gap) < far(60)) > 1,
   broadside: (car) => others(car, (gap, side) => gap > -3 && gap < far(35) && side < 8) > 0,

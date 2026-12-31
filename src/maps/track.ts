@@ -90,6 +90,12 @@ export const routeInfo = (route: number): Readonly<Pick<Route, 'from' | 'to' | '
 /** Is this place of the lap covered by the shortcut? */
 export const onRoute = (metres: number, route: number): boolean => lap(metres) >= routeInfo(route).from && lap(metres) <= routeInfo(route).to;
 
+/** Two cars side by side on different roads: neither can get to the other before the roads meet again. */
+export const apart = (a: { route: number; progress: number }, b: { route: number; progress: number }): boolean =>
+  a.route !== b.route && ((a.route > 0 && onRoute(b.progress, a.route)) || (b.route > 0 && onRoute(a.progress, b.route)));
+/** On which road somebody is at this place who comes from one and wants to get to the other. */
+export const wayTo = (metres: number, from: number, to: number): number => (to && onRoute(metres, to) ? to : from && onRoute(metres, from) ? from : 0);
+
 /** Index of a sample, whole or in between, for a place on the lap. */
 function indexOn(r: Route, metres: number): number {
   return ((lap(metres) - r.from) / (r.to - r.from)) * (r === routes[0] ? r.samples.length : r.samples.length - 1);

@@ -4,7 +4,7 @@ import { clamp } from '../core/math';
 import { scene } from '../core/renderer';
 import type { Racer } from '../core/types';
 import { above, lift, real } from '../maps/stunts';
-import { headingAt, pointAt } from '../maps/track';
+import { apart, headingAt, pointAt, wayTo } from '../maps/track';
 import { createRope, forget, layRope, type Rope } from './looks';
 
 // The rope between Rebel and its harpoon. While it flies the rope runs out behind it and hangs through, once it has caught somebody it is tight and pulls until it lets go.
@@ -28,12 +28,13 @@ function lineOf(owner: Racer, end: End, slack: number, time: number): Vector3[] 
   return Array.from({ length: n + 1 }, (_, i) => {
     const t = i / n;
     const metres = from + far * t;
-    const p = pointAt(metres, end.route);
+    const way = wayTo(metres, owner.route, end.route);
+    const p = pointAt(metres, way);
     // Small waves run along it, at both ends it is held.
     const held = Math.min(1, t * 5, (1 - t) * 5);
     const offset = owner.offset + (end.offset - owner.offset) * t + Math.sin(metres * 0.42 - time * 15) * (0.1 + 0.55 * slack) * held;
     const high = Math.max(0.3, (WINCH.high + Math.max(0, owner.y - owner.road)) * (1 - t) + end.high * t - sag * 4 * t * (1 - t));
-    return real({ x: p.x - p.tz * offset, y: p.y + p.bank * offset + high, z: p.z + p.tx * offset }, metres, end.route);
+    return real({ x: p.x - p.tz * offset, y: p.y + p.bank * offset + high, z: p.z + p.tx * offset }, metres, way);
   });
 }
 
@@ -58,6 +59,10 @@ export function updateTethers(dt: number): void {
   tethers = tethers.filter((tether) => {
     const { owner, target, rope, hook } = tether;
     tether.age += dt;
+    if (apart(owner, target)) { // one of them has taken another road since: the rope slips off, the pull stays
+      drop(tether);
+      return false;
+    }
     const near = target.progress - owner.progress < 7;
     if (owner.pulled <= 0 || near || target.finished || owner.finished) {
       owner.pulled = Math.min(owner.pulled, 0.25);
