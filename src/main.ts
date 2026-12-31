@@ -11,7 +11,7 @@ import { bindInput } from './core/input';
 import { drawLens } from './core/lens';
 import { drawPane } from './core/pane';
 import { startLoop } from './core/loop';
-import { watchFrameRate } from './core/quality';
+import { settle, watchFrameRate } from './core/quality';
 import { render, resize } from './core/renderer';
 import { hold } from './core/queue';
 import { state } from './core/state';
@@ -62,6 +62,7 @@ const play = (car: number): void => {
   closeMenu();
   hold(true);
   startRace(car);
+  settle();
   fetchAhead(trackAhead(selectedMap(), selectedName()));
 };
 

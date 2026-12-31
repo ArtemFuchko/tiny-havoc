@@ -78,6 +78,9 @@ export function sooner(name: string): void {
   next();
 }
 
+/** Files are arriving that somebody will see soon. Those for the next race only come as far as the browser. */
+export const isUnpacking = (): boolean => [...coming].some((file) => file.turn !== AHEAD);
+
 /** How much of what somebody waits for is there, from 0 to 1, counted from `since` = `counted()`. */
 export const counted = (): number => arrived;
 export function share(since = 0): number {
