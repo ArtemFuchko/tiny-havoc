@@ -46,7 +46,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	store.All = int64(number("STATS_ALL_MB", 0)) << 20
+	if os.Getenv("STATS_ALL_MB") != "" { // without it nothing is ever thrown away
+		store.All = int64(number("STATS_ALL_MB", 0)) << 20
+	}
 	site := Site{
 		Store: store, Door: NewDoor(password), Origins: strings.Fields(strings.ReplaceAll(os.Getenv("STATS_ORIGINS"), ",", " ")),
 		Proxy: os.Getenv("STATS_PROXY") == "1", Panel: env("STATS_PANEL", "web/dist"), Now: time.Now,
