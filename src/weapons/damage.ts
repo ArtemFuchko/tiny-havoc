@@ -32,10 +32,11 @@ function feel(car: Racer, power: number): void {
   shakeCamera(power);
 }
 
-/** Full stop: the car spins and its armor comes back whole. Oil and air strikes do this at once. */
-export function spin(car: Racer, by: Racer): boolean {
+/** Full stop: the car spins and its armor comes back whole. Oil and air strikes do this at once. `breaks`: it falls to pieces, oil does not do that. */
+export function spin(car: Racer, by: Racer, breaks = true): boolean {
   if (untouchable(car) || blocks(car)) return false;
   car.stun = SPIN_TIME;
+  car.broken = breaks;
   if (car.isPlayer) state.deeds.spins++;
   car.immune = SPIN_TIME + SAFE_AFTER_SPIN;
   car.armor = car.spec.armor;

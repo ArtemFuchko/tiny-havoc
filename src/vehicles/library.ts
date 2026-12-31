@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { loadPicture, loadShape } from '../core/models';
+import { findRoof } from './roof';
 import { SPECS, type CarSpec } from './specs';
 
 // Finished car models. They are made by the scripts in `art/`, see `art/README.md`.
@@ -23,6 +24,7 @@ const pending = new Map<string, Promise<CarKit>>();
 async function load(id: string): Promise<CarKit> {
   const [{ nodes, notes }, color, data] = await Promise.all([loadShape(`cars/${id}`), loadPicture(`cars/${id}_color`, true), loadPicture(`cars/${id}_data`, false)]);
   const kit = { nodes, ...(notes as unknown as Pick<CarKit, 'hubs' | 'marks' | 'pivots'>), color, data };
+  findRoof(id, nodes);
   kits.set(id, kit);
   return kit;
 }

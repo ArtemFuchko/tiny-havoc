@@ -54,6 +54,7 @@ export interface Racer {
   ram: number;
   pulled: number; // dragged forward by the own harpoon
   stun: number; // spinning, cannot drive
+  broken: boolean; // while it spins its wheels and its roof are off
   jolt: number; // shaken after a hit
   immune: number;
   shield: number;

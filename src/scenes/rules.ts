@@ -39,7 +39,7 @@ export function createRacer(spec: CarSpec, slot: number, isPlayer: boolean): Rac
     route: 0, road: p.y, slope: p.slope, air: false, bump: 0, detour: 0, hunter: false,
     lane: (lane * 1.15 + (slot > 3 ? 1.8 : -0.6)) * Math.max(1, routeInfo(0).half / NARROW), line: lane,
     armor: spec.armor, charges: 0, superMeter: 0, load: 0, corner: 0, cooldown: 0,
-    turbo: 0, ram: 0, pulled: 0, stun: 0, jolt: 0, immune: 0, shield: 0, confused: 0, flat: 0, bucket: 0, monkey: 0, nut: 0,
+    turbo: 0, ram: 0, pulled: 0, stun: 0, broken: false, jolt: 0, immune: 0, shield: 0, confused: 0, flat: 0, bucket: 0, monkey: 0, nut: 0,
   };
 }
 

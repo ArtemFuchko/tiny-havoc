@@ -123,7 +123,7 @@ export const inside = (h: Hazard, car: Racer): boolean => car.route === h.route 
 export function updateHazards(dt: number): void {
   for (const h of [...hazards]) {
     h.life -= dt;
-    if (h.kind === 'oil') for (const r of state.racers) if (r !== h.owner && inside(h, r) && spin(r, h.owner) && r.isPlayer) splash('oil', 4, 1.1);
+    if (h.kind === 'oil') for (const r of state.racers) if (r !== h.owner && inside(h, r) && spin(r, h.owner, false) && r.isPlayer) splash('oil', 4, 1.1);
     if (h.life <= 0) remove(h);
   }
 }

@@ -57,6 +57,17 @@ export function dust(x: number, y: number, z: number): void {
   smoke.emit({ ...base, x: x + spread(0.8), y: y + 0.3, z: z + spread(0.8), vx: spread(1.5), vy: 1.6, vz: spread(1.5), life: 0.55, size: 1.1, grow: 3.4, color: color('#b9a37a'), alpha: 0.4 });
 }
 
+/** From metal that slides over the road. */
+export function sparks(x: number, y: number, z: number): void {
+  glow.emit({ ...base, x, y: y + 0.15, z, vx: spread(7), vy: 2 + Math.random() * 6, vz: spread(7), gravity: 24, life: 0.3 + Math.random() * 0.3, size: 0.42, color: color('#ffc04a') });
+}
+
+/** Black smoke of a car that burns. */
+export function soot(x: number, y: number, z: number): void {
+  smoke.emit({ ...base, x: x + spread(0.7), y, z: z + spread(0.7), vx: spread(0.8), vy: 3 + Math.random() * 1.6, vz: spread(0.8), life: 1 + Math.random() * 0.5, size: 1.5, grow: 2.6, color: color('#2c2a2d'), alpha: 0.6 });
+  glow.emit({ ...base, x: x + spread(0.8), y: y - 0.2, z: z + spread(0.8), vx: spread(0.6), vy: 2.4, vz: spread(0.6), life: 0.34, size: 1.5, grow: -2, color: color('#ff8a24') });
+}
+
 /** Thick white smoke from burning tyres. */
 export function tyreSmoke(x: number, y: number, z: number): void {
   smoke.emit({ ...base, x: x + spread(0.3), y: y + 0.35, z: z + spread(0.3), vx: spread(1.8), vy: 1.1 + Math.random(), vz: spread(1.8), life: 0.7 + Math.random() * 0.4, size: 1.3, grow: 3.6, color: color('#f1eff4'), alpha: 0.42 });
