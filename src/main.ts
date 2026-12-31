@@ -18,6 +18,7 @@ import { state } from './core/state';
 import { drawStreaks } from './core/streaks';
 import { drawCharge } from './ui/charge';
 import { isBeginner } from './career/gifts';
+import { signIn } from './garage/nick';
 import { stepAfter, trackAhead, type Step } from './career/onward';
 import { career } from './career/store';
 import { learnLanguage, t } from './i18n';
@@ -68,6 +69,7 @@ const play = (car: number): void => {
 // Canvas textures use the game font, so it has to be there first.
 await learnLanguage();
 await Promise.allSettled([document.fonts.load('800 40px Kanit', '?'), document.fonts.load('italic 800 40px Kanit', 'TINY'), document.fonts.load('italic 800 40px Rubik', t('PLAY'))]);
+signIn();
 watchOrientation();
 bindInput();
 bindSounds();

@@ -1,5 +1,5 @@
 // Everything the statistics may tell about a play. The server in `stats/` takes exactly these events and fields (`stats/events.go`), nothing else.
-// No names, no numbers of a device, nothing that a player has typed. Where a golden animal waits is a secret, so it is never told either.
+// No numbers of a device, and of what a player types only his nickname, that goes with them everywhere but on CrazyGames (`garage/nick`). Where a golden animal waits is a secret, so it is never told either.
 export interface Drive { n: number; track: string; mode: string; car: string } // n: which race of this player it is
 export interface Events {
   load: { ms: number; reload: boolean; back: boolean }; // loading has begun; `back`: nothing was loaded, the player has come back to an open page

@@ -6,6 +6,7 @@ import { Filters, lastDays } from './parts/Filters';
 import { Home } from './parts/Home';
 import { Login } from './parts/Login';
 import { Mistakes } from './parts/Mistakes';
+import { People } from './parts/People';
 import { Players } from './parts/Players';
 import { Races } from './parts/Races';
 import { Shopping } from './parts/Shopping';
@@ -44,6 +45,7 @@ export function App(): React.JSX.Element {
           ? <Empty className="blank" description={`Від ${shortDay(sums.from)} до ${shortDay(sums.to)} ніхто не грав, або жодна гра не підходить під вибір угорі.`} />
           : <Tabs items={[
             { key: 'home', label: 'Головна', children: <div className="page"><Home sums={sums} /></div> },
+            { key: 'people', label: 'Хто грав', children: <div className="page"><People sums={sums} /></div> },
             { key: 'races', label: 'Гонки', children: <div className="page"><Races sums={sums} /></div> },
             { key: 'players', label: 'Гравці', children: <div className="page"><Players sums={sums} /></div> },
             { key: 'shopping', label: 'Місто й покупки', children: <div className="page"><Shopping sums={sums} /></div> },

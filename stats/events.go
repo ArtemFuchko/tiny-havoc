@@ -78,7 +78,7 @@ func (n Note) int(name string) int     { return int(n.num(name)) }
 func (n Note) str(name string) string  { s, _ := n.About[name].(string); return s }
 func (n Note) yes(name string) bool    { b, _ := n.About[name].(bool); return b }
 
-// Batch is what the game sends at once, and one line of a file. There is no address, no name and no kind of browser in it.
+// Batch is what the game sends at once, and one line of a file. There is no address and no kind of browser in it, and no name but the nickname in the game.
 type Batch struct {
 	At       int64  `json:"at"`             // seconds, by the clock of the server
 	Site     string `json:"site"`           // where the game was opened
@@ -90,6 +90,8 @@ type Batch struct {
 	Lang     string `json:"lang"`
 	Device   string `json:"device"`
 	Telegram bool   `json:"telegram,omitempty"`
+	Nick     string `json:"nick,omitempty"` // made by the game, two words and a number: TurboFox 47
+	Own      string `json:"own,omitempty"`  // the nickname that the player has chosen instead
 	Notes    []Note `json:"notes"`
 }
 
@@ -101,6 +103,8 @@ const (
 var (
 	aPlay   = regexp.MustCompile(`^[a-z0-9]{6,20}$`)
 	aWord   = regexp.MustCompile(`^[\p{L}\p{N} .'_-]{1,40}$`)
+	aNick   = regexp.MustCompile(`^\p{Lu}\p{Ll}{1,8}\p{Lu}\p{Ll}{1,11} [1-9][0-9]$`)
+	anOwn   = regexp.MustCompile(`^[\p{L}\p{M}\p{N} ._-]{1,20}$`) // as many letters as the game lets him type
 	aLang   = regexp.MustCompile(`^[a-z]{2}$`)
 	address = regexp.MustCompile(`(https?|blob|file)://\S+|\S+@\S+`)
 	devices = map[string]bool{"phone": true, "tablet": true, "computer": true}
@@ -117,6 +121,12 @@ func (b *Batch) Clean(at time.Time) bool {
 	}
 	if !devices[b.Device] {
 		b.Device = "?"
+	}
+	if !aNick.MatchString(b.Nick) {
+		b.Nick = ""
+	}
+	if b.Own = strings.TrimSpace(b.Own); b.Nick == "" || !anOwn.MatchString(b.Own) {
+		b.Own = ""
 	}
 	b.checkDays()
 	if len(b.Notes) > mostNotes {

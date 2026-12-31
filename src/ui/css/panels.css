@@ -28,15 +28,17 @@
 /* Settings, languages and the rules, over the menu or the pause */
 #settings, #languages, #help { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; background: color-mix(in srgb, var(--skin-dark) 34%, #120f18e6); }
 #settings .card { width: min(92vw, 470px); }
-.setting { display: flex; align-items: center; gap: 8px; margin: 0 14px; padding: clamp(5px, 2vh, 14px) 0; }
+.setting { display: flex; align-items: center; gap: 8px; margin: 0 14px; padding: clamp(3px, 1.2vh, 14px) 0; }
+.setting.hidden { display: none; }
+#nick input { flex: none; width: min(54%, 220px); box-sizing: border-box; padding: .2em .6em; border: 3px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); font: 800 italic clamp(16px, 4.6vh, 22px) var(--font, Kanit, Rubik, sans-serif); user-select: text; -webkit-user-select: text; }
 .setting + .setting { border-top: 2px dashed #22182630; }
 .setting > b { flex: 1; font-size: clamp(16px, 5vh, 24px); font-style: italic; }
-.setting .plate { --h: clamp(50px, 15.5vh, 74px); --text: .27; }
+.setting .plate { --h: clamp(42px, 13vh, 74px); --text: .27; }
 #language-list { display: grid; grid-template-columns: repeat(6, auto); justify-content: center; gap: clamp(2px, 1.2vh, 10px) clamp(2px, .6vw, 10px); padding: clamp(5px, 2vh, 14px) 10px; }
 #language-list .plate { --h: clamp(48px, 14vh, 74px); --text: .27; }
 #language-list .plate:not(.active) { filter: grayscale(.9) brightness(.62); }
 .setting .plate:not(.active) { filter: grayscale(.9) brightness(.62); }
-.picture-choice { flex: none; width: clamp(92px, 29vh, 132px); height: clamp(58px, 18vh, 82px); border: 4px solid var(--ink); border-radius: 12px; background: #e9e4f2; overflow: hidden; opacity: .62; }
+.picture-choice { flex: none; width: clamp(76px, 24vh, 132px); height: clamp(48px, 15vh, 82px); border: 4px solid var(--ink); border-radius: 12px; background: #e9e4f2; overflow: hidden; opacity: .62; }
 .picture-choice img { display: block; width: 100%; margin-top: -19%; }
 .picture-choice.active { opacity: 1; box-shadow: 0 0 0 4px var(--yellow); }
 #settings-done, #languages-done, #help-done { --h: clamp(60px, 18vh, 96px); --text: .3; }

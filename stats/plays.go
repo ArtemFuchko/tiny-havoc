@@ -7,6 +7,8 @@ type Play struct {
 	First        bool
 	Site         string
 	Lang, Device string
+	Nick, Own    string
+	At           int64 // seconds, of its beginning
 	Test         bool
 	Load, Ready  bool
 	Back         bool // to an open page, nothing was loaded
@@ -54,6 +56,9 @@ const most = 500 // races and purchases of one play, nobody needs more
 
 func (p *Play) add(batch Batch, word func(string) string) {
 	p.Lang, p.Device = word(batch.Lang), word(batch.Device) // the language can change while somebody plays
+	if batch.Nick != "" {
+		p.Nick, p.Own = word(batch.Nick), word(batch.Own)
+	}
 	for _, n := range batch.Notes {
 		if len(p.Races) >= most || len(p.Buys) >= most || len(p.Videos) >= most || len(p.Pictures) >= most || len(p.Mistakes) >= most {
 			return

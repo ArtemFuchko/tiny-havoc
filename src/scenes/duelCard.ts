@@ -1,6 +1,7 @@
 import { snapshot, type Parked } from '../core/snapshot';
 import { state } from '../core/state';
-import { lookOf, nameNow, rememberName } from '../garage/profile';
+import { nickNow, rename } from '../garage/nick';
+import { lookOf } from '../garage/profile';
 import { t, type Text } from '../i18n';
 import { plan } from '../maps/track';
 import { NAME, cleanName, duelNow, packDuel, setDuel, unpackDuel, type Duel } from '../modes/duel';
@@ -80,8 +81,8 @@ async function send(car: string): Promise<void> {
   const drive = lastDrive();
   if (!drive) return;
   const typed = cleanName(el<HTMLInputElement>('#duel-name input').value);
-  if (!hasAccounts) rememberName(typed);
-  const link = inviteLink(WORD, packDuel({ car, track: plan, name: hasAccounts ? await accountName() : typed, look: lookOf(car), drive }));
+  if (!hasAccounts) rename(typed);
+  const link = inviteLink(WORD, packDuel({ car, track: plan, name: hasAccounts ? await accountName() : typed || nickNow(), look: lookOf(car), drive }));
   const told = { track: t(plan.name as Text), time: raceClock(drive.time) };
   const sent = await sendLink(duelNow() ? t('I have beaten your ghost in TINY HAVOC! {track}, {time}. Your turn!', told) : t('Can you beat my ghost in TINY HAVOC? {track}, {time}', told), link);
   if (sent === 'no') return;
@@ -117,7 +118,7 @@ export function bindDuel(): void {
     if (!drive || !car) return;
     el('#duel').classList.remove('arrived');
     el('#duel-link').classList.add('hidden');
-    field.value = nameNow();
+    field.value = nickNow();
     show(t('CHALLENGE A FRIEND'), t('Your friend races against your ghost. Send the link!'), { car, track: plan, drive }, t('SEND'), () => void send(car));
     const { player } = state;
     if (player) portray({ x: player.x, y: player.y, z: player.z, turn: player.heading });

@@ -12,6 +12,10 @@ const chance = (): string => Array.from(crypto.getRandomValues(new Uint32Array(2
 const device = !counting || !matchMedia('(pointer: coarse)').matches ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
 const telegram = counting && ('TelegramWebviewProxy' in window || location.hash.includes('tgWebApp'));
 
+let who: { nick?: string; own?: string } = {};
+/** From now on the numbers carry the name that the game has made, and the one that the player has chosen, see `garage/nick`. */
+export const signAs = (nick: string, own: string): void => void (who = { nick, own: own || undefined });
+
 let play = { id: '', days: { met: '', day: -1, first: false } };
 let notes: [keyof Events, Events[keyof Events]][] = [];
 
@@ -31,7 +35,7 @@ export function note<K extends keyof Events>(what: K, about: Events[K]): void {
 export function send(): void {
   if (!counting || !notes.length) return;
   if (!play.id) newPlay();
-  const body = JSON.stringify({ play: play.id, ...play.days, lang: document.documentElement.lang, device, telegram, notes });
+  const body = JSON.stringify({ play: play.id, ...play.days, lang: document.documentElement.lang, device, telegram, ...who, notes });
   notes = [];
   try {
     if (navigator.sendBeacon(`${SERVER}/in`, body)) return;
