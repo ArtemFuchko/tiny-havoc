@@ -122,7 +122,7 @@ def _photograph(path, what, px, w, h, spp):
     bpy.ops.render.render(write_still=True)
 
 
-def shoot(name, model, size, px, relief=.05, normal=1, spp=14, quality=82):
+def shoot(name, model, size, px, relief=.05, normal=1, spp=14, quality=72):
     """`size` in the metres of the model, `px` of the picture; the relief is smaller by `normal`. 0 leaves it out."""
     bodywork.fresh()
     nodes.TILE[:] = size
@@ -145,6 +145,6 @@ def shoot(name, model, size, px, relief=.05, normal=1, spp=14, quality=82):
     Image.open(f'/tmp/{name}_color.png').convert('RGB').save(f'{OUT}/{name}_color.webp', quality=quality, method=6)
     if normal:
         _photograph(f'/tmp/{name}_normal.png', 'normal', (px[0] // normal, px[1] // normal), w, h, 8)
-        Image.open(f'/tmp/{name}_normal.png').convert('RGB').save(f'{OUT}/{name}_normal.webp', quality=84, method=6)
+        Image.open(f'/tmp/{name}_normal.png').convert('RGB').save(f'{OUT}/{name}_normal.webp', quality=72, method=6)
     nodes.TILE.clear()
     print(name, *(f'{os.path.getsize(f"{OUT}/{name}_{k}.webp") // 1024} KB' for k in ('color', 'normal')[:1 + bool(normal)]), flush=True)
