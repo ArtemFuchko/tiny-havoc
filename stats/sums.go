@@ -43,6 +43,7 @@ type Sums struct {
 	Friends  []Thing   `json:"friends"`
 	Pictures []Fluent  `json:"pictures"`
 	Mistakes []Thing   `json:"mistakes"`
+	People   []Person  `json:"people"`
 }
 
 var steps = []struct {
@@ -106,6 +107,7 @@ func (s *Store) Sums(a Asked) Sums {
 	sums.Langs, sums.Devices, sums.Sites = rows(langs, a, today), rows(devices, a, today), rows(sites, a, today)
 	sums.addRaces(now)
 	sums.addThings(now)
+	sums.People = people(now)
 	return sums
 }
 

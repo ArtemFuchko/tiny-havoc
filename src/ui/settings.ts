@@ -1,6 +1,9 @@
 import { isMuted, toggleMute } from '../audio/mixer';
 import { quality, setQuality, type Quality } from '../core/quality';
 import { buttonLayout, rememberLayout, type Layout } from '../garage/profile';
+import { nickNow, rename } from '../garage/nick';
+import { cleanName, NAME } from '../modes/duel';
+import { hasAccounts } from '../platform/share';
 import { el } from './dom';
 import { iconImage } from './skins/icons';
 
@@ -31,7 +34,25 @@ function placeButtons(): void {
   }
 }
 
+/** An empty field brings back the name that the game has made. */
+function bindName(): void {
+  const field = el<HTMLInputElement>('#nick input');
+  el('#nick').classList.toggle('hidden', hasAccounts);
+  field.maxLength = NAME;
+  field.value = nickNow();
+  field.onfocus = () => field.select();
+  field.onchange = () => {
+    rename(cleanName(field.value));
+    field.value = nickNow();
+  };
+  field.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // letters must not steer
+    if (e.key === 'Enter') field.blur();
+  });
+}
+
 export function bindSettings(): void {
+  bindName();
   for (const button of all('[data-setting=sound]')) button.onclick = () => {
     toggleMute();
     show();
@@ -49,7 +70,10 @@ export function bindSettings(): void {
       show();
     };
   }
-  const open = (yes: boolean) => (): void => void el('#settings').classList.toggle('hidden', !yes);
+  const open = (yes: boolean) => (): void => {
+    if (yes) el<HTMLInputElement>('#nick input').value = nickNow(); // it may have been changed on the way to a friend
+    el('#settings').classList.toggle('hidden', !yes);
+  };
   for (const button of all('[data-open-settings]')) button.onclick = open(true);
   el('#settings-done').onclick = open(false);
   placeButtons();

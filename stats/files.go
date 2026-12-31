@@ -170,7 +170,7 @@ func (s *Store) count(batch Batch) {
 	}
 	play := s.plays[batch.Play]
 	if play == nil {
-		play = &Play{Date: dayOf(batch.At), Site: s.word(batch.Site), Test: batch.Test, Day: batch.Day, First: batch.First}
+		play = &Play{Date: dayOf(batch.At), At: batch.At, Site: s.word(batch.Site), Test: batch.Test, Day: batch.Day, First: batch.First}
 		s.plays[batch.Play] = play
 	}
 	play.add(batch, s.word)
