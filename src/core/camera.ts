@@ -73,11 +73,14 @@ export function admireCar(car: Racer, since: number, dt: number, room = Infinity
   const share = smooth(clamp(since / 1.6, 0, 1));
   yaw += angleDelta(yaw, car.heading) * damp(4.2, dt);
   floor += (Math.max(car.road, car.y) - floor) * damp(7, dt); // jumps together with the car
-  camera.up.copy(straightUp);
   const angle = yaw + Math.max(0, since - 0.6) * WALK;
   const away = back() + (13 - back()) * share;
-  camera.position.set(car.x - Math.cos(angle) * away, floor + Math.min(room, up() + (5.4 - up()) * share), car.z + Math.sin(angle) * away);
-  camera.lookAt(car.x + Math.cos(yaw) * LOOK_AHEAD * (1 - share), floor + LOOK_HEIGHT, car.z - Math.sin(yaw) * LOOK_AHEAD * (1 - share));
+  const eye = target.set(car.x - Math.cos(angle) * away, floor + Math.min(room, up() + (5.4 - up()) * share), car.z + Math.sin(angle) * away);
+  // Whoever leads or has blown up may be in a loop.
+  camera.position.copy(real(eye, car.progress, car.route, true));
+  camera.up.copy(straightUp).applyQuaternion(twistAt(eye, car.progress, car.route, true));
+  target.set(car.x + Math.cos(yaw) * LOOK_AHEAD * (1 - share), floor + LOOK_HEIGHT, car.z - Math.sin(yaw) * LOOK_AHEAD * (1 - share));
+  camera.lookAt(real(target, car.progress, car.route));
   setFov(camera, camera.fov + (46 - camera.fov) * damp(3, dt));
   makeRoom(share);
 }

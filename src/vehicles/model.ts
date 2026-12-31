@@ -11,8 +11,10 @@ import { createComet, type Comet } from './comet';
 import { createExhaust, type Exhaust } from './exhaust';
 import { carKit, sharpPaint, type CarKit, type Hub, type Mark } from './library';
 import { carPaint, contactShadow, glowing, stickerMaterial, underglow } from './materials';
+import { moveParts, takeApart } from './crash';
 import { MOVES, calm, swing, type Sway } from './moves';
 import type { CarSpec } from './specs';
+import type { Wreck } from './wreck';
 
 interface Wheel { turn: THREE.Group; spin: THREE.Group; radius: number; steers: boolean }
 export interface CarModel {
@@ -27,6 +29,12 @@ export interface CarModel {
   comet: Comet | null; // its nose can burn
   sway: Sway;
   ground: readonly THREE.Object3D[]; // shadow and light patches that stay on the road
+  fixed: ReadonlySet<THREE.Object3D>; // what belongs to the body; everything else only sits on it
+  paint: THREE.MeshStandardMaterial;
+  wreck: Wreck | null; // its parts while they fly around
+  belly: number; // metres it sinks without wheels
+  sunk: number;
+  burning: number; // seconds since it has blown up
   pitch: number;
   power: number; // smoothed exhaust power
   lastSpeed: number;
@@ -59,7 +67,7 @@ function dress(kit: CarKit, name: string, paint: THREE.Material, detail: CarMode
 function mountWheel(kit: CarKit, { kind, at, r, steer, camber }: Hub, side: 1 | -1, paint: THREE.Material, detail: CarModel['detail']): Wheel {
   const turn = new THREE.Group();
   const mirror = new THREE.Group();
-  const spin = new THREE.Group();
+  const spin = Object.assign(new THREE.Group(), { name: 'spin' });
   turn.position.set(at[0], at[1], at[2] * side);
   mirror.scale.z = side;
   mirror.rotation.x = camber * side;
@@ -113,7 +121,7 @@ export function createModel(spec: CarSpec, look: Look = {}, closeUp = false): Ca
     exhaust.dispose();
     comet?.dispose();
   };
-  return { root, body, wheels, moving, detail, smoking: marks('smoke'), exhaust, bubble, comet, sway: calm(), ground, pitch: 0, power: 0, lastSpeed: 0, dispose };
+  return { root, body, wheels, moving, detail, smoking: marks('smoke'), exhaust, bubble, comet, sway: calm(), ground, fixed: new Set(body.children), paint, wreck: null, belly: 0, sunk: 0, burning: 0, pitch: 0, power: 0, lastSpeed: 0, dispose };
 }
 
 function chooseDetail({ root, detail }: CarModel): void {
@@ -140,6 +148,7 @@ function squeezed(flat: number): [number, number, number] {
 
 /** Moves the model to the car and adds life: spinning wheels, steering, body lean, exhaust flames. */
 export function animateModel(car: Racer, model: CarModel, dt: number): void {
+  takeApart(car, model);
   model.root.position.set(car.x, car.y + 0.02, car.z);
   // Nose up on a ramp, slowly down while falling.
   model.pitch += (Math.atan2(car.vy, Math.max(12, Math.abs(car.speed))) * (car.air ? 0.7 : 1) - model.pitch) * damp(car.air ? 5 : 14, dt);
@@ -150,7 +159,7 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   model.root.rotation.set(0, car.heading + spun * spun * Math.PI * 4, model.pitch);
   lift(model.root, car.progress, car.route);
   model.root.scale.set(...squeezed(car.flat));
-  model.root.visible = !car.out && (car.flat > 0 || car.stun > 0 || car.immune <= 0 || car.ram > 0 || Math.sin(car.immune * 34) > -0.5); // blinks while it cannot be hit
+  model.root.visible = car.out ? !!model.wreck : (car.flat > 0 || car.stun > 0 || car.immune <= 0 || car.ram > 0 || Math.sin(car.immune * 34) > -0.5); // blinks while it cannot be hit
   model.bubble.visible = car.shield > 0 && (car.shield > 2 || Math.sin(car.shield * 20) > 0);
   const push = dt > 0 ? clamp((car.speed - model.lastSpeed) / dt / 40, -1, 1) : 0;
   model.lastSpeed = car.speed;
@@ -160,8 +169,9 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   if (car.jolt > 0) model.body.rotation.x += Math.sin(car.jolt * 38) * car.jolt * 0.22;
   model.body.rotation.z += (push * 0.045 - model.body.rotation.z) * damp(7, dt);
   model.sway.toss = car.spec.action === 'mine' ? clamp(car.cooldown / COOLDOWN, 0, 1) : 0;
-  animateParts(model, car.speed, push, lean, dt);
+  if (!model.wreck) animateParts(model, car.speed, push, lean, dt);
   for (const { turn, spin, radius, steers } of model.wheels) {
+    if (model.wreck) break; // they roll away on their own
     spin.rotateZ((-car.speed * dt) / radius);
     if (steers) turn.rotation.y = -car.steer * 0.36;
   }
@@ -169,4 +179,5 @@ export function animateModel(car: Racer, model: CarModel, dt: number): void {
   model.power += (wanted - model.power) * damp(9, dt);
   model.exhaust.set(model.power);
   model.comet?.burn(isComet(car), performance.now() / 1000);
+  moveParts(car, model, dt);
 }

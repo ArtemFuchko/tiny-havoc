@@ -27,6 +27,7 @@ import { wipeGlass } from '../ui/glass';
 import { setupHud, updateCountdown, updateHud } from '../ui/hud';
 import { clearTags, updateTags } from '../ui/tags';
 import { clearTips, updateTips } from '../ui/tips';
+import { repair } from '../vehicles/crash';
 import { animateModel, createModel, type CarModel } from '../vehicles/model';
 import { clearSecret, startSecret, updateSecret } from '../secret/scene';
 import { SPECS } from '../vehicles/specs';
@@ -65,6 +66,7 @@ function animate(dt: number): void {
 
 export function clearRace(): void {
   for (const model of models.values()) {
+    repair(model);
     scene.remove(model.root);
     model.dispose();
   }
@@ -171,12 +173,14 @@ function finishRace(player: Racer): void {
   offerDuel();
 }
 
+const FAREWELL = 2.6; // seconds the player looks at what is left of the own car
 /** The race goes on without the player: the others arrive one by one and the table fills up. */
 function watchOthers(player: Racer, dt: number): void {
   stepRace(dt, readDriver);
   animate(dt);
   updateGhost(player);
-  const star = player.out ? (standings()[0] as Racer) : player; // nothing is left of a car that has blown up
+  const gone = player.out && state.elapsed - player.time > FAREWELL;
+  const star = gone ? (standings()[0] as Racer) : player;
   admireCar(star, state.elapsed - player.time, dt, headroom(star, TRACK_LENGTH));
   followSun(star);
   updateResults();

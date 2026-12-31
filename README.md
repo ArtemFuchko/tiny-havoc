@@ -104,6 +104,7 @@ A world is one theme with five long tracks: four sprints of about a minute and a
 
 ## Rules of combat
 
+- **A car falls to pieces** with its last piece of armor: the wheels roll away, the roof flies off with whoever sits on it, sails, bows and maces too, and the body slides on over the road on its belly. When the spin is over everything jumps back onto it. Of a car that blows up in a knockout a black wreck burns for a while, and the player sees his own one before the camera goes to the leader. Oil only spins a car.
 - A hit takes one piece of armor and more than half of the speed. The last piece makes the car spin for 1.5 seconds, it slides on about 40 metres and loses its speed down to nothing; after that the armor is whole again and the car cannot be hit for 2 seconds.
 - Oil, the air strike and the ram spin a car at once.
 - The air strike drops three bombs, one after another. A yellow mark runs along the road in front of the leader and follows every turn; when it stops and becomes red, the bomb lands there in about a second. Steering alone rarely helps, braking in time does, and it costs the lead. A shield stops the whole strike.

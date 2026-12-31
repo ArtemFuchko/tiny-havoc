@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { sound } from '../audio/sounds';
 import { shakeCamera } from '../core/camera';
-import { dust, tyreSmoke } from '../core/fx';
+import { dust, sparks, tyreSmoke } from '../core/fx';
 import { view } from '../core/renderer';
 import { updateScreen } from '../core/screen';
 import { freeze, soak, splash, updateWet } from '../core/wet';
@@ -22,6 +22,7 @@ export function smokeTyres(car: Racer, { smoking, root }: CarModel, dt: number):
   if (car.stun > 0 && car.speed > 6 && !car.air) {
     const { x, y, z } = above(car);
     if (Math.random() < dt * 46) tyreSmoke(x + (Math.random() - 0.5) * 3, y, z + (Math.random() - 0.5) * 3); // it slides across the road
+    if (car.broken) for (let i = 0; i < dt * 130; i++) sparks(x + (Math.random() - 0.5) * 2.4, y, z + (Math.random() - 0.5) * 2.4); // on its belly
   }
   const sliding = Math.abs(car.steer) > 0.45 && car.speed > 24 && car.stun <= 0;
   if ((!starting && !sliding) || car.air) return;
